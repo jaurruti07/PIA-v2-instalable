@@ -41,6 +41,24 @@ import {
   readBakedTextOverridesFile,
   getBakedFilesStatus
 } from './db/codeMaterializer.js';
+import {
+  invalidateSqlTableCache,
+  areSqlTablesReady,
+  computeDatasetHash,
+  readSiteTextsFromSql,
+  writeSiteTextsToSql,
+  readMultilingualFromSql,
+  writeMultilingualSectionToSql,
+  writeFullMultilingualToSql,
+  readCanalesConfigFromSql,
+  writeCanalesConfigToSql,
+  readModulesUiConfigFromSql,
+  writeModulesUiConfigToSql,
+  saveUiMediaAssetToSql,
+  listUiMediaAssetsFromSql,
+  getUiMediaAssetFromSql,
+  deleteUiMediaAssetFromSql
+} from './db/sqlRepository.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,11 +78,29 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 const DATA_DIR = process.env.PIA_DATA_DIR
   ? path.resolve(process.env.PIA_DATA_DIR)
   : path.join(__dirname, 'data');
+const IS_EXTERNAL_DATA_DIR = Boolean(process.env.PIA_DATA_DIR);
 
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(BACKUPS_DIR)) fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+
+function resolvePortableDataFile(...relSegments) {
+  const repoPath = path.join(__dirname, ...relSegments);
+  if (!IS_EXTERNAL_DATA_DIR) return repoPath;
+
+  const externalPath = path.join(DATA_DIR, 'datasets', ...relSegments);
+  try {
+    const extDir = path.dirname(externalPath);
+    if (!fs.existsSync(extDir)) fs.mkdirSync(extDir, { recursive: true });
+    if (!fs.existsSync(externalPath) && fs.existsSync(repoPath)) {
+      fs.copyFileSync(repoPath, externalPath);
+    }
+  } catch (err) {
+    console.warn(`[PIA_DATA_DIR] No se pudo inicializar ${externalPath}:`, err.message);
+  }
+  return externalPath;
+}
 
 const OPERATORS_FILE = path.join(DATA_DIR, 'authorized_operators.json');
 const AUDIT_FILE = path.join(DATA_DIR, 'audit_logs.json');
@@ -78,28 +114,83 @@ const MULTILINGUAL_GUIDE_FILE = path.join(DATA_DIR, 'multilingual_guide.json');
 const SYNC_STATE_FILE = path.join(DATA_DIR, 'sync_state.json');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const UPLOADS_BG_DIR = path.join(UPLOADS_DIR, 'backgrounds');
-if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-if (!fs.existsSync(UPLOADS_BG_DIR)) fs.mkdirSync(UPLOADS_BG_DIR, { recursive: true });
+const DATA_UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const DATA_UPLOADS_BG_DIR = path.join(DATA_UPLOADS_DIR, 'backgrounds');
+if (!fs.existsSync(DATA_UPLOADS_DIR)) fs.mkdirSync(DATA_UPLOADS_DIR, { recursive: true });
+if (!fs.existsSync(DATA_UPLOADS_BG_DIR)) fs.mkdirSync(DATA_UPLOADS_BG_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_BG_DIR)) fs.mkdirSync(UPLOADS_BG_DIR, { recursive: true });
+} catch (_) {}
+
+function shouldAutoMaterializeCode() {
+  const envSkip = String(process.env.PIA_SKIP_CODE_MATERIALIZE || '').trim().toLowerCase();
+  if (envSkip === '1' || envSkip === 'true' || envSkip === 'yes') return false;
+  const envAllow = String(process.env.PIA_ALLOW_CODE_MATERIALIZE || '').trim().toLowerCase();
+  if (process.env.NODE_ENV === 'production' && envAllow !== 'true' && envAllow !== '1') {
+    return false;
+  }
+  return true;
+}
+
+function safeWriteJsonBackup(filePath, data, user = 'sistema') {
+  try {
+    return atomicWriteJson(filePath, data, null, user);
+  } catch (err) {
+    console.error(`Advertencia guardando respaldo JSON (${path.basename(filePath)}):`, err.message);
+    return { success: false, newHash: null, backupCreated: null };
+  }
+}
+
+function assertEtagMatchValue(currentHash, expectedHash) {
+  const cleanExpected = cleanEtag(expectedHash);
+  if (cleanExpected && cleanExpected !== '*' && /^[a-f0-9]{64}$/i.test(cleanExpected)) {
+    if (currentHash && currentHash !== cleanExpected) {
+      const err = new Error('Conflicto de concurrencia: El registro fue modificado por la otra persona operadora. Recargue los datos.');
+      err.code = 'CONCURRENCY_CONFLICT';
+      throw err;
+    }
+  }
+}
+
+async function isSqlFeatureActive(requiredTables = [], moduleScope = null) {
+  if (!isSqlConfigured()) return false;
+  const cfg = storageConfig.getConfig();
+  if (cfg.mode === 'json') return false;
+  if (moduleScope && cfg.mode === 'hybrid') {
+    if (storageConfig.resolveModuleSource(moduleScope) !== 'sql') return false;
+  }
+  return await areSqlTablesReady(requiredTables);
+}
+
+const DATASET_CANALES_FILE = resolvePortableDataFile('canales-por-la-integridad', 'data_directorio.json');
+const DATASET_DIRECTORIO_FILE = resolvePortableDataFile('directorio', 'data_acceso.json');
+const DATASET_TABLEROS_FILE = resolvePortableDataFile('gobierno_en_numeros', 'data_tableros.json');
+const DATASET_RIESGO_FILE = resolvePortableDataFile('riesgo', 'datos.json');
+const DATASET_VEHICULOS_FILE = resolvePortableDataFile('vehiculos', 'vehiculos.json');
+const DATASET_PORTAL_FILE = resolvePortableDataFile('data_portal.json');
+const CHATBOT_SETTINGS_PATH_PORTABLE = resolvePortableDataFile('chatbot_settings.json');
+const CHATBOT_KNOWLEDGE_PATH_PORTABLE = resolvePortableDataFile('chatbot_knowledge.json');
 
 // Lista blanca estricta de archivos autorizados (Protección contra Path Traversal)
 const WHITELIST_JSON_MAP = {
-  'canales': path.join(__dirname, 'canales-por-la-integridad', 'data_directorio.json'),
-  'canales-por-la-integridad': path.join(__dirname, 'canales-por-la-integridad', 'data_directorio.json'),
-  'data_directorio.json': path.join(__dirname, 'canales-por-la-integridad', 'data_directorio.json'),
-  'directorio': path.join(__dirname, 'directorio', 'data_acceso.json'),
-  'data_acceso.json': path.join(__dirname, 'directorio', 'data_acceso.json'),
-  'tableros': path.join(__dirname, 'gobierno_en_numeros', 'data_tableros.json'),
-  'gobierno_en_numeros': path.join(__dirname, 'gobierno_en_numeros', 'data_tableros.json'),
-  'data_tableros.json': path.join(__dirname, 'gobierno_en_numeros', 'data_tableros.json'),
-  'riesgo': path.join(__dirname, 'riesgo', 'datos.json'),
-  'datos.json': path.join(__dirname, 'riesgo', 'datos.json'),
-  'vehiculos': path.join(__dirname, 'vehiculos', 'vehiculos.json'),
-  'vehiculos_instituciones': path.join(__dirname, 'vehiculos', 'vehiculos.json'),
-  'vehiculos.json': path.join(__dirname, 'vehiculos', 'vehiculos.json'),
-  'portal': path.join(__dirname, 'data_portal.json'),
-  'data_portal.json': path.join(__dirname, 'data_portal.json'),
-  'chatbot_settings.json': path.join(__dirname, 'chatbot_settings.json'),
-  'chatbot_knowledge.json': path.join(__dirname, 'chatbot_knowledge.json'),
+  'canales': DATASET_CANALES_FILE,
+  'canales-por-la-integridad': DATASET_CANALES_FILE,
+  'data_directorio.json': DATASET_CANALES_FILE,
+  'directorio': DATASET_DIRECTORIO_FILE,
+  'data_acceso.json': DATASET_DIRECTORIO_FILE,
+  'tableros': DATASET_TABLEROS_FILE,
+  'gobierno_en_numeros': DATASET_TABLEROS_FILE,
+  'data_tableros.json': DATASET_TABLEROS_FILE,
+  'riesgo': DATASET_RIESGO_FILE,
+  'datos.json': DATASET_RIESGO_FILE,
+  'vehiculos': DATASET_VEHICULOS_FILE,
+  'vehiculos_instituciones': DATASET_VEHICULOS_FILE,
+  'vehiculos.json': DATASET_VEHICULOS_FILE,
+  'portal': DATASET_PORTAL_FILE,
+  'data_portal.json': DATASET_PORTAL_FILE,
+  'chatbot_settings.json': CHATBOT_SETTINGS_PATH_PORTABLE,
+  'chatbot_knowledge.json': CHATBOT_KNOWLEDGE_PATH_PORTABLE,
   'visits': VISITS_FILE,
   'page_visits.json': VISITS_FILE
 };
@@ -1534,6 +1625,7 @@ app.post('/api/admin/storage/sql/test', requireAuth, requireOperator, requireDat
 app.post('/api/admin/storage/sql/init', requireAuth, requireOperator, requireDatabaseAccess, async (req, res) => {
   try {
     const result = await initializeDatabaseSchema();
+    invalidateSqlTableCache();
     if (!result.success) {
       return res.status(400).json(result);
     }
@@ -1701,10 +1793,87 @@ app.get('/api/admin/storage/migrations', requireAuth, requireOperator, requireDa
   }
 });
 
+app.post('/api/admin/storage/migrate/texts-to-sql', requireAuth, requireOperator, requireDatabaseAccess, async (req, res) => {
+  try {
+    if (!isSqlConfigured()) {
+      return res.status(400).json({ success: false, error: 'La conexión SQL no está configurada en el servidor (.env).' });
+    }
+    const schemaStatus = await inspectSchemaStatus();
+    if (!schemaStatus.connection?.connected) {
+      return res.status(503).json({ success: false, error: schemaStatus.connection?.error || 'No existe conexión activa con MySQL/MariaDB.' });
+    }
+    const user = req.user.email || req.user.upn || 'admin';
+    const report = { texts: [], multilingual: false, canalesConfig: false, uiConfig: false, mediaAssets: 0 };
+
+    if (await areSqlTablesReady(['pia_site_texts'])) {
+      const portalLocal = readPortalTextsState();
+      await writeSiteTextsToSql('portal', portalLocal.doc.overrides, portalLocal.doc.updatedBy || user, portalLocal.doc.updatedAt);
+      report.texts.push({ module: 'portal', count: Object.keys(portalLocal.doc.overrides).length });
+      for (const modKey of TEXT_MODULES_ORDER) {
+        const modLocal = readModuleTextsState(modKey);
+        await writeSiteTextsToSql(modLocal.def.key, modLocal.doc.overrides, modLocal.doc.updatedBy || user, modLocal.doc.updatedAt);
+        report.texts.push({ module: modLocal.def.key, count: Object.keys(modLocal.doc.overrides).length });
+      }
+    }
+
+    if (await areSqlTablesReady(['pia_multilingual_guide'])) {
+      const mgLocal = readMultilingualGuideState();
+      await writeFullMultilingualToSql(mgLocal.doc, mgLocal.doc.updatedBy || user);
+      report.multilingual = true;
+    }
+
+    if (await areSqlTablesReady(['pia_canales_config'])) {
+      const canalesLocal = getCanalesSettings();
+      await writeCanalesConfigToSql({ ...canalesLocal, updatedBy: canalesLocal.updatedBy || user });
+      report.canalesConfig = true;
+    }
+
+    if (await areSqlTablesReady(['pia_modules_ui_kpis', 'pia_modules_ui_backgrounds', 'pia_modules_ui_section_images'])) {
+      const uiLocal = readModulesUiConfig();
+      await writeModulesUiConfigToSql(uiLocal.config, uiLocal.config.updatedBy || user);
+      report.uiConfig = true;
+    }
+
+    if (await areSqlTablesReady(['pia_ui_media_assets'])) {
+      const seen = new Set();
+      for (const dir of [DATA_UPLOADS_BG_DIR, UPLOADS_BG_DIR]) {
+        if (!fs.existsSync(dir)) continue;
+        for (const fname of fs.readdirSync(dir)) {
+          if (seen.has(fname) || !/\.(png|jpe?g|webp)$/i.test(fname)) continue;
+          const full = path.join(dir, fname);
+          if (!fs.statSync(full).isFile()) continue;
+          seen.add(fname);
+          const buf = fs.readFileSync(full);
+          const ext = path.extname(fname).toLowerCase();
+          const mimeType = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
+          await saveUiMediaAssetToSql({ filename: fname, mimeType, sizeBytes: buf.length, buffer: buf, uploadedBy: user });
+          report.mediaAssets++;
+        }
+      }
+    }
+
+    logAudit({
+      user: req.user.email,
+      userOid: req.user.uid,
+      userRole: req.user.role,
+      action: 'MIGRACIÓN TEXTOS Y RECURSOS A SQL',
+      module: 'database',
+      target: 'pia_site_texts, pia_multilingual_guide, pia_modules_ui_*, pia_ui_media_assets',
+      details: `Textos (${report.texts.length}), multilingüe (${report.multilingual}), UI (${report.uiConfig}), imágenes (${report.mediaAssets}) sincronizados a SQL`,
+      ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
+    });
+
+    res.json({ success: true, report });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message || 'Error migrando textos y recursos hacia SQL.' });
+  }
+});
+
 app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requireDatabaseAccess, (req, res) => {
   try {
     const sqlPath = path.join(__dirname, 'sql', '01_schema_mysql.sql');
     const sqlSeedPath = path.join(__dirname, 'sql', '02_seed_initial_config.sql');
+    const sqlTextsPath = path.join(__dirname, 'sql', '03_texts_and_resources_mysql.sql');
     const envExamplePath = path.join(__dirname, '.env.example');
     const guidePath = path.join(__dirname, 'docs', 'GUIA_INSTALACION_WINDOWS_SQL.md');
     const readmePath = path.join(__dirname, 'README.md');
@@ -1716,6 +1885,7 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
 
     const sqlScript = fs.existsSync(sqlPath) ? fs.readFileSync(sqlPath, 'utf8') : '';
     const sqlSeedScript = fs.existsSync(sqlSeedPath) ? fs.readFileSync(sqlSeedPath, 'utf8') : '';
+    const sqlTextsScript = fs.existsSync(sqlTextsPath) ? fs.readFileSync(sqlTextsPath, 'utf8') : '';
     const envTemplate = fs.existsSync(envExamplePath) ? fs.readFileSync(envExamplePath, 'utf8') : '';
     const guideMarkdown = fs.existsSync(guidePath) ? fs.readFileSync(guidePath, 'utf8') : '';
     const readmeMarkdown = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : '';
@@ -1728,8 +1898,10 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
     res.json({
       success: true,
       tableCount: 18,
+      sqlTextsTableCount: 3,
       sqlScript,
       sqlSeedScript,
+      sqlTextsScript,
       envTemplate,
       guideMarkdown,
       readmeMarkdown,
@@ -1741,6 +1913,7 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
       fileNames: {
         sql: '01_schema_mysql.sql',
         sqlSeed: '02_seed_initial_config.sql',
+        sqlTexts: '03_texts_and_resources_mysql.sql',
         env: '.env.example',
         guide: 'GUIA_INSTALACION_WINDOWS_SQL.md',
         readme: 'README.md',
@@ -1778,10 +1951,49 @@ function getCanalesSettings() {
   };
 }
 
+async function getCanalesSettingsAsync() {
+  const jsonCfg = getCanalesSettings();
+  if (await isSqlFeatureActive(['pia_canales_config'], 'canales')) {
+    try {
+      const sqlCfg = await readCanalesConfigFromSql();
+      if (sqlCfg) {
+        return sqlCfg;
+      }
+      if (jsonCfg.updatedAt || jsonCfg.showProtocolos || jsonCfg.showDashboardCnc) {
+        await writeCanalesConfigToSql(jsonCfg).catch(() => {});
+      }
+    } catch (err) {
+      console.error('[CanalesConfig SQL] Fallback a respaldo JSON:', err.message);
+    }
+  }
+  return jsonCfg;
+}
+
+async function saveCanalesSettingsAsync(nextConfig, userUpn = 'sistema') {
+  const payload = {
+    showProtocolos: Boolean(nextConfig.showProtocolos),
+    showDashboardCnc: Boolean(nextConfig.showDashboardCnc),
+    updatedAt: nextConfig.updatedAt || new Date().toISOString(),
+    updatedBy: userUpn
+  };
+  let savedViaSql = false;
+  if (await isSqlFeatureActive(['pia_canales_config'], 'canales')) {
+    await writeCanalesConfigToSql(payload);
+    savedViaSql = true;
+  }
+  if (savedViaSql) {
+    safeWriteJsonBackup(CANALES_SETTINGS_FILE, payload, userUpn);
+  } else {
+    atomicWriteJson(CANALES_SETTINGS_FILE, payload, null, userUpn);
+  }
+  return payload;
+}
+
 // Configuración pública de banderas visuales (sin exponer metadatos internos)
 app.get('/api/canales/config', async (req, res) => {
   await reconcileDatasetWithCloud('canales_settings').catch(() => {});
-  const settings = getCanalesSettings();
+  const settings = await getCanalesSettingsAsync();
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.json({
     showProtocolos: settings.showProtocolos,
     showDashboardCnc: settings.showDashboardCnc
@@ -1793,12 +2005,12 @@ app.get('/api/admin/canales/config', requireAuth, requireOperator, requireModule
   await reconcileDatasetWithCloud('canales_settings', { force: req.query?.sync === '1' }).catch(() => {});
   res.json({
     success: true,
-    config: getCanalesSettings()
+    config: await getCanalesSettingsAsync()
   });
 });
 
 // Actualización administrativa de banderas de visibilidad de Canales
-app.put('/api/admin/canales/config', requireAuth, requireOperator, requireModuleAccess('canales'), (req, res) => {
+app.put('/api/admin/canales/config', requireAuth, requireOperator, requireModuleAccess('canales'), async (req, res) => {
   const body = req.body || {};
   const hasShowProt = Object.prototype.hasOwnProperty.call(body, 'showProtocolos');
   const hasShowDash = Object.prototype.hasOwnProperty.call(body, 'showDashboardCnc');
@@ -1813,16 +2025,15 @@ app.put('/api/admin/canales/config', requireAuth, requireOperator, requireModule
     return res.status(400).json({ error: 'El parámetro "showDashboardCnc" debe ser un valor booleano.' });
   }
 
-  const prevConfig = getCanalesSettings();
-  const nextConfig = {
-    showProtocolos: hasShowProt ? body.showProtocolos : prevConfig.showProtocolos,
-    showDashboardCnc: hasShowDash ? body.showDashboardCnc : prevConfig.showDashboardCnc,
-    updatedAt: new Date().toISOString(),
-    updatedBy: req.user.upn || req.user.email || 'sistema'
-  };
-
   try {
-    atomicWriteJson(CANALES_SETTINGS_FILE, nextConfig, null, nextConfig.updatedBy);
+    const prevConfig = await getCanalesSettingsAsync();
+    const userUpn = req.user.upn || req.user.email || 'sistema';
+    const nextConfig = await saveCanalesSettingsAsync({
+      showProtocolos: hasShowProt ? body.showProtocolos : prevConfig.showProtocolos,
+      showDashboardCnc: hasShowDash ? body.showDashboardCnc : prevConfig.showDashboardCnc,
+      updatedAt: new Date().toISOString()
+    }, userUpn);
+
     markLocalSyncWrite('datasets', 'canales_settings', nextConfig.updatedAt);
     invalidateCloudDataCache('canales_settings');
     logAudit({
@@ -2058,6 +2269,7 @@ app.get('/api/portal/metricas', async (req, res) => {
     await reconcileDatasetWithCloud('portal').catch(() => {});
     const { portal, etag } = await readPortalState();
     if (etag) res.setHeader('ETag', `"${etag}"`);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const activeMetrics = portal.metricas.filter(m => m.activo !== false);
     res.json({
       oficinasProbidad: portal.oficinasProbidad,
@@ -2505,9 +2717,17 @@ function saveValidatedBase64Image(rawFilename, dataUrl) {
   const isWebp = buffer.length >= 12 && buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP';
 
   let finalExt = null;
-  if (isPng && declaredSubtype === 'png') finalExt = 'png';
-  else if (isJpeg && (declaredSubtype === 'jpeg' || declaredSubtype === 'jpg')) finalExt = 'jpg';
-  else if (isWebp && declaredSubtype === 'webp') finalExt = 'webp';
+  let mimeType = 'image/png';
+  if (isPng && declaredSubtype === 'png') {
+    finalExt = 'png';
+    mimeType = 'image/png';
+  } else if (isJpeg && (declaredSubtype === 'jpeg' || declaredSubtype === 'jpg')) {
+    finalExt = 'jpg';
+    mimeType = 'image/jpeg';
+  } else if (isWebp && declaredSubtype === 'webp') {
+    finalExt = 'webp';
+    mimeType = 'image/webp';
+  }
 
   if (!finalExt) {
     throw new Error('El contenido binario de la imagen no coincide con un archivo PNG, JPEG o WEBP válido.');
@@ -2518,16 +2738,28 @@ function saveValidatedBase64Image(rawFilename, dataUrl) {
   const uniqueSuffix = `${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
   const safeFilename = `${cleanStem}_${uniqueSuffix}.${finalExt}`;
 
-  const targetPath = path.resolve(UPLOADS_BG_DIR, safeFilename);
-  if (!targetPath.startsWith(UPLOADS_BG_DIR + path.sep)) {
-    throw new Error('Ruta de destino inválida fuera del directorio de fondos.');
+  // Respaldo persistente en PIA_DATA_DIR/uploads/backgrounds (independiente del código fuente)
+  const dataTargetPath = path.resolve(DATA_UPLOADS_BG_DIR, safeFilename);
+  if (!dataTargetPath.startsWith(DATA_UPLOADS_BG_DIR + path.sep)) {
+    throw new Error('Ruta de destino inválida fuera del directorio persistente de fondos.');
   }
+  fs.writeFileSync(dataTargetPath, buffer);
 
-  fs.writeFileSync(targetPath, buffer);
+  // Copia de compatibilidad en __dirname/uploads/backgrounds si el árbol de código permite escritura
+  try {
+    if (!fs.existsSync(UPLOADS_BG_DIR)) fs.mkdirSync(UPLOADS_BG_DIR, { recursive: true });
+    const targetPath = path.resolve(UPLOADS_BG_DIR, safeFilename);
+    if (targetPath.startsWith(UPLOADS_BG_DIR + path.sep)) {
+      fs.writeFileSync(targetPath, buffer);
+    }
+  } catch (_) {}
+
   return {
     url: `/uploads/backgrounds/${safeFilename}`,
     filename: safeFilename,
-    sizeBytes: buffer.length
+    sizeBytes: buffer.length,
+    mimeType,
+    buffer
   };
 }
 
@@ -2640,20 +2872,65 @@ function readModulesUiConfig() {
   return { config, etag };
 }
 
-function writeModulesUiConfig(nextConfig, userUpn, expectedHash = null, { fromCloud = false } = {}) {
+async function readModulesUiConfigAsync() {
+  const jsonState = readModulesUiConfig();
+  if (await isSqlFeatureActive(['pia_modules_ui_kpis', 'pia_modules_ui_backgrounds', 'pia_modules_ui_section_images'])) {
+    try {
+      const sqlRes = await readModulesUiConfigFromSql();
+      if (sqlRes) {
+        const config = normalizeModulesUiConfig(sqlRes.rawConfig);
+        return {
+          config,
+          etag: computeDatasetHash(config),
+          source: 'sql'
+        };
+      }
+      if (fs.existsSync(MODULES_UI_CONFIG_FILE)) {
+        await writeModulesUiConfigToSql(jsonState.config, jsonState.config.updatedBy || 'sistema').catch(() => {});
+      }
+      return {
+        config: jsonState.config,
+        etag: computeDatasetHash(jsonState.config),
+        source: 'sql'
+      };
+    } catch (err) {
+      console.error('[ModulesUI SQL] Fallback a respaldo JSON:', err.message);
+    }
+  }
+  return { ...jsonState, source: 'json' };
+}
+
+async function writeModulesUiConfigAsync(nextConfig, userUpn, expectedHash = null, { fromCloud = false } = {}) {
   const nowIso = new Date().toISOString();
   const normalized = normalizeModulesUiConfig({
     ...nextConfig,
     updatedAt: nextConfig?.updatedAt && fromCloud ? nextConfig.updatedAt : nowIso,
     updatedBy: userUpn || 'sistema'
   });
+
+  if (await isSqlFeatureActive(['pia_modules_ui_kpis', 'pia_modules_ui_backgrounds', 'pia_modules_ui_section_images'])) {
+    const current = await readModulesUiConfigAsync();
+    assertEtagMatchValue(current.etag, expectedHash);
+    await writeModulesUiConfigToSql(normalized, userUpn || 'sistema');
+    const backupRes = safeWriteJsonBackup(MODULES_UI_CONFIG_FILE, normalized, userUpn);
+    if (!fromCloud) markLocalSyncWrite('datasets', 'ui_config', normalized.updatedAt);
+    invalidateCloudDataCache('ui_config');
+    return {
+      config: normalized,
+      newHash: computeDatasetHash(normalized),
+      backupCreated: backupRes.backupCreated || 'SQL + Respaldo JSON',
+      source: 'sql'
+    };
+  }
+
   const writeRes = atomicWriteJson(MODULES_UI_CONFIG_FILE, normalized, expectedHash, userUpn);
   if (!fromCloud) markLocalSyncWrite('datasets', 'ui_config', normalized.updatedAt);
   invalidateCloudDataCache('ui_config');
   return {
     config: normalized,
     newHash: writeRes.newHash,
-    backupCreated: writeRes.backupCreated
+    backupCreated: writeRes.backupCreated,
+    source: 'json'
   };
 }
 
@@ -2746,15 +3023,16 @@ app.get('/api/ui/:module', async (req, res) => {
     await reconcileDatasetWithCloud('ui_config').catch(() => {});
     if (modKey === 'portal') await reconcileDatasetWithCloud('portal').catch(() => {});
     if (modKey === 'canales') await reconcileDatasetWithCloud('canales_settings').catch(() => {});
-    const { config, etag } = readModulesUiConfig();
+    const { config, etag } = await readModulesUiConfigAsync();
     if (etag) res.setHeader('ETag', `"${etag}"`);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
 
     let activeKpis = [];
     if (modKey === 'portal') {
       const { portal } = await readPortalState();
       activeKpis = portal.metricas.filter(m => m.activo !== false);
     } else {
-      const canalesCfg = modKey === 'canales' ? getCanalesSettings() : null;
+      const canalesCfg = modKey === 'canales' ? await getCanalesSettingsAsync() : null;
       activeKpis = (config.kpis[modKey] || []).filter(k => {
         if (k.activo === false) return false;
         if (modKey === 'canales' && k.requiresConfigFlag === 'showProtocolos' && !canalesCfg.showProtocolos) {
@@ -2780,27 +3058,55 @@ app.get('/api/ui/:module', async (req, res) => {
 });
 
 // Galería institucional (/img) y fondos subidos (/uploads/backgrounds) para el administrador
-app.get('/api/admin/ui/backgrounds/gallery', requireAuth, requireOperator, (req, res) => {
+app.get('/api/admin/ui/backgrounds/gallery', requireAuth, requireOperator, async (req, res) => {
   try {
     const imgDir = path.join(__dirname, 'img');
     const items = [];
+    const uploadMap = new Map();
     const imageExtRe = /\.(png|jpe?g|webp)$/i;
 
-    if (fs.existsSync(UPLOADS_BG_DIR)) {
-      for (const fname of fs.readdirSync(UPLOADS_BG_DIR)) {
+    for (const dir of [UPLOADS_BG_DIR, DATA_UPLOADS_BG_DIR]) {
+      if (!fs.existsSync(dir)) continue;
+      for (const fname of fs.readdirSync(dir)) {
         if (!imageExtRe.test(fname)) continue;
-        const full = path.join(UPLOADS_BG_DIR, fname);
+        const full = path.join(dir, fname);
         const stat = fs.statSync(full);
         if (stat.isFile()) {
-          items.push({
-            url: `/uploads/backgrounds/${fname}`,
-            name: fname,
-            source: 'upload',
-            sizeBytes: stat.size,
-            mtimeMs: stat.mtimeMs
-          });
+          const prev = uploadMap.get(fname);
+          if (!prev || stat.mtimeMs > prev.mtimeMs) {
+            uploadMap.set(fname, {
+              url: `/uploads/backgrounds/${fname}`,
+              name: fname,
+              source: 'upload',
+              sizeBytes: stat.size,
+              mtimeMs: stat.mtimeMs
+            });
+          }
         }
       }
+    }
+
+    if (await isSqlFeatureActive(['pia_ui_media_assets'])) {
+      try {
+        const sqlAssets = await listUiMediaAssetsFromSql();
+        for (const a of sqlAssets) {
+          if (!imageExtRe.test(a.filename)) continue;
+          const prev = uploadMap.get(a.filename);
+          if (!prev || a.mtimeMs > prev.mtimeMs) {
+            uploadMap.set(a.filename, {
+              url: `/uploads/backgrounds/${a.filename}`,
+              name: a.filename,
+              source: 'upload',
+              sizeBytes: a.sizeBytes,
+              mtimeMs: a.mtimeMs
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    for (const entry of uploadMap.values()) {
+      items.push(entry);
     }
 
     if (fs.existsSync(imgDir)) {
@@ -2832,7 +3138,7 @@ app.get('/api/admin/ui/backgrounds/gallery', requireAuth, requireOperator, (req,
 });
 
 // Subida segura de imagen de fondo desde el equipo del operador/admin
-app.post('/api/admin/ui/backgrounds/upload', requireAuth, requireOperator, (req, res) => {
+app.post('/api/admin/ui/backgrounds/upload', requireAuth, requireOperator, async (req, res) => {
   const { filename, dataUrl, module: targetMod } = req.body || {};
   if (targetMod) {
     const norm = normalizeUiModuleKey(targetMod);
@@ -2845,6 +3151,15 @@ app.post('/api/admin/ui/backgrounds/upload', requireAuth, requireOperator, (req,
 
   try {
     const saved = saveValidatedBase64Image(filename, dataUrl);
+    if (await isSqlFeatureActive(['pia_ui_media_assets'])) {
+      await saveUiMediaAssetToSql({
+        filename: saved.filename,
+        mimeType: saved.mimeType,
+        sizeBytes: saved.sizeBytes,
+        buffer: saved.buffer,
+        uploadedBy: req.user.upn || req.user.email || 'sistema'
+      });
+    }
     logAudit({
       user: req.user.upn,
       userOid: req.user.oid,
@@ -2856,29 +3171,48 @@ app.post('/api/admin/ui/backgrounds/upload', requireAuth, requireOperator, (req,
       backupCreated: null,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
-    res.status(201).json({ success: true, ...saved });
+    res.status(201).json({
+      success: true,
+      url: saved.url,
+      filename: saved.filename,
+      sizeBytes: saved.sizeBytes
+    });
   } catch (err) {
     res.status(400).json({ error: err.message || 'No se pudo procesar la imagen cargada.' });
   }
 });
 
 // Eliminación controlada de imagen cargada en /uploads/backgrounds
-app.delete('/api/admin/ui/backgrounds/upload/:filename', requireAuth, requireOperator, (req, res) => {
+app.delete('/api/admin/ui/backgrounds/upload/:filename', requireAuth, requireOperator, async (req, res) => {
   const rawName = String(req.params.filename || '').trim();
   if (!/^[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(rawName) || rawName.includes('..')) {
     return res.status(400).json({ error: 'Nombre de archivo inválido.' });
   }
 
-  const resolvedPath = path.resolve(UPLOADS_BG_DIR, rawName);
-  if (!resolvedPath.startsWith(UPLOADS_BG_DIR + path.sep)) {
+  const resolvedCodePath = path.resolve(UPLOADS_BG_DIR, rawName);
+  const resolvedDataPath = path.resolve(DATA_UPLOADS_BG_DIR, rawName);
+  if (!resolvedCodePath.startsWith(UPLOADS_BG_DIR + path.sep) || !resolvedDataPath.startsWith(DATA_UPLOADS_BG_DIR + path.sep)) {
     return res.status(403).json({ error: 'Acceso denegado fuera del directorio de fondos.' });
-  }
-  if (!fs.existsSync(resolvedPath)) {
-    return res.status(404).json({ error: 'Imagen cargada no encontrada.' });
   }
 
   try {
-    fs.unlinkSync(resolvedPath);
+    let deletedAny = false;
+    if (fs.existsSync(resolvedCodePath)) {
+      try { fs.unlinkSync(resolvedCodePath); deletedAny = true; } catch (_) {}
+    }
+    if (fs.existsSync(resolvedDataPath)) {
+      fs.unlinkSync(resolvedDataPath);
+      deletedAny = true;
+    }
+    if (await isSqlFeatureActive(['pia_ui_media_assets'])) {
+      const sqlDeleted = await deleteUiMediaAssetFromSql(rawName);
+      if (sqlDeleted) deletedAny = true;
+    }
+
+    if (!deletedAny) {
+      return res.status(404).json({ error: 'Imagen cargada no encontrada.' });
+    }
+
     logAudit({
       user: req.user.upn,
       userOid: req.user.oid,
@@ -2903,7 +3237,7 @@ app.get('/api/admin/ui/:module', requireAuth, requireOperator, checkUiModuleAcce
     const forceCloud = req.query?.sync === '1';
     await reconcileDatasetWithCloud('ui_config', { force: forceCloud }).catch(() => {});
     if (modKey === 'portal') await reconcileDatasetWithCloud('portal', { force: forceCloud }).catch(() => {});
-    const { config, etag } = readModulesUiConfig();
+    const { config, etag } = await readModulesUiConfigAsync();
     if (etag) res.setHeader('ETag', `"${etag}"`);
     let kpis = [];
     if (modKey === 'portal') {
@@ -2929,7 +3263,7 @@ app.get('/api/admin/ui/:module', requireAuth, requireOperator, checkUiModuleAcce
 });
 
 // Crear KPI en módulo
-app.post('/api/admin/ui/:module/kpis', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.post('/api/admin/ui/:module/kpis', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   if (modKey === 'portal') {
     return res.status(400).json({ error: 'Para el Portal Principal utilice /api/admin/portal/metricas.' });
@@ -2939,7 +3273,7 @@ app.post('/api/admin/ui/:module/kpis', requireAuth, requireOperator, checkUiModu
   if (errors.length > 0) return res.status(400).json({ error: errors.join(' ') });
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.kpis[modKey] || [];
     const nextId = list.reduce((max, k) => Math.max(max, Number(k.id) || 0), 0) + 1;
     const modoValor = body.modoValor === 'auto' ? 'auto' : 'manual';
@@ -2966,7 +3300,7 @@ app.post('/api/admin/ui/:module/kpis', requireAuth, requireOperator, checkUiModu
     };
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig(nextConfig, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const writeRes = await writeModulesUiConfigAsync(nextConfig, req.user.upn || req.user.email || 'sistema', ifMatch || null);
     const savedKpi = writeRes.config.kpis[modKey].find(k => k.id === nextId) || newKpi;
 
     logAudit({
@@ -2995,7 +3329,7 @@ app.post('/api/admin/ui/:module/kpis', requireAuth, requireOperator, checkUiModu
 });
 
 // Reordenar KPIs de un módulo
-app.put('/api/admin/ui/:module/kpis/reorder', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.put('/api/admin/ui/:module/kpis/reorder', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   if (modKey === 'portal') {
     return res.status(400).json({ error: 'Para el Portal Principal utilice /api/admin/portal/metricas/reorder.' });
@@ -3006,7 +3340,7 @@ app.put('/api/admin/ui/:module/kpis/reorder', requireAuth, requireOperator, chec
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.kpis[modKey] || [];
     const byId = new Map(list.map(k => [String(k.id), k]));
     const reordered = [];
@@ -3025,7 +3359,7 @@ app.put('/api/admin/ui/:module/kpis/reorder', requireAuth, requireOperator, chec
     });
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       kpis: { ...config.kpis, [modKey]: reordered }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3054,7 +3388,7 @@ app.put('/api/admin/ui/:module/kpis/reorder', requireAuth, requireOperator, chec
 });
 
 // Editar KPI de un módulo
-app.put('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.put('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   if (modKey === 'portal') {
     return res.status(400).json({ error: 'Para el Portal Principal utilice /api/admin/portal/metricas/:id.' });
@@ -3069,7 +3403,7 @@ app.put('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiM
   if (errors.length > 0) return res.status(400).json({ error: errors.join(' ') });
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.kpis[modKey] || [];
     const idx = list.findIndex(k => Number(k.id) === kpiId);
     if (idx === -1) return res.status(404).json({ error: 'KPI no encontrado.' });
@@ -3097,7 +3431,7 @@ app.put('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiM
     nextList[idx] = updated;
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       kpis: { ...config.kpis, [modKey]: nextList }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3129,7 +3463,7 @@ app.put('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiM
 });
 
 // Eliminar KPI de un módulo
-app.delete('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.delete('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   if (modKey === 'portal') {
     return res.status(400).json({ error: 'Para el Portal Principal utilice /api/admin/portal/metricas/:id.' });
@@ -3140,7 +3474,7 @@ app.delete('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, check
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.kpis[modKey] || [];
     const target = list.find(k => Number(k.id) === kpiId);
     if (!target) return res.status(404).json({ error: 'KPI no encontrado.' });
@@ -3150,7 +3484,7 @@ app.delete('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, check
 
     const remaining = list.filter(k => Number(k.id) !== kpiId);
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       kpis: { ...config.kpis, [modKey]: remaining }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3181,14 +3515,14 @@ app.delete('/api/admin/ui/:module/kpis/:id', requireAuth, requireOperator, check
 });
 
 // Agregar imagen de fondo al slider de un módulo o del portal principal
-app.post('/api/admin/ui/:module/backgrounds', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.post('/api/admin/ui/:module/backgrounds', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   const body = req.body || {};
   const errors = validateBackgroundSlidePayload(body, false);
   if (errors.length > 0) return res.status(400).json({ error: errors.join(' ') });
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.backgrounds[modKey] || [];
     const nextId = list.reduce((max, b) => Math.max(max, Number(b.id) || 0), 0) + 1;
     const newSlide = {
@@ -3200,7 +3534,7 @@ app.post('/api/admin/ui/:module/backgrounds', requireAuth, requireOperator, chec
     };
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       backgrounds: { ...config.backgrounds, [modKey]: [...list, newSlide] }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3232,7 +3566,7 @@ app.post('/api/admin/ui/:module/backgrounds', requireAuth, requireOperator, chec
 });
 
 // Reordenar imágenes de fondo de un módulo
-app.put('/api/admin/ui/:module/backgrounds/reorder', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.put('/api/admin/ui/:module/backgrounds/reorder', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   const orderedIds = req.body?.orderedIds;
   if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
@@ -3240,7 +3574,7 @@ app.put('/api/admin/ui/:module/backgrounds/reorder', requireAuth, requireOperato
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.backgrounds[modKey] || [];
     const byId = new Map(list.map(b => [String(b.id), b]));
     const reordered = [];
@@ -3259,7 +3593,7 @@ app.put('/api/admin/ui/:module/backgrounds/reorder', requireAuth, requireOperato
     });
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       backgrounds: { ...config.backgrounds, [modKey]: reordered }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3288,7 +3622,7 @@ app.put('/api/admin/ui/:module/backgrounds/reorder', requireAuth, requireOperato
 });
 
 // Editar imagen de fondo existente
-app.put('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.put('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   const bgId = Number(req.params.id);
   if (!Number.isFinite(bgId) || bgId <= 0) {
@@ -3300,7 +3634,7 @@ app.put('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, c
   if (errors.length > 0) return res.status(400).json({ error: errors.join(' ') });
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.backgrounds[modKey] || [];
     const idx = list.findIndex(b => Number(b.id) === bgId);
     if (idx === -1) return res.status(404).json({ error: 'Imagen de fondo no encontrada.' });
@@ -3318,7 +3652,7 @@ app.put('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, c
     nextList[idx] = updated;
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       backgrounds: { ...config.backgrounds, [modKey]: nextList }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3350,7 +3684,7 @@ app.put('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, c
 });
 
 // Eliminar imagen de fondo del slider
-app.delete('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.delete('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   const bgId = Number(req.params.id);
   if (!Number.isFinite(bgId) || bgId <= 0) {
@@ -3358,7 +3692,7 @@ app.delete('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const list = config.backgrounds[modKey] || [];
     const target = list.find(b => Number(b.id) === bgId);
     if (!target) return res.status(404).json({ error: 'Imagen de fondo no encontrada.' });
@@ -3368,7 +3702,7 @@ app.delete('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator
 
     const remaining = list.filter(b => Number(b.id) !== bgId);
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       backgrounds: { ...config.backgrounds, [modKey]: remaining }
     }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
@@ -3399,7 +3733,7 @@ app.delete('/api/admin/ui/:module/backgrounds/:id', requireAuth, requireOperator
 });
 
 // Actualizar imagen destacada de sección (Portal Principal: ¿Por qué existe?)
-app.put('/api/admin/ui/:module/section-images', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.put('/api/admin/ui/:module/section-images', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   if (modKey !== 'portal') {
     return res.status(400).json({ error: 'Solo el Portal Principal dispone de imagen de sección configurable.' });
@@ -3410,10 +3744,10 @@ app.put('/api/admin/ui/:module/section-images', requireAuth, requireOperator, ch
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const prevVal = config.sectionImages?.portal?.porqueExiste || null;
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig({
+    const writeRes = await writeModulesUiConfigAsync({
       ...config,
       sectionImages: {
         ...config.sectionImages,
@@ -3447,7 +3781,7 @@ app.put('/api/admin/ui/:module/section-images', requireAuth, requireOperator, ch
 });
 
 // Restaurar valores predeterminados de KPIs o Fondos para un módulo
-app.post('/api/admin/ui/:module/reset-defaults', requireAuth, requireOperator, checkUiModuleAccess, (req, res) => {
+app.post('/api/admin/ui/:module/reset-defaults', requireAuth, requireOperator, checkUiModuleAccess, async (req, res) => {
   const modKey = req.uiModuleKey;
   const scope = req.body?.scope === 'kpis' ? 'kpis' : 'backgrounds';
   if (scope === 'kpis' && modKey === 'portal') {
@@ -3455,7 +3789,7 @@ app.post('/api/admin/ui/:module/reset-defaults', requireAuth, requireOperator, c
   }
 
   try {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const nextConfig = { ...config };
     if (scope === 'backgrounds') {
       nextConfig.backgrounds = {
@@ -3476,7 +3810,7 @@ app.post('/api/admin/ui/:module/reset-defaults', requireAuth, requireOperator, c
     }
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = writeModulesUiConfig(nextConfig, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const writeRes = await writeModulesUiConfigAsync(nextConfig, req.user.upn || req.user.email || 'sistema', ifMatch || null);
 
     logAudit({
       user: req.user.upn,
@@ -3695,28 +4029,13 @@ async function reconcileTextDocWithCloud(docId, localState, { force = false } = 
   );
 
   if (shouldAdoptCloud) {
-    const filePath = docId === 'portal' ? PORTAL_TEXTS_FILE : getModuleTextsFilePath(docId);
-    const normalized = docId === 'portal'
-      ? normalizePortalTextsDoc({
-          overrides: cloudDoc.overrides,
-          updatedAt: cloudDoc.updatedAt || new Date().toISOString(),
-          updatedBy: 'cloud-sync'
-        })
-      : normalizeModuleTextsDoc(docId, {
-          overrides: cloudDoc.overrides,
-          updatedAt: cloudDoc.updatedAt || new Date().toISOString(),
-          updatedBy: 'cloud-sync'
-        });
-
-    const writeRes = atomicWriteJson(filePath, {
-      overrides: normalized.overrides,
-      updatedAt: normalized.updatedAt,
-      updatedBy: normalized.updatedBy
-    }, null, 'cloud-sync');
-    persistPreservedTextsSnapshot('cloud-sync');
+    const writeRes = docId === 'portal'
+      ? await writePortalTextsStateAsync(cloudDoc.overrides, 'cloud-sync', null, cloudDoc.updatedAt || new Date().toISOString())
+      : await writeModuleTextsStateAsync(docId, cloudDoc.overrides, 'cloud-sync', null, cloudDoc.updatedAt || new Date().toISOString());
+    markCloudSyncApplied('texts', docId, writeRes.doc.updatedAt);
 
     return {
-      doc: normalized,
+      doc: writeRes.doc,
       etag: writeRes.newHash,
       cloudSync: {
         available: true,
@@ -3753,11 +4072,11 @@ function readPortalTextsState() {
         ? savedPortal
         : { overrides: {}, updatedAt: null, updatedBy: null }
     );
-    atomicWriteJson(PORTAL_TEXTS_FILE, {
+    safeWriteJsonBackup(PORTAL_TEXTS_FILE, {
       overrides: initNorm.overrides,
       updatedAt: initNorm.updatedAt,
       updatedBy: initNorm.updatedBy
-    }, null, 'sistema');
+    }, 'sistema');
   }
   let raw = readJsonFile(PORTAL_TEXTS_FILE);
   let doc = normalizePortalTextsDoc(raw);
@@ -3772,11 +4091,11 @@ function readPortalTextsState() {
     if (savedPortal && Object.keys(savedPortal.overrides || {}).length > 0) {
       const hydrated = normalizePortalTextsDoc(savedPortal);
       if (Object.keys(hydrated.overrides).length > 0) {
-        atomicWriteJson(PORTAL_TEXTS_FILE, {
+        safeWriteJsonBackup(PORTAL_TEXTS_FILE, {
           overrides: hydrated.overrides,
-          updatedAt: hydrated.updatedAt || new Date().toISOString(),
+          updatedAt: hydrated.updatedAt || null,
           updatedBy: hydrated.updatedBy || 'snapshot-recovery'
-        }, null, 'sistema');
+        }, 'sistema');
         doc = hydrated;
       }
     }
@@ -3784,6 +4103,38 @@ function readPortalTextsState() {
 
   const etag = computeFileHash(PORTAL_TEXTS_FILE);
   return { doc, etag };
+}
+
+async function readPortalTextsStateAsync() {
+  const jsonState = readPortalTextsState();
+  if (await isSqlFeatureActive(['pia_site_texts'], 'portal')) {
+    try {
+      const sqlRes = await readSiteTextsFromSql('portal');
+      if (sqlRes) {
+        const doc = normalizePortalTextsDoc({
+          overrides: sqlRes.overrides,
+          updatedAt: sqlRes.updatedAt,
+          updatedBy: sqlRes.updatedBy
+        });
+        return {
+          doc,
+          etag: computeDatasetHash({ overrides: doc.overrides, updatedAt: doc.updatedAt, updatedBy: doc.updatedBy }),
+          source: 'sql'
+        };
+      }
+      if (jsonState.doc.updatedAt || Object.keys(jsonState.doc.overrides).length > 0) {
+        await writeSiteTextsToSql('portal', jsonState.doc.overrides, jsonState.doc.updatedBy || 'sistema', jsonState.doc.updatedAt).catch(() => {});
+      }
+      return {
+        doc: jsonState.doc,
+        etag: computeDatasetHash({ overrides: jsonState.doc.overrides, updatedAt: jsonState.doc.updatedAt, updatedBy: jsonState.doc.updatedBy }),
+        source: 'sql'
+      };
+    } catch (err) {
+      console.error('[PortalTexts SQL] Fallback a respaldo JSON:', err.message);
+    }
+  }
+  return { ...jsonState, source: 'json' };
 }
 
 function buildAdminPortalTextsPayload(doc, cloudSync = null) {
@@ -3820,7 +4171,8 @@ function buildAdminPortalTextsPayload(doc, cloudSync = null) {
   };
 }
 
-function materializeAllTextsToCode() {
+function materializeAllTextsToCode({ force = false } = {}) {
+  if (!force && !shouldAutoMaterializeCode()) return null;
   try {
     const portalRaw = readJsonFile(PORTAL_TEXTS_FILE);
     const portalDoc = normalizePortalTextsDoc(portalRaw);
@@ -3838,33 +4190,74 @@ function materializeAllTextsToCode() {
   }
 }
 
-function writePortalTextsState(nextOverrides, userUpn, expectedHash = null, explicitUpdatedAt = null) {
+async function materializeAllTextsToCodeAsync({ force = false } = {}) {
+  if (!force && !shouldAutoMaterializeCode()) return null;
+  try {
+    const { doc: portalDoc } = await readPortalTextsStateAsync();
+    const moduleDocs = {};
+    for (const modKey of TEXT_MODULES_ORDER) {
+      const def = getModuleTextsDefinition(modKey);
+      if (!def) continue;
+      const { doc } = await readModuleTextsStateAsync(def.key);
+      moduleDocs[def.key] = doc;
+    }
+    return materializeBakedTextFiles(__dirname, { portalDoc, moduleDocs });
+  } catch (err) {
+    console.error('Advertencia materializando archivos de textos en código:', err.message);
+    return null;
+  }
+}
+
+async function writePortalTextsStateAsync(nextOverrides, userUpn, expectedHash = null, explicitUpdatedAt = null) {
   const normalized = normalizePortalTextsDoc({
     overrides: nextOverrides,
     updatedAt: explicitUpdatedAt || new Date().toISOString(),
     updatedBy: userUpn || 'sistema'
   });
+
+  if (await isSqlFeatureActive(['pia_site_texts'], 'portal')) {
+    const current = await readPortalTextsStateAsync();
+    assertEtagMatchValue(current.etag, expectedHash);
+    await writeSiteTextsToSql('portal', normalized.overrides, normalized.updatedBy, normalized.updatedAt);
+    const backupRes = safeWriteJsonBackup(PORTAL_TEXTS_FILE, {
+      overrides: normalized.overrides,
+      updatedAt: normalized.updatedAt,
+      updatedBy: normalized.updatedBy
+    }, userUpn);
+    persistPreservedTextsSnapshot(userUpn || 'sistema');
+    if (shouldAutoMaterializeCode()) await materializeAllTextsToCodeAsync();
+    invalidateCloudTextCache('portal');
+    return {
+      doc: normalized,
+      newHash: computeDatasetHash({ overrides: normalized.overrides, updatedAt: normalized.updatedAt, updatedBy: normalized.updatedBy }),
+      backupCreated: backupRes.backupCreated || 'SQL + Respaldo JSON',
+      source: 'sql'
+    };
+  }
+
   const writeRes = atomicWriteJson(PORTAL_TEXTS_FILE, {
     overrides: normalized.overrides,
     updatedAt: normalized.updatedAt,
     updatedBy: normalized.updatedBy
   }, expectedHash, userUpn);
   persistPreservedTextsSnapshot(userUpn || 'sistema');
-  materializeAllTextsToCode();
+  if (shouldAutoMaterializeCode()) materializeAllTextsToCode();
   invalidateCloudTextCache('portal');
   return {
     doc: normalized,
     newHash: writeRes.newHash,
-    backupCreated: writeRes.backupCreated
+    backupCreated: writeRes.backupCreated,
+    source: 'json'
   };
 }
 
 // Consulta pública de textos estáticos vigentes del Portal Principal
 app.get('/api/portal/texts', async (req, res) => {
   try {
-    const localState = readPortalTextsState();
+    const localState = await readPortalTextsStateAsync();
     const { doc, etag } = await reconcileTextDocWithCloud('portal', localState);
     if (etag) res.setHeader('ETag', `"${etag}"`);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.json({
       success: true,
       texts: doc.texts,
@@ -3879,12 +4272,14 @@ app.get('/api/portal/texts', async (req, res) => {
 // Lectura administrativa completa de textos estáticos editables del Portal Principal
 app.get('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAccess('portal'), async (req, res) => {
   try {
-    const localState = readPortalTextsState();
+    const localState = await readPortalTextsStateAsync();
     const forceCloud = req.query?.sync === '1';
     const { doc, etag, cloudSync } = await reconcileTextDocWithCloud('portal', localState, { force: forceCloud });
-    if (etag) res.setHeader('ETag', `"${etag}"`);
+    const etagHeader = etag ? `"${etag}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       ...buildAdminPortalTextsPayload(doc, cloudSync)
     });
   } catch (err) {
@@ -3893,7 +4288,7 @@ app.get('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAc
 });
 
 // Actualización controlada (individual o por lote) de textos estáticos del Portal Principal
-app.put('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAccess('portal'), (req, res) => {
+app.put('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAccess('portal'), async (req, res) => {
   const rawUpdates = req.body?.updates;
   if (!rawUpdates || typeof rawUpdates !== 'object' || Array.isArray(rawUpdates)) {
     return res.status(400).json({ error: 'Debe enviar un objeto "updates" con los textos a actualizar.' });
@@ -3926,7 +4321,7 @@ app.put('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAc
   }
 
   try {
-    const { doc } = readPortalTextsState();
+    const { doc } = await readPortalTextsStateAsync();
     const nextOverrides = { ...doc.overrides };
     const changedKeys = [];
 
@@ -3944,7 +4339,7 @@ app.put('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAc
 
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writePortalTextsState(nextOverrides, userUpn, ifMatch || null);
+    const writeRes = await writePortalTextsStateAsync(nextOverrides, userUpn, ifMatch || null);
 
     logAudit({
       user: req.user.upn,
@@ -3961,22 +4356,32 @@ app.put('/api/admin/portal/texts', requireAuth, requireOperator, requireModuleAc
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       changedCount: changedKeys.length,
       ...buildAdminPortalTextsPayload(writeRes.doc)
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readPortalTextsStateAsync();
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null,
+        overrides: latest.doc?.overrides || {}
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudieron guardar los textos del portal.' });
   }
 });
 
 // Restaurar texto individual, por sección o todo el catálogo a los valores originales
-app.post('/api/admin/portal/texts/reset', requireAuth, requireOperator, requireModuleAccess('portal'), (req, res) => {
+app.post('/api/admin/portal/texts/reset', requireAuth, requireOperator, requireModuleAccess('portal'), async (req, res) => {
   const scope = req.body?.scope;
   const key = typeof req.body?.key === 'string' ? req.body.key.trim() : '';
   const section = typeof req.body?.section === 'string' ? req.body.section.trim() : '';
@@ -3992,7 +4397,7 @@ app.post('/api/admin/portal/texts/reset', requireAuth, requireOperator, requireM
   }
 
   try {
-    const { doc } = readPortalTextsState();
+    const { doc } = await readPortalTextsStateAsync();
     let nextOverrides = { ...doc.overrides };
 
     if (scope === 'all') {
@@ -4009,7 +4414,7 @@ app.post('/api/admin/portal/texts/reset', requireAuth, requireOperator, requireM
 
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writePortalTextsState(nextOverrides, userUpn, ifMatch || null);
+    const writeRes = await writePortalTextsStateAsync(nextOverrides, userUpn, ifMatch || null);
 
     const detailTarget = scope === 'all'
       ? 'todos los textos del portal'
@@ -4030,14 +4435,24 @@ app.post('/api/admin/portal/texts/reset', requireAuth, requireOperator, requireM
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       ...buildAdminPortalTextsPayload(writeRes.doc)
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readPortalTextsStateAsync();
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null,
+        overrides: latest.doc?.overrides || {}
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudieron restaurar los textos del portal.' });
   }
@@ -4070,11 +4485,11 @@ function readModuleTextsState(moduleKey) {
         ? savedMod
         : { overrides: {}, updatedAt: null, updatedBy: null }
     );
-    atomicWriteJson(filePath, {
+    safeWriteJsonBackup(filePath, {
       overrides: initNorm.overrides,
       updatedAt: initNorm.updatedAt,
       updatedBy: initNorm.updatedBy
-    }, null, 'sistema');
+    }, 'sistema');
   }
   const raw = readJsonFile(filePath);
   let doc = normalizeModuleTextsDoc(def.key, raw);
@@ -4088,11 +4503,11 @@ function readModuleTextsState(moduleKey) {
     if (savedMod && Object.keys(savedMod.overrides || {}).length > 0) {
       const hydrated = normalizeModuleTextsDoc(def.key, savedMod);
       if (Object.keys(hydrated.overrides).length > 0) {
-        atomicWriteJson(filePath, {
+        safeWriteJsonBackup(filePath, {
           overrides: hydrated.overrides,
-          updatedAt: hydrated.updatedAt || new Date().toISOString(),
+          updatedAt: hydrated.updatedAt || null,
           updatedBy: hydrated.updatedBy || 'snapshot-recovery'
-        }, null, 'sistema');
+        }, 'sistema');
         doc = hydrated;
       }
     }
@@ -4100,6 +4515,40 @@ function readModuleTextsState(moduleKey) {
 
   const etag = computeFileHash(filePath);
   return { def, doc, etag, filePath };
+}
+
+async function readModuleTextsStateAsync(moduleKey) {
+  const jsonState = readModuleTextsState(moduleKey);
+  const modKey = jsonState.def.key;
+  if (await isSqlFeatureActive(['pia_site_texts'], modKey)) {
+    try {
+      const sqlRes = await readSiteTextsFromSql(modKey);
+      if (sqlRes) {
+        const doc = normalizeModuleTextsDoc(modKey, {
+          overrides: sqlRes.overrides,
+          updatedAt: sqlRes.updatedAt,
+          updatedBy: sqlRes.updatedBy
+        });
+        return {
+          ...jsonState,
+          doc,
+          etag: computeDatasetHash({ overrides: doc.overrides, updatedAt: doc.updatedAt, updatedBy: doc.updatedBy }),
+          source: 'sql'
+        };
+      }
+      if (jsonState.doc.updatedAt || Object.keys(jsonState.doc.overrides).length > 0) {
+        await writeSiteTextsToSql(modKey, jsonState.doc.overrides, jsonState.doc.updatedBy || 'sistema', jsonState.doc.updatedAt).catch(() => {});
+      }
+      return {
+        ...jsonState,
+        etag: computeDatasetHash({ overrides: jsonState.doc.overrides, updatedAt: jsonState.doc.updatedAt, updatedBy: jsonState.doc.updatedBy }),
+        source: 'sql'
+      };
+    } catch (err) {
+      console.error(`[ModuleTexts SQL:${modKey}] Fallback a respaldo JSON:`, err.message);
+    }
+  }
+  return { ...jsonState, source: 'json' };
 }
 
 function buildAdminModuleTextsPayload(def, doc, cloudSync = null) {
@@ -4145,7 +4594,7 @@ function buildAdminModuleTextsPayload(def, doc, cloudSync = null) {
   };
 }
 
-function writeModuleTextsState(moduleKey, nextOverrides, userUpn, expectedHash = null, explicitUpdatedAt = null) {
+async function writeModuleTextsStateAsync(moduleKey, nextOverrides, userUpn, expectedHash = null, explicitUpdatedAt = null) {
   const def = getModuleTextsDefinition(moduleKey);
   const filePath = getModuleTextsFilePath(def.key);
   const normalized = normalizeModuleTextsDoc(def.key, {
@@ -4153,19 +4602,42 @@ function writeModuleTextsState(moduleKey, nextOverrides, userUpn, expectedHash =
     updatedAt: explicitUpdatedAt || new Date().toISOString(),
     updatedBy: userUpn || 'sistema'
   });
+
+  if (await isSqlFeatureActive(['pia_site_texts'], def.key)) {
+    const current = await readModuleTextsStateAsync(def.key);
+    assertEtagMatchValue(current.etag, expectedHash);
+    await writeSiteTextsToSql(def.key, normalized.overrides, normalized.updatedBy, normalized.updatedAt);
+    const backupRes = safeWriteJsonBackup(filePath, {
+      overrides: normalized.overrides,
+      updatedAt: normalized.updatedAt,
+      updatedBy: normalized.updatedBy
+    }, userUpn);
+    persistPreservedTextsSnapshot(userUpn || 'sistema');
+    if (shouldAutoMaterializeCode()) await materializeAllTextsToCodeAsync();
+    invalidateCloudTextCache(def.key);
+    return {
+      def,
+      doc: normalized,
+      newHash: computeDatasetHash({ overrides: normalized.overrides, updatedAt: normalized.updatedAt, updatedBy: normalized.updatedBy }),
+      backupCreated: backupRes.backupCreated || 'SQL + Respaldo JSON',
+      source: 'sql'
+    };
+  }
+
   const writeRes = atomicWriteJson(filePath, {
     overrides: normalized.overrides,
     updatedAt: normalized.updatedAt,
     updatedBy: normalized.updatedBy
   }, expectedHash, userUpn);
   persistPreservedTextsSnapshot(userUpn || 'sistema');
-  materializeAllTextsToCode();
+  if (shouldAutoMaterializeCode()) materializeAllTextsToCode();
   invalidateCloudTextCache(def.key);
   return {
     def,
     doc: normalized,
     newHash: writeRes.newHash,
-    backupCreated: writeRes.backupCreated
+    backupCreated: writeRes.backupCreated,
+    source: 'json'
   };
 }
 
@@ -4189,7 +4661,7 @@ app.get('/api/module-texts/:module', async (req, res) => {
     return res.status(404).json({ error: 'Módulo de textos no encontrado.' });
   }
   try {
-    const localState = readModuleTextsState(modKey);
+    const localState = await readModuleTextsStateAsync(modKey);
     const { doc, etag } = await reconcileTextDocWithCloud(localState.def.key, localState);
     if (etag) res.setHeader('ETag', `"${etag}"`);
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -4214,7 +4686,7 @@ app.get('/api/admin/module-texts/catalog', requireAuth, requireOperator, async (
     const summaries = [];
     for (const key of TEXT_MODULES_ORDER) {
       if (!isAdmin && !userModules.includes(key)) continue;
-      const localState = readModuleTextsState(key);
+      const localState = await readModuleTextsStateAsync(key);
       const { doc } = await reconcileTextDocWithCloud(localState.def.key, localState, { force: forceCloud });
       const def = localState.def;
       summaries.push({
@@ -4241,12 +4713,14 @@ app.get('/api/admin/module-texts/catalog', requireAuth, requireOperator, async (
 // Lectura administrativa completa de textos estáticos editables de un módulo
 app.get('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTextModuleAccess, async (req, res) => {
   try {
-    const localState = readModuleTextsState(req.textModuleKey);
+    const localState = await readModuleTextsStateAsync(req.textModuleKey);
     const forceCloud = req.query?.sync === '1';
     const { doc, etag, cloudSync } = await reconcileTextDocWithCloud(localState.def.key, localState, { force: forceCloud });
-    if (etag) res.setHeader('ETag', `"${etag}"`);
+    const etagHeader = etag ? `"${etag}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       ...buildAdminModuleTextsPayload(localState.def, doc, cloudSync)
     });
   } catch (err) {
@@ -4255,7 +4729,7 @@ app.get('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTe
 });
 
 // Actualización controlada (individual o por lote) de textos estáticos de un módulo
-app.put('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTextModuleAccess, (req, res) => {
+app.put('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTextModuleAccess, async (req, res) => {
   const modKey = req.textModuleKey;
   const def = getModuleTextsDefinition(modKey);
   const rawUpdates = req.body?.updates;
@@ -4291,7 +4765,7 @@ app.put('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTe
   }
 
   try {
-    const { doc } = readModuleTextsState(modKey);
+    const { doc } = await readModuleTextsStateAsync(modKey);
     const nextOverrides = { ...doc.overrides };
     const changedKeys = [];
 
@@ -4309,7 +4783,7 @@ app.put('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTe
 
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writeModuleTextsState(modKey, nextOverrides, userUpn, ifMatch || null);
+    const writeRes = await writeModuleTextsStateAsync(modKey, nextOverrides, userUpn, ifMatch || null);
 
     logAudit({
       user: req.user.upn,
@@ -4326,22 +4800,32 @@ app.put('/api/admin/module-texts/:module', requireAuth, requireOperator, checkTe
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       changedCount: changedKeys.length,
       ...buildAdminModuleTextsPayload(writeRes.def, writeRes.doc)
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readModuleTextsStateAsync(modKey);
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null,
+        overrides: latest.doc?.overrides || {}
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudieron guardar los textos del módulo.' });
   }
 });
 
 // Restaurar texto individual, por sección o todo el catálogo de un módulo a valores originales
-app.post('/api/admin/module-texts/:module/reset', requireAuth, requireOperator, checkTextModuleAccess, (req, res) => {
+app.post('/api/admin/module-texts/:module/reset', requireAuth, requireOperator, checkTextModuleAccess, async (req, res) => {
   const modKey = req.textModuleKey;
   const def = getModuleTextsDefinition(modKey);
   const scope = req.body?.scope;
@@ -4359,7 +4843,7 @@ app.post('/api/admin/module-texts/:module/reset', requireAuth, requireOperator, 
   }
 
   try {
-    const { doc } = readModuleTextsState(modKey);
+    const { doc } = await readModuleTextsStateAsync(modKey);
     let nextOverrides = { ...doc.overrides };
 
     if (scope === 'all') {
@@ -4376,7 +4860,7 @@ app.post('/api/admin/module-texts/:module/reset', requireAuth, requireOperator, 
 
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writeModuleTextsState(modKey, nextOverrides, userUpn, ifMatch || null);
+    const writeRes = await writeModuleTextsStateAsync(modKey, nextOverrides, userUpn, ifMatch || null);
 
     const detailTarget = scope === 'all'
       ? `todos los textos de '${def.shortLabel}'`
@@ -4397,14 +4881,24 @@ app.post('/api/admin/module-texts/:module/reset', requireAuth, requireOperator, 
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       ...buildAdminModuleTextsPayload(writeRes.def, writeRes.doc)
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readModuleTextsStateAsync(modKey);
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null,
+        overrides: latest.doc?.overrides || {}
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudieron restaurar los textos del módulo.' });
   }
@@ -4430,7 +4924,7 @@ app.get('/api/admin/texts/export-bundle', requireAuth, requireOperator, async (r
     for (const id of ALL_TEXT_DOC_IDS) {
       if (!userHasTextModulePermission(req.user, id)) continue;
       if (id === 'portal') {
-        const localState = readPortalTextsState();
+        const localState = await readPortalTextsStateAsync();
         const { doc } = await reconcileTextDocWithCloud('portal', localState);
         modules.portal = {
           overrides: doc.overrides,
@@ -4440,7 +4934,7 @@ app.get('/api/admin/texts/export-bundle', requireAuth, requireOperator, async (r
         };
         totalModified += Object.keys(doc.overrides).length;
       } else {
-        const localState = readModuleTextsState(id);
+        const localState = await readModuleTextsStateAsync(id);
         const { doc } = await reconcileTextDocWithCloud(localState.def.key, localState);
         modules[localState.def.key] = {
           overrides: doc.overrides,
@@ -4466,7 +4960,7 @@ app.get('/api/admin/texts/export-bundle', requireAuth, requireOperator, async (r
 });
 
 // Importación validada de respaldo JSON de textos (merge o replace)
-app.post('/api/admin/texts/import-bundle', requireAuth, requireOperator, (req, res) => {
+app.post('/api/admin/texts/import-bundle', requireAuth, requireOperator, async (req, res) => {
   const rawModules = req.body?.modules;
   const mode = req.body?.mode === 'replace' ? 'replace' : 'merge';
 
@@ -4533,19 +5027,25 @@ app.post('/api/admin/texts/import-bundle', requireAuth, requireOperator, (req, r
 
     for (const [modId, incomingMap] of Object.entries(validatedModules)) {
       if (modId === 'portal') {
-        const { doc } = readPortalTextsState();
+        const { doc } = await readPortalTextsStateAsync();
         const nextOverrides = mode === 'replace'
           ? { ...incomingMap }
           : { ...doc.overrides, ...incomingMap };
-        writePortalTextsState(nextOverrides, userUpn, null);
+        const unchanged = areOverrideMapsEqual(doc.overrides, nextOverrides);
+        if (!unchanged) {
+          await writePortalTextsStateAsync(nextOverrides, userUpn, null);
+        }
         appliedModules.push({ module: 'portal', modifiedCount: Object.keys(nextOverrides).length });
         totalKeysApplied += Object.keys(nextOverrides).length;
       } else {
-        const { doc } = readModuleTextsState(modId);
+        const { doc } = await readModuleTextsStateAsync(modId);
         const nextOverrides = mode === 'replace'
           ? { ...incomingMap }
           : { ...doc.overrides, ...incomingMap };
-        writeModuleTextsState(modId, nextOverrides, userUpn, null);
+        const unchanged = areOverrideMapsEqual(doc.overrides, nextOverrides);
+        if (!unchanged) {
+          await writeModuleTextsStateAsync(modId, nextOverrides, userUpn, null);
+        }
         appliedModules.push({ module: modId, modifiedCount: Object.keys(nextOverrides).length });
         totalKeysApplied += Object.keys(nextOverrides).length;
       }
@@ -4606,19 +5106,19 @@ app.post('/api/admin/texts/sync-from-cloud', requireAuth, requireOperator, async
       }
 
       if (id === 'portal') {
-        const { doc } = readPortalTextsState();
+        const { doc } = await readPortalTextsStateAsync();
         const nextOverrides = mode === 'merge'
           ? { ...doc.overrides, ...cloudDoc.overrides }
           : { ...cloudDoc.overrides };
-        writePortalTextsState(nextOverrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
+        await writePortalTextsStateAsync(nextOverrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
         results.push({ module: 'portal', status: 'synced', modifiedCount: Object.keys(nextOverrides).length });
         syncedCount++;
       } else {
-        const { doc } = readModuleTextsState(id);
+        const { doc } = await readModuleTextsStateAsync(id);
         const nextOverrides = mode === 'merge'
           ? { ...doc.overrides, ...cloudDoc.overrides }
           : { ...cloudDoc.overrides };
-        writeModuleTextsState(id, nextOverrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
+        await writeModuleTextsStateAsync(id, nextOverrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
         results.push({ module: id, status: 'synced', modifiedCount: Object.keys(nextOverrides).length });
         syncedCount++;
       }
@@ -4799,7 +5299,7 @@ async function fetchFirestoreDocument(collectionName, docId, cacheMap, { force =
 function readMultilingualGuideState() {
   if (!fs.existsSync(MULTILINGUAL_GUIDE_FILE)) {
     const initDoc = normalizeMultilingualDoc({});
-    atomicWriteJson(MULTILINGUAL_GUIDE_FILE, initDoc, null, 'sistema');
+    safeWriteJsonBackup(MULTILINGUAL_GUIDE_FILE, initDoc, 'sistema');
   }
   const raw = readJsonFile(MULTILINGUAL_GUIDE_FILE);
   const doc = normalizeMultilingualDoc(raw);
@@ -4807,7 +5307,35 @@ function readMultilingualGuideState() {
   return { doc, etag };
 }
 
-function writeMultilingualGuideState(nextDoc, userUpn = 'sistema', expectedHash = null, { updatedSection = null, explicitUpdatedAt = null, fromCloud = false } = {}) {
+async function readMultilingualGuideStateAsync() {
+  const jsonState = readMultilingualGuideState();
+  if (await isSqlFeatureActive(['pia_multilingual_guide'])) {
+    try {
+      const sqlRes = await readMultilingualFromSql();
+      if (sqlRes) {
+        const doc = normalizeMultilingualDoc(sqlRes.rawDoc);
+        return {
+          doc,
+          etag: computeDatasetHash({ portal: doc.portal, canales: doc.canales, i18n: doc.i18n, updatedAt: doc.updatedAt }),
+          source: 'sql'
+        };
+      }
+      if (jsonState.doc.updatedAt) {
+        await writeFullMultilingualToSql(jsonState.doc, jsonState.doc.updatedBy || 'sistema').catch(() => {});
+      }
+      return {
+        doc: jsonState.doc,
+        etag: computeDatasetHash({ portal: jsonState.doc.portal, canales: jsonState.doc.canales, i18n: jsonState.doc.i18n, updatedAt: jsonState.doc.updatedAt }),
+        source: 'sql'
+      };
+    } catch (err) {
+      console.error('[Multilingual SQL] Fallback a respaldo JSON:', err.message);
+    }
+  }
+  return { ...jsonState, source: 'json' };
+}
+
+async function writeMultilingualGuideStateAsync(nextDoc, userUpn = 'sistema', expectedHash = null, { updatedSection = null, explicitUpdatedAt = null, fromCloud = false } = {}) {
   const nowIso = explicitUpdatedAt || new Date().toISOString();
   const prevMeta = (nextDoc && nextDoc.sectionUpdatedAt && typeof nextDoc.sectionUpdatedAt === 'object')
     ? { ...nextDoc.sectionUpdatedAt }
@@ -4821,8 +5349,38 @@ function writeMultilingualGuideState(nextDoc, userUpn = 'sistema', expectedHash 
     updatedBy: userUpn || 'sistema',
     sectionUpdatedAt: prevMeta
   });
-  const writeRes = atomicWriteJson(MULTILINGUAL_GUIDE_FILE, normalized, expectedHash, userUpn);
-  const matResult = materializeMultilingualCodeFile(__dirname, normalized);
+
+  let newHash = null;
+  let backupCreated = null;
+  let source = 'json';
+
+  if (await isSqlFeatureActive(['pia_multilingual_guide'])) {
+    const current = await readMultilingualGuideStateAsync();
+    assertEtagMatchValue(current.etag, expectedHash);
+    if (updatedSection && MULTILINGUAL_SECTIONS.includes(updatedSection)) {
+      await writeMultilingualSectionToSql(updatedSection, normalized[updatedSection], normalized.updatedBy, nowIso);
+    } else {
+      await writeFullMultilingualToSql(normalized, normalized.updatedBy);
+    }
+    const backupRes = safeWriteJsonBackup(MULTILINGUAL_GUIDE_FILE, normalized, userUpn);
+    newHash = computeDatasetHash({ portal: normalized.portal, canales: normalized.canales, i18n: normalized.i18n, updatedAt: normalized.updatedAt });
+    backupCreated = backupRes.backupCreated || 'SQL + Respaldo JSON';
+    source = 'sql';
+  } else {
+    const writeRes = atomicWriteJson(MULTILINGUAL_GUIDE_FILE, normalized, expectedHash, userUpn);
+    newHash = writeRes.newHash;
+    backupCreated = writeRes.backupCreated;
+  }
+
+  let matResult = null;
+  if (shouldAutoMaterializeCode()) {
+    try {
+      matResult = materializeMultilingualCodeFile(__dirname, normalized);
+    } catch (err) {
+      console.error('Advertencia materializando pia-multilingual-data.js:', err.message);
+    }
+  }
+
   if (updatedSection) {
     if (!fromCloud) markLocalSyncWrite('multilingual', updatedSection, nowIso);
     invalidateCloudMultilingualCache(updatedSection);
@@ -4834,14 +5392,15 @@ function writeMultilingualGuideState(nextDoc, userUpn = 'sistema', expectedHash 
   }
   return {
     doc: normalized,
-    newHash: writeRes.newHash,
-    backupCreated: writeRes.backupCreated,
-    materializedFile: matResult?.file || null
+    newHash,
+    backupCreated,
+    materializedFile: matResult?.file || null,
+    source
   };
 }
 
 async function reconcileMultilingualWithCloud({ section = null, force = false } = {}) {
-  const localState = readMultilingualGuideState();
+  const localState = await readMultilingualGuideStateAsync();
   if (!FIRESTORE_DATABASE_ID) {
     return {
       doc: localState.doc,
@@ -4889,7 +5448,7 @@ async function reconcileMultilingualWithCloud({ section = null, force = false } 
         ...currentDoc,
         [sec]: mergedSection
       };
-      const writeRes = writeMultilingualGuideState(nextDoc, 'cloud-sync', null, {
+      const writeRes = await writeMultilingualGuideStateAsync(nextDoc, 'cloud-sync', null, {
         updatedSection: sec,
         explicitUpdatedAt: cloudDoc.updatedAt || new Date().toISOString(),
         fromCloud: true
@@ -4920,7 +5479,7 @@ function normalizeDatasetDocId(raw) {
   return null;
 }
 
-function readDatasetForCloud(docId) {
+async function readDatasetForCloudAsync(docId) {
   const id = normalizeDatasetDocId(docId);
   if (!id) throw new Error(`Dataset no reconocido: ${docId}`);
 
@@ -4939,12 +5498,12 @@ function readDatasetForCloud(docId) {
     return { docId: 'portal', kind: 'object', data: { doc }, itemCount: doc.metricas.length };
   }
   if (id === 'ui_config') {
-    const { config } = readModulesUiConfig();
+    const { config } = await readModulesUiConfigAsync();
     const kpiTotal = Object.values(config.kpis || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
     return { docId: 'ui_config', kind: 'object', data: { doc: config }, itemCount: kpiTotal };
   }
   if (id === 'canales_settings') {
-    const cfg = getCanalesSettings();
+    const cfg = await getCanalesSettingsAsync();
     return { docId: 'canales_settings', kind: 'object', data: { doc: cfg }, itemCount: 2 };
   }
   // chatbot_knowledge
@@ -4952,7 +5511,7 @@ function readDatasetForCloud(docId) {
   return { docId: 'chatbot_knowledge', kind: 'array', data: { items: kb }, itemCount: kb.length };
 }
 
-function applyDatasetPayloadToDisk(docId, rawWrapper, userUpn = 'cloud-sync', { fromCloud = false } = {}) {
+async function applyDatasetPayloadToDiskAsync(docId, rawWrapper, userUpn = 'cloud-sync', { fromCloud = false } = {}) {
   const id = normalizeDatasetDocId(docId);
   if (!id) throw new Error(`Dataset no soportado: ${docId}`);
   const nowIso = new Date().toISOString();
@@ -5003,7 +5562,7 @@ function applyDatasetPayloadToDisk(docId, rawWrapper, userUpn = 'cloud-sync', { 
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
       throw new Error('Estructura inválida para la configuración visual (ui_config).');
     }
-    const writeRes = writeModulesUiConfig(obj, userUpn, null, { fromCloud });
+    const writeRes = await writeModulesUiConfigAsync(obj, userUpn, null, { fromCloud });
     const kpiCount = Object.values(writeRes.config.kpis || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
     return { docId: 'ui_config', itemCount: kpiCount, newHash: writeRes.newHash };
   }
@@ -5013,16 +5572,14 @@ function applyDatasetPayloadToDisk(docId, rawWrapper, userUpn = 'cloud-sync', { 
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
       throw new Error('Estructura inválida para configuración de Canales.');
     }
-    const nextCfg = {
+    const saved = await saveCanalesSettingsAsync({
       showProtocolos: Boolean(obj.showProtocolos),
       showDashboardCnc: Boolean(obj.showDashboardCnc),
-      updatedAt: obj.updatedAt || nowIso,
-      updatedBy: userUpn
-    };
-    const writeRes = atomicWriteJson(CANALES_SETTINGS_FILE, nextCfg, null, userUpn);
-    if (!fromCloud) markLocalSyncWrite('datasets', 'canales_settings', nextCfg.updatedAt);
+      updatedAt: obj.updatedAt || nowIso
+    }, userUpn);
+    if (!fromCloud) markLocalSyncWrite('datasets', 'canales_settings', saved.updatedAt);
     invalidateCloudDataCache('canales_settings');
-    return { docId: 'canales_settings', itemCount: 2, newHash: writeRes.newHash };
+    return { docId: 'canales_settings', itemCount: 2, newHash: computeDatasetHash(saved) };
   }
 
   // chatbot_knowledge
@@ -5062,9 +5619,9 @@ async function reconcileDatasetWithCloud(docId, { force = false } = {}) {
 
   if (force ? (cloudMs >= localBaselineMs || !entry.lastLocalWriteAt) : (cloudMs > localBaselineMs + 1000)) {
     try {
-      const currentPayload = readDatasetForCloud(id);
+      const currentPayload = await readDatasetForCloudAsync(id);
       if (JSON.stringify(currentPayload.data) !== JSON.stringify(cloudDoc.fields.data)) {
-        applyDatasetPayloadToDisk(id, cloudDoc.fields.data, 'cloud-sync', { fromCloud: true });
+        await applyDatasetPayloadToDiskAsync(id, cloudDoc.fields.data, 'cloud-sync', { fromCloud: true });
         markCloudSyncApplied('datasets', id, cloudDoc.updatedAt || new Date().toISOString());
         return { synced: true, existsInCloud: true, docId: id, cloudUpdatedAt: cloudDoc.updatedAt };
       }
@@ -5113,9 +5670,11 @@ app.get('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMu
   try {
     const forceCloud = req.query?.sync === '1';
     const { doc, etag, cloudSync } = await reconcileMultilingualWithCloud({ force: forceCloud });
-    if (etag) res.setHeader('ETag', `"${etag}"`);
+    const etagHeader = etag ? `"${etag}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       ...buildAdminMultilingualPayload(doc, cloudSync)
     });
   } catch (err) {
@@ -5123,8 +5682,8 @@ app.get('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMu
   }
 });
 
-// Guardado controlado de una sección de la Guía Multilingüe + materialización automática en /js/pia-multilingual-data.js
-app.put('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMultilingualGuideAccess, (req, res) => {
+// Guardado controlado de una sección de la Guía Multilingüe + respaldo JSON / materialización condicional en código
+app.put('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMultilingualGuideAccess, async (req, res) => {
   const { section, data } = req.body || {};
   const check = validateMultilingualSectionPayload(section, data);
   if (!check.valid) {
@@ -5132,7 +5691,7 @@ app.put('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMu
   }
 
   try {
-    const { doc } = readMultilingualGuideState();
+    const { doc } = await readMultilingualGuideStateAsync();
     const mergedSection = mergeSectionIntoCurrent(section, doc[section], data);
     const nextDoc = {
       ...doc,
@@ -5140,7 +5699,7 @@ app.put('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMu
     };
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writeMultilingualGuideState(nextDoc, userUpn, ifMatch || null, { updatedSection: section });
+    const writeRes = await writeMultilingualGuideStateAsync(nextDoc, userUpn, ifMatch || null, { updatedSection: section });
 
     const touchedLangs = Object.keys(data).join(', ');
     logAudit({
@@ -5149,30 +5708,39 @@ app.put('/api/admin/multilingual-guide', requireAuth, requireOperator, requireMu
       userRole: req.user.role === 'admin' ? 'admin' : `data_operator_${req.user.operatorIndex}`,
       action: 'ACTUALIZACIÓN',
       module: 'multilingual-guide',
-      target: `multilingual_guide.json (${section}) -> js/pia-multilingual-data.js`,
+      target: `multilingual_guide.json (${section})`,
       recordId: section,
-      details: `Guía Multilingüe (${section}) actualizada y materializada en código (${touchedLangs})`,
+      details: `Guía Multilingüe (${section}) actualizada (${touchedLangs}) [${writeRes.source.toUpperCase()}]`,
       backupCreated: writeRes.backupCreated,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       section,
       materializedFile: writeRes.materializedFile,
       ...buildAdminMultilingualPayload(writeRes.doc)
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readMultilingualGuideStateAsync();
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudo guardar la guía multilingüe.' });
   }
 });
 
-// Restauración por idioma o sección completa de la Guía Multilingüe + materialización en código
-app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, requireMultilingualGuideAccess, (req, res) => {
+// Restauración por idioma o sección completa de la Guía Multilingüe
+app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, requireMultilingualGuideAccess, async (req, res) => {
   const section = String(req.body?.section || '').trim();
   const lang = typeof req.body?.lang === 'string' ? req.body.lang.trim() : '';
 
@@ -5185,7 +5753,7 @@ app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, re
   }
 
   try {
-    const { doc } = readMultilingualGuideState();
+    const { doc } = await readMultilingualGuideStateAsync();
     const defaultSource = section === 'portal'
       ? DEFAULT_PORTAL_MULTILINGUAL
       : (section === 'canales' ? DEFAULT_CANALES_MULTILINGUAL : DEFAULT_I18N_DICTIONARY);
@@ -5202,7 +5770,7 @@ app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, re
 
     const ifMatch = cleanEtag(req.headers['if-match']);
     const userUpn = req.user.upn || req.user.email || 'sistema';
-    const writeRes = writeMultilingualGuideState({
+    const writeRes = await writeMultilingualGuideStateAsync({
       ...doc,
       [section]: nextSection
     }, userUpn, ifMatch || null, { updatedSection: section });
@@ -5215,14 +5783,16 @@ app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, re
       module: 'multilingual-guide',
       target: `multilingual_guide.json (${section})`,
       recordId: lang ? `${section}:${lang}` : section,
-      details: `Guía Multilingüe (${section}${lang ? ` · ${lang}` : ''}) restaurada a valores originales y materializada en código`,
+      details: `Guía Multilingüe (${section}${lang ? ` · ${lang}` : ''}) restaurada a valores originales [${writeRes.source.toUpperCase()}]`,
       backupCreated: writeRes.backupCreated,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    if (writeRes.newHash) res.setHeader('ETag', `"${writeRes.newHash}"`);
+    const etagHeader = writeRes.newHash ? `"${writeRes.newHash}"` : null;
+    if (etagHeader) res.setHeader('ETag', etagHeader);
     res.json({
       success: true,
+      etag: etagHeader,
       section,
       lang: lang || null,
       materializedFile: writeRes.materializedFile,
@@ -5230,33 +5800,40 @@ app.post('/api/admin/multilingual-guide/reset', requireAuth, requireOperator, re
     });
   } catch (err) {
     if (err.code === 'CONCURRENCY_CONFLICT') {
-      return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
+      const latest = await readMultilingualGuideStateAsync();
+      return res.status(409).json({
+        error: err.message,
+        code: 'CONCURRENCY_CONFLICT',
+        currentEtag: latest.etag ? `"${latest.etag}"` : null,
+        updatedAt: latest.doc?.updatedAt || null,
+        updatedBy: latest.doc?.updatedBy || null
+      });
     }
     res.status(400).json({ error: err.message || 'No se pudo restaurar la guía multilingüe.' });
   }
 });
 
 // Estado global de sincronización y archivos materializados en código
-app.get('/api/admin/sync/status', requireAuth, requireOperator, (req, res) => {
+app.get('/api/admin/sync/status', requireAuth, requireOperator, async (req, res) => {
   try {
     const syncState = readSyncState();
     const bakedFiles = getBakedFilesStatus(__dirname);
-    const { doc: portalTexts } = readPortalTextsState();
-    const { doc: mgDoc } = readMultilingualGuideState();
+    const { doc: portalTexts } = await readPortalTextsStateAsync();
+    const { doc: mgDoc } = await readMultilingualGuideStateAsync();
     const mgPayload = buildAdminMultilingualPayload(mgDoc);
 
     const textsSummary = {
       portal: Object.keys(portalTexts.overrides).length
     };
     for (const modKey of TEXT_MODULES_ORDER) {
-      const { doc } = readModuleTextsState(modKey);
+      const { doc } = await readModuleTextsStateAsync(modKey);
       textsSummary[modKey] = Object.keys(doc.overrides).length;
     }
 
     const datasetsSummary = {};
     for (const docId of DATA_DOC_IDS) {
       try {
-        const ds = readDatasetForCloud(docId);
+        const ds = await readDatasetForCloudAsync(docId);
         datasetsSummary[docId] = {
           itemCount: ds.itemCount,
           lastLocalWriteAt: syncState.datasets?.[docId]?.lastLocalWriteAt || null,
@@ -5267,11 +5844,21 @@ app.get('/api/admin/sync/status', requireAuth, requireOperator, (req, res) => {
       }
     }
 
+    const storageCfg = storageConfig.getConfig();
+    const sqlTextsActive = await isSqlFeatureActive(['pia_site_texts']);
+    const isExternalDataDir = Boolean(process.env.PIA_DATA_DIR);
+    const ephemeralContainerRisk = !sqlTextsActive && !isExternalDataDir;
+
     res.json({
       success: true,
+      storageMode: storageCfg.mode || 'json',
+      sqlActive: sqlTextsActive,
+      isExternalDataDir,
+      ephemeralContainerRisk,
       cloudConfigured: Boolean(FIREBASE_PROJECT_ID && FIRESTORE_DATABASE_ID),
       firebaseProjectId: FIREBASE_PROJECT_ID,
       firestoreDatabaseId: FIRESTORE_DATABASE_ID,
+      autoCodeMaterialize: shouldAutoMaterializeCode(),
       bakedFiles,
       textsSummary,
       multilingualStats: mgPayload.stats,
@@ -5284,7 +5871,7 @@ app.get('/api/admin/sync/status', requireAuth, requireOperator, (req, res) => {
 });
 
 // Lectura canónica de un dataset individual para sincronización inmediata hacia Firestore
-app.get('/api/admin/sync/dataset/:docId', requireAuth, requireOperator, (req, res) => {
+app.get('/api/admin/sync/dataset/:docId', requireAuth, requireOperator, async (req, res) => {
   const docId = normalizeDatasetDocId(req.params.docId);
   if (!docId) {
     return res.status(404).json({ error: 'Dataset no reconocido.' });
@@ -5293,7 +5880,7 @@ app.get('/api/admin/sync/dataset/:docId', requireAuth, requireOperator, (req, re
     return res.status(403).json({ error: `No posee permisos asignados para acceder al dataset "${docId}".` });
   }
   try {
-    const payload = readDatasetForCloud(docId);
+    const payload = await readDatasetForCloudAsync(docId);
     res.json({
       success: true,
       ...payload
@@ -5310,19 +5897,19 @@ app.get('/api/admin/sync/export-all', requireAuth, requireOperator, async (req, 
     for (const id of ALL_TEXT_DOC_IDS) {
       if (!userHasTextModulePermission(req.user, id)) continue;
       if (id === 'portal') {
-        const { doc } = readPortalTextsState();
+        const { doc } = await readPortalTextsStateAsync();
         texts.portal = { overrides: doc.overrides, updatedAt: doc.updatedAt, updatedBy: doc.updatedBy };
       } else {
-        const { doc } = readModuleTextsState(id);
+        const { doc } = await readModuleTextsStateAsync(id);
         texts[id] = { overrides: doc.overrides, updatedAt: doc.updatedAt, updatedBy: doc.updatedBy };
       }
     }
 
-    const { doc: mgDoc } = readMultilingualGuideState();
+    const { doc: mgDoc } = await readMultilingualGuideStateAsync();
     const datasets = {};
     for (const docId of DATA_DOC_IDS) {
       if (!userHasDatasetPermission(req.user, docId)) continue;
-      const ds = readDatasetForCloud(docId);
+      const ds = await readDatasetForCloudAsync(docId);
       datasets[docId] = {
         kind: ds.kind,
         itemCount: ds.itemCount,
@@ -5350,8 +5937,8 @@ app.get('/api/admin/sync/export-all', requireAuth, requireOperator, async (req, 
   }
 });
 
-// Importación unificada validada (textos + guía multilingüe + datasets JSON) con materialización en código
-app.post('/api/admin/sync/import-all', requireAuth, requireOperator, (req, res) => {
+// Importación unificada validada (textos + guía multilingüe + datasets JSON)
+app.post('/api/admin/sync/import-all', requireAuth, requireOperator, async (req, res) => {
   const body = req.body || {};
   const mode = body.mode === 'replace' ? 'replace' : 'merge';
   const hasTexts = Boolean(body.texts && typeof body.texts === 'object' && !Array.isArray(body.texts));
@@ -5444,21 +6031,25 @@ app.post('/api/admin/sync/import-all', requireAuth, requireOperator, (req, res) 
 
     for (const [modId, incoming] of Object.entries(validatedTexts)) {
       if (modId === 'portal') {
-        const { doc } = readPortalTextsState();
+        const { doc } = await readPortalTextsStateAsync();
         const nextOv = mode === 'replace' ? { ...incoming } : { ...doc.overrides, ...incoming };
-        writePortalTextsState(nextOv, userUpn, null);
+        if (!areOverrideMapsEqual(doc.overrides, nextOv)) {
+          await writePortalTextsStateAsync(nextOv, userUpn, null);
+        }
         applied.texts.push({ module: 'portal', modifiedCount: Object.keys(nextOv).length });
       } else {
-        const { doc } = readModuleTextsState(modId);
+        const { doc } = await readModuleTextsStateAsync(modId);
         const nextOv = mode === 'replace' ? { ...incoming } : { ...doc.overrides, ...incoming };
-        writeModuleTextsState(modId, nextOv, userUpn, null);
+        if (!areOverrideMapsEqual(doc.overrides, nextOv)) {
+          await writeModuleTextsStateAsync(modId, nextOv, userUpn, null);
+        }
         applied.texts.push({ module: modId, modifiedCount: Object.keys(nextOv).length });
       }
     }
 
     const mgSecs = Object.keys(validatedMultilingual);
     if (mgSecs.length > 0) {
-      let { doc: currentMg } = readMultilingualGuideState();
+      let { doc: currentMg } = await readMultilingualGuideStateAsync();
       for (const sec of mgSecs) {
         currentMg = {
           ...currentMg,
@@ -5466,15 +6057,17 @@ app.post('/api/admin/sync/import-all', requireAuth, requireOperator, (req, res) 
         };
         applied.multilingual.push(sec);
       }
-      writeMultilingualGuideState(currentMg, userUpn, null);
+      await writeMultilingualGuideStateAsync(currentMg, userUpn, null);
     }
 
     for (const [docId, rawData] of Object.entries(validatedDatasets)) {
-      const dsRes = applyDatasetPayloadToDisk(docId, rawData, userUpn, { fromCloud: false });
+      const dsRes = await applyDatasetPayloadToDiskAsync(docId, rawData, userUpn, { fromCloud: false });
       applied.datasets.push(dsRes);
     }
 
-    materializeAllTextsToCode();
+    if (shouldAutoMaterializeCode()) {
+      await materializeAllTextsToCodeAsync();
+    }
 
     logAudit({
       user: req.user.upn,
@@ -5499,7 +6092,7 @@ app.post('/api/admin/sync/import-all', requireAuth, requireOperator, (req, res) 
   }
 });
 
-// Trae todo lo publicado en Firestore (published_texts, published_multilingual, published_data) hacia JSON y código en disco
+// Trae todo lo publicado en Firestore (published_texts, published_multilingual, published_data) hacia JSON/SQL
 app.post('/api/admin/sync/pull-all-cloud', requireAuth, requireOperator, async (req, res) => {
   try {
     const userUpn = req.user.upn || req.user.email || 'cloud-sync';
@@ -5513,9 +6106,9 @@ app.post('/api/admin/sync/pull-all-cloud', requireAuth, requireOperator, async (
         continue;
       }
       if (id === 'portal') {
-        writePortalTextsState(cloudDoc.overrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
+        await writePortalTextsStateAsync(cloudDoc.overrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
       } else {
-        writeModuleTextsState(id, cloudDoc.overrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
+        await writeModuleTextsStateAsync(id, cloudDoc.overrides, userUpn, null, cloudDoc.updatedAt || new Date().toISOString());
       }
       summary.texts.push({ docId: id, status: 'synced', modifiedCount: Object.keys(cloudDoc.overrides).length });
     }
@@ -5532,9 +6125,11 @@ app.post('/api/admin/sync/pull-all-cloud', requireAuth, requireOperator, async (
       });
     }
 
-    materializeAllTextsToCode();
-    const { doc: latestMg } = readMultilingualGuideState();
-    materializeMultilingualCodeFile(__dirname, latestMg);
+    if (shouldAutoMaterializeCode()) {
+      await materializeAllTextsToCodeAsync();
+      const { doc: latestMg } = await readMultilingualGuideStateAsync();
+      materializeMultilingualCodeFile(__dirname, latestMg);
+    }
 
     logAudit({
       user: req.user.upn,
@@ -5542,9 +6137,9 @@ app.post('/api/admin/sync/pull-all-cloud', requireAuth, requireOperator, async (
       userRole: req.user.role === 'admin' ? 'admin' : `data_operator_${req.user.operatorIndex}`,
       action: 'SINCRONIZACIÓN GLOBAL NUBE',
       module: 'multilingual-guide',
-      target: 'firestore -> json + js',
+      target: 'firestore -> json/sql',
       recordId: 'pull_all',
-      details: `Sincronización completa desde nube hacia archivos JSON y código materializado`,
+      details: `Sincronización completa desde nube hacia respaldo local/SQL`,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
@@ -5559,10 +6154,10 @@ app.post('/api/admin/sync/pull-all-cloud', requireAuth, requireOperator, async (
 });
 
 // Materialización explícita en archivos de código (/js/pia-baked-texts.js, /js/pia-multilingual-data.js, /db/bakedTextOverrides.json)
-app.post('/api/admin/sync/materialize', requireAuth, requireOperator, (req, res) => {
+app.post('/api/admin/sync/materialize', requireAuth, requireOperator, async (req, res) => {
   try {
-    const textsRes = materializeAllTextsToCode();
-    const { doc: mgDoc } = readMultilingualGuideState();
+    const textsRes = await materializeAllTextsToCodeAsync({ force: true });
+    const { doc: mgDoc } = await readMultilingualGuideStateAsync();
     const mgRes = materializeMultilingualCodeFile(__dirname, mgDoc);
 
     logAudit({
@@ -5573,7 +6168,7 @@ app.post('/api/admin/sync/materialize', requireAuth, requireOperator, (req, res)
       module: 'multilingual-guide',
       target: 'js/*.js + db/bakedTextOverrides.json',
       recordId: 'materialize',
-      details: `Archivos estáticos de código regenerados en disco desde los JSON vigentes`,
+      details: `Archivos estáticos de código regenerados en disco desde el almacén vigente`,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
@@ -5844,9 +6439,9 @@ app.post('/api/analytics/visit', (req, res) => {
 // 7. ASISTENTE VIRTUAL LUPITA (GEMINI BACKEND PROXY SEGURO)
 // ========================================================
 
-const CHATBOT_SETTINGS_FILE = path.join(__dirname, 'chatbot_settings.json');
-const CHATBOT_KNOWLEDGE_FILE = path.join(__dirname, 'chatbot_knowledge.json');
-const CHATBOT_CONVERSATIONS_FILE = path.join(__dirname, 'chatbot_conversations.json');
+const CHATBOT_SETTINGS_FILE = CHATBOT_SETTINGS_PATH_PORTABLE;
+const CHATBOT_KNOWLEDGE_FILE = CHATBOT_KNOWLEDGE_PATH_PORTABLE;
+const CHATBOT_CONVERSATIONS_FILE = path.join(DATA_DIR, 'chatbot_conversations.json');
 
 let genAIInstance = null;
 function getGenAI() {
@@ -5861,7 +6456,7 @@ function getGenAI() {
 
 function getChatbotSettings() {
   return readJsonFile(CHATBOT_SETTINGS_FILE) || {
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.6-flash',
     temperature: 0.2,
     maxTokens: 1024,
     systemPrompt: 'Te llamas Lupita. Eres la Asistente Virtual Oficial Inteligente del Portal de Integridad Activa (PIA) del Gobierno de Guatemala.',
@@ -5877,6 +6472,19 @@ function getChatbotKnowledge() {
 function getChatbotConversations() {
   const data = readJsonFile(CHATBOT_CONVERSATIONS_FILE);
   return Array.isArray(data) ? data : [];
+}
+
+function writeChatbotConversationsSafe(list) {
+  try {
+    const dir = path.dirname(CHATBOT_CONVERSATIONS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const bounded = Array.isArray(list) ? list.slice(0, 250) : [];
+    const tmpPath = `${CHATBOT_CONVERSATIONS_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(bounded, null, 2), 'utf8');
+    fs.renameSync(tmpPath, CHATBOT_CONVERSATIONS_FILE);
+  } catch (err) {
+    console.warn('Advertencia guardando historial de Lupita:', err.message);
+  }
 }
 
 function handleCreateChatbotKnowledge(req, res) {
@@ -6109,7 +6717,7 @@ app.post('/api/chatbot/chat', async (req, res) => {
       }
       contents.push({ role: 'user', parts: [{ text: cleanMessage }] });
 
-      const modelName = settings.model || 'gemini-2.5-flash';
+      const modelName = settings.model || 'gemini-3.6-flash';
       const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Timeout de conexión con Gemini API')), 4000)
       );
@@ -6138,6 +6746,21 @@ app.post('/api/chatbot/chat', async (req, res) => {
   const responseTimeMs = Date.now() - startTime;
   const messageId = `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
+  const conversations = getChatbotConversations();
+  const cleanSessionId = String(req.body?.sessionId || '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 64)
+    || `ses_${Date.now().toString(36)}`;
+  conversations.unshift({
+    id: messageId,
+    sessionId: cleanSessionId,
+    timestamp: new Date().toISOString(),
+    userMessage: cleanMessage.slice(0, 300),
+    botResponse: String(responseText || '').slice(0, 400),
+    responseTimeMs,
+    matchedCount: relevantKnowledge.length,
+    rating: null
+  });
+  writeChatbotConversationsSafe(conversations);
+
   res.json({
     messageId,
     text: responseText,
@@ -6147,18 +6770,91 @@ app.post('/api/chatbot/chat', async (req, res) => {
 });
 
 app.post('/api/chatbot/rate', (req, res) => {
+  const { messageId, rating } = req.body || {};
+  const cleanRating = (rating === 'like' || rating === 'dislike') ? rating : null;
+  if (messageId && cleanRating) {
+    const conversations = getChatbotConversations();
+    const idx = conversations.findIndex(c => String(c.id) === String(messageId));
+    if (idx !== -1) {
+      conversations[idx].rating = cleanRating;
+      conversations[idx].ratedAt = new Date().toISOString();
+      writeChatbotConversationsSafe(conversations);
+    }
+  }
   res.json({ success: true, message: 'Gracias por su retroalimentación.' });
 });
 
-// Admin stats
+// Admin stats reales basadas en historial de conversaciones
 app.get('/api/admin/chatbot/stats', requireAuth, requireOperator, (req, res) => {
   const settings = getChatbotSettings();
   const knowledge = getChatbotKnowledge();
+  const conversations = getChatbotConversations();
+
+  const totalConversations = conversations.length;
+  const avgResponseTimeMs = totalConversations > 0
+    ? Math.round(conversations.reduce((acc, c) => acc + (Number(c.responseTimeMs) || 0), 0) / totalConversations)
+    : 0;
+
+  const rated = conversations.filter(c => c.rating === 'like' || c.rating === 'dislike');
+  const likes = rated.filter(c => c.rating === 'like').length;
+  const satisfactionRate = rated.length > 0
+    ? Math.round((likes / rated.length) * 100)
+    : (totalConversations > 0 ? 100 : 0);
+
+  // Últimos 7 días reales
+  const dayBuckets = new Map();
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    dayBuckets.set(d.toISOString().slice(0, 10), 0);
+  }
+  conversations.forEach(c => {
+    const dayKey = String(c.timestamp || '').slice(0, 10);
+    if (dayBuckets.has(dayKey)) {
+      dayBuckets.set(dayKey, dayBuckets.get(dayKey) + 1);
+    }
+  });
+  const dailyStats = Array.from(dayBuckets.entries()).map(([date, count]) => ({ date, count }));
+
+  // Preguntas frecuentes reales
+  const freqMap = new Map();
+  conversations.forEach(c => {
+    const rawQ = String(c.userMessage || '').trim();
+    if (!rawQ) return;
+    const norm = rawQ.toLowerCase();
+    const cur = freqMap.get(norm);
+    if (cur) cur.count++;
+    else freqMap.set(norm, { query: rawQ, count: 1 });
+  });
+  const frequentQueries = Array.from(freqMap.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  // Consultas sin coincidencia en KB o valoradas como no útiles
+  const unansweredSeen = new Set();
+  const unansweredQueries = [];
+  for (const c of conversations) {
+    if (Number(c.matchedCount || 0) === 0 || c.rating === 'dislike') {
+      const q = String(c.userMessage || '').trim();
+      const key = q.toLowerCase();
+      if (q && !unansweredSeen.has(key)) {
+        unansweredSeen.add(key);
+        unansweredQueries.push({ query: q, date: c.timestamp || new Date().toISOString() });
+        if (unansweredQueries.length >= 10) break;
+      }
+    }
+  }
+
   res.json({
-    totalConversations: 168,
-    avgResponseTimeMs: 980,
-    satisfactionRate: 96,
+    totalConversations,
+    avgResponseTimeMs,
+    satisfactionRate,
+    ratedCount: rated.length,
     knowledgeCount: knowledge.length,
+    dailyStats,
+    frequentQueries,
+    unansweredQueries,
     model: settings.model,
     enabled: settings.enabled
   });
@@ -6229,14 +6925,28 @@ app.put('/api/admin/chatbot/settings', requireAuth, requireOperator, (req, res) 
 });
 
 // Archivo upload endpoint autenticado para operadores (con validación real de imagen)
-app.post('/api/files/upload', requireAuth, requireOperator, (req, res) => {
+app.post('/api/files/upload', requireAuth, requireOperator, async (req, res) => {
   const { filename, dataUrl } = req.body || {};
   if (!dataUrl) {
     return res.status(400).json({ error: 'Debe enviar la imagen codificada en Base64 (dataUrl).' });
   }
   try {
     const saved = saveValidatedBase64Image(filename, dataUrl);
-    res.status(201).json({ success: true, ...saved });
+    if (await isSqlFeatureActive(['pia_ui_media_assets'])) {
+      await saveUiMediaAssetToSql({
+        filename: saved.filename,
+        mimeType: saved.mimeType,
+        sizeBytes: saved.sizeBytes,
+        buffer: saved.buffer,
+        uploadedBy: req.user.upn || req.user.email || 'sistema'
+      });
+    }
+    res.status(201).json({
+      success: true,
+      url: saved.url,
+      filename: saved.filename,
+      sizeBytes: saved.sizeBytes
+    });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Archivo inválido.' });
   }
@@ -6352,12 +7062,22 @@ app.get(Object.keys(PUBLIC_JSON_ROUTE_MODULE_MAP), async (req, res, next) => {
     const datasetId = normalizeDatasetDocId(moduleKey);
     if (datasetId) await reconcileDatasetWithCloud(datasetId).catch(() => {});
     const sqlDoc = await hybridStorage.getPublicDocumentIfSql(moduleKey);
-    if (sqlDoc === null) return next();
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    res.setHeader('X-PIA-Storage-Source', 'sql');
-    return res.json(sqlDoc);
+    if (sqlDoc !== null) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('X-PIA-Storage-Source', 'sql');
+      return res.json(sqlDoc);
+    }
+    const portableJsonFile = WHITELIST_JSON_MAP[moduleKey];
+    if (IS_EXTERNAL_DATA_DIR && portableJsonFile && fs.existsSync(portableJsonFile)) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('X-PIA-Storage-Source', 'external-data-dir');
+      return res.sendFile(portableJsonFile);
+    }
+    return next();
   } catch (err) {
     console.error(`[HybridStorage] Error sirviendo ${req.path} desde SQL:`, err.message);
     return res.status(503).json({ error: 'Error consultando base de datos SQL para este módulo.' });
@@ -6372,6 +7092,37 @@ const sendFreshHtml = (filePath, res) => {
 };
 
 app.use('/img', express.static(path.join(__dirname, 'img')));
+app.get('/uploads/backgrounds/:filename', async (req, res) => {
+  const rawName = String(req.params.filename || '').trim();
+  if (!/^[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp)$/i.test(rawName) || rawName.includes('..')) {
+    return res.status(400).json({ error: 'Nombre de archivo inválido.' });
+  }
+
+  const codePath = path.resolve(UPLOADS_BG_DIR, rawName);
+  if (codePath.startsWith(UPLOADS_BG_DIR + path.sep) && fs.existsSync(codePath)) {
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(codePath);
+  }
+
+  const dataPath = path.resolve(DATA_UPLOADS_BG_DIR, rawName);
+  if (dataPath.startsWith(DATA_UPLOADS_BG_DIR + path.sep) && fs.existsSync(dataPath)) {
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(dataPath);
+  }
+
+  if (await isSqlFeatureActive(['pia_ui_media_assets'])) {
+    try {
+      const asset = await getUiMediaAssetFromSql(rawName);
+      if (asset && asset.buffer) {
+        res.setHeader('Content-Type', asset.mimeType || 'image/png');
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.send(asset.buffer);
+      }
+    } catch (_) {}
+  }
+
+  return res.status(404).json({ error: 'Imagen no encontrada.' });
+});
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 app.get(['/vehiculos', '/vehiculos/'], (req, res) => {
@@ -6436,6 +7187,20 @@ app.use((err, req, res, next) => {
 const httpServer = app.listen(PORT, '0.0.0.0', () => {
   console.log(`[PIA Institutional Backend] Servidor ejecutándose en http://0.0.0.0:${PORT}`);
   console.log(`[Seguridad] Modelo para DOS Operadores Activo con Firebase Auth (Proyecto: ${FIREBASE_PROJECT_ID})`);
+  if (FIRESTORE_DATABASE_ID) {
+    setTimeout(async () => {
+      try {
+        for (const id of ALL_TEXT_DOC_IDS) {
+          const st = id === 'portal' ? await readPortalTextsStateAsync() : await readModuleTextsStateAsync(id);
+          await reconcileTextDocWithCloud(id, st, { force: true }).catch(() => {});
+        }
+        await reconcileMultilingualWithCloud({ force: true }).catch(() => {});
+        for (const dsId of DATA_DOC_IDS) {
+          await reconcileDatasetWithCloud(dsId, { force: true }).catch(() => {});
+        }
+      } catch (_) {}
+    }, 250).unref();
+  }
 });
 
 httpServer.on('error', (err) => {

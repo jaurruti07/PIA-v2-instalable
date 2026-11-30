@@ -145,7 +145,10 @@ async function mutateUiEndpoint(url, method, body = null) {
 
   const newEtag = res.headers.get('ETag');
   if (newEtag) uiState.etag = newEtag;
-  syncModuleDataToCloud('ui_config', getHeaders, uiState.deps?.authLogout).catch(() => {});
+  const syncPromise = (typeof window !== 'undefined' && typeof window.piaSyncModuleDataToCloud === 'function')
+    ? window.piaSyncModuleDataToCloud('ui_config')
+    : syncModuleDataToCloud('ui_config', getHeaders, uiState.deps?.authLogout);
+  Promise.resolve(syncPromise).catch(() => {});
   return data;
 }
 
@@ -668,7 +671,7 @@ function ensureSharedModals() {
           <div style="background:#F0F9FF; border:1px dashed #00C2E0; border-radius:12px; padding:0.9rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
             <div>
               <div style="font-weight:800; color:#05111F; font-size:0.88rem;"><i class="fas fa-cloud-upload-alt" style="color:#0284C7; margin-right:6px;"></i>Subir nueva imagen desde tu equipo</div>
-              <div style="font-size:0.76rem; color:#5E7A8E;">Formatos PNG, JPG o WEBP (máximo 5 MB). Se almacenará de forma segura en el servidor.</div>
+              <div style="font-size:0.76rem; color:#5E7A8E;">Formatos PNG, JPG o WEBP (máximo 5 MB). En servidor CNC (<code>PIA_DATA_DIR</code>) o MySQL queda guardado permanentemente tras publicar.</div>
             </div>
             <label style="padding:0.55rem 1rem; background:#0284C7; color:#fff; border-radius:9px; font-weight:700; font-size:0.83rem; cursor:pointer;">
               <i class="fas fa-folder-open" style="margin-right:5px;"></i>Seleccionar archivo

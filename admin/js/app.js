@@ -9,16 +9,90 @@ import { mountModuleUiTabs } from './module-ui-manager.js';
 import { initPortalTextsManager } from './portal-texts-manager.js';
 import { initModuleTextsManager } from './module-texts-manager.js';
 import { initMultilingualGuideManager } from './multilingual-guide-manager.js';
-import { syncModuleDataToCloud } from './texts-sync-ui.js';
+import { getCloudSyncAuthState, connectGoogleForCloudSync } from './firebase-firestore.js';
+import {
+    syncModuleDataToCloud,
+    fetchSyncStatusSummary,
+    smartReconcileAfterGoogleLink
+} from './texts-sync-ui.js';
+
+function escBadgeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+async function refreshGlobalCloudBadge() {
+    const wrap = document.getElementById('globalCloudSyncWrap');
+    if (!wrap) return;
+    try {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) {
+            wrap.innerHTML = '';
+            return;
+        }
+        const [authState, syncStatus] = await Promise.all([
+            getCloudSyncAuthState().catch(() => null),
+            fetchSyncStatusSummary(typeof getHeaders === 'function' ? getHeaders : null)
+        ]);
+        const isLinked = Boolean(authState?.isAuthorizedOperator);
+        const sqlActive = Boolean(syncStatus?.sqlActive);
+        if (isLinked) {
+            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; font-size:0.76rem; font-weight:700;" title="Tus cambios se replican automáticamente en Firestore (${escBadgeHtml(authState.email || '')})"><i class="fas fa-cloud-upload-alt"></i> Nube vinculada</span>`;
+            return;
+        }
+        if (sqlActive) {
+            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:0.76rem; font-weight:700;" title="Base de datos SQL externa activa"><i class="fas fa-database"></i> SQL activo</span>`;
+            return;
+        }
+        if (syncStatus?.isExternalDataDir) {
+            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; font-size:0.76rem; font-weight:700;" title="Almacenamiento persistente local activo mediante PIA_DATA_DIR (sin requerir SQL ni equipo de TI)"><i class="fas fa-server"></i> Servidor CNC Persistente</span>`;
+            return;
+        }
+        wrap.innerHTML = `<button type="button" id="globalConnectGoogleBtn" style="display:inline-flex; align-items:center; gap:6px; padding:0.36rem 0.78rem; border-radius:999px; background:#FFFBEB; color:#B45309; border:1px solid #FCD34D; font-size:0.76rem; font-weight:800; cursor:pointer;" title="Sin vincular Google ni MySQL externo, una nueva publicación revertirá cambios guardados solo en disco local. Haz clic para vincular."><i class="fas fa-exclamation-triangle"></i> Nube desvinculada · Vincular Google</button>`;
+        const btn = document.getElementById('globalConnectGoogleBtn');
+        btn?.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
+            try {
+                const user = await connectGoogleForCloudSync();
+                const recRes = await smartReconcileAfterGoogleLink(getHeaders, authLogout).catch(() => null);
+                await refreshGlobalCloudBadge();
+                const msg = recRes
+                    ? `Cuenta ${user.email} vinculada. Sincronización lista (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
+                    : `Cuenta ${user.email} vinculada para resguardo en la nube.`;
+                if (typeof showToast === 'function') showToast(msg, 'success', null, 5500);
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(err?.message || 'No se pudo vincular Google.', 'error');
+                await refreshGlobalCloudBadge();
+            }
+        });
+    } catch (_) {}
+}
 
 if (typeof window !== 'undefined') {
-    window.piaSyncModuleDataToCloud = (docId) => {
+    window.piaRefreshGlobalCloudBadge = refreshGlobalCloudBadge;
+    window.piaSyncModuleDataToCloud = async (docId) => {
         try {
             if (typeof getHeaders === 'function') {
-                return syncModuleDataToCloud(docId, getHeaders, authLogout).catch(() => {});
+                const res = await syncModuleDataToCloud(docId, getHeaders, authLogout).catch(() => null);
+                if (!res?.synced && res?.reason === 'AUTH_REQUIRED') {
+                    const syncStatus = await fetchSyncStatusSummary(getHeaders);
+                    if (syncStatus?.ephemeralContainerRisk !== false && !sessionStorage.getItem('pia_cloud_warn_shown')) {
+                        sessionStorage.setItem('pia_cloud_warn_shown', '1');
+                        if (typeof showToast === 'function') {
+                            showToast('Cambio guardado solo en disco local temporal. Vincula tu cuenta Google en la barra superior para que sobreviva a nuevas publicaciones.', 'warning', null, 7000);
+                        }
+                    }
+                } else if (res?.synced) {
+                    refreshGlobalCloudBadge().catch(() => {});
+                }
+                return res;
             }
         } catch (_) {}
-        return Promise.resolve();
+        return null;
     };
 }
 
@@ -451,6 +525,7 @@ function showDashboard(user) {
     if (userAvatar) userAvatar.textContent = user.operatorIndex ? String(user.operatorIndex) : name.charAt(0).toUpperCase();
 
     updateSidebarPermissions();
+    refreshGlobalCloudBadge().catch(() => {});
 
     // Default navigate
     navigateTo('dashboard');
@@ -623,7 +698,170 @@ function renderDashboardView() {
                 <button onclick="navigateTo('guide')" style="padding: 0.6rem 1rem; background: #05111F; color: #fff; border: 1px solid var(--border); font-weight: 700; border-radius: 8px;"><i class="fas fa-book-open"></i> Guía Técnica</button>
             </div>
         </div>
+
+        <!-- Sincronización por Ficheros (JSON + Código) -->
+        <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-top: 1.75rem; border: 1px solid rgba(0,194,224,0.28);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+                <div style="flex:1; min-width:260px;">
+                    <h3 style="margin-bottom: 0.35rem; color: #05111F; display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-sync-alt" style="color:#00C2E0;"></i> Sincronización por Ficheros (Producción &harr; Vista Previa)
+                    </h3>
+                    <p style="font-size: 0.88rem; color: #5E7A8E; margin: 0;">
+                        Exporta todos los datos JSON, textos estáticos y guía multilingüe desde Producción en un único archivo <code>.json</code> e impórtalo aquí para igualar exactamente los ficheros JSON y el código antes de publicar.
+                    </p>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
+                    <button type="button" id="dashExportAllBtn" style="padding:0.62rem 1rem; background:#05111F; color:#00C2E0; font-weight:700; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <i class="fas fa-file-export"></i> Exportar Todo (.json)
+                    </button>
+                    <button type="button" id="dashImportAllBtn" style="padding:0.62rem 1rem; background:#00C2E0; color:#05111F; font-weight:800; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <i class="fas fa-file-import"></i> Importar Respaldo (.json &rarr; JSON + Código)
+                    </button>
+                    <button type="button" id="dashMaterializeCodeBtn" style="padding:0.62rem 1rem; background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; font-weight:700; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <i class="fas fa-code"></i> Regenerar Código (.js)
+                    </button>
+                    <input type="file" id="dashImportAllFile" accept=".json,application/json" style="display:none;" />
+                </div>
+            </div>
+            <div id="dashFileSyncStatus" style="display:none; margin-top:0.9rem; padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; font-weight:600;"></div>
+        </div>
     `;
+
+    wireDashboardFileSyncEvents();
+}
+
+function wireDashboardFileSyncEvents() {
+    const exportBtn = document.getElementById('dashExportAllBtn');
+    const importBtn = document.getElementById('dashImportAllBtn');
+    const materializeBtn = document.getElementById('dashMaterializeCodeBtn');
+    const fileInput = document.getElementById('dashImportAllFile');
+    const statusBox = document.getElementById('dashFileSyncStatus');
+
+    const showStatus = (ok, text) => {
+        if (!statusBox) return;
+        statusBox.style.display = 'block';
+        statusBox.style.background = ok ? '#ECFDF5' : '#FEF2F2';
+        statusBox.style.color = ok ? '#166534' : '#991B1B';
+        statusBox.style.border = ok ? '1px solid #86EFAC' : '1px solid #FCA5A5';
+        statusBox.textContent = text;
+    };
+
+    exportBtn?.addEventListener('click', async () => {
+        exportBtn.disabled = true;
+        try {
+            const res = await fetch('/api/admin/sync/export-all', { headers: getHeaders(), cache: 'no-store' });
+            if (res.status === 401) {
+                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
+                return;
+            }
+            const bundle = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(bundle.error || 'No se pudo exportar el respaldo completo.');
+
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pia-respaldo-completo-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showStatus(true, 'Respaldo completo descargado en formato .json con todos los datos y textos vigentes.');
+            showToast('Respaldo completo (.json) descargado.', 'success');
+        } catch (err) {
+            showStatus(false, err?.message || 'Error exportando el respaldo.');
+            showToast(err?.message || 'Error exportando el respaldo.', 'error');
+        } finally {
+            exportBtn.disabled = false;
+        }
+    });
+
+    importBtn?.addEventListener('click', () => {
+        if (fileInput) {
+            fileInput.value = '';
+            fileInput.click();
+        }
+    });
+
+    fileInput?.addEventListener('change', async (e) => {
+        const file = e.target?.files?.[0];
+        if (!file) return;
+        importBtn.disabled = true;
+        try {
+            const raw = await file.text();
+            const parsed = JSON.parse(raw);
+            const isUnified = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed.texts || parsed.multilingual || parsed.datasets));
+
+            let res;
+            if (isUnified) {
+                res = await fetch('/api/admin/sync/import-all', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        mode: 'replace',
+                        texts: parsed.texts,
+                        multilingual: parsed.multilingual,
+                        datasets: parsed.datasets
+                    }),
+                    cache: 'no-store'
+                });
+            } else {
+                const modulesPayload = parsed?.modules || parsed;
+                if (!modulesPayload || typeof modulesPayload !== 'object' || Array.isArray(modulesPayload)) {
+                    throw new Error('El archivo .json no contiene un respaldo válido de PIA.');
+                }
+                res = await fetch('/api/admin/texts/import-bundle', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ modules: modulesPayload, mode: 'replace' }),
+                    cache: 'no-store'
+                });
+            }
+
+            if (res.status === 401) {
+                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
+                return;
+            }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'No se pudo aplicar el archivo de respaldo.');
+
+            await loadDashboardData();
+            const msg = isUnified
+                ? 'Respaldo aplicado 1:1 en todos los ficheros JSON y materializado en código (.js).'
+                : `Textos importados 1:1 en JSON y código (${data.totalKeysApplied || 0} textos personalizados).`;
+            showStatus(true, msg);
+            showToast(msg, 'success');
+        } catch (err) {
+            showStatus(false, err?.message || 'Error importando el respaldo .json.');
+            showToast(err?.message || 'Error importando el respaldo .json.', 'error');
+        } finally {
+            importBtn.disabled = false;
+        }
+    });
+
+    materializeBtn?.addEventListener('click', async () => {
+        materializeBtn.disabled = true;
+        try {
+            const res = await fetch('/api/admin/sync/materialize', {
+                method: 'POST',
+                headers: getHeaders(),
+                cache: 'no-store'
+            });
+            if (res.status === 401) {
+                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
+                return;
+            }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'No se pudo regenerar el código.');
+            showStatus(true, 'Código estático (/js/pia-baked-texts.js, /js/pia-multilingual-data.js y /db/bakedTextOverrides.json) regenerado desde los JSON.');
+            showToast('Código regenerado correctamente desde los JSON.', 'success');
+        } catch (err) {
+            showStatus(false, err?.message || 'Error al regenerar el código.');
+            showToast(err?.message || 'Error al regenerar el código.', 'error');
+        } finally {
+            materializeBtn.disabled = false;
+        }
+    });
 }
 
 async function loadDashboardData() {
@@ -1288,13 +1526,15 @@ function escapeHtml(str) {
 }
 
 function exportAuditJson() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(auditLogsData, null, 2));
+    const blob = new Blob([JSON.stringify(auditLogsData, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `bitacora_auditoria_${new Date().toISOString().slice(0,10)}.json`);
+    downloadAnchor.href = url;
+    downloadAnchor.download = `bitacora_auditoria_${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    URL.revokeObjectURL(url);
 }
 
 function exportAuditCsv() {
@@ -1306,23 +1546,26 @@ function exportAuditCsv() {
     const headers = ['ID', 'Timestamp', 'Usuario', 'Accion', 'Modulo', 'Target', 'RecordID', 'Detalles', 'IP'];
     const rows = auditLogsData.map(item => [
         item.id,
-        `"${item.timestamp}"`,
-        `"${item.user}"`,
-        `"${item.action}"`,
-        `"${item.module}"`,
-        `"${item.target}"`,
-        `"${item.recordId || ''}"`,
-        `"${(item.details || '').replace(/"/g, '""')}"`,
-        `"${item.ip || ''}"`
+        `"${String(item.timestamp || '').replace(/"/g, '""')}"`,
+        `"${String(item.user || '').replace(/"/g, '""')}"`,
+        `"${String(item.action || '').replace(/"/g, '""')}"`,
+        `"${String(item.module || '').replace(/"/g, '""')}"`,
+        `"${String(item.target || '').replace(/"/g, '""')}"`,
+        `"${String(item.recordId || '').replace(/"/g, '""')}"`,
+        `"${String(item.details || '').replace(/"/g, '""')}"`,
+        `"${String(item.ip || '').replace(/"/g, '""')}"`
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const csvText = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", encodeURI(csvContent));
-    downloadAnchor.setAttribute("download", `bitacora_auditoria_${new Date().toISOString().slice(0,10)}.csv`);
+    downloadAnchor.href = url;
+    downloadAnchor.download = `bitacora_auditoria_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    URL.revokeObjectURL(url);
 }
 
 // ============================
@@ -2058,31 +2301,72 @@ window.editRecord = async function(id) {
     openCrudModal(record);
 };
 
-window.deleteRecord = async function(id) {
-    if (!confirm('¿Estás seguro de eliminar este registro? Esta acción actualizará los datos y registrará el cambio en la bitácora.')) return;
-    try {
-        if (window.PiaDataEngine) {
-            await window.PiaDataEngine.deleteRecord(currentModule, id);
-        } else {
-            const res = await fetch(`${getApiBase()}/${currentModule}/${encodeURIComponent(id)}`, {
-                method: 'DELETE',
-                headers: getHeaders(),
-                cache: 'no-store'
-            });
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                return;
-            }
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                throw new Error(err.error || 'Error al eliminar');
-            }
+function openCrudDeleteConfirmModal(id, onConfirm) {
+    const existing = document.getElementById('appCrudDeleteConfirmModal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'appCrudDeleteConfirmModal';
+    modal.style.cssText = 'position:fixed; inset:0; background:rgba(5,17,31,0.68); backdrop-filter:blur(4px); z-index:1150; display:flex; align-items:center; justify-content:center; padding:1rem;';
+    modal.innerHTML = `
+        <div style="background:#fff; border-radius:18px; max-width:440px; width:100%; padding:1.5rem 1.65rem; box-shadow:0 24px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+                <h3 style="margin:0; font-family:var(--font-head); font-size:1.18rem; color:#05111F;">Eliminar Registro #${escapeHtml(id)}</h3>
+                <button type="button" id="appCrudDelClose" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#5E7A8E;">&times;</button>
+            </div>
+            <p style="color:#334155; font-size:0.9rem; line-height:1.5; margin:0 0 1.25rem;">
+                ¿Estás seguro de eliminar este registro? Esta acción actualizará los datos públicos y registrará el cambio en la bitácora.
+            </p>
+            <div style="display:flex; justify-content:flex-end; gap:0.65rem;">
+                <button type="button" id="appCrudDelCancel" style="padding:0.62rem 1.1rem; background:#E8EEF7; color:#05111F; border:none; border-radius:9px; font-weight:600; cursor:pointer;">Cancelar</button>
+                <button type="button" id="appCrudDelAccept" style="padding:0.62rem 1.2rem; background:#EF4444; color:#fff; border:none; border-radius:9px; font-weight:700; cursor:pointer;">Sí, eliminar</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    const close = () => modal.remove();
+    modal.querySelector('#appCrudDelClose')?.addEventListener('click', close);
+    modal.querySelector('#appCrudDelCancel')?.addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    modal.querySelector('#appCrudDelAccept')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Eliminando...';
+        try {
+            await onConfirm();
+        } finally {
+            close();
         }
-        showToast('Registro eliminado y auditado correctamente', 'success');
-        await fetchAndRenderTable(currentModule);
-    } catch (err) {
-        showToast(err.message, 'error');
-    }
+    });
+}
+
+window.deleteRecord = async function(id) {
+    openCrudDeleteConfirmModal(id, async () => {
+        try {
+            if (window.PiaDataEngine) {
+                await window.PiaDataEngine.deleteRecord(currentModule, id);
+            } else {
+                const res = await fetch(`${getApiBase()}/${currentModule}/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: getHeaders(),
+                    cache: 'no-store'
+                });
+                if (res.status === 401) {
+                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
+                    return;
+                }
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Error al eliminar');
+                }
+            }
+            window.piaSyncModuleDataToCloud?.(currentModule);
+            showToast('Registro eliminado y auditado correctamente', 'success');
+            await fetchAndRenderTable(currentModule);
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
 };
 
 function openCrudModal(record = null) {

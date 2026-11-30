@@ -1,11 +1,13 @@
 // admin/js/module-texts-manager.js
 // Administración de textos estáticos por módulo: Directorio, Tu Gobierno en Números, Canales y Riesgo
 
-import { getCloudSyncAuthState } from "./firebase-firestore.js";
+import { getCloudSyncAuthState, connectGoogleForCloudSync } from "./firebase-firestore.js";
 import {
   syncSavedModuleToCloud,
   renderSyncToolbarHtml,
-  wireSyncToolbarEvents
+  wireSyncToolbarEvents,
+  fetchSyncStatusSummary,
+  smartReconcileAfterGoogleLink
 } from "./texts-sync-ui.js";
 
 let state = {
@@ -132,8 +134,8 @@ async function fetchModuleTextsAdmin(moduleKey, { forceSync = false } = {}) {
   if (!res.ok) {
     throw new Error(data.error || 'No se pudieron cargar los textos del módulo.');
   }
-  const etag = res.headers.get('ETag');
-  state.etag = etag || null;
+  const etag = res.headers.get('ETag') || data.etag || null;
+  state.etag = etag;
 
   state.activeModule = data.module || moduleKey;
   state.moduleMeta = data.moduleMeta || null;
@@ -165,22 +167,103 @@ function syncCatalogStats(moduleKey, stats) {
   }
 }
 
-async function mutateModuleTexts(pathSuffix, method, body) {
-  if (!state.activeModule) return null;
-  const headers = depsRef.getHeaders();
-  if (state.etag) headers['If-Match'] = state.etag;
+function getCurrentOperatorEmail() {
+  try {
+    const raw = localStorage.getItem('user') || sessionStorage.getItem('user') || localStorage.getItem('pia_user');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const id = parsed?.upn || parsed?.email || parsed?.username;
+      if (id) return String(id).toLowerCase();
+    }
+    const fallback = localStorage.getItem('userEmail');
+    if (fallback) return String(fallback).toLowerCase();
+  } catch (_) {}
+  return '';
+}
 
+function hasTrueHumanKeyConflict(updates, conflictData) {
+  if (!updates || typeof updates !== 'object') return false;
+  const updatedBy = String(conflictData?.updatedBy || '').toLowerCase();
+  const isSystemActor = !updatedBy || updatedBy === 'cloud-sync' || updatedBy === 'snapshot-recovery' || updatedBy === 'sistema';
+  const currentUser = getCurrentOperatorEmail();
+  if (isSystemActor || (currentUser && updatedBy === currentUser)) {
+    return false;
+  }
+  const serverOverrides = (conflictData?.overrides && typeof conflictData.overrides === 'object')
+    ? conflictData.overrides
+    : null;
+  if (!serverOverrides) return false;
+
+  for (const [k, newVal] of Object.entries(updates)) {
+    const item = state.items.find(i => i.key === k);
+    if (!item) continue;
+    const latestServerVal = Object.prototype.hasOwnProperty.call(serverOverrides, k)
+      ? serverOverrides[k]
+      : item.defaultText;
+    if (latestServerVal !== item.currentValue && latestServerVal !== newVal) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function mutateModuleTexts(pathSuffix, method, body, { forceOverwrite = false } = {}) {
+  if (!state.activeModule) return null;
   const url = `/api/admin/module-texts/${encodeURIComponent(state.activeModule)}${pathSuffix}`;
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: JSON.stringify(body),
-    cache: 'no-store'
-  });
+  const sendRequest = (etagValue) => {
+    const headers = depsRef.getHeaders();
+    if (etagValue) headers['If-Match'] = etagValue;
+    return fetch(url, {
+      method,
+      headers,
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    });
+  };
+
+  let res = await sendRequest(forceOverwrite ? '*' : state.etag);
 
   if (res.status === 409) {
     const errConflict = await res.json().catch(() => ({}));
-    throw new Error(errConflict.error || 'Otro operador actualizó los textos. Recargue antes de guardar nuevamente.');
+    let freshEtag = errConflict.currentEtag || null;
+    let freshInfo = errConflict;
+
+    try {
+      const freshRes = await fetch(`/api/admin/module-texts/${encodeURIComponent(state.activeModule)}`, {
+        headers: depsRef.getHeaders(),
+        cache: 'no-store'
+      });
+      if (freshRes.ok) {
+        const freshData = await freshRes.json().catch(() => ({}));
+        const hdrEtag = freshRes.headers.get('ETag') || freshData.etag || null;
+        if (hdrEtag) freshEtag = hdrEtag;
+        if (freshData && freshData.overrides) {
+          freshInfo = freshData;
+        }
+      }
+    } catch (_) {}
+
+    if (freshEtag) state.etag = freshEtag;
+
+    if (!forceOverwrite && method === 'PUT' && hasTrueHumanKeyConflict(body?.updates, freshInfo)) {
+      const who = freshInfo.updatedBy ? ` (${freshInfo.updatedBy})` : '';
+      const err = new Error(`Otro operador${who} modificó exactamente este mismo texto mientras lo editabas.`);
+      err.isTrueConflict = true;
+      throw err;
+    }
+
+    res = await sendRequest(freshEtag || '*');
+    if (res.status === 409) {
+      const secondConflict = await res.json().catch(() => ({}));
+      const directEtag = secondConflict.currentEtag || '*';
+      if (directEtag) state.etag = directEtag;
+      res = await sendRequest(directEtag);
+    }
+
+    if (res.status === 409) {
+      const finalConflict = await res.json().catch(() => ({}));
+      throw new Error(finalConflict.error || 'Otro operador actualizó los textos. Recargue antes de guardar nuevamente.');
+    }
   }
 
   if (res.status === 401) {
@@ -193,7 +276,7 @@ async function mutateModuleTexts(pathSuffix, method, body) {
     throw new Error(data.error || 'Error al actualizar los textos del módulo.');
   }
 
-  const newEtag = res.headers.get('ETag');
+  const newEtag = res.headers.get('ETag') || data.etag || null;
   if (newEtag) state.etag = newEtag;
 
   if (data.moduleMeta) state.moduleMeta = data.moduleMeta;
@@ -208,7 +291,7 @@ async function mutateModuleTexts(pathSuffix, method, body) {
   return data;
 }
 
-function showInlineBanner(type, message) {
+function showInlineBanner(type, message, options = null) {
   const box = document.getElementById('mtAlertBanner');
   if (!box) return;
   if (!message) {
@@ -218,16 +301,63 @@ function showInlineBanner(type, message) {
   }
   const palette = type === 'error'
     ? { bg: '#FEF2F2', border: '#FCA5A5', color: '#991B1B', icon: 'fa-exclamation-circle' }
-    : { bg: '#ECFDF5', border: '#86EFAC', color: '#166534', icon: 'fa-check-circle' };
+    : (type === 'warning'
+      ? { bg: '#FFFBEB', border: '#FCD34D', color: '#92400E', icon: 'fa-exclamation-triangle' }
+      : { bg: '#ECFDF5', border: '#86EFAC', color: '#166534', icon: 'fa-check-circle' });
+
+  const conflictRetry = (options && options.updates) ? options : null;
+  const cloudConnectRetry = Boolean(options && options.cloudConnectRetry);
 
   box.style.display = 'flex';
+  box.style.flexWrap = 'wrap';
   box.style.background = palette.bg;
   box.style.borderColor = palette.border;
   box.style.color = palette.color;
-  box.innerHTML = `<i class="fas ${palette.icon}" style="margin-top:2px;"></i><span style="flex:1;">${esc(message)}</span><button type="button" id="mtCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;">&times;</button>`;
+  box.innerHTML = `<i class="fas ${palette.icon}" style="margin-top:2px;"></i><span style="flex:1; min-width:220px;">${esc(message)}</span>${cloudConnectRetry ? `<button type="button" id="mtBannerConnectGoogleBtn" style="padding:0.42rem 0.9rem; background:#1D4ED8; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;"><i class="fab fa-google"></i> Vincular Google y subir a la nube</button>` : ''}${conflictRetry ? `<button type="button" id="mtForceOverwriteBtn" style="padding:0.4rem 0.85rem; background:#991B1B; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Aplicar mis cambios de todos modos</button><button type="button" id="mtReloadConflictBtn" style="padding:0.4rem 0.85rem; background:#fff; color:#991B1B; border:1px solid #FCA5A5; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Recargar versión actual</button>` : ''}<button type="button" id="mtCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;">&times;</button>`;
   document.getElementById('mtCloseAlertBtn')?.addEventListener('click', () => {
     box.style.display = 'none';
   });
+  if (cloudConnectRetry) {
+    const btn = document.getElementById('mtBannerConnectGoogleBtn');
+    btn?.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
+      try {
+        const user = await connectGoogleForCloudSync();
+        const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
+        if (state.activeModule) {
+          const ok = await fetchModuleTextsAdmin(state.activeModule, { forceSync: true });
+          if (ok) {
+            renderModuleTabsBar();
+            populateSectionFilter();
+            updateHeaderStats();
+            renderSectionsList();
+          }
+        }
+        await refreshSyncToolbar();
+        if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+          await window.piaRefreshGlobalCloudBadge();
+        }
+        const okMsg = recRes
+          ? `Cuenta ${user.email} vinculada y cambios respaldados en la nube compartida (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
+          : `Cuenta ${user.email} vinculada correctamente.`;
+        showInlineBanner('success', okMsg);
+        depsRef.showToast(okMsg, 'success');
+      } catch (err) {
+        depsRef.showToast(err?.message || 'No se pudo vincular la cuenta Google.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fab fa-google"></i> Vincular Google y subir a la nube';
+      }
+    });
+  }
+  if (conflictRetry) {
+    document.getElementById('mtForceOverwriteBtn')?.addEventListener('click', () => {
+      performBatchSave(conflictRetry.updates, conflictRetry.successMessage, { forceOverwrite: true });
+    });
+    document.getElementById('mtReloadConflictBtn')?.addEventListener('click', () => {
+      document.getElementById('mtReloadBtn')?.click();
+    });
+  }
 }
 
 function getFilteredItems() {
@@ -519,7 +649,7 @@ async function saveAllDirtyModuleTexts() {
   await performBatchSave(updates, `Se guardaron ${dirtyKeys.length} cambios en "${label}".`);
 }
 
-async function performBatchSave(updates, successMessage) {
+async function performBatchSave(updates, successMessage, { forceOverwrite = false } = {}) {
   state.isSaving = true;
   showInlineBanner('', '');
   const saveAllBtn = document.getElementById('mtSaveAllBtn');
@@ -529,7 +659,7 @@ async function performBatchSave(updates, successMessage) {
   }
 
   try {
-    const result = await mutateModuleTexts('', 'PUT', { updates });
+    const result = await mutateModuleTexts('', 'PUT', { updates }, { forceOverwrite });
     if (!result) return;
 
     const updatedKeys = Object.keys(updates);
@@ -551,14 +681,31 @@ async function performBatchSave(updates, successMessage) {
       depsRef.authLogout
     );
     await refreshSyncToolbar();
+    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+      window.piaRefreshGlobalCloudBadge().catch(() => {});
+    }
 
-    const finalMsg = cloudRes?.synced
-      ? `${successMessage} Sincronizado en la nube compartida.`
-      : successMessage;
-    showInlineBanner('success', finalMsg);
-    depsRef.showToast(finalMsg, 'success');
+    if (cloudRes?.synced) {
+      const finalMsg = `${successMessage} Sincronizado en la nube compartida.`;
+      showInlineBanner('success', finalMsg);
+      depsRef.showToast(finalMsg, 'success');
+    } else {
+      const syncStatus = await fetchSyncStatusSummary(depsRef.getHeaders);
+      if (syncStatus?.ephemeralContainerRisk !== false) {
+        const warnMsg = `${successMessage} ATENCIÓN: guardado solo en disco temporal del contenedor. Sin vincular Google (o sin MySQL), una nueva publicación puede revertir este texto.`;
+        showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
+        depsRef.showToast(warnMsg, 'warning', null, 6500);
+      } else {
+        showInlineBanner('success', successMessage);
+        depsRef.showToast(successMessage, 'success');
+      }
+    }
   } catch (err) {
-    showInlineBanner('error', err.message || 'No se pudieron guardar los cambios.');
+    showInlineBanner(
+      'error',
+      err.message || 'No se pudieron guardar los cambios.',
+      err.isTrueConflict ? { updates, successMessage } : null
+    );
     depsRef.showToast(err.message || 'Error al guardar textos del módulo', 'error');
   } finally {
     state.isSaving = false;
@@ -624,7 +771,7 @@ async function executeConfirmedAction() {
     renderModuleTabsBar();
     updateHeaderStats();
     renderSectionsList();
-    await syncSavedModuleToCloud(
+    const cloudRes = await syncSavedModuleToCloud(
       state.activeModule,
       result.overrides || state.overrides,
       result.updatedAt,
@@ -632,9 +779,25 @@ async function executeConfirmedAction() {
       depsRef.authLogout
     );
     await refreshSyncToolbar();
-    const msg = 'Textos restaurados a su versión original correctamente.';
-    showInlineBanner('success', msg);
-    depsRef.showToast(msg, 'success');
+    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+      window.piaRefreshGlobalCloudBadge().catch(() => {});
+    }
+    const baseMsg = 'Textos restaurados a su versión original correctamente.';
+    if (cloudRes?.synced) {
+      const msg = `${baseMsg} Sincronizado en la nube compartida.`;
+      showInlineBanner('success', msg);
+      depsRef.showToast(msg, 'success');
+    } else {
+      const syncStatus = await fetchSyncStatusSummary(depsRef.getHeaders);
+      if (syncStatus?.ephemeralContainerRisk !== false) {
+        const warnMsg = `${baseMsg} ATENCIÓN: restaurado solo en disco temporal del contenedor; vincula Google para conservarlo en la nube.`;
+        showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
+        depsRef.showToast(warnMsg, 'warning', null, 6500);
+      } else {
+        showInlineBanner('success', baseMsg);
+        depsRef.showToast(baseMsg, 'success');
+      }
+    }
   } catch (err) {
     showInlineBanner('error', err.message || 'Error al restaurar textos.');
     depsRef.showToast(err.message || 'Error al restaurar textos', 'error');

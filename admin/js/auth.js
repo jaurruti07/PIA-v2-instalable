@@ -24,6 +24,11 @@ export const ALLOWED_ADMIN_EMAILS = [
     'apoyogi@cnc.gob.gt'
 ];
 
+export const ALLOWED_CLOUD_SYNC_EMAILS = [
+    ...ALLOWED_ADMIN_EMAILS,
+    'josueurrutia@gmail.com'
+];
+
 export const INSTITUTIONAL_EMAIL_DOMAIN = '@cnc.gob.gt';
 export const INSTITUTIONAL_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@cnc\.gob\.gt$/i;
 
@@ -389,9 +394,9 @@ export async function signInWithGooglePopup() {
         throw new Error('La cuenta de Google debe tener el correo verificado para sincronizar textos en la nube.');
     }
 
-    if (!ALLOWED_ADMIN_EMAILS.includes(email)) {
+    if (!ALLOWED_CLOUD_SYNC_EMAILS.includes(email)) {
         await signOut(auth).catch(() => {});
-        throw new Error(`La cuenta ${email} no pertenece a los operadores autorizados (${ALLOWED_ADMIN_EMAILS.join(', ')}).`);
+        throw new Error(`La cuenta ${email} no pertenece a los operadores autorizados para sincronización en la nube (${ALLOWED_CLOUD_SYNC_EMAILS.join(', ')}).`);
     }
 
     return {
@@ -411,5 +416,6 @@ window.verifyToken = verifyToken;
 window.logout = logout;
 window.getFirebaseConfig = getFirebaseConfig;
 window.ALLOWED_ADMIN_EMAILS = ALLOWED_ADMIN_EMAILS;
+window.ALLOWED_CLOUD_SYNC_EMAILS = ALLOWED_CLOUD_SYNC_EMAILS;
 window.validateInstitutionalEmail = validateInstitutionalEmail;
 window.INSTITUTIONAL_EMAIL_REGEX = INSTITUTIONAL_EMAIL_REGEX;

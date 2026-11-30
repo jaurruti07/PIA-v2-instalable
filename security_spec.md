@@ -7,7 +7,7 @@
    - `/published_multilingual/{docId}` permits only the 3 whitelisted multilingual catalog IDs (`portal`, `canales`, `i18n`).
    - `/published_data/{docId}` permits only the 8 whitelisted dataset IDs (`canales`, `directorio`, `tableros`, `riesgo`, `portal`, `ui_config`, `canales_settings`, `chatbot_knowledge`).
    - Collection `list` queries are forbidden (`get`-only) on all public collections.
-3. **Verified Operator Allowlist**: Administrative writes and access to `/admin_text_snapshots/{snapshotId}` and `/admin_audit_logs/{logId}` require `request.auth != null`, `request.auth.token.email_verified == true`, and exact membership in the institutional allowlist (`deteccionydenuncia@cnc.gob.gt`, `apoyogi@cnc.gob.gt`).
+3. **Verified Operator Allowlist**: Administrative writes and access to `/admin_text_snapshots/{snapshotId}` and `/admin_audit_logs/{logId}` require `request.auth != null`, `request.auth.token.email_verified == true`, and exact membership in the authorized operator allowlist (`deteccionydenuncia@cnc.gob.gt`, `apoyogi@cnc.gob.gt`, `josueurrutia@gmail.com`).
 4. **Temporal & Identity Integrity**: All server timestamps (`updatedAt`, `timestamp`) must equal `request.time`. All attribution fields (`updatedBy`, `updatedByUid`, `user`, `uid`) must match `request.auth.token.email` and `request.auth.uid`.
 5. **Anti-Update-Gap & Strict Keys**: Both `create` and `update` execute `isValid[Entity](incoming())`, `affectedKeys().hasOnly(...)` on update, and immutable `docId`/`snapshotId`.
 

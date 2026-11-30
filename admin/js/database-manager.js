@@ -53,6 +53,7 @@ const FALLBACK_ENV_TEMPLATE = `PORT=3000
 NODE_ENV=production
 PIA_SESSION_SECRET=CAMBIAR_POR_LLAVE_SECRETA_ALEATORIA_SEGURA_64_CARACTERES
 PIA_DATA_DIR=C:\\PIA_Data
+PIA_SKIP_CODE_MATERIALIZE=true
 
 # Modalidad inicial: json | sql | hybrid
 PIA_STORAGE_MODE=json
@@ -355,6 +356,9 @@ function renderHybridSqlTab() {
         <button type="button" class="btn btn-success-alt" id="btnOpenImportModal" ${isBusy || !conn.connected || !schema.ready ? 'disabled' : ''}>
           <i class="fas fa-file-import"></i> Importar JSON → SQL
         </button>
+        <button type="button" class="btn btn-info-alt" id="btnMigrateTextsToSql" ${isBusy || !conn.connected ? 'disabled' : ''} title="Sincronizar textos estáticos, guía multilingüe, KPIs, fondos e imágenes subidas hacia SQL manteniendo JSON como respaldo">
+          <i class="fas fa-language"></i> Respaldar Textos/Recursos → SQL
+        </button>
         <button type="button" class="btn btn-warning-alt" id="btnOpenExportModal" ${isBusy || !conn.connected || !schema.ready ? 'disabled' : ''}>
           <i class="fas fa-file-export"></i> Exportar SQL → JSON
         </button>
@@ -557,6 +561,7 @@ function renderHybridSqlTab() {
 function renderInstallGuideTab() {
   const sqlScript = (installAssets && installAssets.sqlScript) ? installAssets.sqlScript : FALLBACK_SQL_NOTICE;
   const sqlSeedScript = (installAssets && installAssets.sqlSeedScript) ? installAssets.sqlSeedScript : '-- Ejecuta el servidor Node.js activo para cargar sql/02_seed_initial_config.sql.';
+  const sqlTextsScript = (installAssets && installAssets.sqlTextsScript) ? installAssets.sqlTextsScript : '-- Ejecuta el servidor Node.js activo para cargar sql/03_texts_and_resources_mysql.sql.';
   const envTemplate = (installAssets && installAssets.envTemplate) ? installAssets.envTemplate : FALLBACK_ENV_TEMPLATE;
   const deployPs1 = (installAssets && installAssets.deployPs1) ? installAssets.deployPs1 : '-- Ejecuta el servidor Node.js activo para cargar deploy-iis.ps1 o ábrelo en la raíz del proyecto.';
   const deployLinuxSh = (installAssets && installAssets.deployLinuxSh) ? installAssets.deployLinuxSh : '# Ejecuta el servidor Node.js activo para cargar deploy-linux.sh o ábrelo en la raíz del proyecto.';
@@ -566,6 +571,7 @@ function renderInstallGuideTab() {
 
   const hasLiveSql = Boolean(installAssets && installAssets.sqlScript);
   const hasLiveSqlSeed = Boolean(installAssets && installAssets.sqlSeedScript);
+  const hasLiveSqlTexts = Boolean(installAssets && installAssets.sqlTextsScript);
   const hasLivePs1 = Boolean(installAssets && installAssets.deployPs1);
   const hasLiveLinuxSh = Boolean(installAssets && installAssets.deployLinuxSh);
   const hasLiveWebConfig = Boolean(installAssets && installAssets.webConfig);
@@ -575,7 +581,7 @@ function renderInstallGuideTab() {
   const scriptMeta = {
     sql: {
       title: 'sql/01_schema_mysql.sql',
-      subtitle: 'MySQL 8.0+ / MariaDB 10.6+ · InnoDB · utf8mb4_unicode_ci · 18 tablas',
+      subtitle: 'MySQL 8.0+ / MariaDB 10.6+ · InnoDB · utf8mb4_unicode_ci · 18 tablas base',
       content: sqlScript,
       fileName: '01_schema_mysql.sql',
       mime: 'application/sql;charset=utf-8'
@@ -585,6 +591,13 @@ function renderInstallGuideTab() {
       subtitle: 'Semilla idempotente de configuración UI, KPIs, fondos y métricas base del Portal PIA',
       content: sqlSeedScript,
       fileName: '02_seed_initial_config.sql',
+      mime: 'application/sql;charset=utf-8'
+    },
+    sqltexts: {
+      title: 'sql/03_texts_and_resources_mysql.sql',
+      subtitle: 'Script mínimo de compatibilidad en producción: 3 tablas para textos estáticos, guía multilingüe y recursos multimedia',
+      content: sqlTextsScript,
+      fileName: '03_texts_and_resources_mysql.sql',
       mime: 'application/sql;charset=utf-8'
     },
     initcfg: {
@@ -636,7 +649,7 @@ function renderInstallGuideTab() {
   const cmdInstall = `cd C:\\inetpub\\wwwroot\\PIA\nnpm install --omit=dev\n\n# Inicializar configuración base y carpetas protegidas:\nnpm run setup:init\n\n# Despliegue automatizado completo IIS + C:\\PIA_Data (PowerShell Administrador):\n.\\deploy-iis.ps1`;
   const cmdSessionSecret = `# Generar llave criptográfica segura de 96 caracteres hexadecimales para PIA_SESSION_SECRET:\nnode -e "console.log(require('crypto').randomBytes(48).toString('hex'))"\n\n# O ejecutar el asistente de configuración inicial con generación automática:\nnode admin/scripts/init_pia_config.js --generate-secret`;
   const cmdCreateDbUser = `CREATE DATABASE IF NOT EXISTS \`pia_db\`\n  CHARACTER SET utf8mb4\n  COLLATE utf8mb4_unicode_ci;\n\nCREATE USER IF NOT EXISTS 'pia_app_user'@'localhost' IDENTIFIED BY 'CONTRASEÑA_SEGURA_AQUI';\nGRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER\n  ON \`pia_db\`.* TO 'pia_app_user'@'localhost';\nFLUSH PRIVILEGES;`;
-  const cmdRunSqlCli = `# 1. Crear estructura relacional (18 tablas):\nmysql -u pia_app_user -p < sql\\01_schema_mysql.sql\n\n# 2. Cargar configuración inicial (métricas, KPIs, fondos de héroe y banderas):\nmysql -u pia_app_user -p < sql\\02_seed_initial_config.sql`;
+  const cmdRunSqlCli = `# 1. Crear estructura relacional base (18 tablas):\nmysql -u pia_app_user -p < sql\\01_schema_mysql.sql\n\n# 2. Cargar configuración inicial (métricas, KPIs, fondos de héroe y banderas):\nmysql -u pia_app_user -p < sql\\02_seed_initial_config.sql\n\n# 3. Tablas mínimas para textos, guía multilingüe y recursos en producción (3 tablas):\nmysql -u pia_app_user -p pia_db < sql\\03_texts_and_resources_mysql.sql`;
   const cmdMigrateCli = `# 1. Simular y validar los archivos JSON contra el esquema SQL sin escribir en BD:\nnpm run migrate:sql:dry-run\n\n# 2. Ejecutar inserción masiva hacia MySQL/MariaDB (crea 18 tablas + semilla + logs en data/migration_logs/):\nnode admin/scripts/migrate_json_to_sql.js --init-schema --include-portal`;
   const cmdService = `# Opción A — PM2 como servicio de Windows:\nnpm install -g pm2 pm2-windows-service\npm2-service-install -n PIA_Portal\npm2 start server.js --name pia-backend --env production\npm2 save\n\n# Opción B — NSSM (Servicio nativo Windows):\nnssm install PIA_Service "C:\\Program Files\\nodejs\\node.exe" "C:\\inetpub\\wwwroot\\PIA\\server.js"\nnssm set PIA_Service AppDirectory "C:\\inetpub\\wwwroot\\PIA"\nnssm start PIA_Service`;
   const cmdLinuxSystemd = `# Opción rápida automatizada en Linux:\nsudo bash deploy-linux.sh --install-systemd\n\n# O manualmente en /etc/systemd/system/pia.service:\n[Unit]\nDescription=Portal de Integridad Activa (PIA) - CNC\nAfter=network.target mysql.service mariadb.service\n\n[Service]\nType=simple\nUser=www-data\nWorkingDirectory=/var/www/pia\nEnvironmentFile=/var/www/pia/.env\nEnvironment=NODE_ENV=production\nExecStart=/usr/bin/node /var/www/pia/server.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target`;
@@ -651,7 +664,7 @@ function renderInstallGuideTab() {
         <div>
           <h3 style="margin:0; color:var(--navy);"><i class="fas fa-server" style="color:var(--cyan);"></i> Guía Completa de Instalación en Servidor (Windows Server / Linux + Node.js + SQL)</h3>
           <p class="text-muted" style="margin:0.35rem 0 0;">
-            Procedimiento integral, scripts oficiales de despliegue e infraestructura (18 tablas SQL, semilla inicial e inicializador CLI), configuración de proxy inverso y respaldos.
+            Procedimiento integral, scripts oficiales de despliegue e infraestructura (18 tablas SQL base + 3 tablas de textos/recursos, semilla inicial e inicializador CLI), configuración de proxy inverso y respaldos.
           </p>
         </div>
         <div class="storage-btn-toolbar">
@@ -660,6 +673,9 @@ function renderInstallGuideTab() {
           </button>
           <button type="button" class="btn btn-primary" id="btnDownloadSqlSeedScript" ${!hasLiveSqlSeed ? 'disabled' : ''}>
             <i class="fas fa-seedling"></i> 02_seed_initial_config.sql
+          </button>
+          <button type="button" class="btn btn-primary" id="btnDownloadSqlTextsScript" ${!hasLiveSqlTexts ? 'disabled' : ''}>
+            <i class="fas fa-language"></i> 03_texts_and_resources_mysql.sql
           </button>
           <button type="button" class="btn btn-info-alt" id="btnDownloadInitConfigScript" ${!hasLiveInitCfg ? 'disabled' : ''}>
             <i class="fas fa-cogs"></i> init_pia_config.js
@@ -770,8 +786,8 @@ function renderInstallGuideTab() {
         <div class="install-step-card">
           <div class="install-step-num">4</div>
           <div class="install-step-body">
-            <h4>Ejecutar Creación de Tablas (18 tablas relacionales) y Semilla Inicial</h4>
-            <p class="text-muted" style="margin:0;">Ejecute <code>sql/01_schema_mysql.sql</code> y <code>sql/02_seed_initial_config.sql</code> desde consola MySQL o utilice el botón <strong>Inicializar / Verificar Tablas SQL</strong> en <strong>Almacenamiento Híbrido y SQL</strong> (idempotente).</p>
+            <h4>Ejecutar Creación de Tablas (18 tablas base + 3 tablas de textos/recursos) y Semilla Inicial</h4>
+            <p class="text-muted" style="margin:0;">Ejecute <code>sql/01_schema_mysql.sql</code>, <code>sql/02_seed_initial_config.sql</code> y <code>sql/03_texts_and_resources_mysql.sql</code> desde consola MySQL o utilice el botón <strong>Inicializar / Verificar Tablas SQL</strong> en <strong>Almacenamiento Híbrido y SQL</strong> (idempotente).</p>
             <div class="install-code-wrap">
               <div class="install-code-header">
                 <span>Consola MySQL / PowerShell</span>
@@ -909,6 +925,9 @@ function renderInstallGuideTab() {
         <button type="button" class="btn ${activeScriptTab === 'sqlseed' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="sqlseed" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
           <i class="fas fa-seedling"></i> 02_seed_initial_config.sql
         </button>
+        <button type="button" class="btn ${activeScriptTab === 'sqltexts' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="sqltexts" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
+          <i class="fas fa-language"></i> 03_texts_and_resources_mysql.sql
+        </button>
         <button type="button" class="btn ${activeScriptTab === 'initcfg' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="initcfg" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
           <i class="fas fa-cogs"></i> init_pia_config.js
         </button>
@@ -965,13 +984,35 @@ function renderDatabaseManager() {
       </div>
 
       <!-- Banner informativo sobre convivencia JSON + SQL -->
-      <div style="background: linear-gradient(135deg, rgba(0,194,224,0.08), rgba(43,130,201,0.08)); border: 1px solid rgba(0,194,224,0.25); padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 14px;">
+      <div style="background: linear-gradient(135deg, rgba(0,194,224,0.08), rgba(43,130,201,0.08)); border: 1px solid rgba(0,194,224,0.25); padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; gap: 14px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(0,194,224,0.15); color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
           <i class="fas fa-shield-alt"></i>
         </div>
         <div style="font-size: 0.88rem; color: var(--navy); line-height: 1.4;">
           <strong>Arquitectura Híbrida Institucional (Modo actual: ${escapeHtml(activeMode.toUpperCase())}):</strong>
-          Los cinco archivos JSON originales y sus rutas públicas se conservan intactos. ${sqlConnected ? 'El motor MySQL/MariaDB está en línea y disponible para migración u operación híbrida.' : 'Mientras SQL no sea activado, todos los módulos continúan operando de forma nativa sobre JSON sin dependencias externas.'}
+          Los archivos JSON y sus rutas públicas se conservan intactos. ${sqlConnected ? 'El motor MySQL/MariaDB está en línea y disponible para migración u operación híbrida.' : 'Mientras SQL no sea activado, todos los módulos continúan operando al 100% sobre JSON sin requerir DBA ni servidor externo.'}
+        </div>
+      </div>
+
+      <!-- Tarjeta Operación Autónoma sin Equipo de TI (Lista para Servidor CNC) -->
+      <div style="background: #F0FDF4; border: 1px solid #86EFAC; padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 280px;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+            <i class="fas fa-check-double"></i>
+          </div>
+          <div style="font-size: 0.85rem; color: #14532D; line-height: 1.45;">
+            <strong>Operación Autónoma sin TI (Listo para Servidor CNC):</strong>
+            En el servidor de la CNC no necesitas instalar MySQL ni depender de soporte técnico diario: basta definir <code>PIA_DATA_DIR</code> (ej. <code>C:\\PIA_Data</code>) y ejecutar <code>npm start</code>. Todos los textos, módulos, usuarios y respaldos <code>.bak</code> quedan a salvo fuera de la carpeta del código.
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn btn-primary" id="btnDbFullExportAll" style="padding: 0.55rem 0.95rem; font-size: 0.82rem; font-weight: 700;">
+            <i class="fas fa-file-export"></i> Descargar Respaldo Completo (.json)
+          </button>
+          <button type="button" class="btn btn-success-alt" id="btnDbFullImportAll" style="padding: 0.55rem 0.95rem; font-size: 0.82rem; font-weight: 700;">
+            <i class="fas fa-file-import"></i> Restaurar Respaldo (.json)
+          </button>
+          <input type="file" id="dbFullImportFileInput" accept=".json,application/json" style="display: none;" />
         </div>
       </div>
 
@@ -1415,6 +1456,49 @@ function handleOpenInitSqlModal() {
   });
 }
 
+function handleMigrateTextsToSql() {
+  openSqlActionModal({
+    title: 'Respaldar Textos, Guía Multilingüe y Recursos UI → SQL',
+    confirmLabel: '<i class="fas fa-language"></i> Sincronizar hacia SQL',
+    confirmClass: 'btn-info-alt',
+    bodyHtml: `
+      <p style="font-size:0.88rem; color:var(--navy); margin-bottom:0.85rem;">
+        Esta acción verifica las 3 tablas mínimas (<code>pia_site_texts</code>, <code>pia_multilingual_guide</code>, <code>pia_ui_media_assets</code>) y sincroniza hacia MySQL/MariaDB todos los textos estáticos, la guía multilingüe, la visibilidad de canales, los KPIs/fondos y las imágenes subidas, <strong>conservando los archivos JSON locales como respaldo</strong>.
+      </p>
+    `,
+    onConfirm: async () => {
+      isBusy = true;
+      try {
+        const res = await fetch('/api/admin/storage/migrate/texts-to-sql', {
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        await fetchStorageStatus();
+        if (res.ok && data.success) {
+          lastOpReport = {
+            success: true,
+            title: 'Respaldo de Textos y Recursos en SQL completado',
+            message: `Textos: ${data.summary?.textScopes || 0} ámbitos · Guía multilingüe: ${data.summary?.multilingualSections || 0} secciones · Configuración UI/Canales: ${(data.summary?.uiSections || 0) + (data.summary?.canalesConfig || 0)} · Imágenes migradas: ${data.summary?.mediaAssets || 0}.`
+          };
+          showToast('Textos y recursos sincronizados hacia SQL correctamente', 'success');
+        } else {
+          lastOpReport = {
+            success: false,
+            title: 'Error sincronizando textos y recursos hacia SQL',
+            message: data.error || 'No fue posible respaldar textos/recursos en SQL.'
+          };
+          showToast(lastOpReport.message, 'error');
+        }
+      } finally {
+        isBusy = false;
+        renderDatabaseManager();
+      }
+      return true;
+    }
+  });
+}
+
 async function handleSaveStorageMode() {
   if (isBusy) return;
   isBusy = true;
@@ -1697,9 +1781,72 @@ function setupEventListeners() {
   document.getElementById('btnOpenInitSqlModal')?.addEventListener('click', handleOpenInitSqlModal);
   document.getElementById('btnOpenImportModal')?.addEventListener('click', handleOpenImportModal);
   document.getElementById('btnOpenExportModal')?.addEventListener('click', handleOpenExportModal);
+  document.getElementById('btnMigrateTextsToSql')?.addEventListener('click', handleMigrateTextsToSql);
   document.getElementById('btnSaveStorageMode')?.addEventListener('click', handleSaveStorageMode);
   document.getElementById('btnGoToInstallGuide')?.addEventListener('click', () => switchTab('installguide'));
   document.getElementById('btnBackToHybridFromGuide')?.addEventListener('click', () => switchTab('hybrid'));
+
+  // Respaldo y restauración completo 1-clic (.json) sin requerir DBA/TI
+  document.getElementById('btnDbFullExportAll')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/sync/export-all', { headers: getAuthHeaders(), cache: 'no-store' });
+      const bundle = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(bundle.error || 'No se pudo generar el respaldo completo.');
+      downloadTextFile(
+        `pia-respaldo-completo-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(bundle, null, 2),
+        'application/json;charset=utf-8'
+      );
+    } catch (err) {
+      showToast(err.message || 'Error al descargar respaldo completo', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  const dbImportFileInput = document.getElementById('dbFullImportFileInput');
+  document.getElementById('btnDbFullImportAll')?.addEventListener('click', () => {
+    if (dbImportFileInput) {
+      dbImportFileInput.value = '';
+      dbImportFileInput.click();
+    }
+  });
+
+  dbImportFileInput?.addEventListener('change', async (e) => {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    isBusy = true;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const isUnified = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed.texts || parsed.multilingual || parsed.datasets));
+      const res = await fetch(isUnified ? '/api/admin/sync/import-all' : '/api/admin/texts/import-bundle', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        cache: 'no-store',
+        body: JSON.stringify(
+          isUnified
+            ? { mode: 'replace', texts: parsed.texts, multilingual: parsed.multilingual, datasets: parsed.datasets }
+            : { mode: 'replace', modules: parsed?.modules || parsed }
+        )
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo restaurar el respaldo completo.');
+      await fetchStorageStatus();
+      lastOpReport = {
+        success: true,
+        title: 'Respaldo completo restaurado desde archivo .json',
+        message: 'Todos los textos, guía multilingüe y datos del portal han sido restaurados y respaldados automáticamente (.bak).'
+      };
+      showToast('Respaldo completo restaurado exitosamente', 'success');
+    } catch (err) {
+      showToast(err.message || 'Archivo de respaldo inválido', 'error');
+    } finally {
+      isBusy = false;
+      renderDatabaseManager();
+    }
+  });
 
   const handleDownloadSql = () => {
     if (installAssets && installAssets.sqlScript) {
@@ -1711,6 +1858,12 @@ function setupEventListeners() {
   document.getElementById('btnDownloadSqlSeedScript')?.addEventListener('click', () => {
     if (installAssets && installAssets.sqlSeedScript) {
       downloadTextFile('02_seed_initial_config.sql', installAssets.sqlSeedScript, 'application/sql;charset=utf-8');
+    }
+  });
+
+  document.getElementById('btnDownloadSqlTextsScript')?.addEventListener('click', () => {
+    if (installAssets && installAssets.sqlTextsScript) {
+      downloadTextFile('03_texts_and_resources_mysql.sql', installAssets.sqlTextsScript, 'application/sql;charset=utf-8');
     }
   });
 
@@ -1769,6 +1922,7 @@ function setupEventListeners() {
     const map = {
       sql: { file: '01_schema_mysql.sql', content: installAssets?.sqlScript || FALLBACK_SQL_NOTICE, mime: 'application/sql;charset=utf-8' },
       sqlseed: { file: '02_seed_initial_config.sql', content: installAssets?.sqlSeedScript || '', mime: 'application/sql;charset=utf-8' },
+      sqltexts: { file: '03_texts_and_resources_mysql.sql', content: installAssets?.sqlTextsScript || '', mime: 'application/sql;charset=utf-8' },
       initcfg: { file: 'init_pia_config.js', content: installAssets?.initConfigScript || '', mime: 'application/javascript;charset=utf-8' },
       migrate: { file: 'migrate_json_to_sql.js', content: installAssets?.migrateScript || '', mime: 'application/javascript;charset=utf-8' },
       ps1: { file: 'deploy-iis.ps1', content: installAssets?.deployPs1 || '', mime: 'text/plain;charset=utf-8' },
@@ -2241,7 +2395,10 @@ async function saveJsonEditor() {
     };
     const mappedDocId = jsonCloudMap[currentJsonPath];
     if (mappedDocId) {
-      syncModuleDataToCloud(mappedDocId, getAuthHeaders).catch(() => {});
+      const syncPromise = typeof window.piaSyncModuleDataToCloud === 'function'
+        ? window.piaSyncModuleDataToCloud(mappedDocId)
+        : syncModuleDataToCloud(mappedDocId, getAuthHeaders);
+      Promise.resolve(syncPromise).catch(() => {});
     }
     await fetchStorageStatus();
     showToast('Fichero JSON validado y guardado correctamente en el servidor', 'success');

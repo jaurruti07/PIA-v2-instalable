@@ -9,12 +9,14 @@ import {
   getSqlPool,
   testSqlConnection
 } from './sqlClient.js';
+import { invalidateSqlTableCache } from './sqlRepository.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SCHEMA_SQL_PATH = path.join(ROOT_DIR, 'sql', '01_schema_mysql.sql');
 const SEED_SQL_PATH = path.join(ROOT_DIR, 'sql', '02_seed_initial_config.sql');
+const TEXTS_SCHEMA_SQL_PATH = path.join(ROOT_DIR, 'sql', '03_texts_and_resources_mysql.sql');
 
 export const PIA_SQL_TABLES = [
   { table: 'pia_canales_integridad', module: 'canales', label: 'Canales por la Integridad' },
@@ -34,7 +36,10 @@ export const PIA_SQL_TABLES = [
   { table: 'pia_canales_config', module: 'canales', label: 'Canales (Visibilidad Pública)', isChild: true },
   { table: 'pia_modules_ui_kpis', module: 'sistema', label: 'Configuración Dinámica de KPIs por Módulo', isChild: true },
   { table: 'pia_modules_ui_backgrounds', module: 'sistema', label: 'Configuración de Fondos Hero por Módulo', isChild: true },
-  { table: 'pia_modules_ui_section_images', module: 'sistema', label: 'Imágenes Institucionales de Sección', isChild: true }
+  { table: 'pia_modules_ui_section_images', module: 'sistema', label: 'Imágenes Institucionales de Sección', isChild: true },
+  { table: 'pia_site_texts', module: 'portal', label: 'Textos Estáticos del Portal y Módulos', isChild: true },
+  { table: 'pia_multilingual_guide', module: 'portal', label: 'Guía Multilingüe y Diccionario i18n', isChild: true },
+  { table: 'pia_ui_media_assets', module: 'sistema', label: 'Recursos Multimedia Subidos (Fondos / Secciones)', isChild: true }
 ];
 
 const ALLOWLISTED_TABLES = new Set(PIA_SQL_TABLES.map(t => t.table));
@@ -125,6 +130,15 @@ export async function initializeDatabaseSchema() {
       executedCount++;
     }
 
+    if (fs.existsSync(TEXTS_SCHEMA_SQL_PATH)) {
+      const textsRaw = fs.readFileSync(TEXTS_SCHEMA_SQL_PATH, 'utf8');
+      const textsStatements = parseSchemaStatements(textsRaw);
+      for (const stmt of textsStatements) {
+        await serverConn.query(stmt);
+        executedCount++;
+      }
+    }
+
     let seedExecutedCount = 0;
     if (fs.existsSync(SEED_SQL_PATH)) {
       const seedRaw = fs.readFileSync(SEED_SQL_PATH, 'utf8');
@@ -135,6 +149,7 @@ export async function initializeDatabaseSchema() {
       }
     }
 
+    invalidateSqlTableCache();
     const status = await inspectSchemaStatus();
     return {
       success: true,

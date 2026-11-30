@@ -23,7 +23,8 @@ service cloud.firestore {
       return isSignedIn() &&
         request.auth.token.email_verified == true &&
         (request.auth.token.email == 'deteccionydenuncia@cnc.gob.gt' ||
-         request.auth.token.email == 'apoyogi@cnc.gob.gt');
+         request.auth.token.email == 'apoyogi@cnc.gob.gt' ||
+         request.auth.token.email == 'josueurrutia@gmail.com');
     }
 
     function isValidId(id) {

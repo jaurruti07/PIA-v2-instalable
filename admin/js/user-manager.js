@@ -280,6 +280,26 @@ export function renderUserManagerView() {
         </div>
       </div>
     </div>
+
+    <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN DE USUARIO (iframe-safe) -->
+    <div id="modalConfirmDeleteUser" style="display:none; position:fixed; inset:0; background:rgba(5,17,31,0.65); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
+      <div style="background:#fff; border-radius:18px; max-width:440px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.25); overflow:hidden; border:1px solid rgba(239,68,68,0.25);">
+        <div style="background:#05111F; color:#fff; padding:1.15rem 1.4rem; display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-user-times" style="color:#EF4444; font-size:1.1rem;"></i>
+            <h3 style="margin:0; font-size:1.05rem; font-weight:800;">Eliminar Usuario Institucional</h3>
+          </div>
+          <button type="button" id="btnCloseDeleteUserModal" style="background:none; border:none; color:rgba(255,255,255,0.7); font-size:1.2rem; cursor:pointer;"><i class="fas fa-times"></i></button>
+        </div>
+        <div style="padding:1.4rem;">
+          <p id="deleteUserModalMsg" style="font-size:0.9rem; color:#334155; line-height:1.5; margin:0 0 1.25rem;"></p>
+          <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+            <button type="button" id="btnCancelDeleteUserModal" style="padding:0.6rem 1.1rem; border:1px solid var(--border); background:#fff; border-radius:10px; font-weight:700; cursor:pointer;">Cancelar</button>
+            <button type="button" id="btnConfirmDeleteUserModal" style="padding:0.6rem 1.25rem; background:#EF4444; color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">Sí, eliminar usuario</button>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
 
   // Attach tab events
@@ -424,9 +444,82 @@ function renderUserCard(user, slotNumber) {
   `;
 }
 
+function notifyUserToast(msg, type = 'info') {
+  if (typeof window.showToast === 'function') {
+    window.showToast(msg, type);
+  }
+}
+
+function getAuthToken() {
+  return localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+}
+
+function openConfirmDeleteUserModal(email, deleteBtn) {
+  const modal = document.getElementById('modalConfirmDeleteUser');
+  const msgEl = document.getElementById('deleteUserModalMsg');
+  const btnClose = document.getElementById('btnCloseDeleteUserModal');
+  const btnCancel = document.getElementById('btnCancelDeleteUserModal');
+  const btnConfirm = document.getElementById('btnConfirmDeleteUserModal');
+  if (!modal || !btnConfirm) return;
+
+  if (msgEl) {
+    msgEl.innerHTML = '';
+    msgEl.appendChild(document.createTextNode('¿Confirma que desea eliminar permanentemente al usuario '));
+    const strong = document.createElement('strong');
+    strong.textContent = email;
+    msgEl.appendChild(strong);
+    msgEl.appendChild(document.createTextNode('? Esta acción quedará registrada en la bitácora.'));
+  }
+
+  const close = () => { modal.style.display = 'none'; };
+  if (btnClose) btnClose.onclick = close;
+  if (btnCancel) btnCancel.onclick = close;
+  modal.onclick = (ev) => { if (ev.target === modal) close(); };
+
+  btnConfirm.disabled = false;
+  btnConfirm.innerHTML = 'Sí, eliminar usuario';
+  btnConfirm.onclick = async () => {
+    btnConfirm.disabled = true;
+    btnConfirm.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Eliminando...`;
+    if (deleteBtn) {
+      deleteBtn.disabled = true;
+      deleteBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+    }
+    try {
+      if (window.PiaDataEngine) {
+        await window.PiaDataEngine.deleteUser(email);
+      } else {
+        const res = await fetch(`/api/admin/users/${encodeURIComponent(email)}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getAuthToken()}`
+          }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Error al eliminar usuario');
+        }
+      }
+      close();
+      notifyUserToast(`Usuario ${email} eliminado correctamente`, 'success');
+      await fetchUsersAndStatus();
+      renderUserManagerView();
+    } catch (err) {
+      close();
+      notifyUserToast(err.message || 'Error al eliminar usuario', 'error');
+      if (deleteBtn) {
+        deleteBtn.disabled = false;
+        deleteBtn.innerHTML = `<i class="fas fa-trash-alt"></i> Eliminar`;
+      }
+    }
+  };
+
+  modal.style.display = 'flex';
+}
+
 function attachUserCardEvents(user) {
   const email = user.email || user.upn;
-  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
 
   // Rol select change
   const roleSelect = document.querySelector(`.user-role-select[data-email="${email}"]`);
@@ -438,18 +531,18 @@ function attachUserCardEvents(user) {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${getAuthToken()}`
           },
           body: JSON.stringify({ role: newRole })
         });
         if (res.ok) {
-          if (window.showToast) window.showToast(`Rol actualizado a ${newRole} para ${email}`, 'success');
+          notifyUserToast(`Rol actualizado a ${newRole} para ${email}`, 'success');
         } else {
           const err = await res.json().catch(() => ({}));
-          alert(err.error || 'Error actualizando rol');
+          notifyUserToast(err.error || 'Error actualizando rol', 'error');
         }
       } catch (err) {
-        alert('Error de conexión al actualizar rol');
+        notifyUserToast('Error de conexión al actualizar rol', 'error');
       }
     });
   }
@@ -480,19 +573,19 @@ function attachUserCardEvents(user) {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${getAuthToken()}`
           },
           body: JSON.stringify({ modules: selectedModules })
         });
 
         if (res.ok) {
-          const data = await res.json();
+          await res.json().catch(() => ({}));
           const indicator = document.querySelector(`.save-status-indicator[data-email="${email}"]`);
           if (indicator) {
             indicator.style.display = 'inline-flex';
             setTimeout(() => { indicator.style.display = 'none'; }, 3500);
           }
-          if (window.showToast) window.showToast(`Permisos guardados para ${email}`, 'success');
+          notifyUserToast(`Permisos guardados para ${email}`, 'success');
 
           // Actualizar sesión si el usuario modificado es el actual
           const currentStored = JSON.parse(localStorage.getItem('user') || '{}');
@@ -502,10 +595,10 @@ function attachUserCardEvents(user) {
           }
         } else {
           const err = await res.json().catch(() => ({}));
-          alert(err.error || 'Error al guardar permisos');
+          notifyUserToast(err.error || 'Error al guardar permisos', 'error');
         }
       } catch (err) {
-        alert('Error de conexión al guardar permisos');
+        notifyUserToast('Error de conexión al guardar permisos', 'error');
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerHTML = `<i class="fas fa-save"></i> Guardar Permisos`;
@@ -524,36 +617,8 @@ function attachUserCardEvents(user) {
   // Eliminar usuario personalizado
   const deleteBtn = document.querySelector(`.btn-delete-user[data-email="${email}"]`);
   if (deleteBtn) {
-    deleteBtn.addEventListener('click', async () => {
-      if (!confirm(`¿Confirma que desea eliminar permanentemente al usuario '${email}'?`)) {
-        return;
-      }
-      deleteBtn.disabled = true;
-      deleteBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
-      try {
-        if (window.PiaDataEngine) {
-          await window.PiaDataEngine.deleteUser(email);
-        } else {
-          const res = await fetch(`/api/admin/users/${encodeURIComponent(email)}`, {
-            method: 'DELETE',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            }
-          });
-          if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            throw new Error(err.error || 'Error al eliminar usuario');
-          }
-        }
-        if (window.showToast) window.showToast(`Usuario ${email} eliminado correctamente`, 'success');
-        await fetchUsersAndStatus();
-        renderUserManagerView();
-      } catch (err) {
-        alert(err.message || 'Error al eliminar usuario');
-        deleteBtn.disabled = false;
-        deleteBtn.innerHTML = `<i class="fas fa-trash-alt"></i> Eliminar`;
-      }
+    deleteBtn.addEventListener('click', () => {
+      openConfirmDeleteUserModal(email, deleteBtn);
     });
   }
 }
@@ -629,12 +694,9 @@ function setupModalPasswordEvents() {
         });
 
         if (res.ok) {
+          const targetEmail = targetEmailForPassword;
           closePasswordModal();
-          if (window.showToast) {
-            window.showToast(`Contraseña actualizada y encriptada exitosamente para ${targetEmailForPassword}`, 'success');
-          } else {
-            alert(`Contraseña actualizada exitosamente para ${targetEmailForPassword}`);
-          }
+          notifyUserToast(`Contraseña actualizada y encriptada exitosamente para ${targetEmail}`, 'success');
           await fetchUsersAndStatus();
           renderUserManagerView();
         } else {
@@ -782,11 +844,7 @@ function setupModalCreateUserEvents() {
         }
 
         closeCreateModal();
-        if (window.showToast) {
-          window.showToast(`Usuario ${email} creado y encriptado exitosamente`, 'success');
-        } else {
-          alert(`Usuario ${email} creado exitosamente.`);
-        }
+        notifyUserToast(`Usuario ${email} creado y encriptado exitosamente`, 'success');
         await fetchUsersAndStatus();
         renderUserManagerView();
       } catch (err) {
@@ -818,7 +876,7 @@ function renderSecurityTab(sec) {
         </p>
         <div style="font-size: 0.82rem; background: var(--surface); padding: 0.75rem 1rem; border-radius: 8px;">
           <div><strong>Algoritmo Cifrado:</strong> <code>PBKDF2-HMAC-SHA512 (10,000 iteraciones)</code></div>
-          <div><strong>Cuentas Autorizadas:</strong> <code>2 operadores de la CNC</code></div>
+          <div><strong>Cuentas Autorizadas:</strong> <code>${cachedUsers.length || 2} cuentas institucionales configuradas</code></div>
         </div>
       </div>
 

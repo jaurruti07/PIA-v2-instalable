@@ -11,7 +11,8 @@ import {
 import {
   syncMultilingualSectionToCloud,
   pushAllDataAndTextsToCloud,
-  materializeCodeOnServer
+  materializeCodeOnServer,
+  smartReconcileAfterGoogleLink
 } from './texts-sync-ui.js';
 import { initTechnicalGuide } from './technical-guide.js';
 
@@ -93,7 +94,7 @@ function speakPreview(text, langCode = 'es-GT') {
   }
 }
 
-function showInlineBanner(type, message, { showReload = false } = {}) {
+function showInlineBanner(type, message, { showReload = false, cloudConnectRetry = false } = {}) {
   const box = document.getElementById('mgAlertBanner');
   if (!box) return;
   if (!message) {
@@ -108,12 +109,14 @@ function showInlineBanner(type, message, { showReload = false } = {}) {
       : { bg: '#ECFDF5', border: '#86EFAC', color: '#166534', icon: 'fa-check-circle' });
 
   box.style.display = 'flex';
+  box.style.flexWrap = 'wrap';
   box.style.background = palette.bg;
   box.style.borderColor = palette.border;
   box.style.color = palette.color;
   box.innerHTML = `
     <i class="fas ${palette.icon}" style="margin-top:2px;"></i>
-    <span style="flex:1;">${esc(message)}</span>
+    <span style="flex:1; min-width:220px;">${esc(message)}</span>
+    ${cloudConnectRetry ? `<button type="button" id="mgBannerConnectGoogleBtn" style="padding:0.38rem 0.85rem; background:#1D4ED8; color:#fff; border:none; border-radius:7px; font-weight:700; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;"><i class="fab fa-google"></i> Vincular Google y subir a la nube</button>` : ''}
     ${showReload ? `<button type="button" id="mgConflictReloadBtn" style="padding:0.35rem 0.75rem; background:#05111F; color:#00C2E0; border:none; border-radius:7px; font-weight:700; font-size:0.78rem; cursor:pointer;"><i class="fas fa-sync-alt"></i> Recargar ahora</button>` : ''}
     <button type="button" id="mgCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1.1rem;line-height:1;">&times;</button>
   `;
@@ -123,6 +126,30 @@ function showInlineBanner(type, message, { showReload = false } = {}) {
   document.getElementById('mgConflictReloadBtn')?.addEventListener('click', () => {
     reloadAllData({ forceSync: true });
   });
+  if (cloudConnectRetry) {
+    const btn = document.getElementById('mgBannerConnectGoogleBtn');
+    btn?.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
+      try {
+        const user = await connectGoogleForCloudSync();
+        const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
+        await reloadAllData({ forceSync: false });
+        if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+          await window.piaRefreshGlobalCloudBadge();
+        }
+        const okMsg = recRes
+          ? `Cuenta ${user.email} vinculada y guía respaldada en la nube compartida (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
+          : `Cuenta ${user.email} vinculada correctamente.`;
+        showInlineBanner('success', okMsg);
+        depsRef.showToast(okMsg, 'success');
+      } catch (err) {
+        depsRef.showToast(err?.message || 'No se pudo vincular la cuenta Google.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fab fa-google"></i> Vincular Google y subir a la nube';
+      }
+    });
+  }
 }
 
 function applyAdminPayload(payload) {
@@ -160,8 +187,8 @@ async function fetchAllState({ forceSync = false } = {}) {
   if (!mgRes.ok) {
     throw new Error(mgData.error || 'No se pudo cargar la Guía Multilingüe.');
   }
-  const etag = mgRes.headers.get('ETag');
-  if (etag) state.etag = etag;
+  const etag = mgRes.headers.get('ETag') || mgData.etag || null;
+  state.etag = etag;
   applyAdminPayload(mgData);
 
   if (statusRes.ok) {
@@ -289,20 +316,22 @@ function renderSyncStrip() {
   };
 
   wrap.innerHTML = `
-    <div style="background:#FFFFFF; border:1px solid rgba(0,194,224,0.32); border-radius:16px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; box-shadow:0 4px 16px rgba(5,17,31,0.04);">
+    <div style="background:${isLinked ? '#FFFFFF' : '#FFFBEB'}; border:1px solid ${isLinked ? 'rgba(0,194,224,0.32)' : '#FCD34D'}; border-radius:16px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; box-shadow:0 4px 16px rgba(5,17,31,0.04);">
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.9rem;">
         <div style="display:flex; align-items:center; gap:0.85rem; flex:1; min-width:260px;">
-          <div style="width:42px; height:42px; border-radius:12px; background:${isLinked ? '#ECFDF5' : '#EFF6FF'}; color:${isLinked ? '#059669' : '#1D4ED8'}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
-            <i class="fas ${isLinked ? 'fa-cloud-upload-alt' : 'fa-cloud'}"></i>
+          <div style="width:42px; height:42px; border-radius:12px; background:${isLinked ? '#ECFDF5' : '#FEF3C7'}; color:${isLinked ? '#059669' : '#B45309'}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
+            <i class="fas ${isLinked ? 'fa-cloud-upload-alt' : 'fa-exclamation-triangle'}"></i>
           </div>
           <div style="font-size:0.84rem; line-height:1.45;">
-            <div style="font-weight:800; color:#05111F;">
+            <div style="font-weight:800; color:${isLinked ? '#05111F' : '#92400E'};">
               ${isLinked
                 ? `Sincronización Producción ↔ Preview activa (${esc(email)})`
-                : 'Sincronización Producción ↔ Preview: vincula cuenta Google (@cnc.gob.gt)'}
+                : 'ATENCIÓN: Nube desvinculada (cambios solo en disco temporal del contenedor)'}
             </div>
-            <div style="color:#5E7A8E; font-size:0.78rem;">
-              Persistencia automática en JSON + código JS y replicación Firestore · ${totalCustomTexts} textos personalizados · ${datasetTotalItems} registros JSON monitoreados
+            <div style="color:${isLinked ? '#5E7A8E' : '#B45309'}; font-size:0.78rem;">
+              ${isLinked
+                ? `Persistencia en JSON + código JS y replicación Firestore · ${totalCustomTexts} textos personalizados · ${datasetTotalItems} registros JSON monitoreados`
+                : 'Vincula tu cuenta Google autorizada (o conecta MySQL) para que tus cambios sobrevivan a una nueva publicación.'}
             </div>
           </div>
         </div>
@@ -313,7 +342,7 @@ function renderSyncStrip() {
                 <i class="fas fa-cloud-upload-alt"></i> Publicar Todo en Nube
               </button>`
             : `<button type="button" id="mgConnectGoogleBtn" style="padding:0.52rem 0.95rem; background:#1D4ED8; color:#fff; border:none; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                <i class="fab fa-google"></i> Vincular Cuenta Google (@cnc.gob.gt)
+                <i class="fab fa-google"></i> Vincular Cuenta Google
               </button>`
           }
           <button type="button" id="mgPullAllCloudBtn" style="padding:0.52rem 0.88rem; background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Descargar textos, guía multilingüe y datos JSON desde Firestore hacia este servidor y regenerar código">
@@ -363,13 +392,16 @@ function wireSyncStripEvents() {
     connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
     try {
       const user = await connectGoogleForCloudSync();
-      const pushRes = await pushAllDataAndTextsToCloud(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
-      const msg = pushRes
-        ? `Cuenta ${user.email} vinculada y sincronización completa ejecutada (${pushRes.textsCount} textos, ${pushRes.mgCount} multilingüe, ${pushRes.dsCount} JSON).`
+      const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
+      await reloadAllData({ forceSync: false });
+      if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+        await window.piaRefreshGlobalCloudBadge();
+      }
+      const msg = recRes
+        ? `Cuenta ${user.email} vinculada. Reconciliación inteligente completada (descargados de nube: ${recRes.pulledCount}, subidos a nube: ${recRes.pushedTotal}).`
         : `Cuenta ${user.email} vinculada para sincronización en la nube.`;
       showInlineBanner('success', msg);
       depsRef.showToast(msg, 'success');
-      await refreshSyncStatusOnly();
     } catch (err) {
       const msg = err?.message || 'No se pudo vincular la cuenta Google.';
       showInlineBanner('error', msg);
@@ -507,7 +539,7 @@ function wireSyncStripEvents() {
         method: 'POST',
         headers: depsRef.getHeaders(),
         body: JSON.stringify({
-          mode: 'merge',
+          mode: 'replace',
           texts: parsed.texts,
           multilingual: parsed.multilingual,
           datasets: parsed.datasets
@@ -858,6 +890,49 @@ function renderI18nEditor() {
   `;
 }
 
+async function sendMultilingualMutationWithRetry(url, method, body) {
+  const sendRequest = (etagValue) => {
+    const h = depsRef.getHeaders();
+    if (etagValue) h['If-Match'] = etagValue;
+    return fetch(url, {
+      method,
+      headers: h,
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    });
+  };
+
+  let res = await sendRequest(state.etag);
+
+  if (res.status === 409) {
+    const errConflict = await res.json().catch(() => ({}));
+    let freshEtag = errConflict.currentEtag || null;
+    try {
+      const freshRes = await fetch('/api/admin/multilingual-guide', {
+        headers: depsRef.getHeaders(),
+        cache: 'no-store'
+      });
+      if (freshRes.ok) {
+        const freshData = await freshRes.json().catch(() => ({}));
+        const hdrEtag = freshRes.headers.get('ETag') || freshData.etag || null;
+        if (hdrEtag) freshEtag = hdrEtag;
+      }
+    } catch (_) {}
+
+    if (freshEtag) state.etag = freshEtag;
+    res = await sendRequest(freshEtag || '*');
+
+    if (res.status === 409) {
+      const secondConflict = await res.json().catch(() => ({}));
+      const directEtag = secondConflict.currentEtag || '*';
+      if (directEtag) state.etag = directEtag;
+      res = await sendRequest(directEtag);
+    }
+  }
+
+  return res;
+}
+
 async function saveActiveSection(section) {
   if (state.isSaving) return;
   const lang = state.activeLang[section];
@@ -868,20 +943,9 @@ async function saveActiveSection(section) {
   showInlineBanner('', '');
 
   try {
-    const buildHeaders = () => {
-      const h = depsRef.getHeaders();
-      if (state.etag) h['If-Match'] = state.etag;
-      return h;
-    };
-
-    const res = await fetch('/api/admin/multilingual-guide', {
-      method: 'PUT',
-      headers: buildHeaders(),
-      body: JSON.stringify({
-        section,
-        data: { [lang]: state.draftData[section][lang] }
-      }),
-      cache: 'no-store'
+    const res = await sendMultilingualMutationWithRetry('/api/admin/multilingual-guide', 'PUT', {
+      section,
+      data: { [lang]: state.draftData[section][lang] }
     });
 
     if (res.status === 401) {
@@ -901,24 +965,33 @@ async function saveActiveSection(section) {
       throw new Error(result.error || 'No se pudo guardar la sección.');
     }
 
-    const newEtag = res.headers.get('ETag');
+    const newEtag = res.headers.get('ETag') || result.etag || null;
     if (newEtag) state.etag = newEtag;
     applyAdminPayload(result);
 
-    // Sincronización automática hacia Firestore (Producción <-> Preview)
     const ts = result.sectionUpdatedAt?.[section] || result.updatedAt;
     const cloudRes = await syncMultilingualSectionToCloud(section, result.data?.[section], ts);
     await refreshSyncStatusOnly();
+    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+      window.piaRefreshGlobalCloudBadge().catch(() => {});
+    }
 
     renderHeaderStats();
     renderMainBody();
 
-    const cloudNote = cloudRes?.synced
-      ? ' y replicado en nube compartida'
-      : ' (para replicar hacia Producción/Preview vincula tu cuenta @cnc.gob.gt arriba)';
-    const msg = `Idioma "${lang}" (${section}) guardado en JSON, materializado en /js/pia-multilingual-data.js${cloudNote}.`;
-    showInlineBanner('success', msg);
-    depsRef.showToast('Guía multilingüe guardada y materializada en código.', 'success');
+    const baseMsg = `Idioma "${lang}" (${section}) guardado en JSON y materializado en /js/pia-multilingual-data.js`;
+    if (cloudRes?.synced) {
+      const msg = `${baseMsg}, replicado en la nube compartida.`;
+      showInlineBanner('success', msg);
+      depsRef.showToast('Guía multilingüe guardada y replicada en la nube.', 'success');
+    } else if (state.syncStatus?.ephemeralContainerRisk !== false) {
+      const warnMsg = `${baseMsg}. ATENCIÓN: guardado solo en disco temporal del contenedor; vincula Google arriba para no perder este cambio en una nueva publicación.`;
+      showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
+      depsRef.showToast(warnMsg, 'warning', null, 6500);
+    } else {
+      showInlineBanner('success', `${baseMsg}.`);
+      depsRef.showToast('Guía multilingüe guardada y materializada en código.', 'success');
+    }
   } catch (err) {
     showInlineBanner('error', err.message || 'Error al guardar.');
     depsRef.showToast(err.message || 'Error al guardar.', 'error');
@@ -952,13 +1025,9 @@ async function confirmResetModal() {
   if (!pending) return;
 
   try {
-    const h = depsRef.getHeaders();
-    if (state.etag) h['If-Match'] = state.etag;
-    const res = await fetch('/api/admin/multilingual-guide/reset', {
-      method: 'POST',
-      headers: h,
-      body: JSON.stringify({ section: pending.section, lang: pending.lang }),
-      cache: 'no-store'
+    const res = await sendMultilingualMutationWithRetry('/api/admin/multilingual-guide/reset', 'POST', {
+      section: pending.section,
+      lang: pending.lang
     });
     if (res.status === 401) {
       await depsRef.authLogout('Tu sesión ha expirado.');
@@ -972,18 +1041,31 @@ async function confirmResetModal() {
     const result = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(result.error || 'No se pudo restaurar el idioma.');
 
-    const newEtag = res.headers.get('ETag');
+    const newEtag = res.headers.get('ETag') || result.etag || null;
     if (newEtag) state.etag = newEtag;
     applyAdminPayload(result);
 
     const ts = result.sectionUpdatedAt?.[pending.section] || result.updatedAt;
-    await syncMultilingualSectionToCloud(pending.section, result.data?.[pending.section], ts);
+    const cloudRes = await syncMultilingualSectionToCloud(pending.section, result.data?.[pending.section], ts);
     await refreshSyncStatusOnly();
+    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+      window.piaRefreshGlobalCloudBadge().catch(() => {});
+    }
 
     renderHeaderStats();
     renderMainBody();
-    showInlineBanner('success', `Idioma "${pending.lang}" restaurado a valores originales y materializado en código.`);
-    depsRef.showToast('Idioma restaurado.', 'success');
+    const baseResetMsg = `Idioma "${pending.lang}" restaurado a valores originales y materializado en código.`;
+    if (cloudRes?.synced) {
+      showInlineBanner('success', `${baseResetMsg} Replicado en la nube compartida.`);
+      depsRef.showToast('Idioma restaurado y replicado en nube.', 'success');
+    } else if (state.syncStatus?.ephemeralContainerRisk !== false) {
+      const warnMsg = `${baseResetMsg} ATENCIÓN: restaurado solo en disco temporal del contenedor; vincula Google para conservarlo en la nube.`;
+      showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
+      depsRef.showToast(warnMsg, 'warning', null, 6500);
+    } else {
+      showInlineBanner('success', baseResetMsg);
+      depsRef.showToast('Idioma restaurado.', 'success');
+    }
   } catch (err) {
     showInlineBanner('error', err.message);
     depsRef.showToast(err.message, 'error');
@@ -1285,6 +1367,7 @@ async function reloadAllData({ forceSync = false } = {}) {
 
 export async function initMultilingualGuideManager(deps = {}) {
   depsRef = { ...depsRef, ...deps };
+  state.etag = null;
   state.activeTab = 'portal';
   state.searchI18n = '';
   renderShell();

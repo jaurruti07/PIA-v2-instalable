@@ -22,10 +22,69 @@ function recordTest(name, passed, details = '') {
   }
 }
 
+const TEST_SNAPSHOT_FILES = [
+  'data/portal_texts.json',
+  'data/module_texts_directorio.json',
+  'data/module_texts_tableros.json',
+  'data/module_texts_canales.json',
+  'data/module_texts_riesgo.json',
+  'data/multilingual_guide.json',
+  'data/preserved_texts_snapshot.json',
+  'data/sync_state.json',
+  'data/modules_ui_config.json',
+  'data/canales_settings.json',
+  'data/users_roles.json',
+  'db/bakedTextOverrides.json',
+  'js/pia-baked-texts.js',
+  'js/pia-multilingual-data.js',
+  'chatbot_knowledge.json',
+  'chatbot_settings.json',
+  'data/chatbot_conversations.json'
+];
+
+function capturePreTestState() {
+  const files = new Map();
+  for (const rel of TEST_SNAPSHOT_FILES) {
+    const abs = path.resolve(rel);
+    files.set(abs, fs.existsSync(abs) ? fs.readFileSync(abs) : null);
+  }
+  const backupsDir = path.resolve('data/backups');
+  const existingBackups = new Set(
+    fs.existsSync(backupsDir) ? fs.readdirSync(backupsDir) : []
+  );
+  return { files, existingBackups };
+}
+
+function restorePreTestState(snapshot) {
+  if (!snapshot) return;
+  for (const [abs, buf] of snapshot.files.entries()) {
+    try {
+      if (buf === null) {
+        if (fs.existsSync(abs)) fs.unlinkSync(abs);
+      } else {
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, buf);
+      }
+    } catch (_) {}
+  }
+  try {
+    const backupsDir = path.resolve('data/backups');
+    if (fs.existsSync(backupsDir)) {
+      for (const name of fs.readdirSync(backupsDir)) {
+        if (!snapshot.existingBackups.has(name)) {
+          try { fs.unlinkSync(path.join(backupsDir, name)); } catch (_) {}
+        }
+      }
+    }
+  } catch (_) {}
+}
+
 async function runTests() {
-  console.log('\n=============================================================');
-  console.log(' INICIANDO BATERÍA DE PRUEBAS DE SEGURIDAD Y REGRESIÓN PIA');
-  console.log('=============================================================\n');
+  const preTestSnapshot = capturePreTestState();
+  try {
+    console.log('\n=============================================================');
+    console.log(' INICIANDO BATERÍA DE PRUEBAS DE SEGURIDAD Y REGRESIÓN PIA');
+    console.log('=============================================================\n');
 
   // Test 1: Rechazo de operaciones administrativas mutativas sin token
   try {
@@ -284,7 +343,7 @@ async function runTests() {
     const validStructure = resStatus.status === 200 &&
       statusData?.config?.mode === 'json' &&
       Array.isArray(statusData?.modules) && statusData.modules.length === 6 &&
-      Array.isArray(statusData?.schema?.tables) && statusData.schema.tables.length === 18 &&
+      Array.isArray(statusData?.schema?.tables) && statusData.schema.tables.length === 21 &&
       hasNoSecrets;
     recordTest('11.3 Consulta autorizada de /api/admin/storage/status sin credenciales expuestas (200 OK)', validStructure);
 
@@ -1561,9 +1620,294 @@ async function runTests() {
     recordTest('19. Sincronización unificada y materialización en código', false, err.message);
   }
 
-  console.log('\n=============================================================');
-  console.log(` RESUMEN DE PRUEBAS: ${results.passed} SUPERADAS / ${results.failed} FALLIDAS`);
-  console.log('=============================================================\n');
+  // Test 20: Script SQL mínimo (03_texts_and_resources_mysql.sql), install-assets, no-store y uploads fallback seguro
+  try {
+    const { PIA_SQL_TABLES } = await import('./db/schemaInit.js');
+    const sqlTextsPath = path.resolve('sql/03_texts_and_resources_mysql.sql');
+    const sqlTextsContent = fs.existsSync(sqlTextsPath) ? fs.readFileSync(sqlTextsPath, 'utf8') : '';
+    const createMatches = sqlTextsContent.match(/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+/gi) || [];
+    const hasNoUseStmt = !/^\s*USE\s+/im.test(sqlTextsContent);
+    const tableNames20 = Array.isArray(PIA_SQL_TABLES) ? PIA_SQL_TABLES.map(t => t.table) : [];
+    const hasExpectedTables =
+      sqlTextsContent.includes('`pia_site_texts`') &&
+      sqlTextsContent.includes('`pia_multilingual_guide`') &&
+      sqlTextsContent.includes('`pia_ui_media_assets`') &&
+      tableNames20.length === 21 &&
+      tableNames20.includes('pia_site_texts') &&
+      tableNames20.includes('pia_multilingual_guide') &&
+      tableNames20.includes('pia_ui_media_assets');
+
+    const rLogin20 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: token20 } = await rLogin20.json();
+
+    const rAssets20 = await fetch(`${BASE_URL}/api/admin/storage/install-assets`, {
+      headers: { 'Authorization': `Bearer ${token20}` }
+    });
+    const assets20 = await rAssets20.json().catch(() => ({}));
+
+    const rMigTextsNoAuth = await fetch(`${BASE_URL}/api/admin/storage/migrate/texts-to-sql`, {
+      method: 'POST'
+    });
+
+    const dynamicPublicRoutes = [
+      '/api/portal/texts',
+      '/api/portal/metricas',
+      '/api/canales/config',
+      '/api/ui/portal',
+      '/api/multilingual-guide'
+    ];
+    let allNoStore = true;
+    for (const route of dynamicPublicRoutes) {
+      const rDyn = await fetch(`${BASE_URL}${route}`);
+      const cc = (rDyn.headers.get('cache-control') || '').toLowerCase();
+      if (rDyn.status !== 200 || !cc.includes('no-store')) {
+        allNoStore = false;
+      }
+    }
+
+    const rMissingUpload = await fetch(`${BASE_URL}/uploads/backgrounds/nonexistent_test_999.png`);
+    const rTraversalUpload = await fetch(`${BASE_URL}/uploads/backgrounds/..%2Fserver.js`);
+
+    recordTest(
+      '20. Script SQL mínimo 03_texts_and_resources_mysql.sql (3 tablas), install-assets, auth, no-store y uploads seguros',
+      createMatches.length === 3 &&
+      hasNoUseStmt &&
+      hasExpectedTables &&
+      rAssets20.status === 200 &&
+      assets20.tableCount === 18 &&
+      assets20.sqlTextsTableCount === 3 &&
+      Boolean(assets20.sqlTextsScript) &&
+      assets20.fileNames?.sqlTexts === '03_texts_and_resources_mysql.sql' &&
+      rMigTextsNoAuth.status === 401 &&
+      allNoStore &&
+      rMissingUpload.status === 404 &&
+      (rTraversalUpload.status === 400 || rTraversalUpload.status === 404)
+    );
+  } catch (err) {
+    recordTest('20. Script SQL mínimo de compatibilidad en producción', false, err.message);
+  }
+
+  // Test 21: Orden secuencial del pie de página en todas las páginas públicas del portal
+  try {
+    const footerPages = [
+      'index.html',
+      'canales-por-la-integridad/index.html',
+      'directorio/index.html',
+      'gobierno_en_numeros/index.html',
+      'riesgo/index.html',
+      'vehiculos/index.html'
+    ];
+    let allFootersOrdered = true;
+    for (const relPath of footerPages) {
+      const html = fs.readFileSync(path.resolve(relPath), 'utf8');
+      const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/i);
+      if (!footerMatch) {
+        allFootersOrdered = false;
+        break;
+      }
+      const f = footerMatch[0];
+      const idxAccede = f.indexOf('Accede a la información');
+      const idxExplora = f.indexOf('Explora datos');
+      const idxAprende = f.indexOf('Aprende');
+      const idxReporta = f.indexOf('Reporta irregularidades');
+      const idxContacto = f.indexOf('Contacto');
+      if (
+        idxAccede === -1 ||
+        !(idxAccede < idxExplora && idxExplora < idxAprende && idxAprende < idxReporta && idxReporta < idxContacto)
+      ) {
+        allFootersOrdered = false;
+        break;
+      }
+      if (relPath !== 'vehiculos/index.html') {
+        const hasKeys =
+          f.includes('data-pia-text="footer.col3_title"') &&
+          f.includes('data-pia-text="footer.col2_title"') &&
+          f.includes('data-pia-text="footer.col4_title"') &&
+          f.includes('data-pia-text="footer.col1_title"') &&
+          f.includes('data-pia-text="footer.col5_title"');
+        if (!hasKeys) {
+          allFootersOrdered = false;
+          break;
+        }
+      }
+    }
+    recordTest(
+      '21. Orden secuencial del pie de página (Accede -> Explora -> Aprende -> Reporta) en las 6 páginas',
+      allFootersOrdered
+    );
+  } catch (err) {
+    recordTest('21. Orden secuencial del pie de página', false, err.message);
+  }
+
+  // Test 22: Diagnóstico de persistencia efímera (/api/admin/sync/status) y preservación de updatedAt en importaciones idempotentes
+  try {
+    const rLogin22 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: token22 } = await rLogin22.json();
+
+    const rStatus22 = await fetch(`${BASE_URL}/api/admin/sync/status`, {
+      headers: { 'Authorization': `Bearer ${token22}` }
+    });
+    const status22 = await rStatus22.json().catch(() => ({}));
+
+    const rBeforeExport = await fetch(`${BASE_URL}/api/admin/texts/export-bundle`, {
+      headers: { 'Authorization': `Bearer ${token22}` }
+    });
+    const beforeBundle = await rBeforeExport.json().catch(() => ({}));
+    const portalUpdatedBefore = beforeBundle?.modules?.portal?.updatedAt || null;
+    const canalesUpdatedBefore = beforeBundle?.modules?.canales?.updatedAt || null;
+
+    const rRoundtrip = await fetch(`${BASE_URL}/api/admin/texts/import-bundle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token22}` },
+      body: JSON.stringify({ mode: 'replace', modules: beforeBundle.modules || {} })
+    });
+    const roundtripData = await rRoundtrip.json().catch(() => ({}));
+
+    const rAfterExport = await fetch(`${BASE_URL}/api/admin/texts/export-bundle`, {
+      headers: { 'Authorization': `Bearer ${token22}` }
+    });
+    const afterBundle = await rAfterExport.json().catch(() => ({}));
+    const portalUpdatedAfter = afterBundle?.modules?.portal?.updatedAt || null;
+    const canalesUpdatedAfter = afterBundle?.modules?.canales?.updatedAt || null;
+
+    recordTest(
+      '22. Diagnóstico ephemeralContainerRisk en sync/status y preservación exacta de updatedAt en import-bundle idempotente',
+      rStatus22.status === 200 &&
+      typeof status22.storageMode === 'string' &&
+      typeof status22.sqlActive === 'boolean' &&
+      typeof status22.isExternalDataDir === 'boolean' &&
+      typeof status22.ephemeralContainerRisk === 'boolean' &&
+      rRoundtrip.status === 200 &&
+      roundtripData.success === true &&
+      portalUpdatedBefore === portalUpdatedAfter &&
+      canalesUpdatedBefore === canalesUpdatedAfter
+    );
+  } catch (err) {
+    recordTest('22. Diagnóstico de persistencia y preservación de updatedAt', false, err.message);
+  }
+
+  // Test 23: Operación autónoma sin TI (Chatbot logs/métricas reales, validación de ajustes, cero popups iframe-blocked y textos preservados)
+  try {
+    const rLogin23 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: token23 } = await rLogin23.json();
+
+    // 23.1 Registro real de conversación en Lupita y valoración (/chat -> /rate -> /stats -> /conversations)
+    const rStatsNoAuth = await fetch(`${BASE_URL}/api/admin/chatbot/stats`);
+    const rChat = await fetch(`${BASE_URL}/api/chatbot/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.23.45.67' },
+      body: JSON.stringify({
+        sessionId: 'qa_test_23',
+        message: '¿Cuáles son los canales de denuncia disponibles en PIA?'
+      })
+    });
+    const chatData = await rChat.json().catch(() => ({}));
+
+    const rRate = chatData.messageId ? await fetch(`${BASE_URL}/api/chatbot/rate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId: chatData.messageId, rating: 'like' })
+    }) : null;
+    const rateData = rRate ? await rRate.json().catch(() => ({})) : {};
+
+    const rStats = await fetch(`${BASE_URL}/api/admin/chatbot/stats`, {
+      headers: { 'Authorization': `Bearer ${token23}` }
+    });
+    const statsData = await rStats.json().catch(() => ({}));
+
+    const rConvos = await fetch(`${BASE_URL}/api/admin/chatbot/conversations`, {
+      headers: { 'Authorization': `Bearer ${token23}` }
+    });
+    const convosData = await rConvos.json().catch(() => ([]));
+    const recordedConvo = Array.isArray(convosData)
+      ? convosData.find(c => c.id === chatData.messageId)
+      : null;
+
+    // 23.2 Validación de ajustes del chatbot (gemini-3.6-flash y rechazo de maxTokens fuera de rango)
+    const rBadTokens = await fetch(`${BASE_URL}/api/admin/chatbot/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token23}` },
+      body: JSON.stringify({ maxTokens: 99999 })
+    });
+    const rGetCbSet = await fetch(`${BASE_URL}/api/admin/chatbot/settings`, {
+      headers: { 'Authorization': `Bearer ${token23}` }
+    });
+    const cbSettings = await rGetCbSet.json().catch(() => ({}));
+
+    // 23.3 Cero popups nativos alert(/confirm( en admin/js/*.js (compatibilidad iframe)
+    const adminJsDir = path.resolve('admin/js');
+    const adminJsFiles = fs.readdirSync(adminJsDir).filter(f => f.endsWith('.js'));
+    let hasNativePopup = false;
+    for (const file of adminJsFiles) {
+      const code = fs.readFileSync(path.join(adminJsDir, file), 'utf8');
+      if (/\b(?:window\.)?(?:alert|confirm)\s*\(/.test(code)) {
+        hasNativePopup = true;
+        break;
+      }
+    }
+
+    // 23.4 Textos institucionales preservados e íntegros en disco
+    const textFilesToCheck = [
+      'data/portal_texts.json',
+      'data/multilingual_guide.json',
+      'data/module_texts_canales.json',
+      'data/module_texts_directorio.json',
+      'data/module_texts_tableros.json',
+      'data/module_texts_riesgo.json'
+    ];
+    const textsIntact = textFilesToCheck.every(rel => {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.resolve(rel), 'utf8'));
+        return parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0;
+      } catch {
+        return false;
+      }
+    });
+
+    recordTest(
+      '23. Operación autónoma sin TI: logs/métricas reales de Lupita, modelo gemini-3.6-flash, cero alert/confirm y textos íntegros',
+      rStatsNoAuth.status === 401 &&
+      rChat.status === 200 &&
+      Boolean(chatData.messageId) &&
+      typeof chatData.text === 'string' &&
+      chatData.text.length > 0 &&
+      rRate?.status === 200 &&
+      rateData.success === true &&
+      rStats.status === 200 &&
+      statsData.totalConversations >= 1 &&
+      statsData.ratedCount >= 1 &&
+      Array.isArray(statsData.dailyStats) &&
+      statsData.dailyStats.length === 7 &&
+      Boolean(recordedConvo) &&
+      recordedConvo.rating === 'like' &&
+      rBadTokens.status === 400 &&
+      rGetCbSet.status === 200 &&
+      cbSettings.model === 'gemini-3.6-flash' &&
+      !hasNativePopup &&
+      textsIntact
+    );
+  } catch (err) {
+    recordTest('23. Operación autónoma sin TI y chatbot real', false, err.message);
+  }
+
+    console.log('\n=============================================================');
+    console.log(` RESUMEN DE PRUEBAS: ${results.passed} SUPERADAS / ${results.failed} FALLIDAS`);
+    console.log('=============================================================\n');
+  } finally {
+    restorePreTestState(preTestSnapshot);
+  }
 
   if (results.failed > 0) {
     process.exit(1);

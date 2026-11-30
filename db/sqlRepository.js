@@ -1000,3 +1000,474 @@ export async function deleteSqlModuleRecord(moduleName, id, expectedHash = null)
   const { etag } = await getSqlModuleRecords(moduleName);
   return { deleted: true, newHash: etag };
 }
+
+// ============================================================================
+// DETECCIÓN EN CACHÉ DE TABLAS DISPONIBLES (Evita fallos si falta migración DDL)
+// ============================================================================
+
+const SQL_TABLE_CACHE_TTL_MS = 5000;
+let sqlTableCache = { fetchedAt: 0, tables: new Set() };
+
+export function invalidateSqlTableCache() {
+  sqlTableCache = { fetchedAt: 0, tables: new Set() };
+}
+
+export async function areSqlTablesReady(tableNames = [], { refresh = false } = {}) {
+  const list = Array.isArray(tableNames) ? tableNames.filter(Boolean) : [tableNames].filter(Boolean);
+  if (list.length === 0) return true;
+
+  const now = Date.now();
+  if (!refresh && sqlTableCache.fetchedAt > 0 && (now - sqlTableCache.fetchedAt) < SQL_TABLE_CACHE_TTL_MS) {
+    return list.every(t => sqlTableCache.tables.has(t));
+  }
+
+  try {
+    const pool = getSqlPool();
+    const [rows] = await pool.execute(
+      'SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE()'
+    );
+    const set = new Set((rows || []).map(r => r.TABLE_NAME));
+    sqlTableCache = { fetchedAt: now, tables: set };
+    return list.every(t => set.has(t));
+  } catch (_) {
+    return false;
+  }
+}
+
+// ============================================================================
+// TEXTOS ESTÁTICOS DEL PORTAL Y MÓDULOS (pia_site_texts)
+// ============================================================================
+
+export async function readSiteTextsFromSql(moduleKey) {
+  const mod = toStr(moduleKey).trim().toLowerCase();
+  const pool = getSqlPool();
+  const [rows] = await pool.execute(
+    'SELECT text_key, text_value, updated_by, updated_at_iso FROM pia_site_texts WHERE module_key = ? ORDER BY text_key ASC',
+    [mod]
+  );
+  if (!rows || rows.length === 0) return null;
+
+  const overrides = {};
+  let updatedAt = null;
+  let updatedBy = null;
+  for (const r of rows) {
+    if (r.text_key === '__meta__') {
+      updatedAt = r.updated_at_iso || updatedAt;
+      updatedBy = r.updated_by || updatedBy;
+      continue;
+    }
+    if (r.text_value !== null && r.text_value !== undefined) {
+      overrides[r.text_key] = String(r.text_value);
+    }
+    if (!updatedAt && r.updated_at_iso) updatedAt = r.updated_at_iso;
+    if (!updatedBy && r.updated_by) updatedBy = r.updated_by;
+  }
+
+  return {
+    overrides,
+    updatedAt: updatedAt || null,
+    updatedBy: updatedBy || null,
+    etag: computeDatasetHash({ overrides, updatedAt: updatedAt || null, updatedBy: updatedBy || null })
+  };
+}
+
+export async function writeSiteTextsToSql(moduleKey, overrides = {}, updatedBy = 'sistema', updatedAtIso = null) {
+  const mod = toStr(moduleKey).trim().toLowerCase();
+  const iso = updatedAtIso || new Date().toISOString();
+  const user = toStr(updatedBy, 'sistema').slice(0, 150);
+  const cleanOverrides = (overrides && typeof overrides === 'object' && !Array.isArray(overrides)) ? overrides : {};
+
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM pia_site_texts WHERE module_key = ?', [mod]);
+    await conn.execute(
+      'INSERT INTO pia_site_texts (module_key, text_key, text_value, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+      [mod, '__meta__', '', user, iso.slice(0, 40)]
+    );
+    for (const [k, v] of Object.entries(cleanOverrides)) {
+      if (!k || k === '__meta__' || v === undefined || v === null) continue;
+      await conn.execute(
+        'INSERT INTO pia_site_texts (module_key, text_key, text_value, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+        [mod, String(k).slice(0, 120), String(v), user, iso.slice(0, 40)]
+      );
+    }
+  });
+
+  return {
+    overrides: cleanOverrides,
+    updatedAt: iso,
+    updatedBy: user,
+    etag: computeDatasetHash({ overrides: cleanOverrides, updatedAt: iso, updatedBy: user })
+  };
+}
+
+// ============================================================================
+// GUÍA MULTILINGÜE E I18N (pia_multilingual_guide)
+// ============================================================================
+
+export async function readMultilingualFromSql() {
+  const pool = getSqlPool();
+  const [rows] = await pool.execute(
+    'SELECT section_key, lang_key, payload_json, updated_by, updated_at_iso FROM pia_multilingual_guide ORDER BY section_key ASC, lang_key ASC'
+  );
+  if (!rows || rows.length === 0) return null;
+
+  const doc = {
+    portal: {},
+    canales: {},
+    i18n: {},
+    sectionUpdatedAt: {},
+    updatedAt: null,
+    updatedBy: null
+  };
+  let newestMs = 0;
+
+  for (const r of rows) {
+    const sec = toStr(r.section_key).trim();
+    if (!['portal', 'canales', 'i18n'].includes(sec)) continue;
+    const rowIso = toStr(r.updated_at_iso);
+    const rowUser = toStr(r.updated_by);
+    const rowMs = rowIso ? Date.parse(rowIso) : 0;
+    if (Number.isFinite(rowMs) && rowMs >= newestMs) {
+      newestMs = rowMs;
+      if (rowIso) doc.updatedAt = rowIso;
+      if (rowUser) doc.updatedBy = rowUser;
+    } else if (!doc.updatedAt && rowIso) {
+      doc.updatedAt = rowIso;
+      if (rowUser) doc.updatedBy = rowUser;
+    }
+
+    if (r.lang_key === '__meta__') {
+      if (rowIso) doc.sectionUpdatedAt[sec] = rowIso;
+      continue;
+    }
+
+    try {
+      const parsed = JSON.parse(r.payload_json || '{}');
+      if (parsed && typeof parsed === 'object') {
+        doc[sec][r.lang_key] = parsed;
+      }
+    } catch (_) {}
+  }
+
+  return {
+    rawDoc: doc,
+    etag: computeDatasetHash({ portal: doc.portal, canales: doc.canales, i18n: doc.i18n, updatedAt: doc.updatedAt })
+  };
+}
+
+export async function writeMultilingualSectionToSql(sectionKey, sectionObj = {}, updatedBy = 'sistema', updatedAtIso = null) {
+  const sec = toStr(sectionKey).trim();
+  const iso = updatedAtIso || new Date().toISOString();
+  const user = toStr(updatedBy, 'sistema').slice(0, 150);
+  const src = (sectionObj && typeof sectionObj === 'object' && !Array.isArray(sectionObj)) ? sectionObj : {};
+
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM pia_multilingual_guide WHERE section_key = ?', [sec]);
+    await conn.execute(
+      'INSERT INTO pia_multilingual_guide (section_key, lang_key, payload_json, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+      [sec, '__meta__', '{}', user, iso.slice(0, 40)]
+    );
+    for (const [langKey, langVal] of Object.entries(src)) {
+      if (!langKey || langKey === '__meta__' || !langVal || typeof langVal !== 'object') continue;
+      await conn.execute(
+        'INSERT INTO pia_multilingual_guide (section_key, lang_key, payload_json, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+        [sec, String(langKey).slice(0, 30), JSON.stringify(langVal), user, iso.slice(0, 40)]
+      );
+    }
+  });
+}
+
+export async function writeFullMultilingualToSql(doc = {}, updatedBy = 'sistema') {
+  const user = toStr(updatedBy || doc.updatedBy, 'sistema').slice(0, 150);
+  const globalIso = doc.updatedAt || new Date().toISOString();
+  await withTransaction(async (conn) => {
+    for (const sec of ['portal', 'canales', 'i18n']) {
+      const secIso = doc.sectionUpdatedAt?.[sec] || globalIso;
+      const src = (doc[sec] && typeof doc[sec] === 'object' && !Array.isArray(doc[sec])) ? doc[sec] : {};
+      await conn.execute('DELETE FROM pia_multilingual_guide WHERE section_key = ?', [sec]);
+      await conn.execute(
+        'INSERT INTO pia_multilingual_guide (section_key, lang_key, payload_json, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+        [sec, '__meta__', '{}', user, toStr(secIso).slice(0, 40)]
+      );
+      for (const [langKey, langVal] of Object.entries(src)) {
+        if (!langKey || langKey === '__meta__' || !langVal || typeof langVal !== 'object') continue;
+        await conn.execute(
+          'INSERT INTO pia_multilingual_guide (section_key, lang_key, payload_json, updated_by, updated_at_iso) VALUES (?, ?, ?, ?, ?)',
+          [sec, String(langKey).slice(0, 30), JSON.stringify(langVal), user, toStr(secIso).slice(0, 40)]
+        );
+      }
+    }
+  });
+}
+
+// ============================================================================
+// VISIBILIDAD CANALES POR LA INTEGRIDAD (pia_canales_config)
+// ============================================================================
+
+export async function readCanalesConfigFromSql() {
+  const pool = getSqlPool();
+  const [rows] = await pool.execute(
+    'SELECT id, show_protocolos, show_dashboard_cnc, updated_at, updated_by FROM pia_canales_config WHERE id = 1 LIMIT 1'
+  );
+  if (!rows || rows.length === 0) return null;
+  const r = rows[0];
+  return {
+    showProtocolos: toBool(r.show_protocolos),
+    showDashboardCnc: toBool(r.show_dashboard_cnc),
+    updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : null,
+    updatedBy: r.updated_by || null
+  };
+}
+
+export async function writeCanalesConfigToSql(cfg = {}) {
+  const pool = getSqlPool();
+  const showProtocolos = toBool(cfg.showProtocolos) ? 1 : 0;
+  const showDashboardCnc = toBool(cfg.showDashboardCnc) ? 1 : 0;
+  const updatedBy = toNullableStr(cfg.updatedBy ? String(cfg.updatedBy).slice(0, 150) : null);
+  await pool.execute(
+    `INSERT INTO pia_canales_config (id, show_protocolos, show_dashboard_cnc, updated_by)
+     VALUES (1, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       show_protocolos = VALUES(show_protocolos),
+       show_dashboard_cnc = VALUES(show_dashboard_cnc),
+       updated_by = VALUES(updated_by)`,
+    [showProtocolos, showDashboardCnc, updatedBy]
+  );
+}
+
+// ============================================================================
+// CONFIGURACIÓN VISUAL DE MÓDULOS (KPIs, FONDOS HERO, IMÁGENES DE SECCIÓN)
+// ============================================================================
+
+export async function readModulesUiConfigFromSql() {
+  const pool = getSqlPool();
+  const [
+    [kpiRows],
+    [bgRows],
+    [secRows]
+  ] = await Promise.all([
+    pool.execute(
+      'SELECT module_key, kpi_id, clave, modo_valor, auto_key, valor, sufijo, titulo, descripcion, icono, requires_config_flag, activo, orden, updated_at FROM pia_modules_ui_kpis ORDER BY module_key ASC, orden ASC, kpi_id ASC'
+    ),
+    pool.execute(
+      'SELECT module_key, bg_id, url, titulo, activo, orden, updated_at FROM pia_modules_ui_backgrounds ORDER BY module_key ASC, orden ASC, bg_id ASC'
+    ),
+    pool.execute(
+      'SELECT module_key, section_key, image_url, updated_at, updated_by FROM pia_modules_ui_section_images ORDER BY module_key ASC, section_key ASC'
+    )
+  ]);
+
+  if (kpiRows.length === 0 && bgRows.length === 0 && secRows.length === 0) {
+    return null;
+  }
+
+  const backgrounds = {};
+  const kpis = {};
+  const sectionImages = {};
+  let latestMs = 0;
+  let updatedAt = null;
+  let updatedBy = null;
+
+  const trackDate = (d, by = null) => {
+    if (!d) return;
+    const iso = d instanceof Date ? d.toISOString() : String(d);
+    const ms = Date.parse(iso);
+    if (Number.isFinite(ms) && ms >= latestMs) {
+      latestMs = ms;
+      updatedAt = iso;
+      if (by) updatedBy = by;
+    }
+  };
+
+  for (const r of kpiRows) {
+    const mod = toStr(r.module_key).trim();
+    if (!kpis[mod]) kpis[mod] = [];
+    const modoValor = r.modo_valor === 'auto' ? 'auto' : 'manual';
+    const item = {
+      id: Number(r.kpi_id),
+      clave: toStr(r.clave),
+      modoValor,
+      autoKey: modoValor === 'auto' ? (r.auto_key || null) : null,
+      valor: toStr(r.valor, '0'),
+      sufijo: toStr(r.sufijo),
+      titulo: toStr(r.titulo),
+      descripcion: toStr(r.descripcion),
+      icono: toStr(r.icono, 'fas fa-chart-line'),
+      activo: toBool(r.activo),
+      orden: Number(r.orden) || 1
+    };
+    if (r.requires_config_flag) item.requiresConfigFlag = toStr(r.requires_config_flag);
+    kpis[mod].push(item);
+    trackDate(r.updated_at);
+  }
+
+  for (const r of bgRows) {
+    const mod = toStr(r.module_key).trim();
+    if (!backgrounds[mod]) backgrounds[mod] = [];
+    backgrounds[mod].push({
+      id: Number(r.bg_id),
+      url: toStr(r.url),
+      titulo: toStr(r.titulo),
+      activo: toBool(r.activo),
+      orden: Number(r.orden) || 1
+    });
+    trackDate(r.updated_at);
+  }
+
+  for (const r of secRows) {
+    const mod = toStr(r.module_key).trim();
+    if (!sectionImages[mod]) sectionImages[mod] = {};
+    sectionImages[mod][toStr(r.section_key)] = toStr(r.image_url);
+    trackDate(r.updated_at, r.updated_by);
+  }
+
+  return {
+    rawConfig: {
+      backgrounds,
+      sectionImages,
+      kpis,
+      updatedAt,
+      updatedBy
+    }
+  };
+}
+
+export async function writeModulesUiConfigToSql(normalizedConfig = {}, updatedBy = 'sistema') {
+  const user = toStr(updatedBy || normalizedConfig.updatedBy, 'sistema').slice(0, 150);
+  await withTransaction(async (conn) => {
+    await conn.execute('DELETE FROM pia_modules_ui_kpis');
+    await conn.execute('DELETE FROM pia_modules_ui_backgrounds');
+    await conn.execute('DELETE FROM pia_modules_ui_section_images');
+
+    const kpisMap = (normalizedConfig.kpis && typeof normalizedConfig.kpis === 'object') ? normalizedConfig.kpis : {};
+    for (const [modKey, kpiList] of Object.entries(kpisMap)) {
+      if (!Array.isArray(kpiList)) continue;
+      for (let i = 0; i < kpiList.length; i++) {
+        const k = kpiList[i] || {};
+        const modo = k.modoValor === 'auto' && k.autoKey ? 'auto' : 'manual';
+        await conn.execute(
+          `INSERT INTO pia_modules_ui_kpis
+            (module_key, kpi_id, clave, modo_valor, auto_key, valor, sufijo, titulo, descripcion, icono, requires_config_flag, activo, orden)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            toStr(modKey).slice(0, 40),
+            toInt(k.id, i + 1),
+            toStr(k.clave).slice(0, 60),
+            modo,
+            modo === 'auto' ? toNullableStr(String(k.autoKey).slice(0, 60)) : null,
+            toStr(k.valor, '0').slice(0, 40),
+            toStr(k.sufijo).slice(0, 12),
+            toStr(k.titulo).slice(0, 120),
+            toStr(k.descripcion).slice(0, 240),
+            toStr(k.icono, 'fas fa-chart-line').slice(0, 80),
+            k.requiresConfigFlag ? toStr(k.requiresConfigFlag).slice(0, 40) : null,
+            k.activo !== false ? 1 : 0,
+            toInt(k.orden, i + 1)
+          ]
+        );
+      }
+    }
+
+    const bgsMap = (normalizedConfig.backgrounds && typeof normalizedConfig.backgrounds === 'object') ? normalizedConfig.backgrounds : {};
+    for (const [modKey, bgList] of Object.entries(bgsMap)) {
+      if (!Array.isArray(bgList)) continue;
+      for (let i = 0; i < bgList.length; i++) {
+        const b = bgList[i] || {};
+        await conn.execute(
+          `INSERT INTO pia_modules_ui_backgrounds
+            (module_key, bg_id, url, titulo, activo, orden)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [
+            toStr(modKey).slice(0, 40),
+            toInt(b.id, i + 1),
+            toStr(b.url).slice(0, 500),
+            toStr(b.titulo).slice(0, 100),
+            b.activo !== false ? 1 : 0,
+            toInt(b.orden, i + 1)
+          ]
+        );
+      }
+    }
+
+    const secMap = (normalizedConfig.sectionImages && typeof normalizedConfig.sectionImages === 'object') ? normalizedConfig.sectionImages : {};
+    for (const [modKey, sections] of Object.entries(secMap)) {
+      if (!sections || typeof sections !== 'object') continue;
+      for (const [secKey, imgUrl] of Object.entries(sections)) {
+        if (!imgUrl) continue;
+        await conn.execute(
+          `INSERT INTO pia_modules_ui_section_images
+            (module_key, section_key, image_url, updated_by)
+           VALUES (?, ?, ?, ?)`,
+          [
+            toStr(modKey).slice(0, 40),
+            toStr(secKey).slice(0, 60),
+            toStr(imgUrl).slice(0, 500),
+            user
+          ]
+        );
+      }
+    }
+  });
+}
+
+// ============================================================================
+// RECURSOS MULTIMEDIA CARGADOS (pia_ui_media_assets)
+// ============================================================================
+
+export async function saveUiMediaAssetToSql({ filename, mimeType, sizeBytes, buffer, uploadedBy = 'sistema' }) {
+  const pool = getSqlPool();
+  await pool.execute(
+    `INSERT INTO pia_ui_media_assets (filename, mime_type, size_bytes, content_blob, uploaded_by)
+     VALUES (?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       mime_type = VALUES(mime_type),
+       size_bytes = VALUES(size_bytes),
+       content_blob = VALUES(content_blob),
+       uploaded_by = VALUES(uploaded_by)`,
+    [
+      toStr(filename).slice(0, 191),
+      toStr(mimeType, 'image/png').slice(0, 80),
+      toInt(sizeBytes, buffer?.length || 0),
+      buffer,
+      toStr(uploadedBy, 'sistema').slice(0, 150)
+    ]
+  );
+}
+
+export async function listUiMediaAssetsFromSql() {
+  const pool = getSqlPool();
+  const [rows] = await pool.execute(
+    'SELECT filename, mime_type, size_bytes, created_at FROM pia_ui_media_assets ORDER BY created_at DESC'
+  );
+  return (rows || []).map(r => ({
+    filename: toStr(r.filename),
+    mimeType: toStr(r.mime_type, 'image/png'),
+    sizeBytes: Number(r.size_bytes) || 0,
+    mtimeMs: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+  }));
+}
+
+export async function getUiMediaAssetFromSql(filename) {
+  const pool = getSqlPool();
+  const [rows] = await pool.execute(
+    'SELECT filename, mime_type, size_bytes, content_blob, created_at FROM pia_ui_media_assets WHERE filename = ? LIMIT 1',
+    [toStr(filename).slice(0, 191)]
+  );
+  if (!rows || rows.length === 0) return null;
+  return {
+    filename: toStr(rows[0].filename),
+    mimeType: toStr(rows[0].mime_type, 'application/octet-stream'),
+    sizeBytes: Number(rows[0].size_bytes) || 0,
+    buffer: rows[0].content_blob
+  };
+}
+
+export async function deleteUiMediaAssetFromSql(filename) {
+  const pool = getSqlPool();
+  const [res] = await pool.execute(
+    'DELETE FROM pia_ui_media_assets WHERE filename = ?',
+    [toStr(filename).slice(0, 191)]
+  );
+  return res.affectedRows > 0;
+}
+

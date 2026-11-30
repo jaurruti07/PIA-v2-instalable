@@ -8,6 +8,9 @@ import {
   DATA_DOC_IDS,
   getCloudSyncAuthState,
   connectGoogleForCloudSync,
+  fetchPublishedTextsFromCloud,
+  fetchPublishedMultilingualFromCloud,
+  fetchPublishedDataFromCloud,
   pushPublishedTextsToCloud,
   pushMultilingualToCloud,
   pushModuleDataToCloud
@@ -91,6 +94,146 @@ export async function pushEntireBundleToCloud(getHeaders, authLogout) {
   return { pushed, totalModified: bundle.totalModified || 0 };
 }
 
+export async function fetchSyncStatusSummary(getHeaders) {
+  try {
+    const res = await fetch('/api/admin/sync/status', {
+      headers: typeof getHeaders === 'function' ? getHeaders() : { 'Content-Type': 'application/json' },
+      cache: 'no-store'
+    });
+    if (!res.ok) return null;
+    return await res.json().catch(() => null);
+  } catch (_) {
+    return null;
+  }
+}
+
+function parseIsoTimeMs(iso) {
+  if (!iso || typeof iso !== 'string') return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+export async function smartReconcileAfterGoogleLink(getHeaders, authLogout) {
+  const authState = await getCloudSyncAuthState();
+  if (!authState.isAuthorizedOperator) {
+    throw new Error('Primero vincula una cuenta Google autorizada para sincronizar con la nube.');
+  }
+
+  const res = await fetch('/api/admin/sync/export-all', {
+    headers: getHeaders(),
+    cache: 'no-store'
+  });
+  if (res.status === 401 && typeof authLogout === 'function') {
+    await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
+    return null;
+  }
+  const bundle = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(bundle.error || 'No se pudo consultar el respaldo local.');
+  }
+
+  const syncStatus = await fetchSyncStatusSummary(getHeaders);
+  let pulledCount = 0;
+  let pushedTexts = 0;
+  let pushedMg = 0;
+  let pushedDs = 0;
+  let needServerPullAll = false;
+
+  // 1. Evaluar textos estáticos (nube vs local por marca temporal)
+  const textsToPush = [];
+  for (const id of TEXT_DOC_IDS) {
+    const localEntry = bundle.texts?.[id];
+    if (!localEntry) continue;
+    const cloudDoc = await fetchPublishedTextsFromCloud(id).catch(() => null);
+    const localMs = parseIsoTimeMs(localEntry.updatedAt);
+    const cloudMs = parseIsoTimeMs(cloudDoc?.clientUpdatedAtIso);
+    const localModCount = Object.keys(localEntry.overrides || {}).length;
+    const cloudModCount = Number(cloudDoc?.modifiedCount || 0);
+
+    if (cloudDoc?.exists && (cloudMs > localMs + 1000 || (localModCount === 0 && cloudModCount > 0 && !localMs))) {
+      needServerPullAll = true;
+    } else if (!cloudDoc?.exists || localMs > cloudMs + 1000 || (localModCount > 0 && cloudModCount === 0)) {
+      textsToPush.push({ id, entry: localEntry });
+    }
+  }
+
+  // 2. Evaluar guía multilingüe
+  const mgToPush = [];
+  const localMgMs = parseIsoTimeMs(bundle.multilingual?.updatedAt);
+  for (const sec of MULTILINGUAL_DOC_IDS) {
+    const secData = bundle.multilingual?.[sec];
+    if (!secData) continue;
+    const cloudMg = await fetchPublishedMultilingualFromCloud(sec).catch(() => null);
+    const cloudMs = parseIsoTimeMs(cloudMg?.clientUpdatedAtIso);
+    if (cloudMg?.exists && (cloudMs > localMgMs + 1000 || (!localMgMs && cloudMg.langCount > 0))) {
+      needServerPullAll = true;
+    } else if (!cloudMg?.exists || localMgMs > cloudMs + 1000) {
+      mgToPush.push({ sec, secData });
+    }
+  }
+
+  // 3. Evaluar datasets JSON
+  const dsToPush = [];
+  const dsSyncMeta = syncStatus?.syncState?.datasets || {};
+  for (const docId of DATA_DOC_IDS) {
+    const dsEntry = bundle.datasets?.[docId];
+    if (!dsEntry || !dsEntry.data) continue;
+    const cloudDs = await fetchPublishedDataFromCloud(docId).catch(() => null);
+    const localDsIso = dsSyncMeta[docId]?.lastLocalWriteAt || dsSyncMeta[docId]?.lastCloudSyncAt || null;
+    const localDsMs = parseIsoTimeMs(localDsIso);
+    const cloudDsMs = parseIsoTimeMs(cloudDs?.clientUpdatedAtIso);
+
+    if (cloudDs?.exists && cloudDsMs > localDsMs + 1000) {
+      needServerPullAll = true;
+    } else if (!cloudDs?.exists || localDsMs > cloudDsMs + 1000) {
+      dsToPush.push({ docId, dsEntry });
+    }
+  }
+
+  // Si la nube tiene cambios más recientes en alguno de los catálogos, traerlos sin sobrescribir la nube
+  if (needServerPullAll) {
+    const pullRes = await fetch('/api/admin/sync/pull-all-cloud', {
+      method: 'POST',
+      headers: getHeaders(),
+      cache: 'no-store'
+    });
+    if (pullRes.ok) {
+      const pullData = await pullRes.json().catch(() => ({}));
+      const tSynced = (pullData.summary?.texts || []).filter(t => t.status === 'synced').length;
+      const mSynced = (pullData.summary?.multilingual || []).length;
+      const dSynced = (pullData.summary?.datasets || []).filter(d => d.status === 'synced').length;
+      pulledCount = tSynced + mSynced + dSynced;
+    }
+  }
+
+  for (const item of textsToPush) {
+    await pushPublishedTextsToCloud(
+      item.id,
+      item.entry.overrides || {},
+      item.entry.updatedAt || new Date().toISOString(),
+      item.id === 'riesgo' ? bundle.texts : null
+    );
+    pushedTexts++;
+  }
+  for (const item of mgToPush) {
+    await pushMultilingualToCloud(item.sec, item.secData, bundle.multilingual?.updatedAt || new Date().toISOString());
+    pushedMg++;
+  }
+  for (const item of dsToPush) {
+    await pushModuleDataToCloud(item.docId, item.dsEntry.data, item.dsEntry.itemCount || 0, bundle.exportedAt || new Date().toISOString());
+    pushedDs++;
+  }
+
+  return {
+    email: authState.email,
+    pulledCount,
+    pushedTexts,
+    pushedMg,
+    pushedDs,
+    pushedTotal: pushedTexts + pushedMg + pushedDs
+  };
+}
+
 export function renderSyncToolbarHtml(prefix, cloudSync, authState) {
   const isLinked = Boolean(authState?.isAuthorizedOperator);
   const linkedEmail = authState?.email || '';
@@ -99,22 +242,24 @@ export function renderSyncToolbarHtml(prefix, cloudSync, authState) {
   const cloudTs = cloudSync?.cloudUpdatedAt ? fmtShortTs(cloudSync.cloudUpdatedAt) : null;
 
   const cloudStatusText = isLinked
-    ? `Nube conectada (${escHtml(linkedEmail)})`
-    : 'Nube: sesión Google pendiente de vincular para publicar cambios';
+    ? `Resguardo compartido en la Nube activo (${escHtml(linkedEmail)})`
+    : 'ATENCIÓN: Nube desvinculada (guardado solo en contenedor local)';
 
-  const cloudDocDetail = cloudExists
-    ? `Estado en la nube para esta vista: ${cloudCount} ${cloudCount === 1 ? 'texto personalizado' : 'textos personalizados'}${cloudTs ? ` · ${escHtml(cloudTs)}` : ''}`
-    : 'Aún no hay una copia publicada en la nube para esta página';
+  const cloudDocDetail = isLinked
+    ? (cloudExists
+      ? `Copia compartida en la nube: ${cloudCount} ${cloudCount === 1 ? 'texto personalizado' : 'textos personalizados'}${cloudTs ? ` · ${escHtml(cloudTs)}` : ''}. Sobrevive a nuevas publicaciones.`
+      : 'Cuenta vinculada. Al guardar cambios se replicarán automáticamente en la nube compartida.')
+    : 'Si editas sin vincular tu cuenta Google (o sin MySQL externo), una nueva publicación puede revertir los cambios a la versión del código base.';
 
   return `
-    <div id="${prefix}SyncBar" style="background:#FFFFFF; border:1px solid rgba(0,194,224,0.28); border-radius:15px; padding:0.9rem 1.2rem; margin-bottom:1.15rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.85rem; box-shadow:0 4px 14px rgba(5,17,31,0.04);">
+    <div id="${prefix}SyncBar" style="background:${isLinked ? '#FFFFFF' : '#FFFBEB'}; border:1px solid ${isLinked ? 'rgba(0,194,224,0.28)' : '#FCD34D'}; border-radius:15px; padding:0.9rem 1.2rem; margin-bottom:1.15rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.85rem; box-shadow:0 4px 14px rgba(5,17,31,0.04);">
       <div style="display:flex; align-items:center; gap:0.8rem; flex:1; min-width:250px;">
-        <div style="width:38px; height:38px; border-radius:10px; background:${isLinked ? '#ECFDF5' : '#EFF6FF'}; color:${isLinked ? '#059669' : '#1D4ED8'}; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0;">
-          <i class="fas ${isLinked ? 'fa-cloud-upload-alt' : 'fa-cloud'}"></i>
+        <div style="width:38px; height:38px; border-radius:10px; background:${isLinked ? '#ECFDF5' : '#FEF3C7'}; color:${isLinked ? '#059669' : '#B45309'}; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0;">
+          <i class="fas ${isLinked ? 'fa-cloud-upload-alt' : 'fa-exclamation-triangle'}"></i>
         </div>
         <div style="font-size:0.82rem; line-height:1.4;">
-          <div style="font-weight:700; color:#05111F;">${cloudStatusText}</div>
-          <div style="color:#5E7A8E; font-size:0.78rem;">${cloudDocDetail}</div>
+          <div style="font-weight:700; color:${isLinked ? '#05111F' : '#92400E'};">${cloudStatusText}</div>
+          <div style="color:${isLinked ? '#5E7A8E' : '#B45309'}; font-size:0.78rem;">${cloudDocDetail}</div>
         </div>
       </div>
 
@@ -123,8 +268,8 @@ export function renderSyncToolbarHtml(prefix, cloudSync, authState) {
           ? `<button type="button" id="${prefix}PushCloudBtn" style="padding:0.5rem 0.85rem; background:#05111F; color:#00C2E0; border:none; border-radius:9px; font-weight:700; font-size:0.79rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Publicar los textos de este servidor hacia la nube compartida">
               <i class="fas fa-cloud-upload-alt"></i> Publicar en Nube
             </button>`
-          : `<button type="button" id="${prefix}ConnectGoogleBtn" style="padding:0.5rem 0.9rem; background:#1D4ED8; color:#fff; border:none; border-radius:9px; font-weight:700; font-size:0.79rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Conecta tu cuenta @cnc.gob.gt para sincronizar automáticamente Producción y Preview">
-              <i class="fab fa-google"></i> Vincular Nube (@cnc.gob.gt)
+          : `<button type="button" id="${prefix}ConnectGoogleBtn" style="padding:0.5rem 0.9rem; background:#1D4ED8; color:#fff; border:none; border-radius:9px; font-weight:700; font-size:0.79rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Conecta tu cuenta Google autorizada para conservar cambios entre publicaciones">
+              <i class="fab fa-google"></i> Vincular Nube (Google)
             </button>`
         }
         <button type="button" id="${prefix}PullCloudBtn" style="padding:0.5rem 0.85rem; background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; border-radius:9px; font-weight:700; font-size:0.79rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Traer cambios guardados desde la nube compartida a este servidor">
@@ -164,12 +309,15 @@ export function wireSyncToolbarEvents({
     connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
     try {
       const user = await connectGoogleForCloudSync();
-      const pushRes = await pushEntireBundleToCloud(getHeaders, authLogout).catch(() => null);
-      const msg = pushRes
-        ? `Cuenta ${user.email} vinculada y ${pushRes.pushed} catálogos sincronizados en la nube.`
+      const recRes = await smartReconcileAfterGoogleLink(getHeaders, authLogout).catch(() => null);
+      const msg = recRes
+        ? `Cuenta ${user.email} vinculada. Sincronización inteligente lista (descargados de nube: ${recRes.pulledCount}, subidos a nube: ${recRes.pushedTotal}).`
         : `Cuenta ${user.email} vinculada para sincronización en la nube.`;
       onInlineAlert('success', msg);
       showToast(msg, 'success');
+      if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
+        await window.piaRefreshGlobalCloudBadge();
+      }
       if (typeof onRefreshSyncBar === 'function') await onRefreshSyncBar();
     } catch (err) {
       const msg = err?.message || 'No se pudo vincular la cuenta Google.';
@@ -274,17 +422,34 @@ export function wireSyncToolbarEvents({
     try {
       const rawText = await file.text();
       const parsed = JSON.parse(rawText);
-      const modulesPayload = parsed?.modules || parsed;
-      if (!modulesPayload || typeof modulesPayload !== 'object' || Array.isArray(modulesPayload)) {
-        throw new Error('El archivo JSON no contiene un bloque válido "modules" de respaldo de textos.');
+
+      const isUnifiedBundle = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed.texts || parsed.multilingual || parsed.datasets));
+      let res;
+      if (isUnifiedBundle) {
+        res = await fetch('/api/admin/sync/import-all', {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({
+            mode: 'replace',
+            texts: parsed.texts,
+            multilingual: parsed.multilingual,
+            datasets: parsed.datasets
+          }),
+          cache: 'no-store'
+        });
+      } else {
+        const modulesPayload = parsed?.modules || parsed;
+        if (!modulesPayload || typeof modulesPayload !== 'object' || Array.isArray(modulesPayload)) {
+          throw new Error('El archivo JSON no contiene un bloque válido "modules" o "texts" de respaldo.');
+        }
+        res = await fetch('/api/admin/texts/import-bundle', {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ modules: modulesPayload, mode: 'replace' }),
+          cache: 'no-store'
+        });
       }
 
-      const res = await fetch('/api/admin/texts/import-bundle', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({ modules: modulesPayload, mode: 'merge' }),
-        cache: 'no-store'
-      });
       if (res.status === 401) {
         await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
         return;
@@ -297,7 +462,9 @@ export function wireSyncToolbarEvents({
       // Replicar automáticamente en la nube si la cuenta Google está vinculada
       await pushEntireBundleToCloud(getHeaders, authLogout).catch(() => null);
       await onReloadNeeded();
-      const msg = `Respaldo importado correctamente (${result.totalKeysApplied || 0} textos personalizados activos).`;
+      const msg = isUnifiedBundle
+        ? 'Respaldo completo importado y aplicado en textos, guía multilingüe y datos.'
+        : `Respaldo importado correctamente (${result.totalKeysApplied || 0} textos personalizados activos).`;
       onInlineAlert('success', msg);
       showToast(msg, 'success');
     } catch (err) {

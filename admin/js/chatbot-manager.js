@@ -121,44 +121,35 @@ async function loadStatsTab() {
 
         if (!stats) {
             stats = {
-                totalConversations: 142,
-                avgResponseTimeMs: 620,
-                satisfactionRate: 96,
-                dailyStats: [
-                    { date: '2026-11-04', count: 18 },
-                    { date: '2026-11-05', count: 24 },
-                    { date: '2026-11-06', count: 31 },
-                    { date: '2026-11-07', count: 19 },
-                    { date: '2026-11-08', count: 12 },
-                    { date: '2026-11-09', count: 22 },
-                    { date: '2026-11-10', count: 16 }
-                ],
-                frequentQueries: [
-                    { query: '¿Cómo presentar una denuncia anónima?', count: 48 },
-                    { query: '¿Dónde consultar el directorio de funcionarios?', count: 35 },
-                    { query: '¿Cómo verificar placa oficial?', count: 29 }
-                ],
+                totalConversations: 0,
+                avgResponseTimeMs: 0,
+                satisfactionRate: 0,
+                ratedCount: 0,
+                dailyStats: [],
+                frequentQueries: [],
                 unansweredQueries: []
             };
         }
 
         const totalConversations = stats.totalConversations || 0;
         const avgTime = stats.avgResponseTimeMs || 0;
-        const satRate = stats.satisfactionRate || 95;
+        const ratedCount = Number(stats.ratedCount || 0);
+        const satLabel = ratedCount > 0 ? `${stats.satisfactionRate ?? 0}%` : (totalConversations > 0 ? 'Sin valorar' : '0%');
         const unansweredCount = (stats.unansweredQueries || []).length;
 
         let dailyBarsHTML = '';
         if (stats.dailyStats && stats.dailyStats.length > 0) {
-            const maxVal = Math.max(...stats.dailyStats.map(d => d.count || 1));
+            const maxVal = Math.max(1, ...stats.dailyStats.map(d => d.count || 0));
             dailyBarsHTML = stats.dailyStats.map(d => {
-                const heightPct = Math.round(((d.count || 0) / maxVal) * 100);
+                const count = Number(d.count || 0);
+                const heightPct = count > 0 ? Math.max(Math.round((count / maxVal) * 100), 10) : 4;
                 return `
                     <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1;">
-                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--navy);">${d.count}</span>
+                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--navy);">${count}</span>
                         <div style="width: 100%; max-width: 36px; height: 120px; background: rgba(0,194,224,0.1); border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; overflow: hidden;">
-                            <div style="width: 100%; height: ${Math.max(heightPct, 10)}%; background: linear-gradient(180deg, var(--cyan) 0%, var(--blue) 100%); border-radius: 6px 6px 0 0;"></div>
+                            <div style="width: 100%; height: ${heightPct}%; background: ${count > 0 ? 'linear-gradient(180deg, var(--cyan) 0%, var(--blue) 100%)' : 'rgba(148,163,184,0.3)'}; border-radius: 6px 6px 0 0;"></div>
                         </div>
-                        <span style="font-size: 0.7rem; color: var(--text-muted);">${d.date.slice(5)}</span>
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">${escapeHTML(String(d.date || '').slice(5))}</span>
                     </div>
                 `;
             }).join('');
@@ -172,12 +163,12 @@ async function loadStatsTab() {
             </tr>
         `).join('');
 
-        let unansweredRowsHTML = (stats.unansweredQueries || []).map(uq => `
+        let unansweredRowsHTML = (stats.unansweredQueries || []).map((uq, idx) => `
             <tr>
                 <td style="font-weight: 600; color: #DC2626;">${escapeHTML(uq.query)}</td>
                 <td style="font-size: 0.8rem; color: var(--text-muted);">${new Date(uq.date).toLocaleDateString()}</td>
                 <td style="text-align: right;">
-                    <button class="btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="window.PIA_CHATBOT_ADMIN.addUnansweredToKb('${escapeHTML(uq.query).replace(/'/g, "\\'")}')">
+                    <button type="button" class="btn-primary cb-add-unanswered-btn" data-uq-idx="${idx}" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
                         <i class="fas fa-plus-circle"></i> Agregar a Conocimiento
                     </button>
                 </td>
@@ -193,7 +184,7 @@ async function loadStatsTab() {
                         <i class="fas fa-comments" style="color: var(--cyan); font-size: 1.3rem;"></i>
                     </div>
                     <div style="font-size: 1.8rem; font-weight: 800; color: var(--navy); margin-top: 8px;">${totalConversations}</div>
-                    <span style="font-size: 0.75rem; color: var(--green);"><i class="fas fa-arrow-up"></i> Consultas atendidas en vivo</span>
+                    <span style="font-size: 0.75rem; color: var(--green);"><i class="fas fa-arrow-up"></i> Consultas registradas en vivo</span>
                 </div>
 
                 <div class="card" style="padding: 1.25rem; border-left: 4px solid var(--blue);">
@@ -210,8 +201,8 @@ async function loadStatsTab() {
                         <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Índice de Satisfacción</span>
                         <i class="fas fa-smile" style="color: #10B981; font-size: 1.3rem;"></i>
                     </div>
-                    <div style="font-size: 1.8rem; font-weight: 800; color: var(--navy); margin-top: 8px;">${satRate}%</div>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);"><i class="fas fa-thumbs-up"></i> Basado en valoraciones de usuarios</span>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: var(--navy); margin-top: 8px;">${satLabel}</div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);"><i class="fas fa-thumbs-up"></i> ${ratedCount > 0 ? `${ratedCount} valoraciones recibidas` : 'Aún sin valoraciones registradas'}</span>
                 </div>
 
                 <div class="card" style="padding: 1.25rem; border-left: 4px solid #EF4444;">
@@ -279,6 +270,12 @@ async function loadStatsTab() {
                 </div>
             </div>
         `;
+        container.querySelectorAll('.cb-add-unanswered-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = (stats.unansweredQueries || [])[Number(btn.dataset.uqIdx)];
+                if (item?.query) window.PIA_CHATBOT_ADMIN?.addUnansweredToKb(item.query);
+            });
+        });
     } catch (e) {
         console.error('Error loading chatbot stats:', e);
     }
@@ -436,7 +433,13 @@ async function loadSettingsTab() {
         const res = await fetch('/api/admin/chatbot/settings', { headers: getAuthHeaders(), cache: 'no-store' });
         if (await handleUnauthorizedResponse(res)) return;
         if (res.ok) settings = await res.json();
-        if (!settings) settings = { enabled: true, model: 'gemini-2.5-flash', temperature: 0.2, maxTokens: 1024, systemPrompt: '' };
+        if (!settings) settings = { enabled: true, model: 'gemini-3.6-flash', temperature: 0.2, maxTokens: 1024, systemPrompt: '' };
+
+        const knownModels = ['gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.1-flash-lite'];
+        const currentModel = settings.model || 'gemini-3.6-flash';
+        const customModelOption = !knownModels.includes(currentModel)
+            ? `<option value="${escapeHTML(currentModel)}" selected>${escapeHTML(currentModel)} (Configurado actualmente)</option>`
+            : '';
 
         container.innerHTML = `
             <div class="card" style="padding: 1.5rem; max-width: 800px;">
@@ -449,9 +452,10 @@ async function loadSettingsTab() {
                         <div>
                             <label class="form-label" style="font-weight: 700; font-size: 0.85rem;">Modelo de Lenguaje</label>
                             <select id="cbSettingModel" class="form-control">
-                                <option value="gemini-3.6-flash" ${settings.model === 'gemini-3.6-flash' ? 'selected' : ''}>gemini-3.6-flash (Recomendado - Ultra Rápido)</option>
-                                <option value="gemini-3.1-pro-preview" ${settings.model === 'gemini-3.1-pro-preview' ? 'selected' : ''}>gemini-3.1-pro-preview (Razonamiento Complejo)</option>
-                                <option value="gemini-3.1-flash-lite" ${settings.model === 'gemini-3.1-flash-lite' ? 'selected' : ''}>gemini-3.1-flash-lite (Respuesta Ligera)</option>
+                                ${customModelOption}
+                                <option value="gemini-3.6-flash" ${currentModel === 'gemini-3.6-flash' ? 'selected' : ''}>gemini-3.6-flash (Recomendado - Ultra Rápido)</option>
+                                <option value="gemini-3.1-pro-preview" ${currentModel === 'gemini-3.1-pro-preview' ? 'selected' : ''}>gemini-3.1-pro-preview (Razonamiento Complejo)</option>
+                                <option value="gemini-3.1-flash-lite" ${currentModel === 'gemini-3.1-flash-lite' ? 'selected' : ''}>gemini-3.1-flash-lite (Respuesta Ligera)</option>
                             </select>
                         </div>
 
@@ -470,7 +474,7 @@ async function loadSettingsTab() {
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
                         <div>
                             <label class="form-label" style="font-weight: 700; font-size: 0.85rem;">Tokens Máximos de Salida</label>
-                            <input type="number" id="cbSettingMaxTokens" class="form-control" value="${settings.maxTokens || 1024}" min="256" max="2048">
+                            <input type="number" id="cbSettingMaxTokens" class="form-control" value="${settings.maxTokens || 1024}" min="128" max="8192">
                         </div>
 
                         <div>
@@ -615,7 +619,10 @@ function openAddKbModal(prefillQuery = '', editItem = null) {
             if (await handleUnauthorizedResponse(saveRes)) return;
 
             if (saveRes.ok) {
-                syncModuleDataToCloud('chatbot_knowledge', getAuthHeaders).catch(() => {});
+                const syncPromise = typeof window.piaSyncModuleDataToCloud === 'function'
+                    ? window.piaSyncModuleDataToCloud('chatbot_knowledge')
+                    : syncModuleDataToCloud('chatbot_knowledge', getAuthHeaders);
+                Promise.resolve(syncPromise).catch(() => {});
                 showToast(isEdit ? 'Artículo actualizado en la Base de Conocimiento' : 'Artículo guardado en la Base de Conocimiento', 'success');
                 document.getElementById('kbModal').remove();
                 await loadKnowledgeTab();
@@ -630,27 +637,71 @@ function openAddKbModal(prefillQuery = '', editItem = null) {
     });
 }
 
-async function deleteKbItem(id) {
-    if (!confirm('¿Está seguro de eliminar este artículo de la base de conocimiento del chatbot?')) return;
-    try {
-        const res = await fetch(`/api/admin/chatbot/knowledge/${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            headers: getAuthHeaders(),
-            cache: 'no-store'
-        });
-        if (await handleUnauthorizedResponse(res)) return;
-        if (res.ok) {
-            syncModuleDataToCloud('chatbot_knowledge', getAuthHeaders).catch(() => {});
-            showToast('Artículo eliminado de la base de conocimiento', 'info');
-            await loadKnowledgeTab();
-        } else {
-            const errData = await res.json().catch(() => ({}));
-            showToast(errData.error || 'Error al eliminar artículo', 'error');
+function openKbDeleteConfirmModal(item) {
+    const existing = document.getElementById('kbDeleteConfirmModal');
+    if (existing) existing.remove();
+
+    const modalHtml = `
+        <div id="kbDeleteConfirmModal" style="position: fixed; inset: 0; background: rgba(5,17,31,0.65); backdrop-filter: blur(4px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+            <div style="background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.28);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #05111F;">Eliminar artículo de Lupita</h3>
+                    <button type="button" id="kbDelCloseBtn" style="background: none; border: none; font-size: 1.35rem; cursor: pointer; color: #5E7A8E;">&times;</button>
+                </div>
+                <p style="font-size: 0.9rem; color: #334155; line-height: 1.45; margin-bottom: 1.25rem;">
+                    ¿Está seguro de eliminar el artículo <strong>"${escapeHTML(item?.title || 'seleccionado')}"</strong> de la base de conocimiento del asistente?
+                </p>
+                <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+                    <button type="button" id="kbDelCancelBtn" style="padding: 0.6rem 1.1rem; border-radius: 9px; border: 1px solid #CBD5E1; background: #fff; font-weight: 600; cursor: pointer;">Cancelar</button>
+                    <button type="button" id="kbDelConfirmBtn" style="padding: 0.6rem 1.2rem; border-radius: 9px; border: none; background: #EF4444; color: #fff; font-weight: 700; cursor: pointer;">Sí, eliminar</button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = document.getElementById('kbDeleteConfirmModal');
+    const close = () => modal?.remove();
+    document.getElementById('kbDelCloseBtn')?.addEventListener('click', close);
+    document.getElementById('kbDelCancelBtn')?.addEventListener('click', close);
+    modal?.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
+
+    document.getElementById('kbDelConfirmBtn')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Eliminando...';
+        try {
+            const res = await fetch(`/api/admin/chatbot/knowledge/${encodeURIComponent(item.id)}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders(),
+                cache: 'no-store'
+            });
+            if (await handleUnauthorizedResponse(res)) { close(); return; }
+            if (res.ok) {
+                const syncPromise = typeof window.piaSyncModuleDataToCloud === 'function'
+                    ? window.piaSyncModuleDataToCloud('chatbot_knowledge')
+                    : syncModuleDataToCloud('chatbot_knowledge', getAuthHeaders);
+                Promise.resolve(syncPromise).catch(() => {});
+                close();
+                showToast('Artículo eliminado de la base de conocimiento', 'info');
+                await loadKnowledgeTab();
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showToast(errData.error || 'Error al eliminar artículo', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Sí, eliminar';
+            }
+        } catch (e) {
+            console.error('Error deleting KB item:', e);
+            showToast('Error de conexión al eliminar artículo', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Sí, eliminar';
         }
-    } catch (e) {
-        console.error('Error deleting KB item:', e);
-        showToast('Error de conexión al eliminar artículo', 'error');
-    }
+    });
+}
+
+async function deleteKbItem(id) {
+    const item = cachedKnowledge.find(k => String(k.id) === String(id)) || { id, title: id };
+    openKbDeleteConfirmModal(item);
 }
 
 function filterKnowledge(query) {

@@ -15,7 +15,8 @@ import {
   getFirebaseConfig,
   initFirebaseAuth,
   signInWithGooglePopup,
-  ALLOWED_ADMIN_EMAILS
+  ALLOWED_ADMIN_EMAILS,
+  ALLOWED_CLOUD_SYNC_EMAILS
 } from "./auth.js";
 
 export const OperationType = {
@@ -135,7 +136,7 @@ export async function getCloudSyncAuthState() {
     const isAuthorizedOperator = Boolean(
       user &&
       user.emailVerified === true &&
-      ALLOWED_ADMIN_EMAILS.includes(email)
+      (ALLOWED_CLOUD_SYNC_EMAILS || ALLOWED_ADMIN_EMAILS).includes(email)
     );
 
     return {
