@@ -52,7 +52,7 @@ export const PORTAL_TEXT_SECTIONS = [
   },
   {
     id: 'principios',
-    label: 'Principios y Metodología',
+    label: 'Principios y metodología',
     icon: 'fa-balance-scale',
     description: 'Fundamentos institucionales y las tres tarjetas de principios anticorrupción.'
   },
@@ -160,7 +160,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'hero',
     label: 'Subtítulo de bienvenida (Hero)',
     description: 'Párrafo introductorio debajo del título principal de la portada.',
-    defaultText: 'Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas, todo desde un mismo ecosistema digital.',
+    defaultText: 'Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas, todo desde un mismo ecosistema digital',
     maxLength: 420,
     multiline: true
   },
@@ -186,8 +186,8 @@ export const PORTAL_TEXT_CATALOG = [
     key: 'hero.cta_report',
     section: 'hero',
     label: 'Botón principal de portada',
-    description: 'Texto del botón principal para presentar una denuncia en Vigilando.',
-    defaultText: 'Presentar denuncia',
+    description: 'Texto del botón principal para presentar una denuncia en Vigilando la Integridad.',
+    defaultText: 'Presentar denuncia administrativa',
     maxLength: 50,
     multiline: false
   },
@@ -216,7 +216,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'porque_existe',
     label: 'Párrafo principal — Introducción',
     description: 'Texto inicial del bloque institucional antes de la frase destacada en cian.',
-    defaultText: 'El Portal de Integridad Activa (PIA) nace para reunir en un solo lugar las plataformas, herramientas y servicios digitales de la Comisión Nacional Contra la Corrupción al servicio del Organismo Ejecutivo, para promover la',
+    defaultText: 'El Portal de Integridad Activa (PIA) nace para reunir en un solo lugar las plataformas, herramientas y servicios digitales de la Comisión Nacional contra la Corrupción al servicio del Organismo Ejecutivo, para promover la',
     maxLength: 450,
     multiline: true
   },
@@ -279,7 +279,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'porque_existe',
     label: 'Segundo párrafo — Cierre',
     description: 'Frase final después de los cuatro verbos destacados.',
-    defaultText: 'de forma sencilla y segura.',
+    defaultText: 'de forma sencilla y segura',
     maxLength: 140,
     multiline: false
   },
@@ -297,7 +297,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'porque_existe',
     label: 'Botón "Denunciar" (¿Por qué existe?)',
     description: 'Segundo botón de acción dentro de la tarjeta "¿Por qué existe?".',
-    defaultText: 'Denunciar',
+    defaultText: 'Denunciar en vía administrativa',
     maxLength: 50,
     multiline: false
   },
@@ -305,8 +305,8 @@ export const PORTAL_TEXT_CATALOG = [
     key: 'porque.cta_inclusion',
     section: 'porque_existe',
     label: 'Botón de Inclusión Universal',
-    description: 'Etiqueta del botón que despliega el módulo de Inclusión Universal y Guiado.',
-    defaultText: 'Inclusión Universal y Guiado',
+    description: 'Etiqueta del botón que despliega el módulo de Inclusión universal y guiada.',
+    defaultText: 'Inclusión universal y guiada',
     maxLength: 60,
     multiline: false
   },
@@ -363,7 +363,7 @@ export const PORTAL_TEXT_CATALOG = [
     key: 'comienza.subtitle_prefix',
     section: 'todo_comienza',
     label: 'Subtítulo "Todo comienza aquí" — Inicio',
-    description: 'Texto inicial antes de los pilares destacados (acceder, explorar, aprender, participar).',
+    description: 'Texto inicial antes de los pilares destacados (acceder, explorar, aprender, reportar).',
     defaultText: 'Descubre las herramientas del Portal de Integridad Activa para',
     maxLength: 220,
     multiline: true
@@ -373,7 +373,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'todo_comienza',
     label: 'Subtítulo "Todo comienza aquí" — Cierre',
     description: 'Texto final después de los pilares destacados.',
-    defaultText: 'fortaleciendo una gestión pública más transparente e íntegra.',
+    defaultText: 'fortaleciendo una gestión pública más transparente e íntegra',
     maxLength: 220,
     multiline: true
   },
@@ -391,7 +391,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'todo_comienza',
     label: 'Pilar 1 — Descripción',
     description: 'Descripción breve de la primera tarjeta.',
-    defaultText: 'Consulta información pública y servicios institucionales.',
+    defaultText: 'Consulta información pública y servicios institucionales',
     maxLength: 220,
     multiline: true
   },
@@ -409,7 +409,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'todo_comienza',
     label: 'Pilar 2 — Descripción',
     description: 'Descripción breve de la segunda tarjeta.',
-    defaultText: 'Visualiza datos, indicadores y plataformas de transparencia.',
+    defaultText: 'Visualiza datos, indicadores y plataformas de transparencia',
     maxLength: 220,
     multiline: true
   },
@@ -427,7 +427,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'todo_comienza',
     label: 'Pilar 3 — Descripción',
     description: 'Descripción breve de la tercera tarjeta.',
-    defaultText: 'Fortalece tus conocimientos sobre integridad y ética pública.',
+    defaultText: 'Fortalece tus conocimientos sobre integridad y ética pública',
     maxLength: 220,
     multiline: true
   },
@@ -445,7 +445,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'todo_comienza',
     label: 'Pilar 4 — Descripción',
     description: 'Descripción breve de la cuarta tarjeta.',
-    defaultText: 'Utiliza los mecanismos oficiales para participar activamente.',
+    defaultText: 'Utiliza los mecanismos oficiales para denunciar de forma administrativa',
     maxLength: 220,
     multiline: true
   },
@@ -474,7 +474,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 1 — Cifra/Dato',
     description: 'Valor destacado de la primera tarjeta de beneficio.',
-    defaultText: '9',
+    defaultText: '8',
     maxLength: 24,
     multiline: false
   },
@@ -510,7 +510,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 2 — Etiqueta',
     description: 'Título de la segunda tarjeta de beneficio.',
-    defaultText: 'Disponibilidad',
+    defaultText: 'Actualización constante',
     maxLength: 60,
     multiline: false
   },
@@ -519,7 +519,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 2 — Subtexto',
     description: 'Texto complementario de la segunda tarjeta de beneficio.',
-    defaultText: 'Acceso permanente',
+    defaultText: 'Disponibilidad y acceso permanente',
     maxLength: 100,
     multiline: false
   },
@@ -537,7 +537,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 3 — Etiqueta',
     description: 'Título de la tercera tarjeta de beneficio.',
-    defaultText: 'Gestión documentada',
+    defaultText: 'Transparencia',
     maxLength: 60,
     multiline: false
   },
@@ -546,7 +546,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 3 — Subtexto',
     description: 'Texto complementario de la tercera tarjeta de beneficio.',
-    defaultText: 'Cada caso tiene trazabilidad',
+    defaultText: 'Información abierta y accesible',
     maxLength: 100,
     multiline: false
   },
@@ -564,7 +564,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 4 — Etiqueta',
     description: 'Título de la cuarta tarjeta de beneficio.',
-    defaultText: 'Segura',
+    defaultText: 'Acceso integral',
     maxLength: 60,
     multiline: false
   },
@@ -573,7 +573,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Beneficio 4 — Subtexto',
     description: 'Texto complementario de la cuarta tarjeta de beneficio.',
-    defaultText: 'Protección del denunciante',
+    defaultText: 'Ecosistema unificado para la ciudadanía',
     maxLength: 100,
     multiline: false
   },
@@ -690,7 +690,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'que_obtienes',
     label: 'Tarjeta informativa 3 — Párrafo',
     description: 'Descripción del objetivo general en "¿Qué buscamos lograr?".',
-    defaultText: 'Fomentar una cultura de denuncia responsable, uso adecuado de canales, identificación de riesgos de corrupción y una ciudadanía vigilante y activa comprometida con la integridad pública.',
+    defaultText: 'Fomentar una cultura de transparencia y acceso a la información, fortalecer la integridad pública y brindar mecanismos para consultar, aprender, participar y reportar de forma sencilla y segura circunstancias del Organismo Ejecutivo.',
     maxLength: 380,
     multiline: true
   },
@@ -719,7 +719,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Subtítulo de "Nuestras plataformas"',
     description: 'Descripción general de los componentes del ecosistema debajo del título.',
-    defaultText: 'Nueve componentes complementarios para denunciar, vigilar, analizar, prevenir, acceder a información y formarse en integridad.',
+    defaultText: 'Ocho herramientas complementarias para acceder a información, analizar, prevenir, formarse en integridad, vigilar y denunciar administrativamente',
     maxLength: 320,
     multiline: true
   },
@@ -766,7 +766,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Directorio — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Directorio.',
-    defaultText: 'Consolida los datos de contacto y los mecanismos oficiales para solicitar acceso a la información pública en las instituciones del Organismo Ejecutivo.',
+    defaultText: 'Consolida los datos de contacto y los mecanismos oficiales para solicitar acceso a la información pública en las instituciones del Organismo Ejecutivo',
     maxLength: 320,
     multiline: true
   },
@@ -775,7 +775,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Directorio — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Directorio.',
-    defaultText: 'Facilita la localización de enlaces institucionales y mecanismos de solicitud.',
+    defaultText: 'Facilita la localización de enlaces institucionales y mecanismos de solicitud',
     maxLength: 260,
     multiline: true
   },
@@ -812,7 +812,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Transparencia CODEDE — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Transparencia CODEDE.',
-    defaultText: 'Portal que consolida la información pública de oficio publicada por las instituciones del Organismo Ejecutivo.',
+    defaultText: 'Portal que consolida la información pública de oficio publicada por las instituciones del Organismo Ejecutivo',
     maxLength: 320,
     multiline: true
   },
@@ -821,7 +821,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Transparencia CODEDE — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Transparencia CODEDE.',
-    defaultText: 'Garantiza el acceso proactivo a la información sin necesidad de solicitud previa.',
+    defaultText: 'Garantiza el acceso proactivo a la información sin necesidad de solicitud previa',
     maxLength: 260,
     multiline: true
   },
@@ -858,7 +858,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Tu Gobierno en Números — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Tu Gobierno en Números.',
-    defaultText: 'Tableros de rendición de cuentas con indicadores de gestión, ejecución presupuestaria y resultados institucionales.',
+    defaultText: 'Tableros de rendición de cuentas con indicadores de gestión, ejecución presupuestaria y resultados institucionales',
     maxLength: 320,
     multiline: true
   },
@@ -867,7 +867,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Tu Gobierno en Números — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Tu Gobierno en Números.',
-    defaultText: 'Permite a la ciudadanía consultar y compartir información pública de forma accesible.',
+    defaultText: 'Permite a la ciudadanía consultar y compartir información pública de forma accesible',
     maxLength: 260,
     multiline: true
   },
@@ -904,7 +904,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Radiografía — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Radiografía de la Corrupción.',
-    defaultText: 'Plataforma que muestra información actualizada sobre denuncias, tendencias e instituciones.',
+    defaultText: 'Plataforma que muestra información actualizada sobre denuncias penales y querellas, tendencias e instituciones denunciantes',
     maxLength: 320,
     multiline: true
   },
@@ -913,7 +913,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Radiografía — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Radiografía de la Corrupción.',
-    defaultText: 'Convierte datos en transparencia activa y permite la auditoría social.',
+    defaultText: 'Convierte datos en transparencia activa y permite la auditoría social',
     maxLength: 260,
     multiline: true
   },
@@ -950,7 +950,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Riesgo en la Mira — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Riesgo en la Mira.',
-    defaultText: 'Plataforma que muestra el estado de cumplimiento institucional en gestión de riesgos, con semaforización.',
+    defaultText: 'Plataforma que muestra el estado de cumplimiento institucional en gestión de riesgos de corrupción, con semaforización',
     maxLength: 320,
     multiline: true
   },
@@ -959,7 +959,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Riesgo en la Mira — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Riesgo en la Mira.',
-    defaultText: 'Genera presión reputacional positiva y consolida la cultura de integridad preventiva.',
+    defaultText: 'Genera presión reputacional positiva y consolida la cultura de integridad preventiva',
     maxLength: 260,
     multiline: true
   },
@@ -996,7 +996,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta ACADETI — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de ACADETI.',
-    defaultText: 'Plataforma educativa con cursos, materiales y recursos para fortalecer competencias en transparencia y ética pública.',
+    defaultText: 'Plataforma educativa con cursos, materiales y recursos para fortalecer competencias en transparencia y ética pública',
     maxLength: 320,
     multiline: true
   },
@@ -1005,7 +1005,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta ACADETI — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de ACADETI.',
-    defaultText: 'Capacita a servidores públicos y ciudadanía en buenas prácticas de integridad.',
+    defaultText: 'Capacita a servidores públicos y ciudadanía en buenas prácticas de integridad',
     maxLength: 260,
     multiline: true
   },
@@ -1042,7 +1042,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Canales por la Integridad — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Canales por la Integridad.',
-    defaultText: 'Directorio interactivo que reúne todos los canales de denuncia administrativa del Organismo Ejecutivo.',
+    defaultText: 'Directorio interactivo que reúne todos los canales de denuncia administrativa del Organismo Ejecutivo',
     maxLength: 320,
     multiline: true
   },
@@ -1051,7 +1051,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Canales por la Integridad — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Canales por la Integridad.',
-    defaultText: 'Fortalece la transparencia, reduce barreras y centraliza la información.',
+    defaultText: 'Fortalece la transparencia, reduce barreras y centraliza la información',
     maxLength: 260,
     multiline: true
   },
@@ -1060,7 +1060,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Canales por la Integridad — Botón',
     description: 'Texto del enlace en el reverso de Canales por la Integridad.',
-    defaultText: 'Visitar',
+    defaultText: 'Consultar',
     maxLength: 40,
     multiline: false
   },
@@ -1088,7 +1088,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Vigilando la Integridad — ¿Qué es?',
     description: 'Descripción "¿Qué es?" en el reverso de Vigilando la Integridad.',
-    defaultText: 'Plataforma oficial para canalizar denuncias administrativas en línea, disponible 24/7.',
+    defaultText: 'Plataforma oficial para canalizar denuncias administrativas en línea, disponible 24/7',
     maxLength: 320,
     multiline: true
   },
@@ -1097,7 +1097,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'plataformas',
     label: 'Tarjeta Vigilando la Integridad — ¿Por qué importa?',
     description: 'Texto "¿Por qué importa?" en el reverso de Vigilando la Integridad.',
-    defaultText: 'Centraliza denuncias, mejora tiempos de respuesta.',
+    defaultText: 'Centraliza denuncias administrativas, mejora tiempos de respuesta',
     maxLength: 260,
     multiline: true
   },
@@ -1135,7 +1135,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Subtítulo de "Así funciona PIA"',
     description: 'Párrafo introductorio de la línea de tiempo interactiva.',
-    defaultText: 'Un proceso guiado e intuitivo en 6 etapas que conecta las necesidades ciudadanas con el ecosistema de datos abiertos, fiscalización y denuncia.',
+    defaultText: 'Un proceso guiado e intuitivo en 6 etapas que conecta las necesidades ciudadanas con el ecosistema de datos abiertos, fiscalización y denuncia administrativa',
     maxLength: 320,
     multiline: true
   },
@@ -1162,7 +1162,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 1 — Descripción',
     description: 'Texto explicativo del paso 1.',
-    defaultText: 'Reconoce qué tipo de información pública o servicio requieres: solicitudes de datos, consulta vehicular, monitoreo de riesgos o denuncias.',
+    defaultText: 'Reconoce qué tipo de información pública o servicio requieres: solicitudes de datos, monitoreo de riesgos de corrupción, presentar denuncias administrativas, entre otros',
     maxLength: 320,
     multiline: true
   },
@@ -1189,7 +1189,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 2 — Descripción',
     description: 'Texto explicativo del paso 2.',
-    defaultText: 'Navega entre las 9 plataformas del ecosistema PIA y elige la especializada para tu consulta (Transparencia Vehicular, Radiografía, Vigilando, etc.).',
+    defaultText: 'Navega entre las 8 plataformas del ecosistema PIA y elige la especializada para tu consulta (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad, entre otros)',
     maxLength: 320,
     multiline: true
   },
@@ -1216,7 +1216,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 3 — Descripción',
     description: 'Texto explicativo del paso 3.',
-    defaultText: 'Accede directamente a tableros, buscadores interactivos, módulos de formación o al formulario seguro de denuncias 24/7.',
+    defaultText: 'Accede directamente a tableros, buscadores interactivos, módulos de formación o al formulario seguro de denuncias 24/7',
     maxLength: 320,
     multiline: true
   },
@@ -1243,7 +1243,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 4 — Descripción',
     description: 'Texto explicativo del paso 4.',
-    defaultText: 'Visualiza datos abiertos, indicadores institucionales, certificaciones de cursos o números de correlativo de seguimiento.',
+    defaultText: 'Visualiza datos abiertos, indicadores institucionales, certificaciones de cursos o números de correlativo de seguimiento',
     maxLength: 320,
     multiline: true
   },
@@ -1270,7 +1270,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 5 — Descripción',
     description: 'Texto explicativo del paso 5.',
-    defaultText: 'Utiliza la información para auditar la gestión pública, ejercer tu derecho de petición o alertar sobre posibles anomalías de forma segura.',
+    defaultText: 'Utiliza la información para auditar la gestión pública, ejercer tu derecho de petición o alertar sobre posibles anomalías de forma segura',
     maxLength: 320,
     multiline: true
   },
@@ -1297,7 +1297,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Paso 6 — Descripción',
     description: 'Texto explicativo del paso 6.',
-    defaultText: 'Cada consulta, denuncia y acción fiscalizadora impulsa la cultura de probidad, reduce la opacidad y fortalece el Estado de Derecho.',
+    defaultText: 'Cada consulta, denuncia y acción fiscalizadora impulsa la cultura de probidad, reduce la opacidad y fortalece el Estado de Derecho',
     maxLength: 320,
     multiline: true
   },
@@ -1306,7 +1306,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Garantía 1 — Título',
     description: 'Título del primer recuadro inferior de garantías en "Así funciona PIA".',
-    defaultText: 'Anonimato Garantizado',
+    defaultText: 'Actualización constante',
     maxLength: 60,
     multiline: false
   },
@@ -1315,7 +1315,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Garantía 1 — Descripción',
     description: 'Subtítulo del primer recuadro de garantías.',
-    defaultText: 'Protección total del denunciante',
+    defaultText: 'Información relevante en tiempo real',
     maxLength: 100,
     multiline: false
   },
@@ -1360,7 +1360,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'asi_funciona',
     label: 'Garantía 4 — Título',
     description: 'Título del cuarto recuadro inferior de garantías.',
-    defaultText: 'Seguimiento Oficial',
+    defaultText: 'Seguimiento oficial',
     maxLength: 60,
     multiline: false
   },
@@ -1378,7 +1378,7 @@ export const PORTAL_TEXT_CATALOG = [
   {
     key: 'principios.tag',
     section: 'principios',
-    label: 'Etiqueta de sección "Principios y Metodología"',
+    label: 'Etiqueta de sección "Principios y metodología"',
     description: 'Etiqueta superior de la sección de principios institucionales.',
     defaultText: '¿En qué se basa este ecosistema?',
     maxLength: 80,
@@ -1387,16 +1387,16 @@ export const PORTAL_TEXT_CATALOG = [
   {
     key: 'principios.title',
     section: 'principios',
-    label: 'Título de sección "Principios y Metodología"',
+    label: 'Título de sección "Principios y metodología"',
     description: 'Título principal de la banda de principios.',
-    defaultText: 'Principios y Metodología',
+    defaultText: 'Principios y metodología',
     maxLength: 90,
     multiline: false
   },
   {
     key: 'principios.subtitle',
     section: 'principios',
-    label: 'Subtítulo de "Principios y Metodología"',
+    label: 'Subtítulo de "Principios y metodología"',
     description: 'Párrafo introductorio sobre la lucha contra la corrupción y fortalecimiento estatal.',
     defaultText: 'La lucha contra la corrupción constituye un pilar esencial para el desarrollo sostenible y el bienestar de la población guatemalteca. Este proyecto nace con el propósito de fortalecer a las instituciones del Estado y de promover la transparencia en cada una de sus acciones.',
     maxLength: 420,
@@ -1416,7 +1416,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'principios',
     label: 'Principio 1 — Descripción',
     description: 'Texto de la primera tarjeta de principios.',
-    defaultText: 'Las denuncias son recibidas y gestionadas por Instancias de Probidad, con seguimiento continuo y protocolos establecidos.',
+    defaultText: 'Cada institución del Organismo Ejecutivo cuenta con una Instancia de Asuntos de Probidad que permite un abordaje integral y especializado en materia de prevención y combate de la corrupción',
     maxLength: 320,
     multiline: true
   },
@@ -1425,7 +1425,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'principios',
     label: 'Principio 2 — Título',
     description: 'Título de la segunda tarjeta de principios.',
-    defaultText: 'Compromiso con la lucha anticorrupción',
+    defaultText: 'Compromiso anticorrupción',
     maxLength: 100,
     multiline: false
   },
@@ -1434,7 +1434,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'principios',
     label: 'Principio 2 — Descripción',
     description: 'Texto de la segunda tarjeta de principios.',
-    defaultText: 'Impulso a la rendición de cuentas, transformando cada denuncia en acción concreta y visible para la ciudadanía.',
+    defaultText: 'Impulso por la transparencia y rendición de cuentas permite transformar la administración del Organismo Ejecutivo en acciones concretas y visibles para la ciudadanía',
     maxLength: 320,
     multiline: true
   },
@@ -1443,7 +1443,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'principios',
     label: 'Principio 3 — Título',
     description: 'Título de la tercera tarjeta de principios.',
-    defaultText: 'Alineados con la agenda global',
+    defaultText: 'Alineado con estándares internacionales',
     maxLength: 100,
     multiline: false
   },
@@ -1452,7 +1452,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'principios',
     label: 'Principio 3 — Descripción',
     description: 'Texto de la tercera tarjeta de principios.',
-    defaultText: 'Guatemala ratificó la Convención Interamericana contra la Corrupción, reafirmando su compromiso con los estándares internacionales.',
+    defaultText: 'El abordaje anticorrupción desarrollado dentro del Organismo Ejecutivo procura cumplir con compromisos internacionales asumidos por el Estado de Guatemala',
     maxLength: 320,
     multiline: true
   },
@@ -1499,7 +1499,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Directorio — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Directorio.',
-    defaultText: 'Consolida datos de contacto y mecanismos de acceso a la información.',
+    defaultText: 'Consolida datos de contacto y mecanismos de acceso a la información',
     maxLength: 200,
     multiline: true
   },
@@ -1526,7 +1526,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Transparencia CODEDE — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Transparencia CODEDE.',
-    defaultText: 'Información pública de oficio del Organismo Ejecutivo.',
+    defaultText: 'Información pública de oficio del Organismo Ejecutivo',
     maxLength: 200,
     multiline: true
   },
@@ -1553,7 +1553,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Tu Gobierno en Números — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Tu Gobierno en Números.',
-    defaultText: 'Tableros de rendición de cuentas con indicadores de gestión.',
+    defaultText: 'Tableros de rendición de cuentas con indicadores de gestión',
     maxLength: 200,
     multiline: true
   },
@@ -1580,7 +1580,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Radiografía — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Radiografía.',
-    defaultText: 'Visualización de datos abiertos sobre denuncias y tendencias.',
+    defaultText: 'Visualización de datos abiertos sobre denuncias penales y querellas, así como sus tendencias',
     maxLength: 200,
     multiline: true
   },
@@ -1607,7 +1607,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Riesgo en la Mira — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Riesgo en la Mira.',
-    defaultText: 'Transparencia en la gestión de riesgos institucionales.',
+    defaultText: 'Transparencia en la gestión de riesgos de corrupción a nivel institucional',
     maxLength: 200,
     multiline: true
   },
@@ -1634,7 +1634,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: ACADETI — Descripción',
     description: 'Resumen breve en la tarjeta 3D de ACADETI.',
-    defaultText: 'Plataforma educativa para la formación en integridad.',
+    defaultText: 'Plataforma educativa para la formación en integridad',
     maxLength: 200,
     multiline: true
   },
@@ -1661,7 +1661,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Canales por la Integridad — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Canales por la Integridad.',
-    defaultText: 'Directorio interactivo de canales de denuncia administrativa.',
+    defaultText: 'Directorio interactivo de canales de denuncia administrativa',
     maxLength: 200,
     multiline: true
   },
@@ -1688,7 +1688,7 @@ export const PORTAL_TEXT_CATALOG = [
     section: 'acceso_directo',
     label: 'Carrusel 3D: Vigilando la Integridad — Descripción',
     description: 'Resumen breve en la tarjeta 3D de Vigilando la Integridad.',
-    defaultText: 'Canal oficial 24/7 para presentar denuncias de forma segura.',
+    defaultText: 'Canal oficial 24/7 para presentar denuncias administrativas de forma segura',
     maxLength: 200,
     multiline: true
   },

@@ -472,7 +472,7 @@
             background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
             -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
         }
-        .hero-sub { max-width: 640px; margin: 1.4rem auto 0.8rem; font-size: 1.05rem; color: rgba(255,255,255,0.65); line-height: 1.7; }
+        .hero-sub { max-width: 720px; margin: 1.4rem auto 0.8rem; font-size: 1.05rem; color: rgba(255,255,255,0.65); line-height: 1.7; text-align: center; text-wrap: balance; }
         .hero-contact {
             display: inline-flex; align-items: center; gap: 8px;
             padding: 6px 18px; border-radius: 50px;
@@ -1809,7 +1809,7 @@
                     <a href="#"><span data-pia-text="header.nav_reporta">Reporta</span> <i class="fas fa-chevron-down"></i></a>
                     <ul class="submenu">
                         <li><a href="canales-por-la-integridad/"><i class="fas fa-bullhorn"></i> Canales por la Integridad</a></li>
-                        <li><a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener"><i class="fas fa-exclamation-triangle"></i> Vigilando</a></li>
+                        <li><a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener"><i class="fas fa-exclamation-triangle"></i> Vigilando la Integridad</a></li>
                     </ul>
                 </li>
             </ul>
@@ -1841,11 +1841,11 @@
             <data data-pia-text="hero.eyebrow">Transparencia — Gobierno de Guatemala · Organismo Ejecutivo</data>
         </div>
         <h1><span data-pia-text="hero.title_prefix">Portal de</span><br><em data-pia-text="hero.title_highlight">Integridad Activa</em></h1>
-        <p class="hero-sub" data-pia-text="hero.subtitle">Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas, todo desde un mismo ecosistema digital.</p>
+        <p class="hero-sub" data-pia-text="hero.subtitle">Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas, todo desde un mismo ecosistema digital</p>
         <div class="hero-contact"><i class="fas fa-envelope"></i> <span data-pia-text="hero.contact_label">info@pia.gob.gt</span></div>
         <div class="hero-actions">
             <a href="#plataformas" class="btn-outline"><i class="fas fa-th-large"></i> <span data-pia-text="hero.cta_explore">Explorar plataformas</span></a>
-            <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener noreferrer" class="btn-primary"><i class="fas fa-flag-checkered"></i> <span data-pia-text="hero.cta_report">Presentar denuncia</span></a>
+            <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener noreferrer" class="btn-primary"><i class="fas fa-flag-checkered"></i> <span data-pia-text="hero.cta_report">Presentar denuncia administrativa</span></a>
             </div>
     </div>
 </section>
@@ -1874,23 +1874,23 @@
                     <div class="stat-cell-icon"><i class="fas fa-building"></i></div>
                     <div class="stat-num"><span class="counter" id="oficinasProbidad" data-target="65">0</span>+</div>
                     <div class="stat-lbl">Instancias de Asuntos de Probidad</div>
-                    <div class="stat-desc" id="descOficinas">Instituciones especializadas con Oficinas de Asuntos de Probidad</div>
+                    <div class="stat-desc" id="descOficinas">Instituciones del Ejecutivo con un órgano especializado en probidad</div>
                 </div>
                 <div class="stat-cell">
                     <div class="stat-cell-icon"><i class="fas fa-envelope-open-text"></i></div>
                     <div class="stat-num"><span class="counter" id="canalesDenuncia" data-target="200">0</span>+</div>
                     <div class="stat-lbl">Canales de denuncia</div>
-                    <div class="stat-desc" id="descCanales">Correos, teléfonos, formularios</div>
+                    <div class="stat-desc" id="descCanales">Correos, teléfonos, formularios, entre otros</div>
                 </div>
                 <div class="stat-cell">
                     <div class="stat-cell-icon"><i class="fas fa-gavel"></i></div>
-                    <div class="stat-num"><span class="counter" id="denunciasPenales" data-target="446">0</span>+</div>
-                    <div class="stat-lbl">Denuncias penales</div>
+                    <div class="stat-num"><span class="counter" id="denunciasPenales" data-target="450">0</span>+</div>
+                    <div class="stat-lbl">Denuncias penales o querellas</div>
                     <div class="stat-desc" id="descDenuncias">En proceso y resueltas</div>
                 </div>
                 <div class="stat-cell">
                     <div class="stat-cell-icon"><i class="fas fa-layer-group"></i></div>
-                    <div class="stat-num"><span class="counter" id="plataformasActivas" data-target="9">0</span></div>
+                    <div class="stat-num"><span class="counter" id="plataformasActivas" data-target="8">0</span></div>
                     <div class="stat-lbl">Plataformas activas</div>
                     <div class="stat-desc" id="descPlataformas">Integradas para la transparencia</div>
                 </div>
@@ -1910,13 +1910,13 @@
             </div>
             <div class="portal-band-text">
                 <div class="section-tag on-dark" style="color:var(--cyan);" data-pia-text="porque.tag">¿Por qué existe?</div>
-                <p class="lead"><span data-pia-text="porque.lead_intro">El Portal de Integridad Activa (PIA) nace para reunir en un solo lugar las plataformas, herramientas y servicios digitales de la Comisión Nacional Contra la Corrupción al servicio del Organismo Ejecutivo, para promover la</span> <em data-pia-text="porque.lead_emphasis">transparencia, el acceso a la información pública, la integridad institucional y la participación ciudadana</em>.</p>
-                <p><span data-pia-text="porque.body_intro">Su propósito es facilitar el acceso a la información, fortalecer la cultura de integridad y brindar mecanismos para que cualquier persona pueda</span> <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_1">consultar</strong>, <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_2">aprender</strong>, <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_3">participar</strong> y <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_4">reportar</strong> <span data-pia-text="porque.body_outro">de forma sencilla y segura.</span></p>
+                <p class="lead"><span data-pia-text="porque.lead_intro">El Portal de Integridad Activa (PIA) nace para reunir en un solo lugar las plataformas, herramientas y servicios digitales de la Comisión Nacional contra la Corrupción al servicio del Organismo Ejecutivo, para promover la</span> <em data-pia-text="porque.lead_emphasis">transparencia, el acceso a la información pública, la integridad institucional y la participación ciudadana</em></p>
+                <p><span data-pia-text="porque.body_intro">Su propósito es facilitar el acceso a la información, fortalecer la cultura de integridad y brindar mecanismos para que cualquier persona pueda</span> <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_1">consultar</strong>, <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_2">aprender</strong>, <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_3">participar</strong> y <strong style="color:var(--cyan);" data-pia-text="porque.body_verb_4">reportar</strong> <span data-pia-text="porque.body_outro">de forma sencilla y segura</span></p>
                 <div class="portal-cta-row">
                     <a href="#plataformas" class="btn-cyan"><i class="fas fa-th-large"></i> <span data-pia-text="porque.cta_explore">Explorar plataformas</span></a>
-                    <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener noreferrer" class="btn-ghost"><i class="fas fa-flag-checkered"></i> <span data-pia-text="porque.cta_report">Denunciar</span></a>
+                    <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener noreferrer" class="btn-ghost"><i class="fas fa-flag-checkered"></i> <span data-pia-text="porque.cta_report">Denunciar en vía administrativa</span></a>
                     <button type="button" class="btn-ghost" id="btnToggleInclusionModule" onclick="toggleInclusionModule()" style="border-color:rgba(0,194,224,0.4); color:var(--cyan); background:rgba(0,194,224,0.08);">
-                        <i class="fas fa-universal-access"></i> <span data-pia-text="porque.cta_inclusion">Inclusión Universal y Guiado</span><span class="inclusion-alt-label" style="display:none;">Ocultar Inclusión Universal</span>
+                        <i class="fas fa-universal-access"></i> <span data-pia-text="porque.cta_inclusion">Inclusión universal y guiada</span><span class="inclusion-alt-label" style="display:none;">Ocultar Inclusión Universal</span>
                     </button>
                 </div>
             </div>
@@ -2223,8 +2223,8 @@ grid-template-columns:1fr;
 <strong style="color:var(--cyan);">acceder</strong>,
 <strong style="color:var(--cyan);">explorar</strong>,
 <strong style="color:var(--cyan);">aprender</strong> y
-<strong style="color:var(--cyan);">participar</strong>,
-<span data-pia-text="comienza.subtitle_suffix">fortaleciendo una gestión pública más transparente e íntegra.</span>
+<strong style="color:var(--cyan);">reportar</strong>,
+<span data-pia-text="comienza.subtitle_suffix">fortaleciendo una gestión pública más transparente e íntegra</span>
 
 </p>
 
@@ -2239,7 +2239,7 @@ grid-template-columns:1fr;
 
 <h3 data-pia-text="comienza.card1_title">Accede</h3>
 
-<p data-pia-text="comienza.card1_desc">Consulta información pública y servicios institucionales.</p>
+<p data-pia-text="comienza.card1_desc">Consulta información pública y servicios institucionales</p>
 
 </div>
 
@@ -2250,7 +2250,7 @@ grid-template-columns:1fr;
 
 <h3 data-pia-text="comienza.card2_title">Explora</h3>
 
-<p data-pia-text="comienza.card2_desc">Visualiza datos, indicadores y plataformas de transparencia.</p>
+<p data-pia-text="comienza.card2_desc">Visualiza datos, indicadores y plataformas de transparencia</p>
 
 </div>
 
@@ -2261,7 +2261,7 @@ grid-template-columns:1fr;
 
 <h3 data-pia-text="comienza.card3_title">Aprende</h3>
 
-<p data-pia-text="comienza.card3_desc">Fortalece tus conocimientos sobre integridad y ética pública.</p>
+<p data-pia-text="comienza.card3_desc">Fortalece tus conocimientos sobre integridad y ética pública</p>
 
 </div>
 
@@ -2272,7 +2272,7 @@ grid-template-columns:1fr;
 
 <h3 data-pia-text="comienza.card4_title">Reporta</h3>
 
-<p data-pia-text="comienza.card4_desc">Utiliza los mecanismos oficiales para participar activamente.</p>
+<p data-pia-text="comienza.card4_desc">Utiliza los mecanismos oficiales para denunciar de forma administrativa</p>
 
 </div>
 
@@ -2296,27 +2296,27 @@ grid-template-columns:1fr;
     <div class="metrics-strip fade-up">
         <div class="metric-card">
             <div class="metric-icon"><i class="fas fa-layer-group"></i></div>
-            <div class="metric-num" data-pia-text="obtienes.highlight1_num">9</div>
+            <div class="metric-num" data-pia-text="obtienes.highlight1_num">8</div>
             <div class="metric-lbl" data-pia-text="obtienes.highlight1_lbl">Plataformas</div>
             <div class="metric-sub" data-pia-text="obtienes.highlight1_sub">Integradas para la transparencia</div>
         </div>
         <div class="metric-card">
             <div class="metric-icon"><i class="fas fa-clock"></i></div>
             <div class="metric-num" data-pia-text="obtienes.highlight2_num">24/7</div>
-            <div class="metric-lbl" data-pia-text="obtienes.highlight2_lbl">Disponibilidad</div>
-            <div class="metric-sub" data-pia-text="obtienes.highlight2_sub">Acceso permanente</div>
+            <div class="metric-lbl" data-pia-text="obtienes.highlight2_lbl">Actualización constante</div>
+            <div class="metric-sub" data-pia-text="obtienes.highlight2_sub">Disponibilidad y acceso permanente</div>
         </div>
         <div class="metric-card">
             <div class="metric-icon"><i class="fas fa-check-circle"></i></div>
             <div class="metric-num" data-pia-text="obtienes.highlight3_num">100%</div>
-            <div class="metric-lbl" data-pia-text="obtienes.highlight3_lbl">Gestión documentada</div>
-            <div class="metric-sub" data-pia-text="obtienes.highlight3_sub">Cada caso tiene trazabilidad</div>
+            <div class="metric-lbl" data-pia-text="obtienes.highlight3_lbl">Transparencia</div>
+            <div class="metric-sub" data-pia-text="obtienes.highlight3_sub">Información abierta y accesible</div>
         </div>
         <div class="metric-card">
             <div class="metric-icon"><i class="fas fa-shield-alt"></i></div>
             <div class="metric-num" data-pia-text="obtienes.highlight4_num">100%</div>
-            <div class="metric-lbl" data-pia-text="obtienes.highlight4_lbl">Segura</div>
-            <div class="metric-sub" data-pia-text="obtienes.highlight4_sub">Protección del denunciante</div>
+            <div class="metric-lbl" data-pia-text="obtienes.highlight4_lbl">Acceso integral</div>
+            <div class="metric-sub" data-pia-text="obtienes.highlight4_sub">Ecosistema unificado para la ciudadanía</div>
         </div>
     </div>
 
@@ -2345,7 +2345,7 @@ grid-template-columns:1fr;
         <div class="info-card">
             <div class="info-card-icon"><i class="fas fa-gavel"></i></div>
             <h3 data-pia-text="obtienes.info3_title">¿Qué buscamos lograr?</h3>
-            <p data-pia-text="obtienes.info3_desc">Fomentar una cultura de denuncia responsable, uso adecuado de canales, identificación de riesgos de corrupción y una ciudadanía vigilante y activa comprometida con la integridad pública.</p>
+            <p data-pia-text="obtienes.info3_desc">Fomentar una cultura de transparencia y acceso a la información, fortalecer la integridad pública y brindar mecanismos para consultar, aprender, participar y reportar de forma sencilla y segura circunstancias del Organismo Ejecutivo.</p>
         </div>
     </div>
 </div>
@@ -2360,13 +2360,13 @@ grid-template-columns:1fr;
         <div class="section-header center">
             <div class="section-tag on-dark" style="color:var(--cyan); justify-content:center;" data-pia-text="plataformas.tag">Ecosistema digital</div>
             <h2 class="section-title on-dark" data-pia-text="plataformas.title">Nuestras plataformas</h2>
-            <p class="section-sub" style="color:rgba(255,255,255,0.55); margin:0 auto;" data-pia-text="plataformas.subtitle">Nueve componentes complementarios para denunciar, vigilar, analizar, prevenir, acceder a información y formarse en integridad.</p>
+            <p class="section-sub" style="color:rgba(255,255,255,0.55); margin:0 auto;" data-pia-text="plataformas.subtitle">Ocho herramientas complementarias para acceder a información, analizar, prevenir, formarse en integridad, vigilar y denunciar administrativamente</p>
             <p class="section-sub" style="color:rgba(255,255,255,0.55); margin:0 auto;">
     <span data-pia-text="plataformas.choose_label">Elige cómo quieres comenzar:</span>
     <strong style="color:var(--cyan);">Accede</strong>,
     <strong style="color:var(--cyan);">Explora</strong>,
     <strong style="color:var(--cyan);">Aprende</strong> y
-    <strong style="color:var(--cyan);">Reporta</strong>.
+    <strong style="color:var(--cyan);">Reporta</strong>
 </p>
             <div class="platform-hint"><i class="fas fa-hand-pointer"></i> <span data-pia-text="plataformas.hint">Pasa el cursor o toca cada tarjeta para más información</span></div>
         </div>
@@ -2390,8 +2390,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.directorio.quote">"Información pública al alcance de todos"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.directorio.what_is">Consolida los datos de contacto y los mecanismos oficiales para solicitar acceso a la información pública en las instituciones del Organismo Ejecutivo.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.directorio.why_matters">Facilita la localización de enlaces institucionales y mecanismos de solicitud.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.directorio.what_is">Consolida los datos de contacto y los mecanismos oficiales para solicitar acceso a la información pública en las instituciones del Organismo Ejecutivo</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.directorio.why_matters">Facilita la localización de enlaces institucionales y mecanismos de solicitud</p></div>
                                 <a href="directorio/" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.directorio.cta">Visitar</span></a>
                             </div>
                         </div>
@@ -2412,8 +2412,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.codede.quote">"Información pública de oficio al alcance"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.codede.what_is">Portal que consolida la información pública de oficio publicada por las instituciones del Organismo Ejecutivo.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.codede.why_matters">Garantiza el acceso proactivo a la información sin necesidad de solicitud previa.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.codede.what_is">Portal que consolida la información pública de oficio publicada por las instituciones del Organismo Ejecutivo</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.codede.why_matters">Garantiza el acceso proactivo a la información sin necesidad de solicitud previa</p></div>
                                 <a href="https://accesoalejecutivo.cnc.gob.gt/home.php" target="_blank" rel="noopener noreferrer" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.codede.cta">Consultar</span></a>
                             </div>
                         </div>
@@ -2434,8 +2434,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.gobierno.quote">"Datos claros, gestión transparente"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.gobierno.what_is">Tableros de rendición de cuentas con indicadores de gestión, ejecución presupuestaria y resultados institucionales.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.gobierno.why_matters">Permite a la ciudadanía consultar y compartir información pública de forma accesible.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.gobierno.what_is">Tableros de rendición de cuentas con indicadores de gestión, ejecución presupuestaria y resultados institucionales</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.gobierno.why_matters">Permite a la ciudadanía consultar y compartir información pública de forma accesible</p></div>
                                 <a href="gobierno_en_numeros/" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.gobierno.cta">Explorar</span></a>
                             </div>
                         </div>
@@ -2456,8 +2456,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.radiografia.quote">"Los datos fortalecen el combate a la corrupción"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.radiografia.what_is">Plataforma que muestra información actualizada sobre denuncias, tendencias e instituciones.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.radiografia.why_matters">Convierte datos en transparencia activa y permite la auditoría social.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.radiografia.what_is">Plataforma que muestra información actualizada sobre denuncias penales y querellas, tendencias e instituciones denunciantes</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.radiografia.why_matters">Convierte datos en transparencia activa y permite la auditoría social</p></div>
                                 <a href="https://radiografia.pia.gob.gt/" target="_blank" rel="noopener noreferrer" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.radiografia.cta">Explorar</span></a>
                             </div>
                         </div>
@@ -2478,8 +2478,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.riesgo.quote">"La prevención comienza identificando los riesgos"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.riesgo.what_is">Plataforma que muestra el estado de cumplimiento institucional en gestión de riesgos, con semaforización.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.riesgo.why_matters">Genera presión reputacional positiva y consolida la cultura de integridad preventiva.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.riesgo.what_is">Plataforma que muestra el estado de cumplimiento institucional en gestión de riesgos de corrupción, con semaforización</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.riesgo.why_matters">Genera presión reputacional positiva y consolida la cultura de integridad preventiva</p></div>
                                 <a href="riesgo/" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.riesgo.cta">Ver</span></a>
                             </div>
                         </div>
@@ -2535,8 +2535,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.acadeti.quote">"Formación continua para la integridad"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.acadeti.what_is">Plataforma educativa con cursos, materiales y recursos para fortalecer competencias en transparencia y ética pública.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.acadeti.why_matters">Capacita a servidores públicos y ciudadanía en buenas prácticas de integridad.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.acadeti.what_is">Plataforma educativa con cursos, materiales y recursos para fortalecer competencias en transparencia y ética pública</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.acadeti.why_matters">Capacita a servidores públicos y ciudadanía en buenas prácticas de integridad</p></div>
                                 <a href="https://acadeti.cnc.gob.gt/" target="_blank" rel="noopener noreferrer" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.acadeti.cta">Entrar</span></a>
                             </div>
                         </div>
@@ -2557,9 +2557,9 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.canales.quote">"La integridad pública es un compromiso de todos"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.canales.what_is">Directorio interactivo que reúne todos los canales de denuncia administrativa del Organismo Ejecutivo.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.canales.why_matters">Fortalece la transparencia, reduce barreras y centraliza la información.</p></div>
-                                <a href="canales-por-la-integridad/" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.canales.cta">Visitar</span></a>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.canales.what_is">Directorio interactivo que reúne todos los canales de denuncia administrativa del Organismo Ejecutivo</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.canales.why_matters">Fortalece la transparencia, reduce barreras y centraliza la información</p></div>
+                                <a href="canales-por-la-integridad/" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.canales.cta">Consultar</span></a>
                             </div>
                         </div>
                     </div>
@@ -2579,8 +2579,8 @@ grid-template-columns:1fr;
                             </div>
                             <div class="plat-back">
                                 <div class="plat-back-quote" data-pia-text="plataformas.vigilando.quote">"Ante irregularidades, denunciar es clave"</div>
-                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.vigilando.what_is">Plataforma oficial para canalizar denuncias administrativas en línea, disponible 24/7.</p></div>
-                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.vigilando.why_matters">Centraliza denuncias, mejora tiempos de respuesta.</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4><p data-pia-text="plataformas.vigilando.what_is">Plataforma oficial para canalizar denuncias administrativas en línea, disponible 24/7</p></div>
+                                <div class="plat-back-item"><h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4><p data-pia-text="plataformas.vigilando.why_matters">Centraliza denuncias administrativas, mejora tiempos de respuesta</p></div>
                                 <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener noreferrer" class="plat-link"><i class="fas fa-arrow-right"></i> <span data-pia-text="plataformas.vigilando.cta">Denunciar</span></a>
                             </div>
                         </div>
@@ -2996,7 +2996,7 @@ grid-template-columns:1fr;
             <div class="flow-header">
                 <div class="flow-badge"><i class="fas fa-diagram-project"></i> <span data-pia-text="funciona.badge">Flujo de navegación e interacción</span></div>
                 <h2 class="section-title on-dark" style="margin-bottom: 0.8rem;" data-pia-text="funciona.title">Así funciona PIA</h2>
-                <p class="section-sub" style="color: rgba(255,255,255,0.7); margin: 0 auto;" data-pia-text="funciona.subtitle">Un proceso guiado e intuitivo en 6 etapas que conecta las necesidades ciudadanas con el ecosistema de datos abiertos, fiscalización y denuncia.</p>
+                <p class="section-sub" style="color: rgba(255,255,255,0.7); margin: 0 auto;" data-pia-text="funciona.subtitle">Un proceso guiado e intuitivo en 6 etapas que conecta las necesidades ciudadanas con el ecosistema de datos abiertos, fiscalización y denuncia administrativa</p>
             </div>
 
             <!-- Línea de Tiempo Interactiva en 6 Pasos -->
@@ -3013,7 +3013,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: var(--cyan); font-weight: 600;"><i class="fas fa-circle-play"></i> Inicio</span>
                         </div>
                         <h3 data-pia-text="funciona.step1_title">1. Identificación de necesidad</h3>
-                        <p data-pia-text="funciona.step1_desc">Reconoce qué tipo de información pública o servicio requieres: solicitudes de datos, consulta vehicular, monitoreo de riesgos o denuncias.</p>
+                        <p data-pia-text="funciona.step1_desc">Reconoce qué tipo de información pública o servicio requieres: solicitudes de datos, monitoreo de riesgos de corrupción, presentar denuncias administrativas, entre otros</p>
                     </div>
                 </div>
 
@@ -3029,7 +3029,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"><i class="fas fa-layer-group"></i> Ecosistema</span>
                         </div>
                         <h3 data-pia-text="funciona.step2_title">2. Selección de plataforma</h3>
-                        <p data-pia-text="funciona.step2_desc">Navega entre las 9 plataformas del ecosistema PIA y elige la especializada para tu consulta (Transparencia Vehicular, Radiografía, Vigilando, etc.).</p>
+                        <p data-pia-text="funciona.step2_desc">Navega entre las 8 plataformas del ecosistema PIA y elige la especializada para tu consulta (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad, entre otros)</p>
                     </div>
                 </div>
 
@@ -3045,7 +3045,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"><i class="fas fa-mouse-pointer"></i> Acción</span>
                         </div>
                         <h3 data-pia-text="funciona.step3_title">3. Consulta o interacción</h3>
-                        <p data-pia-text="funciona.step3_desc">Accede directamente a tableros, buscadores interactivos, módulos de formación o al formulario seguro de denuncias 24/7.</p>
+                        <p data-pia-text="funciona.step3_desc">Accede directamente a tableros, buscadores interactivos, módulos de formación o al formulario seguro de denuncias 24/7</p>
                     </div>
                 </div>
 
@@ -3061,7 +3061,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"><i class="fas fa-database"></i> Resultados</span>
                         </div>
                         <h3 data-pia-text="funciona.step4_title">4. Obtención de datos</h3>
-                        <p data-pia-text="funciona.step4_desc">Visualiza datos abiertos, indicadores institucionales, certificaciones de cursos o números de correlativo de seguimiento.</p>
+                        <p data-pia-text="funciona.step4_desc">Visualiza datos abiertos, indicadores institucionales, certificaciones de cursos o números de correlativo de seguimiento</p>
                     </div>
                 </div>
 
@@ -3077,7 +3077,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"><i class="fas fa-user-check"></i> Ciudadanía</span>
                         </div>
                         <h3 data-pia-text="funciona.step5_title">5. Participación activa</h3>
-                        <p data-pia-text="funciona.step5_desc">Utiliza la información para auditar la gestión pública, ejercer tu derecho de petición o alertar sobre posibles anomalías de forma segura.</p>
+                        <p data-pia-text="funciona.step5_desc">Utiliza la información para auditar la gestión pública, ejercer tu derecho de petición o alertar sobre posibles anomalías de forma segura</p>
                     </div>
                 </div>
 
@@ -3093,7 +3093,7 @@ grid-template-columns:1fr;
                             <span style="font-size: 0.75rem; color: var(--cyan); font-weight: 700;"><i class="fas fa-star"></i> Integridad Activa</span>
                         </div>
                         <h3 data-pia-text="funciona.step6_title">6. Fortalecimiento de Integridad</h3>
-                        <p data-pia-text="funciona.step6_desc">Cada consulta, denuncia y acción fiscalizadora impulsa la cultura de probidad, reduce la opacidad y fortalece el Estado de Derecho.</p>
+                        <p data-pia-text="funciona.step6_desc">Cada consulta, denuncia y acción fiscalizadora impulsa la cultura de probidad, reduce la opacidad y fortalece el Estado de Derecho</p>
                     </div>
                 </div>
             </div>
@@ -3101,10 +3101,10 @@ grid-template-columns:1fr;
             <!-- Trazabilidad / Garantías -->
             <div class="flow-features-strip">
                 <div class="flow-feature-box">
-                    <i class="fas fa-user-shield"></i>
+                    <i class="fas fa-sync-alt"></i>
                     <div class="flow-feature-text">
-                        <h4 data-pia-text="funciona.feat1_title">Anonimato Garantizado</h4>
-                        <p data-pia-text="funciona.feat1_desc">Protección total del denunciante</p>
+                        <h4 data-pia-text="funciona.feat1_title">Actualización constante</h4>
+                        <p data-pia-text="funciona.feat1_desc">Información relevante en tiempo real</p>
                     </div>
                 </div>
                 <div class="flow-feature-box">
@@ -3124,7 +3124,7 @@ grid-template-columns:1fr;
                 <div class="flow-feature-box">
                     <i class="fas fa-gavel"></i>
                     <div class="flow-feature-text">
-                        <h4 data-pia-text="funciona.feat4_title">Seguimiento Oficial</h4>
+                        <h4 data-pia-text="funciona.feat4_title">Seguimiento oficial</h4>
                         <p data-pia-text="funciona.feat4_desc">Canales institucionales</p>
                     </div>
                 </div>
@@ -3141,24 +3141,24 @@ grid-template-columns:1fr;
         <div class="principles-band fade-up">
             <div class="section-header center" style="margin-bottom:0;">
                 <div class="section-tag" style="justify-content:center;" data-pia-text="principios.tag">¿En qué se basa este ecosistema?</div>
-                <h2 class="section-title" data-pia-text="principios.title">Principios y Metodología</h2>
+                <h2 class="section-title" data-pia-text="principios.title">Principios y metodología</h2>
                 <p class="section-sub" style="margin:0.6rem auto 0; max-width:760px;" data-pia-text="principios.subtitle">La lucha contra la corrupción constituye un pilar esencial para el desarrollo sostenible y el bienestar de la población guatemalteca. Este proyecto nace con el propósito de fortalecer a las instituciones del Estado y de promover la transparencia en cada una de sus acciones.</p>
             </div>
             <div class="principles-grid">
                 <div class="principle-card">
                     <div class="principle-icon"><i class="fas fa-hand-holding-heart"></i></div>
                     <h3 data-pia-text="principios.card1_title">Gestión y acompañamiento especializado</h3>
-                    <p data-pia-text="principios.card1_desc">Las denuncias son recibidas y gestionadas por Instancias de Probidad, con seguimiento continuo y protocolos establecidos.</p>
+                    <p data-pia-text="principios.card1_desc">Cada institución del Organismo Ejecutivo cuenta con una Instancia de Asuntos de Probidad que permite un abordaje integral y especializado en materia de prevención y combate de la corrupción</p>
                 </div>
                 <div class="principle-card">
                     <div class="principle-icon"><i class="fas fa-handshake"></i></div>
-                    <h3 data-pia-text="principios.card2_title">Compromiso con la lucha anticorrupción</h3>
-                    <p data-pia-text="principios.card2_desc">Impulso a la rendición de cuentas, transformando cada denuncia en acción concreta y visible para la ciudadanía.</p>
+                    <h3 data-pia-text="principios.card2_title">Compromiso anticorrupción</h3>
+                    <p data-pia-text="principios.card2_desc">Impulso por la transparencia y rendición de cuentas permite transformar la administración del Organismo Ejecutivo en acciones concretas y visibles para la ciudadanía</p>
                 </div>
                 <div class="principle-card">
                     <div class="principle-icon"><i class="fas fa-globe-americas"></i></div>
-                    <h3 data-pia-text="principios.card3_title">Alineados con la agenda global</h3>
-                    <p data-pia-text="principios.card3_desc">Guatemala ratificó la Convención Interamericana contra la Corrupción, reafirmando su compromiso con los estándares internacionales.</p>
+                    <h3 data-pia-text="principios.card3_title">Alineado con estándares internacionales</h3>
+                    <p data-pia-text="principios.card3_desc">El abordaje anticorrupción desarrollado dentro del Organismo Ejecutivo procura cumplir con compromisos internacionales asumidos por el Estado de Guatemala</p>
                 </div>
             </div>
         </div>
@@ -3186,7 +3186,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-folder-open"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.directorio.name">Directorio Acceso al Ejecutivo</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.directorio.desc">Consolida datos de contacto y mecanismos de acceso a la información.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.directorio.desc">Consolida datos de contacto y mecanismos de acceso a la información</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.directorio.pill">Accede</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3201,7 +3201,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-file-alt"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.codede.name">Transparencia CODEDE</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.codede.desc">Información pública de oficio del Organismo Ejecutivo.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.codede.desc">Información pública de oficio del Organismo Ejecutivo</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.codede.pill">Explora</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3216,7 +3216,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-chart-line"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.gobierno.name">Tu Gobierno en Números</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.gobierno.desc">Tableros de rendición de cuentas con indicadores de gestión.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.gobierno.desc">Tableros de rendición de cuentas con indicadores de gestión</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.gobierno.pill">Explora</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3231,7 +3231,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-chart-pie"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.radiografia.name">Radiografía de la Corrupción</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.radiografia.desc">Visualización de datos abiertos sobre denuncias y tendencias.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.radiografia.desc">Visualización de datos abiertos sobre denuncias penales y querellas, así como sus tendencias</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.radiografia.pill">Explora</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3246,7 +3246,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-crosshairs"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.riesgo.name">Riesgo en la Mira</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.riesgo.desc">Transparencia en la gestión de riesgos institucionales.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.riesgo.desc">Transparencia en la gestión de riesgos de corrupción a nivel institucional</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.riesgo.pill">Explora</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3277,7 +3277,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-graduation-cap"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.acadeti.name">ACADETI</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.acadeti.desc">Plataforma educativa para la formación en integridad.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.acadeti.desc">Plataforma educativa para la formación en integridad</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.acadeti.pill">Aprende</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3292,7 +3292,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-bullhorn"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.canales.name">Canales por la Integridad</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.canales.desc">Directorio interactivo de canales de denuncia administrativa.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.canales.desc">Directorio interactivo de canales de denuncia administrativa</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.canales.pill">Reporta</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3307,7 +3307,7 @@ grid-template-columns:1fr;
                             <i class="fas fa-eye"></i>
                         </div>
                         <div class="logo-card-name" data-pia-text="acceso.vigilando.name">Vigilando la Integridad</div>
-                        <div class="logo-card-desc" data-pia-text="acceso.vigilando.desc">Canal oficial 24/7 para presentar denuncias de forma segura.</div>
+                        <div class="logo-card-desc" data-pia-text="acceso.vigilando.desc">Canal oficial 24/7 para presentar denuncias administrativas de forma segura</div>
                         <div class="depth-card-footer">
                             <span class="btn-capsula"><span data-pia-text="acceso.vigilando.pill">Reporta</span> <i class="fas fa-arrow-right" style="margin-left:4px; font-size:0.75rem;"></i></span>
                         </div>
@@ -3480,7 +3480,7 @@ grid-template-columns:1fr;
                 valor: Number(data?.oficinasProbidad ?? 65),
                 sufijo: '+',
                 titulo: 'Instancias de Asuntos de Probidad',
-                descripcion: desc.oficinasProbidad || 'Instituciones especializadas con Oficinas de Asuntos de Probidad',
+                descripcion: desc.oficinasProbidad || 'Instituciones del Ejecutivo con un órgano especializado en probidad',
                 icono: 'fas fa-building'
             },
             {
@@ -3489,22 +3489,22 @@ grid-template-columns:1fr;
                 valor: Number(data?.canalesDenuncia ?? 200),
                 sufijo: '+',
                 titulo: 'Canales de denuncia',
-                descripcion: desc.canalesDenuncia || 'Correos, teléfonos, formularios',
+                descripcion: desc.canalesDenuncia || 'Correos, teléfonos, formularios, entre otros',
                 icono: 'fas fa-envelope-open-text'
             },
             {
                 id: 3,
                 clave: 'denunciasPenales',
-                valor: Number(data?.denunciasPenales ?? 446),
+                valor: Number(data?.denunciasPenales ?? 450),
                 sufijo: '+',
-                titulo: 'Denuncias penales',
+                titulo: 'Denuncias penales o querellas',
                 descripcion: desc.denunciasPenales || 'En proceso y resueltas',
                 icono: 'fas fa-gavel'
             },
             {
                 id: 4,
                 clave: 'plataformasActivas',
-                valor: Number(data?.plataformasActivas ?? 9),
+                valor: Number(data?.plataformasActivas ?? 8),
                 sufijo: '',
                 titulo: 'Plataformas activas',
                 descripcion: desc.plataformasActivas || 'Integradas para la transparencia',
@@ -3618,9 +3618,9 @@ grid-template-columns:1fr;
         } catch (error) {
             console.error('❌ Error cargando métricas del portal:', error);
             renderPortalStatsRibbon(normalizeClientPortalMetrics({
-                oficinasProbidad: 67,
-                canalesDenuncia: 191,
-                denunciasPenales: 423,
+                oficinasProbidad: 65,
+                canalesDenuncia: 200,
+                denunciasPenales: 450,
                 plataformasActivas: 8
             }));
             countersRunning = false;

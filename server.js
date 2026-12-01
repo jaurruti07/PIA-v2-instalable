@@ -2067,7 +2067,7 @@ const DEFAULT_PORTAL_METRICS = [
     valor: 65,
     sufijo: '+',
     titulo: 'Instancias de Asuntos de Probidad',
-    descripcion: 'Instituciones especializadas con Oficinas de Asuntos de Probidad',
+    descripcion: 'Instituciones del Ejecutivo con un órgano especializado en probidad',
     icono: 'fas fa-building',
     activo: true,
     orden: 1
@@ -2078,7 +2078,7 @@ const DEFAULT_PORTAL_METRICS = [
     valor: 200,
     sufijo: '+',
     titulo: 'Canales de denuncia',
-    descripcion: 'Correos, teléfonos, formularios',
+    descripcion: 'Correos, teléfonos, formularios, entre otros',
     icono: 'fas fa-envelope-open-text',
     activo: true,
     orden: 2
@@ -2086,9 +2086,9 @@ const DEFAULT_PORTAL_METRICS = [
   {
     id: 3,
     clave: 'denunciasPenales',
-    valor: 446,
+    valor: 450,
     sufijo: '+',
-    titulo: 'Denuncias penales',
+    titulo: 'Denuncias penales o querellas',
     descripcion: 'En proceso y resueltas',
     icono: 'fas fa-gavel',
     activo: true,
@@ -2097,7 +2097,7 @@ const DEFAULT_PORTAL_METRICS = [
   {
     id: 4,
     clave: 'plataformasActivas',
-    valor: 9,
+    valor: 8,
     sufijo: '',
     titulo: 'Plataformas activas',
     descripcion: 'Integradas para la transparencia',
@@ -2127,8 +2127,8 @@ function normalizePortalDocument(rawDoc) {
   const legacyValues = {
     oficinasProbidad: Number.isFinite(Number(src.oficinasProbidad)) ? Math.max(0, Math.round(Number(src.oficinasProbidad))) : 65,
     canalesDenuncia: Number.isFinite(Number(src.canalesDenuncia)) ? Math.max(0, Math.round(Number(src.canalesDenuncia))) : 200,
-    denunciasPenales: Number.isFinite(Number(src.denunciasPenales)) ? Math.max(0, Math.round(Number(src.denunciasPenales))) : 446,
-    plataformasActivas: Number.isFinite(Number(src.plataformasActivas)) ? Math.max(0, Math.round(Number(src.plataformasActivas))) : 9
+    denunciasPenales: Number.isFinite(Number(src.denunciasPenales)) ? Math.max(0, Math.round(Number(src.denunciasPenales))) : 450,
+    plataformasActivas: Number.isFinite(Number(src.plataformasActivas)) ? Math.max(0, Math.round(Number(src.plataformasActivas))) : 8
   };
 
   let metricas = [];
