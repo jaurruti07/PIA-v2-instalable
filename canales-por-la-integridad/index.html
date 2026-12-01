@@ -581,13 +581,21 @@
         margin: 0.45rem 0 0;
         text-align: justify;
     }
+    .dir-subbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        flex-wrap: wrap;
+        margin: 0 0 1.25rem;
+    }
     .dir-controls-bar {
         display: flex;
         align-items: center;
         justify-content: flex-end;
         gap: 0.85rem;
         flex-wrap: wrap;
-        margin: 0 0 1.25rem;
+        margin: 0 0 0 auto;
     }
     .dir-control-group {
         display: inline-flex;
@@ -1139,74 +1147,113 @@
     .btn-reset:hover { background: var(--navy-light); transform: translateY(-1px); }
 
     /* ============================================================
-       COUNTER BADGES (Grid compacto estilo Banner KPIs)
+       COUNTER BADGES (Indicadores sutiles bajo filtros con ocultar/mostrar)
     ============================================================ */
+    .dir-kpi-wrap {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
     .counter-row {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1px;
-        background: var(--border);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-xl);
-        overflow: hidden;
-        margin-top: 1.25rem;
-        margin-bottom: 2rem;
-        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
     }
     .counter-row.no-protocolo {
-        grid-template-columns: repeat(2, 1fr);
+        display: flex;
+    }
+    .counter-row.is-hidden {
+        display: none !important;
     }
     .counter-badge {
-        display: flex;
-        flex-direction: column;
+        display: inline-flex;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
-        padding: 1.1rem 0.75rem;
-        background: #fff;
-        text-align: center;
-        transition: background-color 0.2s;
+        gap: 0.4rem;
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        background: rgba(11, 37, 69, 0.035);
+        border: 1px solid var(--border);
+        text-align: left;
+        transition: background-color 0.2s, border-color 0.2s;
     }
     .counter-badge:hover {
-        background: rgba(0,194,224,0.04);
+        background: rgba(0, 194, 224, 0.06);
+        border-color: rgba(43, 130, 201, 0.35);
     }
     .counter-badge-icon {
-        font-size: 1.25rem;
+        font-size: 0.82rem;
         color: var(--blue-bright);
-        margin-bottom: 0.35rem;
+        margin-bottom: 0;
+        opacity: 0.85;
     }
     .counter-val {
         font-family: var(--font-head);
-        font-size: 1.7rem;
+        font-size: 0.92rem;
         font-weight: 800;
         color: var(--navy);
-        line-height: 1.1;
+        line-height: 1;
     }
     .counter-lbl {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
+        font-size: 0.73rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        text-transform: none;
         color: var(--text-muted);
-        margin-top: 0.25rem;
+        margin-top: 0;
     }
 
     /* Estilo específico para el contador de protocolo */
     .counter-badge.protocolo {
-        background: linear-gradient(135deg, #f0fdf4, #ffffff);
+        background: rgba(22, 163, 74, 0.06);
+        border-color: rgba(22, 163, 74, 0.22);
     }
     .counter-badge.protocolo .counter-badge-icon { color: #16A34A; }
     .counter-badge.protocolo .counter-val { color: #16A34A; }
 
+    .dir-kpi-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        background: transparent;
+        border: 1px dashed var(--border);
+        color: var(--text-muted);
+        font-family: var(--font-head);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .dir-kpi-toggle-btn:hover,
+    .dir-kpi-toggle-btn:focus-visible {
+        border-color: var(--blue-bright);
+        color: var(--blue-bright);
+        background: rgba(43, 130, 201, 0.05);
+        outline: none;
+    }
+
     /* Tema oscuro override para contadores */
     #directorio.theme-dark .counter-row {
-        background: rgba(0,194,224,0.15);
-        border-color: rgba(0,194,224,0.15);
+        background: transparent;
+        border-color: transparent;
     }
     #directorio.theme-dark .counter-badge {
-        background: var(--navy-mid);
+        background: rgba(15, 30, 46, 0.72);
+        border-color: rgba(0, 194, 224, 0.2);
     }
     #directorio.theme-dark .counter-badge:hover {
-        background: rgba(0,194,224,0.08);
+        background: rgba(0, 194, 224, 0.12);
     }
     #directorio.theme-dark .counter-badge-icon {
         color: var(--cyan);
@@ -1214,27 +1261,48 @@
     #directorio.theme-dark .counter-val {
         color: #fff;
     }
+    #directorio.theme-dark .counter-lbl {
+        color: rgba(255, 255, 255, 0.74);
+    }
     #directorio.theme-dark .counter-badge.protocolo {
-        background: rgba(34,197,94,0.08);
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(74, 222, 128, 0.28);
     }
     #directorio.theme-dark .counter-badge.protocolo .counter-badge-icon { color: #4ADE80; }
     #directorio.theme-dark .counter-badge.protocolo .counter-val { color: #4ADE80; }
+    #directorio.theme-dark .dir-kpi-toggle-btn {
+        border-color: rgba(0, 194, 224, 0.28);
+        color: rgba(255, 255, 255, 0.72);
+    }
+    #directorio.theme-dark .dir-kpi-toggle-btn:hover,
+    #directorio.theme-dark .dir-kpi-toggle-btn:focus-visible {
+        border-color: var(--cyan);
+        color: var(--cyan);
+        background: rgba(0, 194, 224, 0.08);
+    }
 
     @media (max-width: 640px) {
+        .dir-subbar {
+            gap: 0.65rem;
+        }
         .counter-badge {
-            padding: 0.75rem 0.35rem;
+            padding: 0.32rem 0.6rem;
         }
         .counter-badge-icon {
-            font-size: 1.1rem;
-            margin-bottom: 0.2rem;
+            font-size: 0.78rem;
+            margin-bottom: 0;
         }
         .counter-val {
-            font-size: 1.35rem;
+            font-size: 0.85rem;
         }
         .counter-lbl {
-            font-size: 0.62rem;
+            font-size: 0.68rem;
             letter-spacing: 0;
             line-height: 1.15;
+        }
+        .dir-kpi-toggle-btn {
+            padding: 0.32rem 0.62rem;
+            font-size: 0.68rem;
         }
     }
 
@@ -2239,7 +2307,7 @@
     #directorio.theme-dark .detail-row.is-unavailable .detail-label { color: rgba(148,163,184,0.5); }
     #directorio.theme-dark .detail-row.is-unavailable .detail-val,
     #directorio.theme-dark .channel-unavailable-text { color: rgba(148,163,184,0.55); }
-    #directorio.theme-dark .counter-badge { background: var(--navy-mid); border-color: rgba(0,194,224,0.15); }
+    #directorio.theme-dark .counter-badge { background: rgba(15, 30, 46, 0.72); border-color: rgba(0,194,224,0.2); }
     #directorio.theme-dark .counter-val { color: #fff; }
     #directorio.theme-dark .filter-bar { background: var(--navy-mid); border-color: rgba(0,194,224,0.12); }
     #directorio.theme-dark .filter-label { color: var(--cyan); }
@@ -3594,47 +3662,48 @@
             </div>
         </div>
 
-        <div class="dir-controls-bar">
-            <div class="dir-control-group">
-                <div class="view-toggle-group" id="viewToggleGroup" role="group" aria-label="Modo de visualización">
-                    <button id="viewCardsBtn" class="view-btn active" type="button" title="Vista de Tarjetas">
-                        <i class="fas fa-th-large"></i> <span>Tarjetas</span>
-                    </button>
-                    <button id="viewListBtn" class="view-btn" type="button" title="Vista de Lista">
-                        <i class="fas fa-list"></i> <span>Lista</span>
-                    </button>
+        <div class="dir-subbar">
+            <div class="dir-kpi-wrap" id="dirKpiWrap">
+                <!-- CONTADORES SUTILES (se actualizan según filtros) -->
+                <div class="counter-row no-protocolo" id="counterRow">
+                    <div class="counter-badge">
+                        <i class="fas fa-building counter-badge-icon" aria-hidden="true"></i>
+                        <span class="counter-val" id="totalInstituciones">0</span>
+                        <span class="counter-lbl"><span class="kpi-label-with-tip"><span>Instituciones</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre instituciones en el directorio" data-kpi-tooltip="Cantidad de instituciones del Organismo Ejecutivo que coinciden con los filtros seleccionados actualmente."><i class="fas fa-question"></i></button></span></span>
+                    </div>
+                    <div class="counter-badge">
+                        <i class="fas fa-bullhorn counter-badge-icon" aria-hidden="true"></i>
+                        <span class="counter-val" id="totalCanalesCount">0</span>
+                        <span class="counter-lbl"><span class="kpi-label-with-tip"><span>Canales habilitados</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre canales habilitados" data-kpi-tooltip="Total de canales habilitados por las instituciones del Organismo Ejecutivo mostradas para recepcionar denuncias administrativas (teléfono, correo, formulario web, presencial u otro)."><i class="fas fa-question"></i></button></span></span>
+                    </div>
+                    <div class="counter-badge protocolo" id="protocoloCounterBadge" style="display:none;">
+                        <i class="fas fa-file-contract counter-badge-icon" aria-hidden="true"></i>
+                        <span class="counter-val" id="totalProtocolosCount">0</span>
+                        <span class="counter-lbl"><span class="kpi-label-with-tip"><span>Con Protocolo de Actuación</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre protocolo de actuación en el directorio" data-kpi-tooltip="Cantidad de instituciones listadas que cuentan con protocolo de actuación aprobado para atender denuncias administrativas."><i class="fas fa-question"></i></button></span></span>
+                    </div>
                 </div>
-                <button type="button" class="kpi-tip-btn dir-control-tip" aria-label="Información sobre selección de vista" data-kpi-tooltip="Alterna entre la vista de Tarjetas (carrusel interactivo con ficha rápida) y la vista de Lista (formato tabular paginado de 10 instituciones por página)."><i class="fas fa-question"></i></button>
-            </div>
-            <div class="dir-control-group">
-                <button id="themeToggleBtn" style="display:inline-flex; align-items:center; gap:8px; background:transparent; border:1.5px solid var(--border); border-radius:50px; padding:0.55rem 1.2rem; font-family:var(--font-head); font-size:0.78rem; font-weight:600; color:var(--text-muted); transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue-bright)'; this.style.color='var(--blue-bright)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'">
-                    <i class="fas fa-palette"></i> Cambiar tema
+                <button type="button" id="toggleDirKpisBtn" class="dir-kpi-toggle-btn" aria-expanded="true" aria-controls="counterRow">
+                    <i class="fas fa-eye-slash"></i> <span>Ocultar indicadores</span>
                 </button>
-                <button type="button" class="kpi-tip-btn dir-control-tip" aria-label="Información sobre cambiar tema" data-kpi-tooltip="Cambia la apariencia visual del directorio entre el tema claro y el tema oscuro para facilitar la lectura según tu preferencia."><i class="fas fa-question"></i></button>
             </div>
-        </div>
 
-        <!-- CONTADORES -->
-        <div class="counter-row no-protocolo" id="counterRow">
-            <div class="counter-badge">
-                <div class="counter-badge-icon"><i class="fas fa-building"></i></div>
-                <div>
-                    <div class="counter-val" id="totalInstituciones">0</div>
-                    <div class="counter-lbl"><span class="kpi-label-with-tip"><span>Instituciones</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre instituciones en el directorio" data-kpi-tooltip="Cantidad de instituciones del Organismo Ejecutivo que coinciden con los filtros seleccionados actualmente."><i class="fas fa-question"></i></button></span></div>
+            <div class="dir-controls-bar">
+                <div class="dir-control-group">
+                    <div class="view-toggle-group" id="viewToggleGroup" role="group" aria-label="Modo de visualización">
+                        <button id="viewCardsBtn" class="view-btn active" type="button" title="Vista de Tarjetas">
+                            <i class="fas fa-th-large"></i> <span>Tarjetas</span>
+                        </button>
+                        <button id="viewListBtn" class="view-btn" type="button" title="Vista de Lista">
+                            <i class="fas fa-list"></i> <span>Lista</span>
+                        </button>
+                    </div>
+                    <button type="button" class="kpi-tip-btn dir-control-tip" aria-label="Información sobre selección de vista" data-kpi-tooltip="Alterna entre la vista de Tarjetas (carrusel interactivo con ficha rápida) y la vista de Lista (formato tabular paginado de 10 instituciones por página)."><i class="fas fa-question"></i></button>
                 </div>
-            </div>
-            <div class="counter-badge">
-                <div class="counter-badge-icon"><i class="fas fa-bullhorn"></i></div>
-                <div>
-                    <div class="counter-val" id="totalCanalesCount">0</div>
-                    <div class="counter-lbl"><span class="kpi-label-with-tip"><span>Canales habilitados</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre canales habilitados" data-kpi-tooltip="Total de canales habilitados por las instituciones del Organismo Ejecutivo mostradas para recepcionar denuncias administrativas (teléfono, correo, formulario web, presencial u otro)."><i class="fas fa-question"></i></button></span></div>
-                </div>
-            </div>
-            <div class="counter-badge protocolo" id="protocoloCounterBadge" style="display:none;">
-                <div class="counter-badge-icon"><i class="fas fa-file-contract"></i></div>
-                <div>
-                    <div class="counter-val" id="totalProtocolosCount">0</div>
-                    <div class="counter-lbl"><span class="kpi-label-with-tip"><span>Con Protocolo de Actuación</span><button type="button" class="kpi-tip-btn" aria-label="Información sobre protocolo de actuación en el directorio" data-kpi-tooltip="Cantidad de instituciones listadas que cuentan con protocolo de actuación aprobado para atender denuncias administrativas."><i class="fas fa-question"></i></button></span></div>
+                <div class="dir-control-group">
+                    <button id="themeToggleBtn" style="display:inline-flex; align-items:center; gap:8px; background:transparent; border:1.5px solid var(--border); border-radius:50px; padding:0.55rem 1.2rem; font-family:var(--font-head); font-size:0.78rem; font-weight:600; color:var(--text-muted); transition:all 0.2s;" onmouseover="this.style.borderColor='var(--blue-bright)'; this.style.color='var(--blue-bright)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'">
+                        <i class="fas fa-palette"></i> Cambiar tema
+                    </button>
+                    <button type="button" class="kpi-tip-btn dir-control-tip" aria-label="Información sobre cambiar tema" data-kpi-tooltip="Cambia la apariencia visual del directorio entre el tema claro y el tema oscuro para facilitar la lectura según tu preferencia."><i class="fas fa-question"></i></button>
                 </div>
             </div>
         </div>
@@ -4861,26 +4930,35 @@ function switchView(view, persist = false) {
 /* ============================================================
    APLICAR FILTROS Y ACTUALIZAR UI
 ============================================================ */
+function updateBannerStatsFromCatalog() {
+    const baseList = Array.isArray(instituciones) ? instituciones : [];
+    const totalInst = baseList.length;
+    const totalCan  = sumCanales(baseList);
+    const totalProt = sumProtocolos(baseList);
+    const elStatsInst = document.getElementById('totalInstitucionesStats');
+    const elStatsCan  = document.getElementById('totalCanalesStats');
+    const elStatsProt = document.getElementById('totalProtocolosStats');
+    if (elStatsInst) elStatsInst.textContent = totalInst;
+    if (elStatsCan)  elStatsCan.textContent  = totalCan;
+    if (elStatsProt) elStatsProt.textContent = totalProt;
+    if (window.PIA_UI) {
+        window.PIA_UI.updateLiveValues({
+            totalCanales: totalCan,
+            totalInstituciones: totalInst,
+            totalProtocolos: totalProt
+        });
+    }
+}
+
 function applyFilters() {
     const filtered = filtrar();
     const nInst = filtered.length;
     const nCan  = sumCanales(filtered);
     const nProt = sumProtocolos(filtered);
-    if ($totalInst) $totalInst.textContent  = nInst;
-    if ($totalCan)  $totalCan.textContent   = nCan;
-    if ($statsInst) $statsInst.textContent  = nInst;
-    if ($statsCan)  $statsCan.textContent   = nCan;
+    if ($totalInst) $totalInst.textContent = nInst;
+    if ($totalCan)  $totalCan.textContent  = nCan;
     const $totalProt = document.getElementById('totalProtocolosCount');
-    const $statsProt = document.getElementById('totalProtocolosStats');
     if ($totalProt) $totalProt.textContent = nProt;
-    if ($statsProt) $statsProt.textContent = nProt;
-    if (window.PIA_UI) {
-        window.PIA_UI.updateLiveValues({
-            totalCanales: nCan,
-            totalInstituciones: nInst,
-            totalProtocolos: nProt
-        });
-    }
     renderCards(filtered);
     renderList(filtered);
     switchView(currentView);
@@ -5202,6 +5280,29 @@ $themeBtn.addEventListener('click', () => {
     showToast(`Tema cambiado a modo ${currentTheme === 'dark' ? 'oscuro' : 'claro'}`);
 });
 
+const $counterRowEl = document.getElementById('counterRow');
+const $toggleDirKpisBtn = document.getElementById('toggleDirKpisBtn');
+let dirKpisVisible = localStorage.getItem('canales_dir_kpis_visible') !== '0';
+function applyDirKpisVisibility() {
+    if ($counterRowEl) {
+        $counterRowEl.classList.toggle('is-hidden', !dirKpisVisible);
+    }
+    if ($toggleDirKpisBtn) {
+        $toggleDirKpisBtn.setAttribute('aria-expanded', dirKpisVisible ? 'true' : 'false');
+        $toggleDirKpisBtn.innerHTML = dirKpisVisible
+            ? '<i class="fas fa-eye-slash"></i> <span>Ocultar indicadores</span>'
+            : '<i class="fas fa-eye"></i> <span>Mostrar indicadores</span>';
+    }
+}
+applyDirKpisVisibility();
+if ($toggleDirKpisBtn) {
+    $toggleDirKpisBtn.addEventListener('click', () => {
+        dirKpisVisible = !dirKpisVisible;
+        localStorage.setItem('canales_dir_kpis_visible', dirKpisVisible ? '1' : '0');
+        applyDirKpisVisibility();
+    });
+}
+
 const $viewCardsBtn = document.getElementById('viewCardsBtn');
 const $viewListBtn = document.getElementById('viewListBtn');
 if ($viewCardsBtn) $viewCardsBtn.addEventListener('click', () => { switchView('cards', true); showToast('Vista cambiada a Tarjetas 🎴'); });
@@ -5452,6 +5553,7 @@ async function cargarDatosYIniciar() {
         populateTipoFilter();
         initDefSwiper();
         applyTheme();
+        updateBannerStatsFromCatalog();
         readFilters();
 
         // Inicializar Dashboard CNC y Guía Multilingüe
