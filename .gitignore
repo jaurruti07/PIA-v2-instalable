@@ -1,3 +1,34 @@
+# Dependencias y artefactos de compilación / sistema
 node_modules/
 .DS_Store
+Thumbs.db
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.aistudio/
+
+# Variables de entorno y credenciales privadas (mantener .env.example en repositorio)
+.env
+.env.*
+!.env.example
+
+# Archivos temporales atómicos y respaldos locales
+.tmp_*
+data/.tmp_*
+*.bak
+
+# Datos operativos locales y sensibles (preservados en PIA_DATA_DIR en servidor)
+data/backups/
+data/migration_logs/
+data/uploads/
+data/audit_logs.json
+data/page_visits.json
+data/users_roles.json
+data/authorized_operators.json
+data/sync_state.json
+data/chatbot_conversations.json
+
+# Imágenes cargadas dinámicamente por operadores en producción (conservar carpeta vacía)
+uploads/backgrounds/*
+!uploads/backgrounds/.gitkeep

@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Envío de restablecimiento de contraseña vía Firebase
+    // Consulta informativa sobre restablecimiento local de contraseña (PBKDF2 + HMAC)
     const btnSendPasswordReset = document.getElementById('btnSendPasswordReset');
     const resetFeedback = document.getElementById('resetFeedback');
     if (btnSendPasswordReset) {
@@ -269,25 +269,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             btnSendPasswordReset.disabled = true;
-            btnSendPasswordReset.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando enlace...';
+            btnSendPasswordReset.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
             try {
                 const res = await sendFirebasePasswordReset(resetValidation.cleanEmail);
                 if (resetFeedback) {
                     resetFeedback.style.display = 'block';
                     resetFeedback.style.background = 'rgba(34, 197, 94, 0.2)';
                     resetFeedback.style.color = '#86efac';
-                    resetFeedback.textContent = res.message || 'Se ha enviado el enlace de restablecimiento a su correo.';
+                    resetFeedback.textContent = res.message || 'Instrucciones enviadas.';
                 }
             } catch (err) {
                 if (resetFeedback) {
                     resetFeedback.style.display = 'block';
-                    resetFeedback.style.background = 'rgba(239, 68, 68, 0.2)';
-                    resetFeedback.style.color = '#fca5a5';
-                    resetFeedback.textContent = err.message || 'Error al enviar enlace de restablecimiento.';
+                    resetFeedback.style.background = 'rgba(0, 194, 224, 0.16)';
+                    resetFeedback.style.color = '#bae6fd';
+                    resetFeedback.textContent = err.message || 'Consulte al administrador en Gestión de Usuarios para restablecer su contraseña local.';
                 }
             } finally {
                 btnSendPasswordReset.disabled = false;
-                btnSendPasswordReset.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Enlace de Restablecimiento';
+                btnSendPasswordReset.innerHTML = '<i class="fas fa-key"></i> Ver Instrucciones de Restablecimiento';
             }
         });
     }

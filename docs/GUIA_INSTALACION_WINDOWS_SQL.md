@@ -94,23 +94,24 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER
 FLUSH PRIVILEGES;
 ```
 
-### Paso 4: Crear las 18 Tablas SQL y Semilla de Configuración Inicial
+### Paso 4: Crear las 21 Tablas SQL y Semilla de Configuración Inicial
 Puede realizarse de **dos maneras equivalentes**:
 
 - **Opción A (Consola MySQL / CLI):**
   ```powershell
   mysql -u pia_app_user -p < sql\01_schema_mysql.sql
   mysql -u pia_app_user -p < sql\02_seed_initial_config.sql
+  mysql -u pia_app_user -p pia_db < sql\03_texts_and_resources_mysql.sql
   ```
 - **Opción B (Desde el Panel Administrativo `/admin/` o Script `init_pia_config.js --init-sql`):**
   1. Inicie el servidor (`node server.js`).
-  2. Ingrese a `http://localhost:3000/admin/` con su cuenta `@cnc.gob.gt`.
+  2. Ingrese a `http://localhost:3000/admin/` con su cuenta `@cnc.gob.gt` (autenticación local PBKDF2 + HMAC).
   3. Vaya a **Almacenamiento y BD** → pestaña **Almacenamiento Híbrido y SQL**.
-  4. Haga clic en **Probar Conexión SQL** y luego en **Inicializar / Verificar Tablas SQL** (ejecuta idempotente `01_schema_mysql.sql` + `02_seed_initial_config.sql`).
+  4. Haga clic en **Probar Conexión SQL** y luego en **Inicializar / Verificar Tablas SQL** (ejecuta idempotente `01_schema_mysql.sql` + `02_seed_initial_config.sql` + `03_texts_and_resources_mysql.sql`).
 
 ---
 
-## 4. Tablas Relacionales Generadas (18 Tablas Oficiales)
+## 4. Tablas Relacionales Generadas (21 Tablas Oficiales)
 
 ### A. Tablas de Módulos Ciudadanos y Métricas (`sql/01_schema_mysql.sql`)
 1. `pia_canales_integridad` ← `canales-por-la-integridad/data_directorio.json`
@@ -127,12 +128,17 @@ Puede realizarse de **dos maneras equivalentes**:
 10. `pia_modules_ui_backgrounds` ← `data/modules_ui_config.json` (Carrusel de fondos Hero del Portal y los 5 sub-módulos).
 11. `pia_modules_ui_section_images` ← `data/modules_ui_config.json` (Imagen de sección *«¿Por qué existe?»* del Portal = `/img/wallpaperdirectorio.jpg`).
 
+### C. Tablas de Textos Editables, Guía Multilingüe y Media Subida (`sql/03_texts_and_resources_mysql.sql`)
+12. `pia_site_texts` ← `data/portal_texts.json` y `data/module_texts_*.json`.
+13. `pia_multilingual_guide` ← `data/multilingual_guide.json` (Portal, Canales Maya y diccionario `i18n`).
+14. `pia_ui_media_assets` ← Respaldo binario (`LONGBLOB`) de imágenes subidas en `uploads/backgrounds/`.
+
 ---
 
 ## 5. Migración Inicial de los Archivos JSON a SQL
 
 ### Opción A: Desde el Panel Administrativo (`/admin/`)
-1. En `/admin/` → **Almacenamiento y BD** → **Almacenamiento Híbrido y SQL**, verifique que las **18 tablas** aparezcan con estado **Verificada**.
+1. En `/admin/` → **Almacenamiento y BD** → **Almacenamiento Híbrido y SQL**, verifique que las **21 tablas** aparezcan con estado **Verificada**.
 2. Haga clic en **Importar JSON → SQL**, elija política (`skip` o `overwrite` con autorización y respaldo previo) y ejecute.
 3. En **Modalidad de Convivencia**, seleccione `Solo SQL` o `Híbrido` y presione **Aplicar Configuración**.
 
@@ -141,8 +147,8 @@ Puede realizarse de **dos maneras equivalentes**:
 # 1. Simular y validar los JSON contra el esquema SQL sin escribir en BD:
 npm run migrate:sql:dry-run
 
-# 2. Inicializar las 18 tablas + semilla e importar los 5 JSON + métricas del portal:
-node admin/scripts/migrate_json_to_sql.js --init-schema --include-portal
+# 2. Inicializar las 21 tablas + semilla e importar datasets, métricas, textos, guía multilingüe e imágenes:
+node admin/scripts/migrate_json_to_sql.js --init-schema --include-all
 ```
 
 ---
@@ -176,7 +182,7 @@ npm test
 
 Checklist rápido tras instalar:
 - [ ] `GET http://127.0.0.1:3000/api/modules` y `GET http://127.0.0.1:3000/api/ui/portal` responden HTTP `200 OK`.
-- [ ] El módulo **Almacenamiento y BD** en `/admin/` muestra las **18 tablas** y conexión SQL (si fue habilitada).
+- [ ] El módulo **Almacenamiento y BD** en `/admin/` muestra las **21 tablas** y conexión SQL (si fue habilitada).
 - [ ] Subida y selección de fondos dinámicos y KPIs en `/admin/` funciona y valida rutas bajo `/uploads/backgrounds/`.
 - [ ] Scripts en `/admin/scripts/*` y rutas internas (`db/`, `sql/`, `data/`, `.env`) permanecen bloqueados vía HTTP.
 - [ ] Las operaciones mutativas generan respaldo en `PIA_DATA_DIR/backups` y registro en `audit_logs.json`.

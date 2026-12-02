@@ -24,7 +24,7 @@ Opciones:
   --user=USUARIO       Usuario del sistema para el servicio (por defecto: www-data)
   --port=PUERTO        Puerto interno Node.js (por defecto: 3000)
   --server-name=DOM    Dominio para plantilla Nginx (por defecto: pia.cnc.gob.gt)
-  --init-sql           Inicializa también las 18 tablas y semilla inicial MySQL/MariaDB
+  --init-sql           Inicializa también las 21 tablas (sql/01 + sql/03) y semilla inicial MySQL/MariaDB
   --install-systemd    Crea/actualiza /etc/systemd/system/pia.service y habilita el servicio
   -h, --help           Muestra esta ayuda
 EOF
@@ -61,15 +61,15 @@ echo "  [OK] Node.js $NODE_RAW | npm $(npm -v)"
 
 echo ""
 echo "[PIA LINUX INSTALLER] 2. Preparando directorios protegidos y permisos..."
-mkdir -p "$DATA_DIR/backups" "$DATA_DIR/migration_logs" "$APP_DIR/uploads/backgrounds"
+mkdir -p "$DATA_DIR/backups" "$DATA_DIR/migration_logs" "$DATA_DIR/uploads/backgrounds" "$DATA_DIR/datasets" "$APP_DIR/uploads/backgrounds"
 
 if id "$SERVICE_USER" >/dev/null 2>&1; then
   chown -R "$SERVICE_USER":"$SERVICE_USER" "$DATA_DIR" "$APP_DIR/uploads/backgrounds"
-  chmod 750 "$DATA_DIR" "$DATA_DIR/backups" "$DATA_DIR/migration_logs"
+  chmod 750 "$DATA_DIR" "$DATA_DIR/backups" "$DATA_DIR/migration_logs" "$DATA_DIR/uploads" "$DATA_DIR/uploads/backgrounds" "$DATA_DIR/datasets"
   chmod 755 "$APP_DIR/uploads" "$APP_DIR/uploads/backgrounds"
   echo "  [OK] Permisos asignados al usuario '$SERVICE_USER'."
 else
-  chmod 750 "$DATA_DIR" "$DATA_DIR/backups" "$DATA_DIR/migration_logs"
+  chmod 750 "$DATA_DIR" "$DATA_DIR/backups" "$DATA_DIR/migration_logs" "$DATA_DIR/uploads" "$DATA_DIR/uploads/backgrounds" "$DATA_DIR/datasets"
   echo "  [ALERTA] Usuario '$SERVICE_USER' no existe en el sistema; se conservaron permisos locales."
 fi
 

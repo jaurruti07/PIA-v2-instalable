@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // admin/scripts/init_pia_config.js
 // Script idempotente de inicialización y verificación de configuración inicial del Portal PIA.
-// Crea directorios protegidos, inicializa archivos JSON operativos faltantes sin sobrescribir datos
-// existentes, valida los datasets base y opcionalmente inicializa el esquema SQL (18 tablas + seed).
+// Crea directorios protegidos, inicializa archivos JSON operativos y editoriales faltantes sin sobrescribir datos
+// existentes, valida los datasets base y opcionalmente inicializa el esquema SQL (21 tablas + seed).
 
 import 'dotenv/config';
 import fs from 'fs';
@@ -24,7 +24,7 @@ const DEFAULT_USERS_SEED = [
     displayName: 'Dirección de Apoyo en la Gestión de Irregularidades - DAGI',
     role: 'admin',
     passwordHash: 'f929ebd07fd2c63da7eb3004213bd3d2:9d5f0b3dc9c5e3160bcd726cfd0104c4b310ba6369d64914435c4de8c1ad5d6fb3723aa263cdcaf84f57ef6160b3634442819a3e43f657c0eeb088fbd317ef59',
-    modules: ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide'],
+    modules: ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide', 'multilingual-guide'],
     status: 'active',
     operatorIndex: 1,
     lastPasswordChange: '2026-03-30T10:00:00.000Z',
@@ -36,7 +36,7 @@ const DEFAULT_USERS_SEED = [
     displayName: 'Apoyo a la Gestión de Irregularidades (CNC)',
     role: 'admin',
     passwordHash: '29af97fbdcade6df44a7d6fb84022548:b3e638225077f1c21b848b5bc32b9cf95d4b7f083dd3eb246d389a042475d86dd8002e0bb7fa0e47234b7a8164304e5a784af86ba8575357e361c93a5a33137e',
-    modules: ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide'],
+    modules: ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide', 'multilingual-guide'],
     status: 'active',
     operatorIndex: 2,
     lastPasswordChange: '2026-03-30T10:00:00.000Z',
@@ -180,20 +180,35 @@ function atomicWriteIfMissing(targetPath, payload) {
   return 'created';
 }
 
+function readRepoSeedJson(rootDir, filename, fallbackPayload) {
+  const repoFile = path.join(rootDir, 'data', filename);
+  if (fs.existsSync(repoFile)) {
+    try {
+      return JSON.parse(fs.readFileSync(repoFile, 'utf8'));
+    } catch (_) {}
+  }
+  return fallbackPayload;
+}
+
 export async function runInitialConfigSetup({
   rootDir = ROOT_DIR,
   dataDir = null,
   checkOnly = false,
   generateSecret = false,
   initSql = false,
+  skipEnvWrite = false,
   quiet = false
 } = {}) {
   const resolvedDataDir = dataDir
     ? path.resolve(dataDir)
     : (process.env.PIA_DATA_DIR ? path.resolve(process.env.PIA_DATA_DIR) : path.join(rootDir, 'data'));
 
+  const repoDataDir = path.join(rootDir, 'data');
+  const isExternalDataDir = resolvedDataDir !== path.resolve(repoDataDir);
+
   const backupsDir = path.join(resolvedDataDir, 'backups');
   const migrationLogsDir = path.join(resolvedDataDir, 'migration_logs');
+  const dataUploadsBgDir = path.join(resolvedDataDir, 'uploads', 'backgrounds');
   const uploadsBgDir = path.join(rootDir, 'uploads', 'backgrounds');
 
   const log = (msg) => { if (!quiet) console.log(msg); };
@@ -203,10 +218,12 @@ export async function runInitialConfigSetup({
     success: true,
     checkOnly,
     dataDir: resolvedDataDir,
+    isExternalDataDir,
     directories: [],
     envStatus: null,
     configFiles: [],
     datasets: [],
+    mediaSeeded: 0,
     sqlStatus: null,
     errors: [],
     warnings: []
@@ -218,7 +235,7 @@ export async function runInitialConfigSetup({
   log('========================================================================');
 
   // 1. Directorios requeridos
-  for (const dirPath of [resolvedDataDir, backupsDir, migrationLogsDir, uploadsBgDir]) {
+  for (const dirPath of [resolvedDataDir, backupsDir, migrationLogsDir, dataUploadsBgDir, uploadsBgDir]) {
     const existed = fs.existsSync(dirPath);
     if (!existed && !checkOnly) {
       fs.mkdirSync(dirPath, { recursive: true });
@@ -234,9 +251,9 @@ export async function runInitialConfigSetup({
   // 2. Archivo .env
   const envPath = path.join(rootDir, '.env');
   const envExamplePath = path.join(rootDir, '.env.example');
-  let envAction = 'ok';
+  let envAction = skipEnvWrite ? 'skipped' : 'ok';
 
-  if (!fs.existsSync(envPath)) {
+  if (!skipEnvWrite && !fs.existsSync(envPath)) {
     if (checkOnly) {
       envAction = 'missing';
       report.warnings.push('No existe .env en la raíz (se copiará desde .env.example al ejecutar setup:init).');
@@ -255,7 +272,7 @@ export async function runInitialConfigSetup({
       envAction = 'error';
       report.errors.push('Falta .env.example para generar .env.');
     }
-  } else if (!checkOnly && generateSecret) {
+  } else if (!skipEnvWrite && !checkOnly && generateSecret) {
     let content = fs.readFileSync(envPath, 'utf8');
     if (/^PIA_SESSION_SECRET=CAMBIAR_/m.test(content)) {
       const secret = crypto.randomBytes(48).toString('hex');
@@ -265,7 +282,7 @@ export async function runInitialConfigSetup({
     }
   }
 
-  if (fs.existsSync(envPath)) {
+  if (!skipEnvWrite && fs.existsSync(envPath)) {
     const envRaw = fs.readFileSync(envPath, 'utf8');
     if (/^PIA_SESSION_SECRET=(CAMBIAR_|GENERAR_|)\s*$/m.test(envRaw) || /^PIA_SESSION_SECRET=CAMBIAR_/m.test(envRaw)) {
       report.warnings.push('PIA_SESSION_SECRET en .env aún contiene un valor de plantilla.');
@@ -274,7 +291,7 @@ export async function runInitialConfigSetup({
   report.envStatus = envAction;
   log(`  [.ENV] ${envAction.toUpperCase().padEnd(14)} -> ${envPath}`);
 
-  // 3. Archivos operativos en PIA_DATA_DIR (sin sobrescribir existentes)
+  // 3. Archivos operativos y editoriales en PIA_DATA_DIR (siempre no destructivo: nunca sobrescribe existentes)
   const operatorsExamplePath = path.join(rootDir, 'data', 'authorized_operators.example.json');
   const defaultOperators = fs.existsSync(operatorsExamplePath)
     ? JSON.parse(fs.readFileSync(operatorsExamplePath, 'utf8'))
@@ -284,13 +301,24 @@ export async function runInitialConfigSetup({
   const storageDefault = storageMgr.getDefaultConfig();
 
   const operationalTargets = [
+    // Archivos operativos privados / por servidor
     { name: 'users_roles.json', payload: DEFAULT_USERS_SEED },
-    { name: 'storage_config.json', payload: storageDefault },
-    { name: 'canales_settings.json', payload: DEFAULT_CANALES_SETTINGS },
-    { name: 'modules_ui_config.json', payload: DEFAULT_MODULES_UI_CONFIG },
     { name: 'page_visits.json', payload: buildDefaultVisitsSeed() },
     { name: 'audit_logs.json', payload: [] },
-    { name: 'authorized_operators.json', payload: defaultOperators }
+    { name: 'authorized_operators.json', payload: defaultOperators },
+    { name: 'sync_state.json', payload: { datasets: {}, texts: {}, multilingual: {}, updatedAt: null } },
+    { name: 'chatbot_conversations.json', payload: [] },
+    // Archivos de configuración y textos editoriales (toma semilla vigente del repositorio si falta en PIA_DATA_DIR)
+    { name: 'storage_config.json', payload: readRepoSeedJson(rootDir, 'storage_config.json', storageDefault) },
+    { name: 'canales_settings.json', payload: readRepoSeedJson(rootDir, 'canales_settings.json', DEFAULT_CANALES_SETTINGS) },
+    { name: 'modules_ui_config.json', payload: readRepoSeedJson(rootDir, 'modules_ui_config.json', DEFAULT_MODULES_UI_CONFIG) },
+    { name: 'portal_texts.json', payload: readRepoSeedJson(rootDir, 'portal_texts.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
+    { name: 'module_texts_directorio.json', payload: readRepoSeedJson(rootDir, 'module_texts_directorio.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
+    { name: 'module_texts_tableros.json', payload: readRepoSeedJson(rootDir, 'module_texts_tableros.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
+    { name: 'module_texts_canales.json', payload: readRepoSeedJson(rootDir, 'module_texts_canales.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
+    { name: 'module_texts_riesgo.json', payload: readRepoSeedJson(rootDir, 'module_texts_riesgo.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
+    { name: 'multilingual_guide.json', payload: readRepoSeedJson(rootDir, 'multilingual_guide.json', { updatedAt: null, updatedBy: null }) },
+    { name: 'preserved_texts_snapshot.json', payload: readRepoSeedJson(rootDir, 'preserved_texts_snapshot.json', { updatedAt: null, updatedBy: null, modules: {} }) }
   ];
 
   for (const target of operationalTargets) {
@@ -315,9 +343,34 @@ export async function runInitialConfigSetup({
     log(`  [CFG]  ${state.toUpperCase().padEnd(12)} -> ${target.name}`);
   }
 
+  // 3B. Si se usa PIA_DATA_DIR externo, sembrar también copias portables en datasets/ y fondos faltantes
+  if (isExternalDataDir && !checkOnly) {
+    for (const ds of CORE_DATASETS) {
+      const repoFile = path.join(rootDir, ds.relPath);
+      const extFile = path.join(resolvedDataDir, 'datasets', ds.relPath);
+      if (!fs.existsSync(extFile) && fs.existsSync(repoFile)) {
+        fs.mkdirSync(path.dirname(extFile), { recursive: true });
+        fs.copyFileSync(repoFile, extFile);
+        log(`  [EXT]  SEEDED       -> datasets/${ds.relPath}`);
+      }
+    }
+    if (fs.existsSync(uploadsBgDir)) {
+      for (const fname of fs.readdirSync(uploadsBgDir)) {
+        if (!/\.(png|jpe?g|webp)$/i.test(fname)) continue;
+        const srcImg = path.join(uploadsBgDir, fname);
+        const dstImg = path.join(dataUploadsBgDir, fname);
+        if (fs.statSync(srcImg).isFile() && !fs.existsSync(dstImg)) {
+          fs.copyFileSync(srcImg, dstImg);
+          report.mediaSeeded++;
+        }
+      }
+    }
+  }
+
   // 4. Validación de archivos JSON de contenido del portal
   for (const ds of CORE_DATASETS) {
-    const abs = path.join(rootDir, ds.relPath);
+    const extCandidate = isExternalDataDir ? path.join(resolvedDataDir, 'datasets', ds.relPath) : null;
+    const abs = (extCandidate && fs.existsSync(extCandidate)) ? extCandidate : path.join(rootDir, ds.relPath);
     if (!fs.existsSync(abs)) {
       report.errors.push(`Dataset faltante: ${ds.relPath}`);
       report.datasets.push({ key: ds.key, file: ds.relPath, status: 'missing', count: 0 });
@@ -345,10 +398,10 @@ export async function runInitialConfigSetup({
     }
   }
 
-  // 5. Verificación / Inicialización opcional de MySQL/MariaDB
+  // 5. Verificación / Inicialización opcional de MySQL/MariaDB (21 tablas)
   if (isSqlConfigured()) {
     if (initSql && !checkOnly) {
-      log('\n  [SQL]  Inicializando esquema (18 tablas) + configuración inicial...');
+      log('\n  [SQL]  Inicializando esquema (21 tablas: 18 núcleo + 3 textos/recursos) + configuración inicial...');
       const sqlInit = await initializeDatabaseSchema();
       report.sqlStatus = sqlInit;
       if (!sqlInit.success) {
@@ -359,7 +412,7 @@ export async function runInitialConfigSetup({
     } else {
       const status = await inspectSchemaStatus();
       report.sqlStatus = status;
-      log(`  [SQL]  ${status.connection?.connected ? 'CONECTADO' : 'SIN CONEXIÓN'} -> ${status.tablesFound || 0}/${status.totalTables || 18} tablas`);
+      log(`  [SQL]  ${status.connection?.connected ? 'CONECTADO' : 'SIN CONEXIÓN'} -> ${status.tablesFound || 0}/${status.totalTables || 21} tablas`);
     }
   } else {
     report.sqlStatus = { configured: false, mode: 'json' };
@@ -409,13 +462,14 @@ if (isMainModule) {
 Uso: node admin/scripts/init_pia_config.js [opciones]
 
 Inicializa de forma idempotente directorios protegidos, plantilla .env,
-archivos de configuración JSON operativa y valida los datasets del Portal PIA.
+archivos de configuración JSON operativa y editorial (sin sobrescribir existentes)
+y valida los datasets del Portal PIA.
 
 Opciones:
   --check             Solo verifica estado de directorios, archivos y datasets sin modificar disco.
   --generate-secret   Genera PIA_SESSION_SECRET aleatorio en .env si falta o tiene valor de plantilla.
-  --init-sql          Ejecuta sql/01_schema_mysql.sql (18 tablas) + sql/02_seed_initial_config.sql si MySQL está configurado.
-  --data-dir=RUTA     Especifica una ruta personalizada para PIA_DATA_DIR.
+  --init-sql          Ejecuta esquema SQL completo (21 tablas) + configuración inicial si MySQL está configurado.
+  --data-dir=RUTA     Especifica una ruta personalizada para PIA_DATA_DIR (ej. /var/lib/pia/data).
   --quiet             Modo silencioso.
   -h, --help          Muestra esta ayuda.
 `);

@@ -1902,6 +1902,91 @@ async function runTests() {
     recordTest('23. Operación autónoma sin TI y chatbot real', false, err.message);
   }
 
+  // Test 24: Autenticación admin local (sin dependencia Firebase), semilla externa no destructiva, migración integral e higiene GitHub
+  try {
+    const rEntra24 = await fetch(`${BASE_URL}/api/auth/entra-config`);
+    const entra24 = await rEntra24.json().catch(() => ({}));
+
+    const rFakeExternalJwt = await fetch(`${BASE_URL}/api/auth/verify`, {
+      headers: { 'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRldGVjY2lvbnlkZW51bmNpYUBjbmMuZ29iLmd0In0.sig' }
+    });
+
+    const authJsSource = fs.readFileSync(path.resolve('admin/js/auth.js'), 'utf8');
+    const noTopLevelFirebaseImport = !/^\s*import\s+[^;]*gstatic\.com\/firebasejs/m.test(authJsSource);
+    const noOfflineDefaultPassword = !authJsSource.includes("cleanPassword === '12345'");
+
+    const os = await import('os');
+    const tmpExtDataDir = fs.mkdtempSync(path.join(os.default.tmpdir(), 'pia_ext_data_test_'));
+    let extSeedingPreserved = false;
+    try {
+      const { runInitialConfigSetup } = await import('./admin/scripts/init_pia_config.js');
+      const firstInit = await runInitialConfigSetup({
+        dataDir: tmpExtDataDir,
+        skipEnvWrite: true,
+        quiet: true
+      });
+
+      const extPortalTextsFile = path.join(tmpExtDataDir, 'portal_texts.json');
+      const seededExists = firstInit.success &&
+        fs.existsSync(extPortalTextsFile) &&
+        fs.existsSync(path.join(tmpExtDataDir, 'multilingual_guide.json')) &&
+        fs.existsSync(path.join(tmpExtDataDir, 'modules_ui_config.json')) &&
+        fs.existsSync(path.join(tmpExtDataDir, 'datasets', 'data_portal.json'));
+
+      if (seededExists) {
+        const customSentinel = { overrides: { 'hero.eyebrow': 'Sentinel Preservado CNC' }, updatedAt: '2026-12-01T00:00:00.000Z', updatedBy: 'test' };
+        fs.writeFileSync(extPortalTextsFile, JSON.stringify(customSentinel, null, 2), 'utf8');
+
+        const secondInit = await runInitialConfigSetup({
+          dataDir: tmpExtDataDir,
+          skipEnvWrite: true,
+          quiet: true
+        });
+        const reloaded = JSON.parse(fs.readFileSync(extPortalTextsFile, 'utf8'));
+        extSeedingPreserved = secondInit.success && reloaded?.overrides?.['hero.eyebrow'] === 'Sentinel Preservado CNC';
+      }
+    } finally {
+      fs.rmSync(tmpExtDataDir, { recursive: true, force: true });
+    }
+
+    const { runBulkJsonToSqlMigration } = await import('./admin/scripts/migrate_json_to_sql.js');
+    const allDryRun = await runBulkJsonToSqlMigration({
+      dryRun: true,
+      includeAll: true,
+      quiet: true,
+      logDir: null
+    });
+    const allDryRunOk = allDryRun.success === true &&
+      allDryRun.modules.length === 6 &&
+      allDryRun.extrasReport?.executed === true &&
+      Array.isArray(allDryRun.extrasReport?.siteTexts) &&
+      allDryRun.extrasReport.siteTexts.length === 5 &&
+      allDryRun.extrasReport.multilingual === true;
+
+    const gitignoreRaw = fs.readFileSync(path.resolve('.gitignore'), 'utf8');
+    const gitHygieneOk = gitignoreRaw.includes('.env') &&
+      gitignoreRaw.includes('data/users_roles.json') &&
+      gitignoreRaw.includes('data/backups/') &&
+      fs.existsSync(path.resolve('uploads/backgrounds/.gitkeep')) &&
+      fs.existsSync(path.resolve('.github/workflows/ci.yml')) &&
+      !fs.existsSync(path.resolve('.github/workflows/static.yml')) &&
+      !fs.existsSync(path.resolve('.github/workflows/PIA'));
+
+    recordTest(
+      '24. Auth local exclusivo (PBKDF2+HMAC), semilla externa no destructiva, migración --include-all e higiene GitHub',
+      rEntra24.status === 200 &&
+      entra24.replacedBy === 'local_pbkdf2' &&
+      rFakeExternalJwt.status === 401 &&
+      noTopLevelFirebaseImport &&
+      noOfflineDefaultPassword &&
+      extSeedingPreserved &&
+      allDryRunOk &&
+      gitHygieneOk
+    );
+  } catch (err) {
+    recordTest('24. Auth local, semilla externa e higiene GitHub', false, err.message);
+  }
+
     console.log('\n=============================================================');
     console.log(` RESUMEN DE PRUEBAS: ${results.passed} SUPERADAS / ${results.failed} FALLIDAS`);
     console.log('=============================================================\n');

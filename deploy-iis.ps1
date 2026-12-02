@@ -11,7 +11,7 @@
        y el directorio de fondos cargados (uploads\backgrounds) con permisos NTFS restringidos.
     4. Instala las dependencias de producción de Node.js (npm ci / npm install --omit=dev).
     5. Inicializa .env desde .env.example con PIA_DATA_DIR y llave criptográfica PIA_SESSION_SECRET.
-    6. Ejecuta admin/scripts/init_pia_config.js (y opcionalmente -InitSql para crear las 18 tablas).
+    6. Ejecuta admin/scripts/init_pia_config.js (y opcionalmente -InitSql para crear las 21 tablas).
     7. Configura el Sitio Web y el Application Pool dedicado en IIS.
     8. Ejecuta pruebas de verificación de arranque y validación de endpoints HTTP públicos.
 
@@ -28,7 +28,7 @@
     Nombre del Sitio en IIS. Por defecto: "PortalIntegridadActiva"
 
 .PARAMETER InitSql
-    Si se especifica, ejecuta también la inicialización de las 18 tablas MySQL/MariaDB y su configuración base.
+    Si se especifica, ejecuta también la inicialización de las 21 tablas MySQL/MariaDB y su configuración base.
 #>
 
 [CmdletBinding()]
@@ -140,9 +140,11 @@ if (-not (Test-Path $currentDir)) {
 
 $backupsPath = Join-Path $DataPath "backups"
 $migLogsPath = Join-Path $DataPath "migration_logs"
+$dataUploadsBgPath = Join-Path $DataPath "uploads\backgrounds"
+$dataDatasetsPath = Join-Path $DataPath "datasets"
 $uploadsBgPath = Join-Path $currentDir "uploads\backgrounds"
 
-foreach ($dir in @($DataPath, $backupsPath, $migLogsPath, $uploadsBgPath)) {
+foreach ($dir in @($DataPath, $backupsPath, $migLogsPath, $dataUploadsBgPath, $dataDatasetsPath, $uploadsBgPath)) {
     if (-not (Test-Path $dir)) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
         Write-Success "Directorio creado: $dir"
@@ -308,14 +310,15 @@ if ($healthResult) {
 }
 
 Write-Host "`n=============================================================" -ForegroundColor Green
-Write-Host " INSTALACIÓN Y PREPARACIÓN PIA (JSON + SQL 18 TABLAS) COMPLETADA" -ForegroundColor Green
+Write-Host " INSTALACIÓN Y PREPARACIÓN PIA (JSON + SQL 21 TABLAS) COMPLETADA" -ForegroundColor Green
 Write-Host "=============================================================" -ForegroundColor Green
 Write-Host " Próximos pasos recomendados en el servidor:" -ForegroundColor Cyan
 Write-Host "  1. En IIS -> Application Request Routing Cache -> Server Proxy Settings: habilitar 'Enable proxy'."
 Write-Host "  2. Verificar credenciales MYSQL_* en .env si usará modalidad SQL o Híbrida."
-Write-Host "  3. Inicializar BD y configuración SQL (18 tablas):"
+Write-Host "  3. Inicializar BD y configuración SQL (21 tablas: 18 núcleo + 3 textos/recursos):"
 Write-Host "     mysql -u pia_app_user -p < sql\01_schema_mysql.sql"
 Write-Host "     mysql -u pia_app_user -p < sql\02_seed_initial_config.sql"
-Write-Host "     (o ejecutar: node admin/scripts/migrate_json_to_sql.js --init-schema --include-portal)"
+Write-Host "     mysql -u pia_app_user -p pia_db < sql\03_texts_and_resources_mysql.sql"
+Write-Host "     (o ejecutar: node admin/scripts/migrate_json_to_sql.js --init-schema --include-all)"
 Write-Host "  4. Ejecutar 'npm run setup:check' y 'npm test' para validar seguridad y funcionamiento.`n"
 

@@ -21,7 +21,18 @@ import {
   initializeDatabaseSchema,
   isModuleSqlReady
 } from '../../db/schemaInit.js';
-import { computeCanalesCount } from '../../db/sqlRepository.js';
+import {
+  areSqlTablesReady,
+  computeCanalesCount,
+  writeSiteTextsToSql,
+  writeFullMultilingualToSql,
+  writeCanalesConfigToSql,
+  writeModulesUiConfigToSql,
+  saveUiMediaAssetToSql
+} from '../../db/sqlRepository.js';
+import { normalizePortalTextsDoc } from '../../db/portalTextsCatalog.js';
+import { TEXT_MODULES_ORDER, normalizeModuleTextsDoc } from '../../db/moduleTextsCatalog.js';
+import { normalizeMultilingualDoc } from '../../db/multilingualGuideCatalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1194,6 +1205,117 @@ function createScriptBackup(selectedModules, rootDir = ROOT_DIR) {
 // 5. MOTOR PRINCIPAL DE MIGRACIÓN MASIVA JSON -> SQL
 // ============================================================================
 
+async function runExtrasTextAndResourcesMigration({
+  dryRun = false,
+  rootDir = ROOT_DIR,
+  dataDir = DATA_DIR,
+  executedBy = 'cli-admin',
+  logger
+}) {
+  const extrasReport = {
+    executed: true,
+    dryRun,
+    siteTexts: [],
+    multilingual: false,
+    canalesConfig: false,
+    uiConfig: false,
+    mediaAssets: 0,
+    errors: []
+  };
+
+  const readJsonSafe = (absPath) => {
+    if (!fs.existsSync(absPath)) return null;
+    return JSON.parse(fs.readFileSync(absPath, 'utf8'));
+  };
+
+  // 1. Textos estáticos del Portal y los 4 módulos (pia_site_texts)
+  const portalTextsPath = path.join(dataDir, 'portal_texts.json');
+  const rawPortalTexts = readJsonSafe(portalTextsPath) || { overrides: {} };
+  const normPortal = normalizePortalTextsDoc(rawPortalTexts);
+  extrasReport.siteTexts.push({ module: 'portal', overridesCount: Object.keys(normPortal.overrides).length });
+
+  const moduleTextDocs = [];
+  for (const modKey of TEXT_MODULES_ORDER) {
+    const rawModTexts = readJsonSafe(path.join(dataDir, `module_texts_${modKey}.json`)) || { overrides: {} };
+    const normMod = normalizeModuleTextsDoc(modKey, rawModTexts);
+    moduleTextDocs.push({ modKey, doc: normMod });
+    extrasReport.siteTexts.push({ module: modKey, overridesCount: Object.keys(normMod.overrides).length });
+  }
+
+  // 2. Guía multilingüe (pia_multilingual_guide)
+  const rawMg = readJsonSafe(path.join(dataDir, 'multilingual_guide.json')) || {};
+  const normMg = normalizeMultilingualDoc(rawMg);
+
+  // 3. Visibilidad de Canales (pia_canales_config) y UI de Módulos (pia_modules_ui_*)
+  const canalesCfg = readJsonSafe(path.join(dataDir, 'canales_settings.json'));
+  const uiCfg = readJsonSafe(path.join(dataDir, 'modules_ui_config.json'));
+
+  // 4. Imágenes subidas en backgrounds
+  const mediaFiles = [];
+  const seenNames = new Set();
+  for (const dir of [path.join(dataDir, 'uploads', 'backgrounds'), path.join(rootDir, 'uploads', 'backgrounds')]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const fname of fs.readdirSync(dir)) {
+      if (seenNames.has(fname) || !/\.(png|jpe?g|webp)$/i.test(fname)) continue;
+      const full = path.join(dir, fname);
+      if (!fs.statSync(full).isFile()) continue;
+      seenNames.add(fname);
+      mediaFiles.push({ fname, full });
+    }
+  }
+
+  if (dryRun) {
+    extrasReport.multilingual = true;
+    extrasReport.canalesConfig = Boolean(canalesCfg);
+    extrasReport.uiConfig = Boolean(uiCfg);
+    extrasReport.mediaAssets = mediaFiles.length;
+    logger.info(`[EXTRAS DRY-RUN] Textos (5 módulos), Guía Multilingüe, Canales Config (${extrasReport.canalesConfig}), UI Config (${extrasReport.uiConfig}), Imágenes (${extrasReport.mediaAssets}) validados.`);
+    return extrasReport;
+  }
+
+  if (await areSqlTablesReady(['pia_site_texts'])) {
+    await writeSiteTextsToSql('portal', normPortal.overrides, normPortal.updatedBy || executedBy, normPortal.updatedAt);
+    for (const item of moduleTextDocs) {
+      await writeSiteTextsToSql(item.modKey, item.doc.overrides, item.doc.updatedBy || executedBy, item.doc.updatedAt);
+    }
+    logger.info('[EXTRAS SQL] Textos estáticos del Portal y módulos guardados en pia_site_texts.');
+  }
+
+  if (await areSqlTablesReady(['pia_multilingual_guide'])) {
+    await writeFullMultilingualToSql(normMg, normMg.updatedBy || executedBy);
+    extrasReport.multilingual = true;
+    logger.info('[EXTRAS SQL] Guía multilingüe guardada en pia_multilingual_guide.');
+  }
+
+  if (canalesCfg && await areSqlTablesReady(['pia_canales_config'])) {
+    await writeCanalesConfigToSql({ ...canalesCfg, updatedBy: canalesCfg.updatedBy || executedBy });
+    extrasReport.canalesConfig = true;
+  }
+
+  if (uiCfg && await areSqlTablesReady(['pia_modules_ui_kpis', 'pia_modules_ui_backgrounds', 'pia_modules_ui_section_images'])) {
+    await writeModulesUiConfigToSql(uiCfg, uiCfg.updatedBy || executedBy);
+    extrasReport.uiConfig = true;
+  }
+
+  if (mediaFiles.length > 0 && await areSqlTablesReady(['pia_ui_media_assets'])) {
+    for (const mf of mediaFiles) {
+      const buf = fs.readFileSync(mf.full);
+      const ext = path.extname(mf.fname).toLowerCase();
+      const mimeType = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
+      await saveUiMediaAssetToSql({
+        filename: mf.fname,
+        mimeType,
+        sizeBytes: buf.length,
+        buffer: buf,
+        uploadedBy: executedBy
+      });
+      extrasReport.mediaAssets++;
+    }
+  }
+
+  return extrasReport;
+}
+
 export async function runBulkJsonToSqlMigration({
   dryRun = false,
   strict = false,
@@ -1202,11 +1324,20 @@ export async function runBulkJsonToSqlMigration({
   confirmOverwrite = false,
   modules = null,
   includePortal = false,
+  includeTexts = false,
+  includeAll = false,
   rootDir = ROOT_DIR,
   logDir = DEFAULT_LOG_DIR,
   quiet = false,
   executedBy = 'cli-admin'
 } = {}) {
+  if (includeAll) {
+    includePortal = true;
+    includeTexts = true;
+  }
+  const effectiveDataDir = process.env.PIA_DATA_DIR
+    ? path.resolve(process.env.PIA_DATA_DIR)
+    : path.join(rootDir, 'data');
   const conflictMode = onConflict === 'overwrite' ? 'overwrite' : 'skip';
   if (conflictMode === 'overwrite' && !confirmOverwrite && !dryRun) {
     const err = new Error('El modo --on-conflict=overwrite requiere confirmación explícita mediante --confirm-overwrite.');
@@ -2000,6 +2131,17 @@ export async function runBulkJsonToSqlMigration({
     }
   }
 
+  let extrasReport = null;
+  if (includeTexts) {
+    extrasReport = await runExtrasTextAndResourcesMigration({
+      dryRun,
+      rootDir,
+      dataDir: effectiveDataDir,
+      executedBy,
+      logger
+    });
+  }
+
   const finishedAt = new Date().toISOString();
   const summary = moduleReports.reduce(
     (acc, r) => ({
@@ -2041,6 +2183,7 @@ export async function runBulkJsonToSqlMigration({
           liveColumnCheck,
           summary,
           modules: moduleReports,
+          extrasReport,
           recordLogs: logger.records
         },
         null,
@@ -2060,6 +2203,7 @@ export async function runBulkJsonToSqlMigration({
     liveColumnCheck,
     summary,
     modules: moduleReports,
+    extrasReport,
     recordLogs: logger.records,
     logTextPath,
     logJsonPath
@@ -2079,6 +2223,8 @@ function parseCliArgs(argv) {
     onConflict: 'skip',
     confirmOverwrite: false,
     includePortal: false,
+    includeTexts: false,
+    includeAll: false,
     quiet: false,
     modules: null,
     logDir: DEFAULT_LOG_DIR
@@ -2091,6 +2237,8 @@ function parseCliArgs(argv) {
     else if (arg === '--init-schema') opts.initSchema = true;
     else if (arg === '--confirm-overwrite') opts.confirmOverwrite = true;
     else if (arg === '--include-portal') opts.includePortal = true;
+    else if (arg === '--include-texts') opts.includeTexts = true;
+    else if (arg === '--include-all') opts.includeAll = true;
     else if (arg === '--quiet') opts.quiet = true;
     else if (arg.startsWith('--on-conflict=')) {
       opts.onConflict = arg.split('=')[1]?.trim() || 'skip';
@@ -2119,13 +2267,15 @@ Archivos JSON procesados por defecto:
   5. vehiculos/vehiculos.json                       -> pia_vehiculos_instituciones (+criterios/docs), pia_vehiculos, pia_vehiculos_historial
 
 Opciones:
-  --dry-run                Lee y valida los 5 JSON contra el esquema SQL y genera logs sin escribir en BD.
-  --init-schema            Crea la BD, las 18 tablas (sql/01_schema_mysql.sql) y la configuración inicial (sql/02_seed_initial_config.sql).
+  --dry-run                Lee y valida los JSON contra el esquema SQL y genera logs sin escribir en BD.
+  --init-schema            Crea la BD, las 21 tablas (sql/01 + sql/03) y la semilla inicial (sql/02).
   --on-conflict=skip       Omitir registros cuyo ID o clave única ya exista (por defecto).
   --on-conflict=overwrite  Actualizar registros existentes (requiere --confirm-overwrite).
   --confirm-overwrite      Confirmación obligatoria para sobrescribir datos existentes en SQL.
   --modules=a,b            Procesar solo módulos específicos (canales,directorio,tableros,riesgo,vehiculos,portal).
-  --include-portal         Incluir también el sexto archivo data_portal.json -> pia_portal_metricas.
+  --include-portal         Incluir también data_portal.json -> pia_portal_metricas.
+  --include-texts          Incluir textos estáticos, guía multilingüe, config UI y fondos subidos (tablas adicionales).
+  --include-all            Equivale a --include-portal --include-texts (migración integral de las 21 tablas).
   --strict                 Detener la ejecución si algún registro falla la validación previa.
   --log-dir=RUTA           Directorio donde guardar los archivos .log y .json de bitácora.
   -h, --help               Muestra esta ayuda.

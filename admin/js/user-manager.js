@@ -94,7 +94,7 @@ function getFallbackStatus() {
       }
     ],
     security: {
-      authProvider: 'Autenticación Criptográfica (PBKDF2/SHA-512) + Firebase Auth',
+      authProvider: 'Autenticación Institucional Local (PBKDF2/SHA-512 + HMAC-SHA256)',
       projectId: 'pia-portal-integridad',
       concurrencyControl: 'SHA-256 ETag Optimistic Concurrency Activo',
       atomicWrites: 'Activo (.tmp + rename atómico)',

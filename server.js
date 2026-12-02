@@ -5,7 +5,6 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { testSqlConnection, isSqlConfigured, getSqlPool } from './db/sqlClient.js';
 import { initializeDatabaseSchema, inspectSchemaStatus, isModuleSqlReady } from './db/schemaInit.js';
 import { StorageConfigManager, CONFIGURABLE_MODULES, VALID_STORAGE_MODES, VALID_SOURCES, normalizeModuleKey } from './db/storageConfig.js';
@@ -462,21 +461,6 @@ try {
 const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || firebaseConfig.projectId || 'pia-portal-integridad').trim();
 const FIRESTORE_DATABASE_ID = (process.env.FIRESTORE_DATABASE_ID || firebaseConfig.firestoreDatabaseId || '').trim();
 
-// Claves públicas JWKS oficiales de Google para verificación criptográfica de tokens de Firebase Auth
-const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-let firebaseJwks = null;
-
-function getFirebaseJWKS() {
-  if (!firebaseJwks) {
-    const jwksUrl = new URL(FIREBASE_JWKS_URL);
-    firebaseJwks = createRemoteJWKSet(jwksUrl, {
-      cacheMaxAge: 600000,
-      cooldownDuration: 30000
-    });
-  }
-  return firebaseJwks;
-}
-
 // Cuentas restringidas oficialmente autorizadas para administrar el Portal PIA
 const SEED_OPERATOR_EMAILS = [
   'deteccionydenuncia@cnc.gob.gt',
@@ -613,7 +597,8 @@ function verifyPassword(password, storedCombined) {
   }
 }
 
-const SESSION_HMAC_SECRET = process.env.PIA_SESSION_SECRET || crypto.createHash('sha256').update('PIA_CNC_GUATEMALA_SECRET_KEY_2026').digest('hex');
+const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+const SESSION_HMAC_SECRET = (process.env.PIA_SESSION_SECRET || '').trim() || EPHEMERAL_SESSION_SECRET;
 
 function createLocalSessionToken(user) {
   const payload = {
@@ -674,42 +659,7 @@ function saveUsersRoles(users) {
   }
 }
 
-// Validación criptográfica estricta de token de Firebase Authentication en el servidor
-async function verifyFirebaseToken(token) {
-  if (!token || typeof token !== 'string') {
-    throw new Error('Token de autorización no proporcionado.');
-  }
-
-  const JWKS = getFirebaseJWKS();
-  const expectedIssuer = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
-
-  const { payload } = await jwtVerify(token, JWKS, {
-    audience: FIREBASE_PROJECT_ID,
-    issuer: expectedIssuer,
-    algorithms: ['RS256'],
-    clockTolerance: 60
-  });
-
-  const uid = payload.sub || payload.user_id;
-  if (!uid || typeof uid !== 'string' || !uid.trim()) {
-    throw new Error('El token de Firebase no contiene un identificador único de usuario (UID).');
-  }
-
-  const email = (payload.email || '').trim().toLowerCase();
-  if (!email) {
-    throw new Error('El token de Firebase no contiene una dirección de correo institucional asociada.');
-  }
-
-  return {
-    uid: uid.trim(),
-    email,
-    name: payload.name || email.split('@')[0],
-    email_verified: !!payload.email_verified,
-    payload
-  };
-}
-
-// Middleware de autenticación y autorización para dos operadores (Sesión Local o Firebase Auth)
+// Middleware de autenticación y autorización institucional local (PBKDF2/SHA-512 + Sesión HMAC-SHA256)
 async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
@@ -720,126 +670,37 @@ async function requireAuth(req, res, next) {
     });
   }
 
-  // 1. Verificación de token de sesión local criptográfica (HMAC-SHA256)
-  if (token.startsWith('pia_sess_')) {
-    const localSession = verifyLocalSessionToken(token);
-    if (!localSession) {
-      return res.status(401).json({ error: 'Sesión inválida o expirada.' });
-    }
-    const userEmail = (localSession.email || '').toLowerCase();
-    if (!getAllowedOperatorEmails().includes(userEmail)) {
-      return res.status(403).json({ error: 'Usuario no autorizado en el portal.' });
-    }
-    const allUsers = getUsersRoles();
-    const dbUser = allUsers.find(u => u.email.toLowerCase() === userEmail);
-
-    req.user = {
-      uid: localSession.uid || dbUser?.id || 'usr_cnc_01',
-      oid: localSession.uid || dbUser?.id || 'usr_cnc_01',
-      email: userEmail,
-      upn: userEmail,
-      displayName: dbUser?.displayName || localSession.displayName,
-      operatorIndex: dbUser?.operatorIndex || localSession.operatorIndex || 1,
-      role: dbUser?.role || 'admin',
-      modules: dbUser?.modules || ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide', 'multilingual-guide']
-    };
-    return next();
-  }
-
-  // 2. Verificación de token de Firebase Authentication
-  try {
-    const verified = await verifyFirebaseToken(token);
-    const userUid = verified.uid;
-    const userEmail = verified.email;
-
-    // Verificar si el correo pertenece a las cuentas autorizadas
-    if (!getAllowedOperatorEmails().includes(userEmail)) {
-      logAudit({
-        user: userEmail,
-        userUid,
-        userOid: userUid,
-        userRole: 'no_autorizado',
-        action: 'ACCESO DENEGADO (CORREO NO AUTORIZADO)',
-        module: 'auth',
-        target: 'admin',
-        details: `Intento de acceso denegado: ${userEmail} (UID: ${userUid}) no figura entre las cuentas autorizadas de la CNC.`,
-        ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
-      });
-
-      return res.status(403).json({
-        error: 'Su cuenta está autenticada en Firebase, pero no figura entre las dos identidades operativas autorizadas para administrar el Portal PIA.',
-        email: userEmail
-      });
-    }
-
-    // Validación del UID inmutable en el servidor
-    const operators = getAuthorizedOperators();
-    const matchedOperator = operators.find(op => op.email.toLowerCase() === userEmail.toLowerCase());
-
-    if (!matchedOperator) {
-      return res.status(403).json({
-        error: 'Operador no configurado en el servidor.',
-        email: userEmail
-      });
-    }
-
-    if (matchedOperator.uid && matchedOperator.uid !== userUid) {
-      logAudit({
-        user: userEmail,
-        userUid,
-        userOid: userUid,
-        userRole: 'no_autorizado',
-        action: 'ACCESO DENEGADO (DISCREPANCIA DE UID)',
-        module: 'auth',
-        target: 'admin',
-        details: `Discrepancia de UID en servidor: Recibido ${userUid}, registrado ${matchedOperator.uid}`,
-        ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
-      });
-
-      return res.status(403).json({
-        error: 'Discrepancia de seguridad: El UID de Firebase no coincide con el identificador registrado para este operador institucional.',
-        email: userEmail
-      });
-    }
-
-    if (!matchedOperator.uid) {
-      matchedOperator.uid = userUid;
-      matchedOperator.status = 'active';
-      saveAuthorizedOperators(operators);
-      logAudit({
-        user: userEmail,
-        userUid,
-        userOid: userUid,
-        userRole: 'data_operator',
-        action: 'ENLACE INMUTABLE DE UID OPERADOR',
-        module: 'auth',
-        target: 'admin',
-        details: `UID de Firebase Auth registrado exitosamente para operador ${matchedOperator.displayName}: ${userUid}`,
-        ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
-      });
-    }
-
-    const allUsers = getUsersRoles();
-    const dbUser = allUsers.find(u => u.email.toLowerCase() === userEmail);
-
-    req.user = {
-      uid: userUid,
-      oid: userUid,
-      email: userEmail,
-      upn: userEmail,
-      displayName: dbUser?.displayName || matchedOperator.displayName || verified.name,
-      operatorIndex: matchedOperator.operatorIndex,
-      role: dbUser?.role || 'admin',
-      modules: dbUser?.modules || ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide', 'multilingual-guide']
-    };
-
-    next();
-  } catch (err) {
+  // Verificación exclusiva de token de sesión institucional local criptográfica (HMAC-SHA256)
+  if (!token.startsWith('pia_sess_')) {
     return res.status(401).json({
-      error: 'Token de autorización inválido, expirado o no autorizado.',
-      details: err.message
+      error: 'Token de sesión inválido o no emitido por el sistema institucional local de la CNC.'
     });
   }
+
+  const localSession = verifyLocalSessionToken(token);
+  if (!localSession) {
+    return res.status(401).json({ error: 'Sesión inválida o expirada. Inicie sesión nuevamente.' });
+  }
+
+  const userEmail = (localSession.email || '').toLowerCase();
+  if (!getAllowedOperatorEmails().includes(userEmail)) {
+    return res.status(403).json({ error: 'Usuario no autorizado en el portal.' });
+  }
+
+  const allUsers = getUsersRoles();
+  const dbUser = allUsers.find(u => u.email.toLowerCase() === userEmail);
+
+  req.user = {
+    uid: localSession.uid || dbUser?.id || 'usr_cnc_01',
+    oid: localSession.uid || dbUser?.id || 'usr_cnc_01',
+    email: userEmail,
+    upn: userEmail,
+    displayName: dbUser?.displayName || localSession.displayName,
+    operatorIndex: dbUser?.operatorIndex || localSession.operatorIndex || 1,
+    role: dbUser?.role || 'admin',
+    modules: dbUser?.modules || ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide', 'multilingual-guide']
+  };
+  return next();
 }
 
 // Middleware de verificación de rol de operador o administrador
@@ -926,12 +787,12 @@ app.get('/api/auth/firebase-config', (req, res) => {
   });
 });
 
-// Endpoint de compatibilidad (indica reemplazo oficial de Entra ID por Firebase Auth)
+// Endpoint de compatibilidad (indica uso exclusivo de login institucional local PBKDF2 + HMAC)
 app.get('/api/auth/entra-config', (req, res) => {
   res.json({
     configured: false,
-    replacedBy: 'firebase',
-    authProvider: 'Firebase Authentication (Email/Contraseña)',
+    replacedBy: 'local_pbkdf2',
+    authProvider: 'Autenticación Institucional Local (PBKDF2/SHA-512 + HMAC-SHA256)',
     operatorsConfigured: getAuthorizedOperators().length
   });
 });
@@ -1046,7 +907,7 @@ app.get('/api/admin/operators-status', requireAuth, requireOperator, (req, res) 
     configuredCount: users.length,
     slots,
     security: {
-      authProvider: 'Autenticación Criptográfica (PBKDF2/SHA-512) + Firebase Auth',
+      authProvider: 'Autenticación Institucional Local (PBKDF2/SHA-512 + HMAC-SHA256)',
       projectId: FIREBASE_PROJECT_ID,
       authDomain: firebaseConfig.authDomain || `${FIREBASE_PROJECT_ID}.firebaseapp.com`,
       concurrencyControl: 'SHA-256 ETag Optimistic Concurrency Activo',
@@ -1899,6 +1760,7 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
       success: true,
       tableCount: 18,
       sqlTextsTableCount: 3,
+      totalTableCount: 21,
       sqlScript,
       sqlSeedScript,
       sqlTextsScript,

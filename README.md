@@ -11,10 +11,10 @@ El **Portal de Integridad Activa (PIA)** es la plataforma oficial del Organismo 
 ### Pila Tecnológica Actual (Tech Stack)
 - **Backend Institucional:** **Node.js LTS (18.x / 20.x / 22.x+) ESM** con **Express 4.19** (`server.js` en el puerto `3000`).
 - **Frontend:** HTML5 semántico, CSS3 modular con variables institucionales, JavaScript ES Modules nativo sin frameworks pesados de compilación.
-- **Capa de Persistencia Híbrida (`db/`):** Convivencia configurable sin cambios de código entre almacenamiento en **JSON** (escrituras atómicas + respaldos rotativos) y **MySQL 8.0+ / MariaDB 10.6+** (`mysql2`, transacciones ACID, consultas parametrizadas `?`, 18 tablas relacionales).
-- **Seguridad Criptográfica y Control de Acceso:**
-  - Contraseñas derivadas con **PBKDF2-HMAC-SHA512** (10,000 iteraciones y sal aleatoria de 16 bytes) en `PIA_DATA_DIR/users_roles.json`.
-  - Tokens de sesión firmados con **HMAC-SHA256** (`pia_sess_*`) y verificación opcional de tokens **Firebase Auth (JWKS RS256)**.
+- **Capa de Persistencia Híbrida (`db/`):** Convivencia configurable sin cambios de código entre almacenamiento en **JSON** (escrituras atómicas + respaldos rotativos en `PIA_DATA_DIR`) y **MySQL 8.0+ / MariaDB 10.6+** (`mysql2`, transacciones ACID, consultas parametrizadas `?`, **21 tablas relacionales**: 18 núcleo + 3 de textos, guía multilingüe y recursos multimedia).
+- **Seguridad Criptográfica y Control de Acceso (100% Local sin dependencias externas):**
+  - Autenticación institucional exclusiva mediante backend local con contraseñas derivadas en **PBKDF2-HMAC-SHA512** (10,000 iteraciones y sal aleatoria de 16 bytes) en `PIA_DATA_DIR/users_roles.json`.
+  - Tokens de sesión firmados localmente con **HMAC-SHA256** (`pia_sess_*`), sin depender de Firebase Authentication para el ingreso a `/admin/`.
   - Control de concurrencia optimista (**ETag SHA-256** / `If-Match` → HTTP `409 Conflict`).
   - Bitácora de auditoría inmutable (`audit_logs.json`) y bloqueo HTTP `403` para scripts CLI (`/admin/scripts/*`).
 - **Configuración Visual Dinámica por Módulo (`/api/ui/:module`):**
@@ -38,12 +38,13 @@ El **Portal de Integridad Activa (PIA)** es la plataforma oficial del Organismo 
 ├── index.html & data_portal.json     # Portada del Portal PIA y métricas generales dinámicas
 │
 ├── sql/                              # Scripts oficiales de Base de Datos (MySQL 8.0+ / MariaDB 10.6+)
-│   ├── 01_schema_mysql.sql           # DDL idempotente con 18 tablas, llaves foráneas e índices
-│   └── 02_seed_initial_config.sql    # Semilla idempotente de métricas, KPIs, fondos Hero y banderas iniciales
+│   ├── 01_schema_mysql.sql           # DDL idempotente con 18 tablas núcleo, llaves foráneas e índices
+│   ├── 02_seed_initial_config.sql    # Semilla idempotente de métricas, KPIs, fondos Hero y banderas iniciales
+│   └── 03_texts_and_resources_mysql.sql # 3 tablas adicionales (textos estáticos, guía multilingüe y media BLOB)
 │
 ├── db/                               # Capa de Acceso a Datos Híbrida (JSON + SQL)
 │   ├── sqlClient.js                  # Pool MySQL2 y manejo transaccional
-│   ├── schemaInit.js                 # Verificación e inicialización idempotente (18 tablas + semilla)
+│   ├── schemaInit.js                 # Verificación e inicialización idempotente (21 tablas + semilla)
 │   ├── storageConfig.js              # Gestión de modalidad (json | sql | hybrid) por módulo
 │   ├── sqlRepository.js              # CRUD parametrizado y mappers SQL <-> JSON
 │   ├── hybridStorage.js              # Enrutador único por módulo
@@ -114,8 +115,9 @@ Desde `/admin/` → **Gestión de Usuarios** se pueden crear cuentas `@cnc.gob.g
    ```bash
    mysql -u pia_app_user -p < sql/01_schema_mysql.sql
    mysql -u pia_app_user -p < sql/02_seed_initial_config.sql
-   # O en un solo paso junto con la carga masiva de los JSON:
-   node admin/scripts/migrate_json_to_sql.js --init-schema --include-portal
+   mysql -u pia_app_user -p pia_db < sql/03_texts_and_resources_mysql.sql
+   # O en un solo paso junto con la carga masiva de datasets, textos, guía multilingüe y fondos:
+   node admin/scripts/migrate_json_to_sql.js --init-schema --include-all
    ```
 5. **Iniciar el servidor y validar seguridad:**
    ```bash
@@ -152,14 +154,25 @@ Desde `/admin/` → **Gestión de Usuarios** se pueden crear cuentas `@cnc.gob.g
 ### Opción C: Modo Local / Portátil (Solo JSON)
 El sistema arranca 100% funcional con `PIA_STORAGE_MODE=json` sin requerir base de datos SQL instalada, sirviendo todos los módulos y configuraciones desde JSON con respaldos atómicos.
 
+### Opción D: Actualizaciones por GitHub sin pérdida de datos
+Para actualizar código desde GitHub (`git pull`) sin perder textos editados, usuarios, fondos subidos ni registros de auditoría:
+1. Configure `PIA_DATA_DIR` apuntando a una carpeta **fuera del repositorio** (ej. `/var/lib/pia/data` en Linux o `C:\PIA_Data` en Windows Server) o habilite modalidad **`sql`** sobre las 21 tablas.
+2. Al ejecutar `git pull`, siga siempre:
+   ```bash
+   npm ci --omit=dev
+   npm run setup:init
+   npm run setup:check
+   ```
+   El inicializador (`init_pia_config.js`) nunca sobrescribe archivos existentes en `PIA_DATA_DIR`.
+
 ---
 
-## 6. Arquitectura Híbrida JSON + SQL (18 Tablas)
+## 6. Arquitectura Híbrida JSON + SQL (21 Tablas)
 
 El Portal PIA soporta tres modalidades configurables desde `/admin/` → **Almacenamiento y BD** o mediante `.env` (`PIA_STORAGE_MODE`):
 
-1. **`json` (Predeterminada):** Opera con `data_directorio.json`, `data_acceso.json`, `data_tableros.json`, `riesgo/datos.json`, `vehiculos/vehiculos.json`, `data_portal.json` y los JSON de configuración en `PIA_DATA_DIR`.
-2. **`sql`:** Persistencia completa en MySQL 8.0+ / MariaDB 10.6+ sobre las **18 tablas** definidas en `sql/01_schema_mysql.sql`.
+1. **`json` (Predeterminada):** Opera con copias portables en `PIA_DATA_DIR/datasets/`, textos en `PIA_DATA_DIR/portal_texts.json` / `module_texts_*.json` / `multilingual_guide.json` y respaldos atómicos en `PIA_DATA_DIR/backups/`.
+2. **`sql`:** Persistencia completa en MySQL 8.0+ / MariaDB 10.6+ sobre las **21 tablas** definidas en `sql/01_schema_mysql.sql` (18 núcleo) y `sql/03_texts_and_resources_mysql.sql` (3 de textos, guía multilingüe y recursos multimedia).
 3. **`hybrid`:** Selección individual (`json` o `sql`) por cada uno de los 6 módulos de datos manteniendo una única fuente autoritativa.
 
 Para el detalle completo de instalación paso a paso y arquitectura, consulte:

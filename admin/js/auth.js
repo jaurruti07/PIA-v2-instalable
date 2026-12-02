@@ -1,19 +1,12 @@
-// auth.js - Autenticación Institucional del Portal de Integridad Activa (PIA)
-// Soporte Dual: Backend Criptográfico Local (Node.js/Flask) + Firebase Authentication
+// auth.js - Autenticación Institucional Local del Portal de Integridad Activa (PIA)
+// Opera exclusivamente mediante backend criptográfico local (PBKDF2-HMAC-SHA512 + Sesión HMAC-SHA256)
+// sin depender de Firebase Authentication para el acceso administrativo.
+// (La inicialización opcional de Firebase se carga bajo demanda únicamente si se utiliza Sync Nube Firestore).
 
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-    getAuth,
-    signInWithEmailAndPassword,
-    signInWithPopup,
-    GoogleAuthProvider,
-    signOut,
-    sendPasswordResetEmail,
-    setPersistence,
-    browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const API_BASE = (typeof getApiBase === 'function')
+    ? getApiBase()
+    : ((typeof window !== 'undefined' && window.getApiBase) ? window.getApiBase() : '/api');
 
-const API_BASE = (typeof getApiBase === 'function') ? getApiBase() : ((typeof window !== 'undefined' && window.getApiBase) ? window.getApiBase() : '/api');
 let firebaseAppInstance = null;
 let firebaseAuthInstance = null;
 let firebaseConfigCache = null;
@@ -96,51 +89,46 @@ export function validateInstitutionalEmail(email) {
     };
 }
 
-// Configuración canónica completa de Firebase (evita el error auth/invalid-api-key al descargar el proyecto)
-const CANONICAL_FIREBASE_CONFIG = {
-    configured: true,
-    projectId: 'pia-portal-integridad',
-    apiKey: 'AIzaSyCWE4pPbpQKEgmR67F2b-x1yWYXee_34Sk',
-    authDomain: 'pia-portal-integridad.firebaseapp.com',
-    firestoreDatabaseId: 'ai-studio-piaoficialwindow-a9a30d3f-2797-4ea9-aea2-0df0ec4f3ccc',
-    appId: '1:785917550733:web:2835a06188ec46bea0c2c4',
-    storageBucket: 'pia-portal-integridad.firebasestorage.app',
-    authorizedEmails: ALLOWED_ADMIN_EMAILS
-};
-
 export async function getFirebaseConfig() {
-    if (firebaseConfigCache && firebaseConfigCache.apiKey) return firebaseConfigCache;
+    if (firebaseConfigCache) return firebaseConfigCache;
     try {
         const res = await fetch(`${API_BASE}/auth/firebase-config`);
         if (res.ok) {
             const data = await res.json();
-            if (data && data.apiKey) {
-                firebaseConfigCache = { ...CANONICAL_FIREBASE_CONFIG, ...data };
+            if (data && data.projectId) {
+                firebaseConfigCache = data;
                 return firebaseConfigCache;
             }
         }
     } catch (_) {}
-    firebaseConfigCache = CANONICAL_FIREBASE_CONFIG;
-    return firebaseConfigCache;
+    return null;
 }
 
+// Carga diferida y opcional únicamente para sincronización Firestore (no usada en login administrativo)
 export async function initFirebaseAuth() {
     if (firebaseAuthInstance) return firebaseAuthInstance;
 
     const config = await getFirebaseConfig();
-    const apiKey = config.apiKey || CANONICAL_FIREBASE_CONFIG.apiKey;
+    if (!config || !config.apiKey || !config.projectId) {
+        return null;
+    }
 
     try {
+        const [{ initializeApp, getApps, getApp }, { getAuth, setPersistence, browserLocalPersistence }] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
+        ]);
+
         if (!firebaseAppInstance) {
             if (getApps().length > 0) {
                 firebaseAppInstance = getApp();
             } else {
                 firebaseAppInstance = initializeApp({
-                    projectId: config.projectId || CANONICAL_FIREBASE_CONFIG.projectId,
-                    apiKey: apiKey,
-                    authDomain: config.authDomain || CANONICAL_FIREBASE_CONFIG.authDomain,
-                    appId: config.appId || CANONICAL_FIREBASE_CONFIG.appId,
-                    storageBucket: config.storageBucket || CANONICAL_FIREBASE_CONFIG.storageBucket
+                    projectId: config.projectId,
+                    apiKey: config.apiKey,
+                    authDomain: config.authDomain || `${config.projectId}.firebaseapp.com`,
+                    appId: config.appId || '',
+                    storageBucket: config.storageBucket || `${config.projectId}.firebasestorage.app`
                 });
             }
         }
@@ -151,13 +139,13 @@ export async function initFirebaseAuth() {
         } catch (_) {}
         return firebaseAuthInstance;
     } catch (err) {
-        console.warn('Advertencia en inicialización de Firebase:', err);
+        console.warn('Sincronización en la nube no disponible en este entorno:', err?.message || err);
         return null;
     }
 }
 
-// Iniciar sesión institucional usando Email y Contraseña (Servidor PIA + Respaldo Offline/Firebase)
-export async function loginWithFirebase(email, password) {
+// Iniciar sesión institucional exclusivamente mediante el backend local PIA (PBKDF2 + HMAC)
+export async function loginWithInstitutionalCredentials(email, password) {
     const emailValidation = validateInstitutionalEmail(email);
     if (!emailValidation.valid) {
         throw new Error(emailValidation.error);
@@ -170,195 +158,84 @@ export async function loginWithFirebase(email, password) {
         throw new Error('Debe ingresar su contraseña de acceso.');
     }
 
-    // Intento 1: Autenticación institucional directa con el backend PIA (Node.js o Python Flask)
+    let localLoginRes;
     try {
-        const localLoginRes = await fetch(`${API_BASE}/auth/login`, {
+        localLoginRes = await fetch(`${API_BASE}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, password: cleanPassword })
         });
-
-        if (localLoginRes.ok) {
-            const localData = await localLoginRes.json();
-            if (localData && localData.token && localData.user) {
-                localStorage.setItem('token', localData.token);
-                sessionStorage.setItem('token', localData.token);
-                localStorage.setItem('user', JSON.stringify(localData.user));
-                return { token: localData.token, user: localData.user };
-            }
-        } else if (localLoginRes.status === 401) {
-            const errData = await localLoginRes.json().catch(() => ({}));
-            // Si el backend rechazó las credenciales, informar directamente sin invocar Firebase
-            throw new Error(errData.error || 'Contraseña o correo institucional incorrecto.');
-        }
-    } catch (e) {
-        // Si fue rechazo explícito de credenciales por el backend, relanzar
-        if (e.message && (e.message.includes('incorrecto') || e.message.includes('incorrectas') || e.message.includes('Credenciales') || e.message.includes('no autorizado'))) {
-            throw e;
-        }
-        console.warn('Backend API no disponible directamente en la red local. Evaluando autenticación directa...');
+    } catch (_) {
+        throw new Error('No se pudo conectar con el servidor institucional PIA para verificar sus credenciales.');
     }
 
-    // Intento 2: Autenticación en modo descargado / standalone sin backend activo (únicamente protocolo file://)
-    const isFileProtocol = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
-    if (isFileProtocol) {
-        const fallbackUsers = (typeof window !== 'undefined' && window.PiaDataEngine && typeof window.PiaDataEngine.getFallbackUsers === 'function')
-            ? window.PiaDataEngine.getFallbackUsers()
-            : [];
-        const matchedOfflineUser = fallbackUsers.find(u => (u.email || '').toLowerCase() === cleanEmail);
-        const isSeedAccount = ALLOWED_ADMIN_EMAILS.includes(cleanEmail);
+    const localData = await localLoginRes.json().catch(() => ({}));
 
-        if (isSeedAccount || matchedOfflineUser) {
-            const customStoredPwd = localStorage.getItem('pia_pwd_' + cleanEmail);
-            const isLocalPasswordValid = (cleanPassword === '12345' || (customStoredPwd && cleanPassword === customStoredPwd));
-
-            if (isLocalPasswordValid) {
-                const isDagi = cleanEmail === 'deteccionydenuncia@cnc.gob.gt';
-                const offlineUser = matchedOfflineUser ? {
-                    id: matchedOfflineUser.id || 'usr_cnc_local',
-                    uid: matchedOfflineUser.id || 'usr_cnc_local',
-                    oid: matchedOfflineUser.id || 'usr_cnc_local',
-                    email: cleanEmail,
-                    upn: cleanEmail,
-                    displayName: matchedOfflineUser.displayName || 'Operador Institucional (CNC)',
-                    role: matchedOfflineUser.role || 'admin',
-                    modules: matchedOfflineUser.modules || ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide'],
-                    operatorIndex: matchedOfflineUser.operatorIndex || 1
-                } : {
-                    id: isDagi ? 'usr_cnc_01' : 'usr_cnc_02',
-                    uid: isDagi ? 'usr_cnc_01' : 'usr_cnc_02',
-                    oid: isDagi ? 'usr_cnc_01' : 'usr_cnc_02',
-                    email: cleanEmail,
-                    upn: cleanEmail,
-                    displayName: isDagi ? 'Dirección de Apoyo en la Gestión de Irregularidades - DAGI' : 'Apoyo a la Gestión de Irregularidades (CNC)',
-                    role: 'admin',
-                    modules: ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'visits', 'chatbot', 'users', 'audit', 'database', 'guide'],
-                    operatorIndex: isDagi ? 1 : 2
-                };
-                const offlineToken = 'pia_sess_offline_' + btoa(JSON.stringify(offlineUser));
-                localStorage.setItem('token', offlineToken);
-                sessionStorage.setItem('token', offlineToken);
-                localStorage.setItem('user', JSON.stringify(offlineUser));
-                return { token: offlineToken, user: offlineUser };
-            }
-        }
+    if (!localLoginRes.ok) {
+        throw new Error(localData.error || 'Contraseña o correo institucional incorrecto.');
     }
 
-    // Intento 3: Firebase Authentication si está disponible
-    try {
-        const auth = await initFirebaseAuth();
-        if (!auth) {
-            throw new Error('Credenciales incorrectas o cuenta institucional no autorizada.');
-        }
-
-        const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
-        const user = userCredential.user;
-        if (!user) throw new Error('No se recibió la identidad del usuario desde Firebase Auth.');
-
-        const idToken = await user.getIdToken(true);
-        const verified = await verifyToken(idToken);
-        localStorage.setItem('token', idToken);
-        sessionStorage.setItem('token', idToken);
-        if (verified && verified.user) {
-            localStorage.setItem('user', JSON.stringify(verified.user));
-        }
-        return { token: idToken, user: verified.user };
-    } catch (fbErr) {
-        if (fbErr.code === 'auth/wrong-password' || fbErr.code === 'auth/invalid-credential' || fbErr.code === 'auth/user-not-found') {
-            throw new Error('Contraseña o correo institucional incorrecto.');
-        }
-        if (fbErr.code === 'auth/invalid-api-key') {
-            throw new Error('Credenciales incorrectas o servicio remoto no configurado en entorno local.');
-        }
-        throw new Error(fbErr.message || 'Error de autenticación.');
+    if (!localData || !localData.token || !localData.user) {
+        throw new Error('Respuesta de sesión inválida del servidor institucional PIA.');
     }
+
+    localStorage.setItem('token', localData.token);
+    sessionStorage.setItem('token', localData.token);
+    localStorage.setItem('user', JSON.stringify(localData.user));
+    sessionStorage.setItem('user', JSON.stringify(localData.user));
+
+    return { token: localData.token, user: localData.user };
 }
 
-// Envío nativo de correo de restablecimiento de contraseña mediante Firebase
+// Alias de compatibilidad para llamadas existentes en el panel administrativo
+export const loginWithFirebase = loginWithInstitutionalCredentials;
+
+// Gestión local de restablecimiento de contraseña (sin dependencia de Firebase Auth)
 export async function sendFirebasePasswordReset(email) {
     const emailValidation = validateInstitutionalEmail(email);
     if (!emailValidation.valid) {
         throw new Error(emailValidation.error);
     }
 
-    const cleanEmail = emailValidation.cleanEmail;
-
-    try {
-        const auth = await initFirebaseAuth();
-        if (!auth) throw new Error('Servicio de restablecimiento no disponible.');
-        await sendPasswordResetEmail(auth, cleanEmail);
-        return {
-            success: true,
-            email: cleanEmail,
-            message: `Se ha enviado el enlace oficial de restablecimiento a ${cleanEmail}. Por favor verifique su bandeja de entrada institucional.`
-        };
-    } catch (err) {
-        let msg = 'No se pudo enviar el correo de recuperación.';
-        if (err.code === 'auth/user-not-found') {
-            msg = 'La cuenta indicada no se encuentra dada de alta en el sistema institucional.';
-        } else if (err.code === 'auth/too-many-requests') {
-            msg = 'Demasiadas solicitudes de recuperación recientes. Espere unos minutos antes de intentar de nuevo.';
-        } else if (err.code === 'auth/invalid-api-key') {
-            msg = 'Puede actualizar su contraseña directamente desde el panel de administración.';
-        } else if (err.message) {
-            msg = err.message;
-        }
-        throw new Error(msg);
-    }
+    throw new Error(
+        'La autenticación opera localmente (PBKDF2 + HMAC) sin envío de correos externos. ' +
+        'Para restablecer o actualizar su contraseña, solicite el cambio a un administrador en el módulo "Gestión de Usuarios" (/admin/).'
+    );
 }
 
-// Verificar validez del token y UID en el servidor PIA
+// Verificar validez del token local HMAC-SHA256 en el servidor PIA
 export async function verifyToken(token) {
     if (!token) {
         throw new Error('Token no proporcionado.');
     }
 
-    try {
-        const res = await fetch(`${API_BASE}/auth/verify`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
+    const res = await fetch(`${API_BASE}/auth/verify`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
 
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            const authErr = new Error(err.error || 'Token inválido o expirado.');
-            authErr.isAuthRejected = (res.status === 401 || res.status === 403);
-            throw authErr;
-        }
-
-        const data = await res.json();
-        if (data.user) {
-            localStorage.setItem('user', JSON.stringify(data.user));
-            sessionStorage.setItem('user', JSON.stringify(data.user));
-        }
-        return data;
-    } catch (e) {
-        if (e && e.isAuthRejected) {
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const authErr = new Error(err.error || 'Token inválido o expirado.');
+        authErr.isAuthRejected = (res.status === 401 || res.status === 403);
+        if (authErr.isAuthRejected) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             sessionStorage.removeItem('token');
             sessionStorage.removeItem('user');
-            throw e;
         }
-        // Respaldo únicamente en caso de caída de red / modo standalone sin servidor activo
-        if (token.startsWith('pia_sess_offline_')) {
-            const stored = localStorage.getItem('user') || sessionStorage.getItem('user');
-            if (stored) {
-                try {
-                    return { user: JSON.parse(stored) };
-                } catch (_) {}
-            }
-        }
-        throw e;
+        throw authErr;
     }
+
+    const data = await res.json();
+    if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user));
+        sessionStorage.setItem('user', JSON.stringify(data.user));
+    }
+    return data;
 }
 
-// Cierre de sesión y limpieza de estado local
+// Cierre de sesión y limpieza total de estado local
 export async function logout(reason) {
-    try {
-        const auth = await initFirebaseAuth();
-        if (auth) await signOut(auth);
-    } catch (_) {}
-
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     sessionStorage.removeItem('token');
@@ -370,13 +247,14 @@ export async function logout(reason) {
     window.location.reload();
 }
 
-// Vincular cuenta Google institucional mediante signInWithPopup para sincronización segura en Firestore
+// Vincular cuenta Google institucional únicamente si un operador usa manualmente Sync Nube Firestore
 export async function signInWithGooglePopup() {
     const auth = await initFirebaseAuth();
     if (!auth) {
-        throw new Error('No fue posible inicializar Firebase Authentication.');
+        throw new Error('La sincronización en la nube no está configurada en este servidor.');
     }
 
+    const { signInWithPopup, GoogleAuthProvider, signOut } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -391,7 +269,7 @@ export async function signInWithGooglePopup() {
 
     if (!user.emailVerified) {
         await signOut(auth).catch(() => {});
-        throw new Error('La cuenta de Google debe tener el correo verificado para sincronizar textos en la nube.');
+        throw new Error('La cuenta de Google debe tener el correo verificado para sincronizar en la nube.');
     }
 
     if (!ALLOWED_CLOUD_SYNC_EMAILS.includes(email)) {
@@ -410,6 +288,7 @@ export async function signInWithGooglePopup() {
 // Exponer en el objeto window para interoperabilidad
 window.initFirebaseAuth = initFirebaseAuth;
 window.loginWithFirebase = loginWithFirebase;
+window.loginWithInstitutionalCredentials = loginWithInstitutionalCredentials;
 window.signInWithGooglePopup = signInWithGooglePopup;
 window.sendFirebasePasswordReset = sendFirebasePasswordReset;
 window.verifyToken = verifyToken;
