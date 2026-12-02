@@ -39,7 +39,8 @@ const TEST_SNAPSHOT_FILES = [
   'js/pia-multilingual-data.js',
   'chatbot_knowledge.json',
   'chatbot_settings.json',
-  'data/chatbot_conversations.json'
+  'data/chatbot_conversations.json',
+  'gobierno_en_numeros/data_tableros.json'
 ];
 
 function capturePreTestState() {
@@ -1985,6 +1986,125 @@ async function runTests() {
     );
   } catch (err) {
     recordTest('24. Auth local, semilla externa e higiene GitHub', false, err.message);
+  }
+
+  // Test 25: Tu Gobierno en Números - 82 registros, campo dependencia, sin sector y fecha automática
+  try {
+    const resTab = await fetch(`${BASE_URL}/api/tableros`);
+    const tabRows = await resTab.json();
+    const miciviRows = tabRows.filter(r => String(r.siglas || '').toUpperCase() === 'MICIVI');
+    const hasSectorKey = tabRows.some(r => Object.prototype.hasOwnProperty.call(r, 'sector') && r.sector);
+    const allHaveDate = tabRows.every(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha_actualizacion || '')));
+
+    const { mapTableroRowToJson } = await import('./db/sqlRepository.js');
+    const tabMapped = mapTableroRowToJson({
+      id: 4,
+      nombre_institucion: 'Ministerio de Comunicaciones, Infraestructura y Vivienda',
+      siglas: 'MICIVI',
+      tipo_dependencia: 'Ministerios',
+      dependencia: 'Dirección General de Caminos -DGC-',
+      link_tablero: 'https://www.caminos.gob.gt/',
+      descripcion: 'Tablero DGC',
+      fecha_actualizacion: '2026-12-02',
+      estado: 'Disponible'
+    });
+    const mapperOk = tabMapped.dependencia === 'Dirección General de Caminos -DGC-' &&
+      !Object.prototype.hasOwnProperty.call(tabMapped, 'sector');
+
+    const resLoginAdmin25 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: adminToken25 } = await resLoginAdmin25.json();
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const resCreateTab = await fetch(`${BASE_URL}/api/tableros`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken25}` },
+      body: JSON.stringify({
+        nombre_institucion: 'Ministerio de Energía y Minas',
+        siglas: 'MEM',
+        tipo_dependencia: 'Ministerios',
+        dependencia: 'Dirección General de Hidrocarburos -DGH-',
+        sector: 'Energía Legacy',
+        link_tablero: 'https://mem.gob.gt/tugobiernoennumeros/',
+        descripcion: 'Tablero de unidad ejecutora de prueba.',
+        fecha_actualizacion: '1999-01-01',
+        estado: 'Disponible'
+      })
+    });
+    const createdTab = await resCreateTab.json();
+    const createOk = resCreateTab.status === 201 &&
+      createdTab.dependencia === 'Dirección General de Hidrocarburos -DGH-' &&
+      createdTab.fecha_actualizacion === todayStr &&
+      !Object.prototype.hasOwnProperty.call(createdTab, 'sector');
+
+    let updateOk = false;
+    let deleteOk = false;
+    if (createdTab?.id) {
+      const resPutTab = await fetch(`${BASE_URL}/api/tableros/${createdTab.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken25}` },
+        body: JSON.stringify({
+          dependencia: 'Dirección General de Minería -DGM-',
+          sector: 'Energía Intruso',
+          fecha_actualizacion: '2001-05-05'
+        })
+      });
+      const updatedTab = await resPutTab.json();
+      updateOk = resPutTab.status === 200 &&
+        updatedTab.dependencia === 'Dirección General de Minería -DGM-' &&
+        updatedTab.fecha_actualizacion === todayStr &&
+        !Object.prototype.hasOwnProperty.call(updatedTab, 'sector');
+
+      const resDelTab = await fetch(`${BASE_URL}/api/tableros/${createdTab.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminToken25}` }
+      });
+      deleteOk = resDelTab.status === 200;
+    }
+
+    const resInvalidUrl = await fetch(`${BASE_URL}/api/tableros`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken25}` },
+      body: JSON.stringify({
+        nombre_institucion: 'Institución URL Inválida',
+        link_tablero: 'javascript:alert(1)',
+        descripcion: 'Prueba de URL no permitida.'
+      })
+    });
+
+    const gobHtml = fs.readFileSync(path.resolve('gobierno_en_numeros/index.html'), 'utf8');
+    const idxDirectorio = gobHtml.indexOf('id="directorio"');
+    const idxGlosario = gobHtml.indexOf('id="glosarioTabPanels"');
+    const idxFaq = gobHtml.indexOf('id="faq"');
+    const distinctInstCount = new Set(
+      tabRows.map(r => String(r.nombre_institucion || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean)
+    ).size;
+    const gobUiOk = idxDirectorio !== -1 &&
+      idxGlosario > idxDirectorio &&
+      idxFaq > idxGlosario &&
+      gobHtml.includes('function contarInstitucionesDistintas(') &&
+      distinctInstCount === 68;
+
+    recordTest(
+      '25. Tu Gobierno en Números: 82 tableros (68 instituciones distintas), dependencia, sin sector, fecha automática y glosario bajo directorio',
+      resTab.status === 200 &&
+      Array.isArray(tabRows) &&
+      tabRows.length === 82 &&
+      miciviRows.length === 15 &&
+      !hasSectorKey &&
+      allHaveDate &&
+      mapperOk &&
+      createOk &&
+      updateOk &&
+      deleteOk &&
+      resInvalidUrl.status === 400 &&
+      gobUiOk
+    );
+  } catch (err) {
+    recordTest('25. Tu Gobierno en Números: 82 tableros, dependencia y fecha automática', false, err.message);
   }
 
     console.log('\n=============================================================');

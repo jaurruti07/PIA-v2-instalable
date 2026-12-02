@@ -1344,7 +1344,85 @@ function saveModuleRecords(module, records, user = 'sistema', expectedHash = nul
     return atomicWriteJson(filePath, records, expectedHash, user);
   }
 
+  if (normalizeModuleKey(module) === 'tableros') {
+    const today = new Date().toISOString().split('T')[0];
+    const normalized = (Array.isArray(records) ? records : []).map(item => {
+      const { sector, ...rest } = item || {};
+      return {
+        ...rest,
+        nombre_institucion: String(rest.nombre_institucion || '').trim().slice(0, 300),
+        siglas: String(rest.siglas || '').trim().slice(0, 80),
+        tipo_dependencia: String(rest.tipo_dependencia || 'Otras dependencias').trim().slice(0, 150),
+        dependencia: String(rest.dependencia || '').trim().slice(0, 300),
+        link_tablero: String(rest.link_tablero || '').trim().slice(0, 600),
+        descripcion: String(rest.descripcion || '').trim(),
+        fecha_actualizacion: String(rest.fecha_actualizacion || today).trim().slice(0, 40) || today,
+        estado: String(rest.estado || 'Disponible').trim().slice(0, 60) || 'Disponible'
+      };
+    });
+    return atomicWriteJson(filePath, normalized, expectedHash, user);
+  }
+
   return atomicWriteJson(filePath, records, expectedHash, user);
+}
+
+function sanitizeTableroMutationPayload(rawBody, { isCreate = false } = {}) {
+  const src = rawBody && typeof rawBody === 'object' ? rawBody : {};
+  const today = new Date().toISOString().split('T')[0];
+  const out = {};
+
+  if (isCreate || src.nombre_institucion !== undefined) {
+    const nombre = String(src.nombre_institucion || '').trim();
+    if (!nombre || nombre.length < 3) {
+      throw new Error('El nombre de la institución es obligatorio (mínimo 3 caracteres).');
+    }
+    if (nombre.length > 300) {
+      throw new Error('El nombre de la institución excede el máximo de 300 caracteres.');
+    }
+    out.nombre_institucion = nombre;
+  }
+
+  if (isCreate || src.siglas !== undefined) {
+    out.siglas = String(src.siglas || '').trim().slice(0, 80);
+  }
+
+  if (isCreate || src.tipo_dependencia !== undefined) {
+    out.tipo_dependencia = String(src.tipo_dependencia || 'Otras dependencias').trim().slice(0, 150) || 'Otras dependencias';
+  }
+
+  if (isCreate || src.dependencia !== undefined) {
+    const dep = String(src.dependencia || '').trim();
+    if (dep.length > 300) {
+      throw new Error('La dependencia excede el máximo de 300 caracteres.');
+    }
+    out.dependencia = dep;
+  }
+
+  if (isCreate || src.link_tablero !== undefined) {
+    const link = String(src.link_tablero || '').trim();
+    if (isCreate && !link) {
+      throw new Error('La URL del tablero es obligatoria.');
+    }
+    if (link && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(link)) {
+      throw new Error('La URL del tablero debe iniciar con http:// o https://.');
+    }
+    if (link.length > 600) {
+      throw new Error('La URL del tablero excede el máximo de 600 caracteres.');
+    }
+    out.link_tablero = link;
+  }
+
+  if (isCreate || src.descripcion !== undefined) {
+    out.descripcion = String(src.descripcion || '').trim();
+  }
+
+  if (isCreate || src.estado !== undefined) {
+    out.estado = String(src.estado || 'Disponible').trim().slice(0, 60) || 'Disponible';
+  }
+
+  // Fecha de actualización automática generada en el servidor
+  out.fecha_actualizacion = today;
+  return out;
 }
 
 const storageConfig = new StorageConfigManager(DATA_DIR);
@@ -6091,7 +6169,11 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
-    const result = await hybridStorage.createRecord(module, req.body, req.user.upn, expectedHash);
+    const createPayload = normalizeModuleKey(module) === 'tableros'
+      ? sanitizeTableroMutationPayload(req.body, { isCreate: true })
+      : req.body;
+
+    const result = await hybridStorage.createRecord(module, createPayload, req.user.upn, expectedHash);
     const createdId = result.record?.id;
     const datasetId = normalizeDatasetDocId(module);
     if (datasetId) {
@@ -6133,7 +6215,11 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
-    const result = await hybridStorage.updateRecord(module, id, req.body, req.user.upn, expectedHash);
+    const updatePayload = normalizeModuleKey(module) === 'tableros'
+      ? sanitizeTableroMutationPayload(req.body, { isCreate: false })
+      : req.body;
+
+    const result = await hybridStorage.updateRecord(module, id, updatePayload, req.user.upn, expectedHash);
     if (!result) return res.status(404).json({ error: 'Registro no encontrado' });
     const datasetId = normalizeDatasetDocId(module);
     if (datasetId) {

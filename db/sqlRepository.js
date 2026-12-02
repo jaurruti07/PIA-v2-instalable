@@ -109,7 +109,7 @@ export function mapTableroRowToJson(row) {
     nombre_institucion: toStr(row.nombre_institucion),
     siglas: toStr(row.siglas),
     tipo_dependencia: toStr(row.tipo_dependencia),
-    sector: toStr(row.sector),
+    dependencia: toStr(row.dependencia),
     link_tablero: toStr(row.link_tablero),
     descripcion: toStr(row.descripcion),
     fecha_actualizacion: toStr(row.fecha_actualizacion),
@@ -216,7 +216,7 @@ async function fetchDirectorioAll(connOrPool) {
 
 async function fetchTablerosAll(connOrPool) {
   const [rows] = await connOrPool.execute(
-    'SELECT id, nombre_institucion, siglas, tipo_dependencia, sector, link_tablero, descripcion, fecha_actualizacion, estado FROM pia_tableros_gobierno ORDER BY id ASC'
+    'SELECT id, nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado FROM pia_tableros_gobierno ORDER BY id ASC'
   );
   return rows.map(mapTableroRowToJson);
 }
@@ -537,22 +537,26 @@ export async function createSqlModuleRecord(moduleName, payload, expectedHash = 
 
     if (canonical === 'tableros') {
       const body = payload || {};
+      const autoDate = new Date().toISOString().split('T')[0];
       const [res] = await conn.execute(
         `INSERT INTO pia_tableros_gobierno
-          (nombre_institucion, siglas, tipo_dependencia, sector, link_tablero, descripcion, fecha_actualizacion, estado)
+          (nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           toStr(body.nombre_institucion),
           toStr(body.siglas),
           toStr(body.tipo_dependencia),
-          toStr(body.sector),
+          toStr(body.dependencia),
           toStr(body.link_tablero),
           toStr(body.descripcion),
-          toStr(body.fecha_actualizacion, String(new Date().getFullYear())),
+          autoDate,
           toStr(body.estado, 'Disponible')
         ]
       );
-      const [rows] = await conn.execute('SELECT * FROM pia_tableros_gobierno WHERE id = ?', [res.insertId]);
+      const [rows] = await conn.execute(
+        'SELECT id, nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado FROM pia_tableros_gobierno WHERE id = ?',
+        [res.insertId]
+      );
       return mapTableroRowToJson(rows[0]);
     }
 
@@ -770,27 +774,34 @@ export async function updateSqlModuleRecord(moduleName, id, payload, expectedHas
 
     if (canonical === 'tableros') {
       const numId = toInt(id);
-      const [existing] = await conn.execute('SELECT * FROM pia_tableros_gobierno WHERE id = ?', [numId]);
+      const [existing] = await conn.execute(
+        'SELECT id, nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado FROM pia_tableros_gobierno WHERE id = ?',
+        [numId]
+      );
       if (!existing || existing.length === 0) return null;
       const merged = { ...mapTableroRowToJson(existing[0]), ...payload, id: numId };
+      const autoDate = new Date().toISOString().split('T')[0];
       await conn.execute(
         `UPDATE pia_tableros_gobierno SET
-          nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, sector = ?, link_tablero = ?,
+          nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, dependencia = ?, link_tablero = ?,
           descripcion = ?, fecha_actualizacion = ?, estado = ?
          WHERE id = ?`,
         [
           toStr(merged.nombre_institucion),
           toStr(merged.siglas),
           toStr(merged.tipo_dependencia),
-          toStr(merged.sector),
+          toStr(merged.dependencia),
           toStr(merged.link_tablero),
           toStr(merged.descripcion),
-          toStr(merged.fecha_actualizacion),
+          autoDate,
           toStr(merged.estado, 'Disponible'),
           numId
         ]
       );
-      const [rows] = await conn.execute('SELECT * FROM pia_tableros_gobierno WHERE id = ?', [numId]);
+      const [rows] = await conn.execute(
+        'SELECT id, nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado FROM pia_tableros_gobierno WHERE id = ?',
+        [numId]
+      );
       return mapTableroRowToJson(rows[0]);
     }
 

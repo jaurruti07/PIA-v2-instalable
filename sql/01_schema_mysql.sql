@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `pia_tableros_gobierno` (
   `nombre_institucion` VARCHAR(300) NOT NULL,
   `siglas` VARCHAR(80) NOT NULL DEFAULT '',
   `tipo_dependencia` VARCHAR(150) NOT NULL DEFAULT '',
-  `sector` VARCHAR(150) NOT NULL DEFAULT '',
+  `dependencia` VARCHAR(300) NOT NULL DEFAULT '',
   `link_tablero` VARCHAR(600) NOT NULL DEFAULT '',
   `descripcion` TEXT NULL,
   `fecha_actualizacion` VARCHAR(40) NOT NULL DEFAULT '',
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS `pia_tableros_gobierno` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  INDEX `idx_tab_sector` (`sector`),
+  INDEX `idx_tab_dependencia` (`dependencia`),
   INDEX `idx_tab_tipo` (`tipo_dependencia`),
   INDEX `idx_tab_estado` (`estado`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

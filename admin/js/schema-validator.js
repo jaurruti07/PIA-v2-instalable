@@ -197,6 +197,9 @@ export function validateJsonSchema(filePath, data) {
         if (!isNonEmptyString(item.nombre_institucion)) {
           errors.push(`[Registro ${itemNum}]: 'nombre_institucion' es requerido.`);
         }
+        if (item.dependencia !== undefined && typeof item.dependencia !== 'string') {
+          errors.push(`[Registro ${itemNum}]: 'dependencia' debe ser una cadena de texto.`);
+        }
         if (item.link_tablero && !isValidUrlOrPath(item.link_tablero)) {
           errors.push(`[Registro ${itemNum}]: 'link_tablero' debe tener una URL o ruta válida.`);
         }
@@ -376,6 +379,9 @@ export function validateModuleRecord(moduleName, recordObj) {
       errors.push('El nombre de la institución es obligatorio.');
     } else if (recordObj.nombre_institucion.trim().length < 3) {
       errors.push('El nombre de la institución debe contener al menos 3 caracteres.');
+    }
+    if (recordObj.dependencia && String(recordObj.dependencia).trim().length > 300) {
+      errors.push('El nombre de la dependencia no debe exceder 300 caracteres.');
     }
     if (!isNonEmptyString(recordObj.link_tablero)) {
       errors.push('La dirección URL del tablero de rendición de cuentas es obligatoria.');

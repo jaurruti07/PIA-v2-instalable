@@ -130,6 +130,21 @@ export async function initializeDatabaseSchema() {
       executedCount++;
     }
 
+    // Actualización retrocompatible de columnas nuevas en instalaciones existentes
+    const [tabCols] = await serverConn.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'pia_tableros_gobierno'`,
+      [safeDb]
+    );
+    const tabColSet = new Set((tabCols || []).map(c => c.COLUMN_NAME));
+    if (tabColSet.size > 0 && !tabColSet.has('dependencia')) {
+      await serverConn.query(
+        "ALTER TABLE `pia_tableros_gobierno` ADD COLUMN `dependencia` VARCHAR(300) NOT NULL DEFAULT '' AFTER `tipo_dependencia`"
+      );
+      await serverConn.query(
+        'ALTER TABLE `pia_tableros_gobierno` ADD INDEX `idx_tab_dependencia` (`dependencia`)'
+      );
+    }
+
     if (fs.existsSync(TEXTS_SCHEMA_SQL_PATH)) {
       const textsRaw = fs.readFileSync(TEXTS_SCHEMA_SQL_PATH, 'utf8');
       const textsStatements = parseSchemaStatements(textsRaw);

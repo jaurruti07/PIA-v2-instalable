@@ -2208,7 +2208,7 @@ function renderTableRows(data) {
         let headerHtml = `<tr style="background: #F0F5FB; border-bottom: 2px solid rgba(26,92,143,0.14);">
             <th style="padding: 0.85rem 1rem;">ID</th>
             <th style="padding: 0.85rem 1rem;">Institución / Siglas</th>
-            <th style="padding: 0.85rem 1rem;">Tipo / Sector</th>
+            <th style="padding: 0.85rem 1rem;">Tipo / Dependencia</th>
             <th style="padding: 0.85rem 1rem;">Enlace Tablero</th>
             <th style="padding: 0.85rem 1rem;">Estado / Actualización</th>
             <th style="padding: 0.85rem 1rem; text-align: right;">Acciones</th>
@@ -2226,15 +2226,15 @@ function renderTableRows(data) {
                     ${row.descripcion ? `<div style="font-size:0.78rem; color:#5E7A8E; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(row.descripcion)}">${escapeHtml(row.descripcion)}</div>` : ''}
                 </td>
                 <td style="padding: 0.85rem 1rem;">
-                    <div style="font-size:0.85rem; font-weight:600; color:#1A5C8F;">${escapeHtml(row.tipo_dependencia || 'Ministerios')}</div>
-                    <small style="color:#5E7A8E;">${escapeHtml(row.sector || '')}</small>
+                    <div style="font-size:0.85rem; font-weight:600; color:#1A5C8F;">${escapeHtml(row.tipo_dependencia || 'Otras dependencias')}</div>
+                    ${row.dependencia ? `<small style="color:#0C1F30; font-weight:600; display:block; margin-top:2px;">${escapeHtml(row.dependencia)}</small>` : '<small style="color:#94A3B8;">Institución principal</small>'}
                 </td>
                 <td style="padding: 0.85rem 1rem;">
-                    ${hasLink ? `<a href="${escapeHtml(row.link_tablero)}" target="_blank" style="display:inline-block; font-size:0.8rem; color:#0369A1; background:#E0F2FE; padding:4px 10px; border-radius:6px; font-weight:700; text-decoration:none;"><i class="fas fa-chart-line" style="margin-right:4px;"></i> Ver Tablero</a>` : '<span style="font-size:0.8rem; color:#A8BFCC;">Sin URL</span>'}
+                    ${hasLink ? `<a href="${escapeHtml(row.link_tablero)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; font-size:0.8rem; color:#0369A1; background:#E0F2FE; padding:4px 10px; border-radius:6px; font-weight:700; text-decoration:none;"><i class="fas fa-chart-line" style="margin-right:4px;"></i> Ver Tablero</a>` : '<span style="font-size:0.8rem; color:#A8BFCC;">Sin URL</span>'}
                 </td>
                 <td style="padding: 0.85rem 1rem;">
                     <span style="padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; ${estadoBg}">${escapeHtml(row.estado || 'Disponible')}</span>
-                    <div style="font-size:0.75rem; color:#5E7A8E; margin-top:2px;">Act.: ${escapeHtml(String(row.fecha_actualizacion || '2026'))}</div>
+                    <div style="font-size:0.75rem; color:#5E7A8E; margin-top:2px;">Act.: ${escapeHtml(String(row.fecha_actualizacion || ''))}</div>
                 </td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
                     <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar tablero"><i class="fas fa-edit"></i></button>
@@ -2875,27 +2875,29 @@ function openCrudModal(record = null) {
 
     if (currentModule === 'tableros') {
         const defaultInstList = [
-            { name: "Vicepresidencia de la República", siglas: "VICE", tipo: "Vicepresidencia", sector: "Presidencia", link: "https://www.vicepresidencia.gob.gt/", desc: "Tablero de rendición de cuentas e indicadores de gestión estratégica de la Vicepresidencia de la República." },
-            { name: "Ministerio de Agricultura, Ganadería y Alimentación", siglas: "MAGA", tipo: "Ministerios", sector: "Agricultura", link: "https://www.maga.gob.gt/", desc: "Tablero de ejecuciones presupuestarias, metas agrícolas y programas de apoyo a la agricultura familiar." },
-            { name: "Ministerio de Ambiente y Recursos Naturales", siglas: "MARN", tipo: "Ministerios", sector: "Ambiente", link: "https://www.marn.gob.gt/", desc: "Tablero de proyectos ambientales, licencias y monitoreo de recursos naturales." },
-            { name: "Ministerio de Comunicaciones, Infraestructura y Vivienda", siglas: "CIV", tipo: "Ministerios", sector: "Infraestructura", link: "https://www.civ.gob.gt/", desc: "Tablero de ejecución de obra pública, conservación vial e infraestructura nacional." },
-            { name: "Ministerio de Cultura y Deportes", siglas: "MICUDE", tipo: "Ministerios", sector: "Cultura", link: "https://mcd.gob.gt/", desc: "Tablero numérico de desarrollo cultural, parques nacionales y proyectos deportivos." },
-            { name: "Ministerio de la Defensa Nacional", siglas: "MINDEF", tipo: "Ministerios", sector: "Defensa", link: "https://www.mindef.gob.gt/", desc: "Tablero de rendición de cuentas en seguridad nacional y apoyo a la ciudadanía." },
-            { name: "Ministerio de Desarrollo Social", siglas: "MIDES", tipo: "Ministerios", sector: "Desarrollo Social", link: "https://mides.gob.gt/", desc: "Tablero de programas sociales, comedores sociales y transferencias monetarias condicionadas." },
-            { name: "Ministerio de Economía", siglas: "MINECO", tipo: "Ministerios", sector: "Economía", link: "https://www.mineco.gob.gt/", desc: "Tablero de atracción de inversiones, apoyo a MIPYMES y comercio exterior." },
-            { name: "Ministerio de Educación", siglas: "MINEDUC", tipo: "Ministerios", sector: "Educación", link: "https://www.mineduc.gob.gt/", desc: "Tablero de cobertura educativa, remozamiento de escuelas y programas de alimentación escolar." },
-            { name: "Ministerio de Energía y Minas", siglas: "MEM", tipo: "Ministerios", sector: "Energía", link: "https://mem.gob.gt/", desc: "Tablero de electrificación rural, licencias mineras y matriz energética." },
-            { name: "Ministerio de Finanzas Públicas", siglas: "MINFIN", tipo: "Ministerios", sector: "Finanzas", link: "https://www.minfin.gob.gt/", desc: "Tablero portal de transparencia fiscal, ejecución presupuestaria general y deuda pública." },
-            { name: "Ministerio de Gobernación", siglas: "MINGOB", tipo: "Ministerios", sector: "Gobernación", link: "https://mingob.gob.gt/", desc: "Tablero de estadísticas de seguridad ciudadana, incidencia criminal y fortalecimiento policial." },
-            { name: "Ministerio de Relaciones Exteriores", siglas: "MINEX", tipo: "Ministerios", sector: "Relaciones Exteriores", link: "https://minex.gob.gt/", desc: "Tablero de atención consular, servicios para la diáspora y diplomacia comercial." },
-            { name: "Ministerio de Salud Pública y Asistencia Social", siglas: "MSPAS", tipo: "Ministerios", sector: "Salud", link: "https://mspas.gob.gt/", desc: "Tablero de abastecimiento de medicamentos, red hospitalaria e indicadores sanitarios." },
-            { name: "Ministerio de Trabajo y Previsión Social", siglas: "MINTRAB", tipo: "Ministerios", sector: "Trabajo", link: "https://mintrabajo.gob.gt/", desc: "Tablero de empleo, programa de aporte al adulto mayor e inspecciones laborales." },
-            { name: "Secretaría de Planificación y Programación de la Presidencia", siglas: "SEGEPLAN", tipo: "Secretarías", sector: "Presidencia", link: "https://segeplan.gob.gt/", desc: "Tablero de seguimiento al Plan Nacional de Desarrollo y prioridades presidenciales." },
-            { name: "Superintendencia de Administración Tributaria", siglas: "SAT", tipo: "Otras dependencias", sector: "Finanzas", link: "https://sat.gob.gt/", desc: "Tablero de recaudación tributaria, facilitación del comercio y metas fiscales." }
+            { name: "Vicepresidencia de la República", siglas: "VICE", tipo: "Otras dependencias", dependencia: "", link: "https://vicepresidencia.gob.gt/tu-gobierno-en-numeros", desc: "Tablero de rendición de cuentas de la Vicepresidencia de la República." },
+            { name: "Ministerio de Agricultura, Ganadería y Alimentación", siglas: "MAGA", tipo: "Ministerios", dependencia: "", link: "https://www.maga.gob.gt/tablero/", desc: "Tablero de rendición de cuentas del Ministerio de Agricultura, Ganadería y Alimentación." },
+            { name: "Ministerio de Ambiente y Recursos Naturales", siglas: "MARN", tipo: "Ministerios", dependencia: "", link: "https://marn.gob.gt/rendicion-de-cuentas/", desc: "Tablero de rendición de cuentas del Ministerio de Ambiente y Recursos Naturales." },
+            { name: "Ministerio de Comunicaciones, Infraestructura y Vivienda", siglas: "MICIVI", tipo: "Ministerios", dependencia: "Dirección General de Caminos -DGC-", link: "https://www.caminos.gob.gt/", desc: "Tablero de rendición de cuentas de la Dirección General de Caminos -DGC- (MICIVI)." },
+            { name: "Ministerio de Cultura y Deportes", siglas: "MCD", tipo: "Ministerios", dependencia: "", link: "https://mcd.gob.gt/?page_id=163", desc: "Tablero de rendición de cuentas del Ministerio de Cultura y Deportes." },
+            { name: "Ministerio de la Defensa Nacional", siglas: "MINDEF", tipo: "Ministerios", dependencia: "", link: "https://www.mindef.mil.gt/externos/tablerorc.html", desc: "Tablero de rendición de cuentas del Ministerio de la Defensa Nacional." },
+            { name: "Ministerio de Desarrollo Social", siglas: "MIDES", tipo: "Ministerios", dependencia: "", link: "https://www.mides.gob.gt/", desc: "Tablero de rendición de cuentas del Ministerio de Desarrollo Social." },
+            { name: "Ministerio de Economía", siglas: "MINECO", tipo: "Ministerios", dependencia: "", link: "https://www.mineco.gob.gt/transparencia/tu-gobierno-en-numeros", desc: "Tablero de rendición de cuentas del Ministerio de Economía." },
+            { name: "Ministerio de Educación", siglas: "MINEDUC", tipo: "Ministerios", dependencia: "", link: "https://www.mineduc.gob.gt/mineduc/es/rendicioncuentas", desc: "Tablero de rendición de cuentas del Ministerio de Educación." },
+            { name: "Ministerio de Energía y Minas", siglas: "MEM", tipo: "Ministerios", dependencia: "", link: "https://mem.gob.gt/tugobiernoennumeros/", desc: "Tablero de rendición de cuentas del Ministerio de Energía y Minas." },
+            { name: "Ministerio de Finanzas Públicas", siglas: "MINFIN", tipo: "Ministerios", dependencia: "", link: "https://transparenciapresupuestaria.minfin.gob.gt/ejecucion-del-presupuesto-de-la-administracion-central/", desc: "Tablero de rendición de cuentas del Ministerio de Finanzas Públicas." },
+            { name: "Ministerio de Gobernación", siglas: "MINGOB", tipo: "Ministerios", dependencia: "", link: "https://mingob.gob.gt/tu-gobierno-en-numeros-agosto-2026/", desc: "Tablero de rendición de cuentas del Ministerio de Gobernación." },
+            { name: "Ministerio de Relaciones Exteriores", siglas: "MINEX", tipo: "Ministerios", dependencia: "", link: "https://www.minex.gob.gt/din/1411-ley-de-acceso-a-la-informacion-publica", desc: "Tablero de rendición de cuentas del Ministerio de Relaciones Exteriores." },
+            { name: "Ministerio de Salud Pública y Asistencia Social", siglas: "MSPAS", tipo: "Ministerios", dependencia: "", link: "https://www.mspas.gob.gt/transparencia/tablero-de-rendicion-de-cuentas", desc: "Tablero de rendición de cuentas del Ministerio de Salud Pública y Asistencia Social." },
+            { name: "Ministerio de Trabajo y Previsión Social", siglas: "MINTRAB", tipo: "Ministerios", dependencia: "", link: "https://www.mintrabajo.gob.gt/", desc: "Tablero de rendición de cuentas del Ministerio de Trabajo y Previsión Social." },
+            { name: "Secretaría de Planificación y Programación de la Presidencia", siglas: "SEGEPLAN", tipo: "Secretarías", dependencia: "", link: "https://portal.segeplan.gob.gt/segeplan/?page_id=8353", desc: "Tablero de rendición de cuentas de la Secretaría de Planificación y Programación de la Presidencia." },
+            { name: "Comisión Nacional Contra la Corrupción", siglas: "CNC", tipo: "Otras dependencias", dependencia: "", link: "https://sgp.gob.gt/web/index.php/uip/informacion-publica-de-oficio/category/371-2026", desc: "Tablero de rendición de cuentas de la Comisión Nacional Contra la Corrupción." }
         ];
 
+        const autoDateToday = new Date().toISOString().split('T')[0];
+
         let catalogOptionsHtml = defaultInstList.map((inst, idx) => `
-            <option value="${idx}">${inst.name} (${inst.siglas})</option>
+            <option value="${idx}">${escapeHtml(inst.name)}${inst.dependencia ? ` — ${escapeHtml(inst.dependencia)}` : ''} (${escapeHtml(inst.siglas)})</option>
         `).join('');
 
         fieldsContainer.innerHTML = `
@@ -2904,8 +2906,8 @@ function openCrudModal(record = null) {
                     <i class="fas fa-chart-bar" style="color: #22C55E; font-size: 1.25rem; margin-top: 2px;"></i>
                     <div style="font-size: 0.88rem; color: #0C1F30; line-height: 1.45;">
                         <strong>Módulo Tu Gobierno en Números (Tableros de Rendición de Cuentas):</strong><br>
-                        Registre y enlace los tableros interactivos de datos abiertos de las instituciones públicas.
-                        Complete los campos con la información sugerida en los <em>datos sombra</em>.
+                        Registre los tableros de instituciones y sus unidades ejecutoras o dependencias adscritas (por ejemplo, unidades de MICIVI o MEM).
+                        La fecha de actualización se registra automáticamente al guardar.
                     </div>
                 </div>
             </div>
@@ -2919,7 +2921,7 @@ function openCrudModal(record = null) {
                         <option value="">-- Seleccionar institución sugerida --</option>
                         ${catalogOptionsHtml}
                     </select>
-                    <button type="button" id="btnApplyTablerosCatalog" style="padding: 0.55rem 1rem; background: #1A5C8F; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; whitespace: nowrap;">
+                    <button type="button" id="btnApplyTablerosCatalog" style="padding: 0.55rem 1rem; background: #1A5C8F; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; white-space: nowrap;">
                         Aplicar
                     </button>
                 </div>
@@ -2933,34 +2935,35 @@ function openCrudModal(record = null) {
                 <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
                     Nombre Completo de la Institución <span style="color: #EF4444;">*</span>
                 </label>
-                <input type="text" id="tableros_nombre" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Finanzas Públicas" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                <input type="text" id="tableros_nombre" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Comunicaciones, Infraestructura y Vivienda" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
                         Siglas Institucionales
                     </label>
-                    <input type="text" id="tableros_siglas" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MINFIN, MAGA, SAT" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="text" id="tableros_siglas" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MICIVI, MAGA, MINFIN" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
                         Tipo de Institución
                     </label>
                     <select id="tableros_tipo" name="tipo_dependencia" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                        <option value="Vicepresidencia" ${record?.tipo_dependencia === 'Vicepresidencia' ? 'selected' : ''}>Vicepresidencia</option>
                         <option value="Ministerios" ${(record?.tipo_dependencia === 'Ministerios' || record?.tipo_dependencia === 'Ministerio') ? 'selected' : ''}>Ministerios</option>
                         <option value="Secretarías" ${(record?.tipo_dependencia === 'Secretarías' || record?.tipo_dependencia === 'Secretaría') ? 'selected' : ''}>Secretarías</option>
                         <option value="Gobernaciones Departamentales" ${(record?.tipo_dependencia === 'Gobernaciones Departamentales' || record?.tipo_dependencia === 'Gobernación Departamental' || record?.tipo_dependencia === 'Gobernación' || record?.tipo_dependencia === 'Gobernaciones') ? 'selected' : ''}>Gobernaciones Departamentales</option>
-                        <option value="Otras dependencias" ${(record?.tipo_dependencia === 'Otras dependencias' || record?.tipo_dependencia === 'Autoridad' || record?.tipo_dependencia === 'Consejo' || record?.tipo_dependencia === 'Comisión' || record?.tipo_dependencia === 'Presidencia' || record?.tipo_dependencia === 'Entidad Descentralizada' || record?.tipo_dependencia === 'Empresa Pública' || record?.tipo_dependencia === 'Dependencias temporales') ? 'selected' : ''}>Otras dependencias</option>
+                        <option value="Otras dependencias" ${(!record?.tipo_dependencia || record?.tipo_dependencia === 'Otras dependencias' || record?.tipo_dependencia === 'Vicepresidencia' || record?.tipo_dependencia === 'Autoridad' || record?.tipo_dependencia === 'Consejo' || record?.tipo_dependencia === 'Comisión' || record?.tipo_dependencia === 'Presidencia' || record?.tipo_dependencia === 'Entidad Descentralizada' || record?.tipo_dependencia === 'Empresa Pública' || record?.tipo_dependencia === 'Dependencias temporales') ? 'selected' : ''}>Otras dependencias</option>
                     </select>
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Sector / Eje Temático
-                    </label>
-                    <input type="text" id="tableros_sector" name="sector" value="${escapeHtml(record?.sector || '')}" placeholder="Ej. Finanzas, Agricultura, Salud" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
+                    Dependencia / Unidad Ejecutora
+                </label>
+                <input type="text" id="tableros_dependencia" name="dependencia" value="${escapeHtml(record?.dependencia || '')}" placeholder="Ej. Dirección General de Aeronáutica Civil -DGAC- (opcional)" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Opcional. Especifique la unidad o dependencia si la institución cuenta con múltiples tableros (ej. MICIVI, MEM).</div>
             </div>
 
             <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
@@ -2998,9 +3001,10 @@ function openCrudModal(record = null) {
                 </div>
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Fecha / Año de Última Actualización
+                        Fecha de Última Actualización <span style="font-size:0.72rem; color:#0284C7; font-weight:700;">(Automática)</span>
                     </label>
-                    <input type="text" id="tableros_fecha" name="fecha_actualizacion" value="${escapeHtml(record?.fecha_actualizacion || new Date().getFullYear().toString())}" placeholder="Ej. 2026 o 2026-08-11" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="text" id="tableros_fecha" name="fecha_actualizacion" value="${escapeHtml(record?.fecha_actualizacion || autoDateToday)}" readonly style="width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; border-radius: 8px; cursor: not-allowed;" />
+                    <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 3px;"><i class="fas fa-clock" style="margin-right:3px;"></i> Se actualizará automáticamente a <strong>${autoDateToday}</strong> al guardar.</div>
                 </div>
             </div>
         `;
@@ -3018,7 +3022,7 @@ function openCrudModal(record = null) {
                 document.getElementById('tableros_nombre').value = item.name;
                 document.getElementById('tableros_siglas').value = item.siglas;
                 document.getElementById('tableros_tipo').value = item.tipo;
-                document.getElementById('tableros_sector').value = item.sector;
+                document.getElementById('tableros_dependencia').value = item.dependencia || '';
                 document.getElementById('tableros_link').value = item.link;
                 document.getElementById('tableros_desc').value = item.desc;
                 showToast(`Datos sombra de '${item.name}' aplicados exitosamente.`, 'success');
@@ -3356,11 +3360,11 @@ async function saveCrudRecord(e) {
         const recordObj = {
             nombre_institucion: getVal('nombre_institucion'),
             siglas: getVal('siglas'),
-            tipo_dependencia: getVal('tipo_dependencia') || 'Ministerios',
-            sector: getVal('sector') || 'Presidencia',
+            tipo_dependencia: getVal('tipo_dependencia') || 'Otras dependencias',
+            dependencia: getVal('dependencia'),
             link_tablero: getVal('link_tablero'),
             descripcion: getVal('descripcion'),
-            fecha_actualizacion: getVal('fecha_actualizacion') || new Date().getFullYear().toString(),
+            fecha_actualizacion: new Date().toISOString().split('T')[0],
             estado: getVal('estado') || 'Disponible'
         };
 

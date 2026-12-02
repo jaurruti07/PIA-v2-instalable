@@ -1290,7 +1290,30 @@
             font-family: var(--font-head);
             font-size: 0.95rem; font-weight: 700; color: #fff;
             line-height: 1.3; position: relative; z-index: 1;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.35rem;
+        }
+        .card-dependencia {
+            font-family: var(--font-body);
+            font-size: 0.79rem;
+            font-weight: 600;
+            color: #7CE8FF;
+            background: rgba(0, 194, 224, 0.12);
+            border-left: 2.5px solid var(--cyan);
+            padding: 0.28rem 0.55rem;
+            border-radius: 6px;
+            line-height: 1.3;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+        .card-dependencia i {
+            margin-top: 2px;
+            font-size: 0.72rem;
+            color: var(--cyan);
+            flex-shrink: 0;
         }
         .card-meta {
             display: flex;
@@ -2313,26 +2336,6 @@
     </section>
 
     <!-- ============================================================
-         GLOSARIO (tabs)
-    ============================================================ -->
-    <section class="section" style="padding-top:0;">
-        
-        <div class="section-header center">
-            <div class="section-tag" style="justify-content:center;" data-pia-text="glosario.tag">Conceptos clave</div>
-            <h2 class="section-title" data-pia-text="glosario.title">Glosario de Transparencia y Rendición de Cuentas</h2>
-        </div>
-        <div class="glosario-tabs">
-            <div class="glosario-tab-nav" id="glosarioTabNav">
-                <!-- Los botones se generan desde JS -->
-            </div>
-                
-            <div class="glosario-tab-panels" id="glosarioTabPanels">
-                <!-- Los paneles se generan desde JS -->
-            </div>
-        </div>
-    </section>
-
-    <!-- ============================================================
          DIRECTORIO
     ============================================================ -->
     <section class="section" id="directorio">
@@ -2374,8 +2377,12 @@
                     <select id="tipoFilter" aria-label="Filtrar por tipo de institución"><option value="">Todos los tipos de institución</option></select>
                 </div>
                 <div class="filter-group">
-                    <span class="filter-label"><i class="fas fa-building"></i> Nombre</span>
-                    <select id="institucionFilter" aria-label="Filtrar por nombre"><option value="">Todas las instituciones</option></select>
+                    <span class="filter-label"><i class="fas fa-building"></i> Institución</span>
+                    <select id="institucionFilter" aria-label="Filtrar por institución"><option value="">Todas las instituciones</option></select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label"><i class="fas fa-sitemap"></i> Dependencia</span>
+                    <select id="dependenciaFilter" aria-label="Filtrar por dependencia"><option value="">Todas las dependencias</option></select>
                 </div>
                 <div class="filter-group">
                     <span class="filter-label"><i class="fas fa-circle"></i> Estado</span>
@@ -2455,6 +2462,24 @@
             <button id="exportXlsBtn" class="btn-export excel"><i class="fas fa-file-excel"></i> Exportar Excel</button>
         </div>
 
+    </section>
+
+    <!-- ============================================================
+         GLOSARIO (tabs)
+    ============================================================ -->
+    <section class="section" id="glosario" style="padding-top:0;">
+        <div class="section-header center">
+            <div class="section-tag" style="justify-content:center;" data-pia-text="glosario.tag">Conceptos clave</div>
+            <h2 class="section-title" data-pia-text="glosario.title">Glosario de Transparencia y Rendición de Cuentas</h2>
+        </div>
+        <div class="glosario-tabs">
+            <div class="glosario-tab-nav" id="glosarioTabNav">
+                <!-- Los botones se generan desde JS -->
+            </div>
+            <div class="glosario-tab-panels" id="glosarioTabPanels">
+                <!-- Los paneles se generan desde JS -->
+            </div>
+        </div>
     </section>
 
     <!-- ============================================================
@@ -2587,40 +2612,14 @@ let instituciones = [];
 
 // Datos de respaldo
 const FALLBACK_DATA = [
-    { id: 1, nombre_institucion: "Comisión Nacional contra la Corrupción", siglas: "CNC", tipo_dependencia: "Otras dependencias", sector: "Presidencia", link_tablero: "https://sgp.gob.gt/web/index.php/uip/informacion-publica-de-oficio/category/371-2026", descripcion: "Tablero institucional de rendición de cuentas de la Comisión Nacional contra la Corrupción.", fecha_actualizacion: "2026", estado: "Disponible" },
-    { id: 2, nombre_institucion: "Autoridad para el Manejo Sustentable de la Cuenca del Lago de Atitlán y su Entorno", siglas: "AMSCLAE", tipo_dependencia: "Otras dependencias", sector: "Ambiente", link_tablero: "https://www.amsclae.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Autoridad para el Manejo Sustentable de la Cuenca del Lago de Atitlán.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 3, nombre_institucion: "Comisión Presidencial contra la Discriminación y el Racismo", siglas: "CODISRA", tipo_dependencia: "Otras dependencias", sector: "Presidencia", link_tablero: "https://codisra.gob.gt/index.php/informacion-publica/tablero-de-rendicion-de-cuentas", descripcion: "Tablero de rendición de cuentas de la Comisión Presidencial contra la Discriminación y el Racismo.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 4, nombre_institucion: "Ministerio de Agricultura, Ganadería y Alimentación", siglas: "MAGA", tipo_dependencia: "Ministerios", sector: "Agricultura", link_tablero: "https://www.maga.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Agricultura, Ganadería y Alimentación.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 5, nombre_institucion: "Ministerio de Ambiente y Recursos Naturales", siglas: "MARN", tipo_dependencia: "Ministerios", sector: "Ambiente", link_tablero: "https://www.marn.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Ambiente y Recursos Naturales.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 6, nombre_institucion: "Ministerio de Comunicaciones, Infraestructura y Vivienda", siglas: "MICIVI", tipo_dependencia: "Ministerios", sector: "Infraestructura", link_tablero: "https://www.micivi.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Comunicaciones, Infraestructura y Vivienda.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 7, nombre_institucion: "Ministerio de Cultura y Deportes", siglas: "MCD", tipo_dependencia: "Ministerios", sector: "Cultura", link_tablero: "https://www.mcd.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Cultura y Deportes.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 8, nombre_institucion: "Ministerio de Desarrollo Social", siglas: "MIDES", tipo_dependencia: "Ministerios", sector: "Social", link_tablero: "https://www.mides.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Desarrollo Social.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 9, nombre_institucion: "Ministerio de Economía", siglas: "MINECO", tipo_dependencia: "Ministerios", sector: "Economía", link_tablero: "https://www.mineco.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Economía.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 10, nombre_institucion: "Ministerio de Educación", siglas: "MINEDUC", tipo_dependencia: "Ministerios", sector: "Educación", link_tablero: "https://www.mineduc.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Educación.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 11, nombre_institucion: "Ministerio de Energía y Minas", siglas: "MEM", tipo_dependencia: "Ministerios", sector: "Energía", link_tablero: "https://www.mem.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Energía y Minas.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 12, nombre_institucion: "Ministerio de Finanzas Públicas", siglas: "MINFIN", tipo_dependencia: "Ministerios", sector: "Finanzas", link_tablero: "https://www.minfin.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Finanzas Públicas.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 13, nombre_institucion: "Ministerio de Gobernación", siglas: "MINGOB", tipo_dependencia: "Ministerios", sector: "Seguridad", link_tablero: "https://www.mingob.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Gobernación.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 14, nombre_institucion: "Ministerio de la Defensa Nacional", siglas: "MINDEF", tipo_dependencia: "Ministerios", sector: "Defensa", link_tablero: "https://www.mindef.mil.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de la Defensa Nacional.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 15, nombre_institucion: "Ministerio de Relaciones Exteriores", siglas: "MINEX", tipo_dependencia: "Ministerios", sector: "Relaciones Exteriores", link_tablero: "https://www.minex.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Relaciones Exteriores.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 16, nombre_institucion: "Ministerio de Salud Pública y Asistencia Social", siglas: "MSPAS", tipo_dependencia: "Ministerios", sector: "Salud", link_tablero: "https://www.mspas.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Salud Pública y Asistencia Social.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 17, nombre_institucion: "Ministerio de Trabajo y Previsión Social", siglas: "MINTRAB", tipo_dependencia: "Ministerios", sector: "Trabajo", link_tablero: "https://www.mintrabajo.gob.gt/", descripcion: "Tablero de rendición de cuentas del Ministerio de Trabajo y Previsión Social.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 18, nombre_institucion: "Secretaría Contra la Violencia Sexual, Explotación y Trata de Personas", siglas: "SVET", tipo_dependencia: "Secretarías", sector: "Seguridad", link_tablero: "https://www.svet.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría Contra la Violencia Sexual, Explotación y Trata de Personas.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 19, nombre_institucion: "Secretaría de Asuntos Administrativos y de Seguridad", siglas: "SAAS", tipo_dependencia: "Secretarías", sector: "Administración", link_tablero: "https://www.saas.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Asuntos Administrativos y de Seguridad.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 20, nombre_institucion: "Secretaría de Bienestar Social de la Presidencia", siglas: "SBS", tipo_dependencia: "Secretarías", sector: "Social", link_tablero: "https://www.sbs.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Bienestar Social de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 21, nombre_institucion: "Secretaría de Comunicación Social de la Presidencia", siglas: "SCSPR", tipo_dependencia: "Secretarías", sector: "Comunicación", link_tablero: "https://www.scspr.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Comunicación Social de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 22, nombre_institucion: "Secretaría de Coordinación Ejecutiva de la Presidencia", siglas: "SCEP", tipo_dependencia: "Secretarías", sector: "Coordinación", link_tablero: "https://www.scep.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Coordinación Ejecutiva de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 23, nombre_institucion: "Secretaría de Inteligencia Estratégica del Estado", siglas: "SIE", tipo_dependencia: "Secretarías", sector: "Inteligencia", link_tablero: "https://www.sie.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Inteligencia Estratégica del Estado.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 24, nombre_institucion: "Secretaría de Obras Sociales de la Esposa del Presidente", siglas: "SOSEP", tipo_dependencia: "Secretarías", sector: "Social", link_tablero: "https://www.sosep.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Obras Sociales de la Esposa del Presidente.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 25, nombre_institucion: "Secretaría de Planificación y Programación de la Presidencia", siglas: "SEGEPLAN", tipo_dependencia: "Secretarías", sector: "Planificación", link_tablero: "https://www.segeplan.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Planificación y Programación de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 26, nombre_institucion: "Secretaría de Seguridad Alimentaria y Nutricional", siglas: "SESAN", tipo_dependencia: "Secretarías", sector: "Social", link_tablero: "https://www.sesan.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría de Seguridad Alimentaria y Nutricional.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 27, nombre_institucion: "Secretaría Ejecutiva de la Comisión Contra las Adicciones y el Tráfico Ilícito de Drogas", siglas: "SECCATID", tipo_dependencia: "Secretarías", sector: "Seguridad", link_tablero: "https://www.seccatid.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría Ejecutiva de la Comisión Contra las Adicciones y el Tráfico Ilícito de Drogas.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 28, nombre_institucion: "Secretaría General de la Presidencia", siglas: "SGP", tipo_dependencia: "Secretarías", sector: "Presidencia", link_tablero: "https://www.sgp.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría General de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 29, nombre_institucion: "Secretaría Nacional de Ciencia y Tecnología", siglas: "SENACYT", tipo_dependencia: "Secretarías", sector: "Ciencia", link_tablero: "https://www.senacyt.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría Nacional de Ciencia y Tecnología.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 30, nombre_institucion: "Secretaría Presidencial de la Mujer", siglas: "SEPREM", tipo_dependencia: "Secretarías", sector: "Género", link_tablero: "https://www.seprem.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría Presidencial de la Mujer.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 31, nombre_institucion: "Secretaría Privada de la Presidencia", siglas: "SPRIV", tipo_dependencia: "Secretarías", sector: "Presidencia", link_tablero: "https://www.spriv.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Secretaría Privada de la Presidencia.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 32, nombre_institucion: "Autoridad para el Manejo Sustentable de la Cuenca del Lago de Amatitlán", siglas: "AMSA", tipo_dependencia: "Otras dependencias", sector: "Ambiente", link_tablero: "https://www.amsa.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Autoridad para el Manejo Sustentable de la Cuenca del Lago de Amatitlán.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 33, nombre_institucion: "Autoridad para el Manejo Sustentable de la Cuenca del Lago de Atitlán y su Entorno", siglas: "AMSCLAE", tipo_dependencia: "Otras dependencias", sector: "Ambiente", link_tablero: "https://www.amsclae.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Autoridad para el Manejo Sustentable de la Cuenca del Lago de Atitlán y su Entorno.", fecha_actualizacion: "2025", estado: "Disponible" },
-    { id: 34, nombre_institucion: "Consejo Nacional de Áreas Protegidas", siglas: "CONAP", tipo_dependencia: "Otras dependencias", sector: "Ambiente", link_tablero: "https://www.conap.gob.gt/", descripcion: "Tablero de rendición de cuentas del Consejo Nacional de Áreas Protegidas.", fecha_actualizacion: "2025", estado: "Disponible" }
+    { id: 1, nombre_institucion: "Vicepresidencia de la República", siglas: "VICE", tipo_dependencia: "Otras dependencias", dependencia: "", link_tablero: "https://vicepresidencia.gob.gt/tu-gobierno-en-numeros", descripcion: "Tablero de rendición de cuentas de la Vicepresidencia de la República.", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 2, nombre_institucion: "Ministerio de Agricultura, Ganadería y Alimentación", siglas: "MAGA", tipo_dependencia: "Ministerios", dependencia: "", link_tablero: "https://www.maga.gob.gt/tablero/", descripcion: "Tablero de rendición de cuentas del Ministerio de Agricultura, Ganadería y Alimentación.", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 3, nombre_institucion: "Ministerio de Ambiente y Recursos Naturales", siglas: "MARN", tipo_dependencia: "Ministerios", dependencia: "", link_tablero: "https://marn.gob.gt/rendicion-de-cuentas/", descripcion: "Tablero de rendición de cuentas del Ministerio de Ambiente y Recursos Naturales.", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 4, nombre_institucion: "Ministerio de Comunicaciones, Infraestructura y Vivienda", siglas: "MICIVI", tipo_dependencia: "Ministerios", dependencia: "Dirección General de Aeronáutica Civil -DGAC-", link_tablero: "https://dgac.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Dirección General de Aeronáutica Civil -DGAC- (MICIVI).", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 5, nombre_institucion: "Ministerio de Comunicaciones, Infraestructura y Vivienda", siglas: "MICIVI", tipo_dependencia: "Ministerios", dependencia: "Dirección General de Caminos -DGC-", link_tablero: "https://www.caminos.gob.gt/", descripcion: "Tablero de rendición de cuentas de la Dirección General de Caminos -DGC- (MICIVI).", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 19, nombre_institucion: "Ministerio de Cultura y Deportes", siglas: "MCD", tipo_dependencia: "Ministerios", dependencia: "", link_tablero: "https://mcd.gob.gt/?page_id=163", descripcion: "Tablero de rendición de cuentas del Ministerio de Cultura y Deportes.", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 24, nombre_institucion: "Ministerio de Finanzas Públicas", siglas: "MINFIN", tipo_dependencia: "Ministerios", dependencia: "", link_tablero: "https://transparenciapresupuestaria.minfin.gob.gt/ejecucion-del-presupuesto-de-la-administracion-central/", descripcion: "Tablero de rendición de cuentas del Ministerio de Finanzas Públicas.", fecha_actualizacion: "2026-12-02", estado: "Disponible" },
+    { id: 44, nombre_institucion: "Comisión Nacional Contra la Corrupción", siglas: "CNC", tipo_dependencia: "Otras dependencias", dependencia: "", link_tablero: "https://sgp.gob.gt/web/index.php/uip/informacion-publica-de-oficio/category/371-2026", descripcion: "Tablero de rendición de cuentas de la Comisión Nacional Contra la Corrupción.", fecha_actualizacion: "2026-12-02", estado: "Disponible" }
 ];
 
 /* ============================================================
@@ -2628,9 +2627,9 @@ const FALLBACK_DATA = [
 ============================================================ */
 let currentFilters = {
     institucion: '',
+    dependencia: '',
     siglas: '',
     tipo: '',
-    sector: '',
     estado: '',
     search: ''
 };
@@ -2644,9 +2643,9 @@ let recognition = null;
    ELEMENTOS DOM
 ============================================================ */
 const $institucionFilter = document.getElementById('institucionFilter');
+const $dependenciaFilter = document.getElementById('dependenciaFilter');
 const $siglasFilter = document.getElementById('siglasFilter');
 const $tipoFilter = document.getElementById('tipoFilter');
-const $sectorFilter = document.getElementById('sectorFilter');
 const $estadoFilter = document.getElementById('estadoFilter');
 const $searchInput = document.getElementById('searchInput');
 const $cardsContainer = document.getElementById('cardsContainer');
@@ -2678,12 +2677,26 @@ function showToast(msg) {
     setTimeout(() => t.remove(), 2400);
 }
 
+function escapeHtml(val) {
+    return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function safeUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '';
+    return /^https?:\/\/[^\s]+$/i.test(val) ? val : '';
+}
+
 function cleanText(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 const TABLEROS_TIPO_CATALOG = [
-    'Vicepresidencia',
     'Ministerios',
     'Secretarías',
     'Gobernaciones Departamentales',
@@ -2693,7 +2706,6 @@ const TABLEROS_TIPO_CATALOG = [
 function normalizeTableroTipo(raw) {
     const norm = cleanText(String(raw || '').trim());
     if (!norm) return 'Otras dependencias';
-    if (norm === 'vicepresidencia') return 'Vicepresidencia';
     if (norm === 'ministerio' || norm === 'ministerios') return 'Ministerios';
     if (norm === 'secretaria' || norm === 'secretarias') return 'Secretarías';
     if (norm.includes('gobernacion')) return 'Gobernaciones Departamentales';
@@ -2759,6 +2771,7 @@ function populateFilters() {
     }
 
     populateInstFilter();
+    populateDepFilter();
 }
 
 function populateInstFilter(selectedTipo = '') {
@@ -2779,6 +2792,28 @@ function populateInstFilter(selectedTipo = '') {
     }
 }
 
+function populateDepFilter(selectedTipo = '', selectedInst = '') {
+    if (!$dependenciaFilter) return;
+    const prevVal = $dependenciaFilter.value;
+    let list = instituciones;
+    if (selectedTipo) {
+        const targetTipo = normalizeTableroTipo(selectedTipo);
+        list = list.filter(i => normalizeTableroTipo(i.tipo_dependencia) === targetTipo);
+    }
+    if (selectedInst) {
+        list = list.filter(i => i.nombre_institucion === selectedInst);
+    }
+    const deps = getUniqueValues(list, 'dependencia');
+    $dependenciaFilter.innerHTML = '<option value="">Todas las dependencias</option>';
+    deps.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; $dependenciaFilter.appendChild(o); });
+    $dependenciaFilter.disabled = deps.length === 0;
+    if (prevVal && deps.includes(prevVal)) {
+        $dependenciaFilter.value = prevVal;
+    } else {
+        $dependenciaFilter.value = '';
+    }
+}
+
 /* ============================================================
    LÓGICA DE FILTRADO
 ============================================================ */
@@ -2786,10 +2821,11 @@ function filtrar() {
     return instituciones.filter(i => {
         if (currentFilters.tipo && normalizeTableroTipo(i.tipo_dependencia) !== currentFilters.tipo) return false;
         if (currentFilters.institucion && i.nombre_institucion !== currentFilters.institucion) return false;
+        if (currentFilters.dependencia && (i.dependencia || '') !== currentFilters.dependencia) return false;
         if (currentFilters.estado && i.estado !== currentFilters.estado) return false;
         if (currentFilters.search) {
             const q = cleanText(currentFilters.search);
-            const hay = cleanText(`${i.nombre_institucion} ${i.siglas || ''} ${i.tipo_dependencia || ''} ${i.descripcion || ''} ${i.sector || ''}`);
+            const hay = cleanText(`${i.nombre_institucion} ${i.dependencia || ''} ${i.siglas || ''} ${i.tipo_dependencia || ''} ${i.descripcion || ''}`);
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -2804,9 +2840,18 @@ function contarPorTipo(list, tipo) {
     }).length;
 }
 
+function contarInstitucionesDistintas(list) {
+    return new Set(
+        (Array.isArray(list) ? list : [])
+            .map(i => cleanText(String(i.nombre_institucion || '').replace(/\s+/g, ' ').trim()))
+            .filter(Boolean)
+    ).size;
+}
+
 function actualizarContadores(list, filtrados) {
     const total = filtrados.length;
-    if ($totalInst) $totalInst.textContent = total;
+    const totalInstFiltradas = contarInstitucionesDistintas(filtrados);
+    if ($totalInst) $totalInst.textContent = totalInstFiltradas;
     if ($totalTableros) $totalTableros.textContent = filtrados.filter(i => i.link_tablero && i.link_tablero.trim() !== '').length;
     if ($totalMinisterios) $totalMinisterios.textContent = contarPorTipo(filtrados, 'Ministerio');
     if ($totalSecretarias) $totalSecretarias.textContent = contarPorTipo(filtrados, 'Secretaría');
@@ -2814,12 +2859,13 @@ function actualizarContadores(list, filtrados) {
     if ($resultadosFilt) $resultadosFilt.textContent = total;
 
     const totalGbl = instituciones.length;
+    const totalInstGbl = contarInstitucionesDistintas(instituciones);
     const totalTablerosGbl = instituciones.filter(i => i.link_tablero && i.link_tablero.trim() !== '').length;
     const totalMinisteriosGbl = contarPorTipo(instituciones, 'Ministerio');
     const totalSecretariasGbl = contarPorTipo(instituciones, 'Secretaría');
     const totalOtrasGbl = Math.max(0, totalGbl - totalMinisteriosGbl - totalSecretariasGbl);
 
-    if ($statsInst) $statsInst.textContent = totalGbl;
+    if ($statsInst) $statsInst.textContent = totalInstGbl;
     if ($statsTableros) $statsTableros.textContent = totalTablerosGbl;
     if ($statsMinisterios) $statsMinisterios.textContent = totalMinisteriosGbl;
     if ($statsSecretarias) $statsSecretarias.textContent = totalSecretariasGbl;
@@ -2827,7 +2873,7 @@ function actualizarContadores(list, filtrados) {
 
     if (window.PIA_UI) {
         window.PIA_UI.updateLiveValues({
-            totalInstituciones: totalGbl,
+            totalInstituciones: totalInstGbl,
             totalTableros: totalTablerosGbl,
             totalMinisterios: totalMinisteriosGbl,
             totalSecretarias: totalSecretariasGbl,
@@ -2871,9 +2917,9 @@ function renderBenchmarksChart() {
     const kpiTablerosAvailEl = document.getElementById('kpiBenchTablerosAvail');
     const kpiPendientesEl = document.getElementById('kpiBenchInstPendientes');
 
-    const totalInstCount = filteredList.length;
+    const totalInstCount = contarInstitucionesDistintas(filteredList);
     const availCount = filteredList.filter(i => i.link_tablero && i.link_tablero.trim() !== '').length;
-    const totalRegistradasGbl = instituciones.length;
+    const totalRegistradasGbl = contarInstitucionesDistintas(instituciones);
     const pendientesCount = Math.max(0, 67 - totalRegistradasGbl);
 
     if (kpiTotalInstEl) kpiTotalInstEl.textContent = totalInstCount;
@@ -2899,27 +2945,6 @@ function renderBenchmarksChart() {
                 datasetAvailable.push(availCount);
                 datasetTotal.push(totalCount);
                 datasetBenchmarkPct.push(totalCount > 0 ? Math.round((availCount / totalCount) * 100) : 0);
-            }
-        });
-    } else if (currentChartMode === 'sector') {
-        const sectorGrouped = {};
-        filteredList.forEach(i => {
-            const groupName = normalizeTableroTipo(i.tipo_dependencia);
-            if (!sectorGrouped[groupName]) {
-                sectorGrouped[groupName] = { total: 0, avail: 0 };
-            }
-            sectorGrouped[groupName].total++;
-            if (i.link_tablero && i.link_tablero.trim() !== '') {
-                sectorGrouped[groupName].avail++;
-            }
-        });
-        TABLEROS_TIPO_CATALOG.forEach(secName => {
-            const grp = sectorGrouped[secName];
-            if (grp && grp.total > 0) {
-                labels.push(secName);
-                datasetAvailable.push(grp.avail);
-                datasetTotal.push(grp.total);
-                datasetBenchmarkPct.push(Math.round((grp.avail / grp.total) * 100));
             }
         });
     } else if (currentChartMode === 'benchmark') {
@@ -3068,25 +3093,26 @@ function renderCards(page, totalPages) {
         card.className = 'dir-card';
         card.style.animationDelay = `${idx * 0.04}s`;
         const estadoClase = inst.estado === 'Disponible' ? 'disponible' : 'no-disponible';
-        const hasLink = inst.link_tablero && inst.link_tablero.trim() !== '';
-        const nombreSeguro = inst.nombre_institucion.replace(/'/g, "\\'");
+        const validLink = safeUrl(inst.link_tablero);
+        const recId = Number(inst.id);
 
         card.innerHTML = `
             <div class="card-strip">
-                <div class="card-siglas">${inst.siglas || '—'}</div>
-                <div class="card-name">${inst.nombre_institucion}</div>
+                ${inst.siglas ? `<div class="card-siglas">${escapeHtml(inst.siglas)}</div>` : ''}
+                <div class="card-name">${escapeHtml(inst.nombre_institucion)}</div>
+                ${inst.dependencia ? `<div class="card-dependencia"><i class="fas fa-sitemap"></i><span>${escapeHtml(inst.dependencia)}</span></div>` : ''}
                 <div class="card-meta">
-                    <span class="card-tipo">${inst.tipo_dependencia || '—'}</span>
-                    <span class="card-estado ${estadoClase}">${inst.estado || 'No disponible'}</span>
+                    <span class="card-tipo">${escapeHtml(inst.tipo_dependencia || '—')}</span>
+                    <span class="card-estado ${estadoClase}">${escapeHtml(inst.estado || 'No disponible')}</span>
                 </div>
             </div>
             <div class="card-body">
-                ${inst.descripcion ? `<div class="desc">${inst.descripcion}</div>` : ''}
-                <div class="fecha"><i class="fas fa-calendar-alt"></i> Actualización: ${inst.fecha_actualizacion || 'No especificada'}</div>
+                ${inst.descripcion ? `<div class="desc">${escapeHtml(inst.descripcion)}</div>` : ''}
+                <div class="fecha"><i class="fas fa-calendar-alt"></i> Actualización: ${escapeHtml(inst.fecha_actualizacion || 'No especificada')}</div>
                 <div class="card-actions">
-                    ${hasLink ? `<a href="${inst.link_tablero}" target="_blank" rel="noopener" class="btn-card btn-card-primary"><i class="fas fa-external-link-alt"></i> Consultar Tablero</a>` : `<span class="btn-card btn-card-primary" style="opacity:0.5; cursor:default;"><i class="fas fa-link"></i> Enlace no disponible</span>`}
-                    <button class="btn-card btn-card-outline" onclick="window._openModal('${nombreSeguro}')"><i class="fas fa-info-circle"></i> Detalles</button>
-                    <button class="btn-card btn-card-share" onclick="window._shareCard('${nombreSeguro}')"><i class="fab fa-whatsapp"></i> Compartir</button>
+                    ${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="btn-card btn-card-primary"><i class="fas fa-external-link-alt"></i> Consultar Tablero</a>` : `<span class="btn-card btn-card-primary" style="opacity:0.5; cursor:default;"><i class="fas fa-link"></i> Enlace no disponible</span>`}
+                    <button class="btn-card btn-card-outline" onclick="window._openModal(${recId})"><i class="fas fa-info-circle"></i> Detalles</button>
+                    <button class="btn-card btn-card-share" onclick="window._shareCard(${recId})"><i class="fab fa-whatsapp"></i> Compartir</button>
                 </div>
             </div>
         `;
@@ -3118,6 +3144,7 @@ function applyFiltersAndRender() {
 function readFilters() {
     currentFilters.tipo = $tipoFilter ? $tipoFilter.value : '';
     currentFilters.institucion = $institucionFilter ? $institucionFilter.value : '';
+    currentFilters.dependencia = $dependenciaFilter ? $dependenciaFilter.value : '';
     currentFilters.estado = $estadoFilter ? $estadoFilter.value : '';
     currentFilters.search = $searchInput ? $searchInput.value : '';
 
@@ -3126,7 +3153,7 @@ function readFilters() {
 }
 
 function updateFilterStylesAndChips() {
-    [$tipoFilter, $institucionFilter, $estadoFilter, $searchInput].forEach(el => {
+    [$tipoFilter, $institucionFilter, $dependenciaFilter, $estadoFilter, $searchInput].forEach(el => {
         if (!el) return;
         if (el.value && el.value.trim() !== '') el.classList.add('has-value');
         else el.classList.remove('has-value');
@@ -3146,19 +3173,23 @@ function updateFilterStylesAndChips() {
 
     if (currentFilters.tipo) {
         activeCount++;
-        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-layer-group"></i> ${currentFilters.tipo} <button onclick="clearFilterField('tipoFilter')"><i class="fas fa-times"></i></button></span>`;
+        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-layer-group"></i> ${escapeHtml(currentFilters.tipo)} <button onclick="clearFilterField('tipoFilter')"><i class="fas fa-times"></i></button></span>`;
     }
     if (currentFilters.institucion) {
         activeCount++;
-        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-building"></i> ${currentFilters.institucion} <button onclick="clearFilterField('institucionFilter')"><i class="fas fa-times"></i></button></span>`;
+        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-building"></i> ${escapeHtml(currentFilters.institucion)} <button onclick="clearFilterField('institucionFilter')"><i class="fas fa-times"></i></button></span>`;
+    }
+    if (currentFilters.dependencia) {
+        activeCount++;
+        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-sitemap"></i> ${escapeHtml(currentFilters.dependencia)} <button onclick="clearFilterField('dependenciaFilter')"><i class="fas fa-times"></i></button></span>`;
     }
     if (currentFilters.estado) {
         activeCount++;
-        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-circle"></i> ${currentFilters.estado} <button onclick="clearFilterField('estadoFilter')"><i class="fas fa-times"></i></button></span>`;
+        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-circle"></i> ${escapeHtml(currentFilters.estado)} <button onclick="clearFilterField('estadoFilter')"><i class="fas fa-times"></i></button></span>`;
     }
     if (currentFilters.search) {
         activeCount++;
-        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-search"></i> "${currentFilters.search}" <button onclick="clearFilterField('searchInput')"><i class="fas fa-times"></i></button></span>`;
+        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-search"></i> "${escapeHtml(currentFilters.search)}" <button onclick="clearFilterField('searchInput')"><i class="fas fa-times"></i></button></span>`;
     }
 
     if (activeCount > 0) {
@@ -3183,7 +3214,12 @@ window.clearFilterField = function(fieldId) {
     const el = document.getElementById(fieldId);
     if (el) {
         el.value = '';
-        if (fieldId === 'tipoFilter') populateInstFilter('');
+        if (fieldId === 'tipoFilter') {
+            populateInstFilter('');
+            populateDepFilter('', '');
+        } else if (fieldId === 'institucionFilter') {
+            populateDepFilter($tipoFilter ? $tipoFilter.value : '', '');
+        }
         readFilters();
     }
 };
@@ -3192,6 +3228,8 @@ window.resetAllFilters = function() {
     if ($tipoFilter) $tipoFilter.value = '';
     populateInstFilter('');
     if ($institucionFilter) $institucionFilter.value = '';
+    populateDepFilter('', '');
+    if ($dependenciaFilter) $dependenciaFilter.value = '';
     if ($estadoFilter) $estadoFilter.value = '';
     if ($searchInput) $searchInput.value = '';
     readFilters();
@@ -3219,44 +3257,61 @@ $viewToggle.addEventListener('click', (e) => {
 /* ============================================================
    GLOBAL CALLBACKS
 ============================================================ */
-window._shareCard = function(nombre) {
-    const inst = instituciones.find(i => i.nombre_institucion === nombre);
+function findTableroRecord(idOrName) {
+    if (typeof idOrName === 'number' || /^\d+$/.test(String(idOrName || '').trim())) {
+        const byId = instituciones.find(i => Number(i.id) === Number(idOrName));
+        if (byId) return byId;
+    }
+    const target = String(idOrName || '').trim();
+    if (!target) return null;
+    return instituciones.find(i => {
+        const fullN = i.nombre_institucion + (i.siglas ? ` (${i.siglas})` : '');
+        return i.nombre_institucion === target || fullN === target || target.includes(i.nombre_institucion);
+    }) || null;
+}
+
+window._shareCard = function(idOrName) {
+    const inst = findTableroRecord(idOrName);
     if (!inst) return;
-    const msg = `Tu Gobierno en Números\n${inst.nombre_institucion}\nConsulte el tablero institucional:\n${inst.link_tablero || 'Enlace no disponible'}`;
+    const depText = inst.dependencia ? `\nDependencia: ${inst.dependencia}` : '';
+    const msg = `Tu Gobierno en Números\n${inst.nombre_institucion}${depText}\nConsulte el tablero institucional:\n${inst.link_tablero || 'Enlace no disponible'}`;
     if (navigator.share) {
-        navigator.share({ title: `Tablero - ${inst.nombre_institucion}`, text: msg });
+        navigator.share({ title: `Tablero - ${inst.dependencia || inst.nombre_institucion}`, text: msg });
     } else {
         navigator.clipboard.writeText(msg).then(() => showToast('Información copiada al portapapeles'));
     }
 };
 
-window._openModal = function(nombre) {
-    const inst = instituciones.find(i => i.nombre_institucion === nombre);
+window._openModal = function(idOrName) {
+    const inst = findTableroRecord(idOrName);
     if (!inst) return;
+    const validLink = safeUrl(inst.link_tablero);
+    const recId = Number(inst.id);
+
     document.getElementById('modalInstName').textContent = inst.nombre_institucion + (inst.siglas ? ` (${inst.siglas})` : '');
     document.getElementById('modalMetaRow').innerHTML = `
-        <span class="modal-badge"><i class="fas fa-tag"></i> ${inst.tipo_dependencia || '—'}</span>
-        <span class="modal-tipo-badge"><i class="fas fa-sitemap"></i> ${inst.sector || '—'}</span>
-        <span class="modal-tipo-badge ${inst.estado === 'Disponible' ? 'modal-badge' : ''}">${inst.estado || '—'}</span>
+        <span class="modal-badge"><i class="fas fa-tag"></i> ${escapeHtml(inst.tipo_dependencia || '—')}</span>
+        ${inst.dependencia ? `<span class="modal-tipo-badge"><i class="fas fa-sitemap"></i> ${escapeHtml(inst.dependencia)}</span>` : ''}
+        <span class="modal-tipo-badge ${inst.estado === 'Disponible' ? 'modal-badge' : ''}">${escapeHtml(inst.estado || '—')}</span>
     `;
 
     document.getElementById('modalDetailGrid').innerHTML = `
-        <div class="modal-detail-item"><div class="lbl">Institución</div><div class="val">${inst.nombre_institucion}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Siglas</div><div class="val">${inst.siglas || '—'}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Tipo institución</div><div class="val">${inst.tipo_dependencia || '—'}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Sector</div><div class="val">${inst.sector || '—'}</div></div>
-        <div class="modal-detail-item full"><div class="lbl">Descripción</div><div class="val">${inst.descripcion || 'No disponible'}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Fecha actualización</div><div class="val">${inst.fecha_actualizacion || '—'}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Estado</div><div class="val">${inst.estado || '—'}</div></div>
-        <div class="modal-detail-item full"><div class="lbl">URL del tablero</div><div class="val">${inst.link_tablero ? `<a href="${inst.link_tablero}" target="_blank" rel="noopener">${inst.link_tablero}</a>` : 'No disponible'}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Institución</div><div class="val">${escapeHtml(inst.nombre_institucion)}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Siglas</div><div class="val">${escapeHtml(inst.siglas || '—')}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Tipo institución</div><div class="val">${escapeHtml(inst.tipo_dependencia || '—')}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Dependencia</div><div class="val">${escapeHtml(inst.dependencia || 'Institución principal')}</div></div>
+        <div class="modal-detail-item full"><div class="lbl">Descripción</div><div class="val">${escapeHtml(inst.descripcion || 'No disponible')}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Fecha actualización</div><div class="val">${escapeHtml(inst.fecha_actualizacion || '—')}</div></div>
+        <div class="modal-detail-item"><div class="lbl">Estado</div><div class="val">${escapeHtml(inst.estado || '—')}</div></div>
+        <div class="modal-detail-item full"><div class="lbl">URL del tablero</div><div class="val">${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(validLink)}</a>` : 'No disponible'}</div></div>
     `;
 
-    const safeName = inst.nombre_institucion.replace(/'/g, "\\'");
+    const safeCopyUrl = escapeHtml(validLink).replace(/'/g, '&#39;');
     document.getElementById('modalActionsRow').innerHTML = `
-        ${inst.link_tablero ? `<a href="${inst.link_tablero}" target="_blank" rel="noopener" class="modal-action-btn primary"><i class="fas fa-external-link-alt"></i> Abrir Tablero</a>` : ''}
-        <button class="modal-action-btn pdf" onclick="window._exportFichaPdf('${safeName}')" style="background:var(--cyan); color:var(--navy); font-weight:700;"><i class="fas fa-file-pdf"></i> Exportar Ficha a PDF</button>
-        <button class="modal-action-btn outline" onclick="window._copyLink('${inst.link_tablero || ''}')"><i class="fas fa-copy"></i> Copiar Enlace</button>
-        <button class="modal-action-btn whatsapp" onclick="window._shareCard('${safeName}')"><i class="fab fa-whatsapp"></i> Compartir</button>
+        ${validLink ? `<a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="modal-action-btn primary"><i class="fas fa-external-link-alt"></i> Abrir Tablero</a>` : ''}
+        <button class="modal-action-btn pdf" onclick="window._exportFichaPdf(${recId})" style="background:var(--cyan); color:var(--navy); font-weight:700;"><i class="fas fa-file-pdf"></i> Exportar Ficha a PDF</button>
+        <button class="modal-action-btn outline" onclick="window._copyLink('${safeCopyUrl}')"><i class="fas fa-copy"></i> Copiar Enlace</button>
+        <button class="modal-action-btn whatsapp" onclick="window._shareCard(${recId})"><i class="fab fa-whatsapp"></i> Compartir</button>
     `;
 
     document.getElementById('cardModal').classList.add('active');
@@ -3286,23 +3341,19 @@ document.addEventListener('keydown', e => {
 /* ============================================================
    EXPORTAR FUNCIONES
 ============================================================ */
-window._exportFichaPdf = async function(nombreParam) {
+window._exportFichaPdf = async function(idOrName) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        if (typeof showToast === 'function') showToast("Cargando generador PDF, reintente en un momento.");
-        else alert("Cargando generador PDF, reintente en un momento.");
+        showToast("Cargando generador PDF, reintente en un momento.");
         return;
     }
     const { jsPDF } = window.jspdf;
     const modalNameEl = document.getElementById('modalInstName');
     const modalName = modalNameEl ? modalNameEl.textContent.trim() : '';
-    const targetSearch = (nombreParam || modalName).trim();
-    if (!targetSearch) { alert('No hay datos para exportar.'); return; }
-
-    const inst = instituciones.find(i => {
-        const fullN = i.nombre_institucion + (i.siglas ? ` (${i.siglas})` : '');
-        return i.nombre_institucion === targetSearch || fullN === targetSearch || targetSearch.includes(i.nombre_institucion) || i.nombre_institucion.includes(targetSearch);
-    });
-    if (!inst) { alert('No se encontraron datos para la institución.'); return; }
+    const inst = findTableroRecord(idOrName !== undefined ? idOrName : modalName);
+    if (!inst) {
+        showToast('No se encontraron datos para la institución.');
+        return;
+    }
 
     const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'letter' });
     const pageWidth = doc.internal.pageSize.getWidth();   // 215.9 mm
@@ -3345,12 +3396,12 @@ window._exportFichaPdf = async function(nombreParam) {
     // Ficha de Resumen
     doc.setFontSize(8.5);
     doc.setFont("helvetica", "normal");
-    const tipoLines = doc.splitTextToSize(`Tipo de dependencia: ${inst.tipo_dependencia || 'No especificado'}`, 82);
-    const sectorLines = doc.splitTextToSize(`Sector institucional: ${inst.sector || 'No especificado'}`, 82);
+    const tipoLines = doc.splitTextToSize(`Tipo de institución: ${inst.tipo_dependencia || 'No especificado'}`, 82);
+    const depLines = doc.splitTextToSize(`Dependencia: ${inst.dependencia || 'Institución principal'}`, 82);
     const estadoLines = doc.splitTextToSize(`Estado del tablero: ${inst.estado || 'No especificado'}`, 82);
     const fechaLines = doc.splitTextToSize(`Última actualización: ${inst.fecha_actualizacion || 'No especificada'}`, 82);
 
-    const leftColHeight = (tipoLines.length * 4.2) + (sectorLines.length * 4.2) + 2;
+    const leftColHeight = (tipoLines.length * 4.2) + (depLines.length * 4.2) + 2;
     const rightColHeight = (estadoLines.length * 4.2) + (fechaLines.length * 4.2) + 2;
     const topGridHeight = Math.max(leftColHeight, rightColHeight);
     const totalResumenHeight = 11 + topGridHeight + 6;
@@ -3374,7 +3425,7 @@ window._exportFichaPdf = async function(nombreParam) {
     let leftY = yPos + 12;
     doc.text(tipoLines, margin + 6, leftY);
     leftY += (tipoLines.length * 4.2) + 2;
-    doc.text(sectorLines, margin + 6, leftY);
+    doc.text(depLines, margin + 6, leftY);
 
     // Renderizar Columna Derecha
     let rightY = yPos + 12;
@@ -3396,10 +3447,10 @@ window._exportFichaPdf = async function(nombreParam) {
     yPos += 7;
 
     const items = [
+        { label: "Dependencia / Unidad", val: inst.dependencia || "Institución principal" },
         { label: "Descripción del Tablero", val: inst.descripcion || "No disponible" },
         { label: "Enlace Directo al Tablero", val: inst.link_tablero || "No disponible" },
-        { label: "Estado de Disponibilidad", val: inst.estado || "No disponible" },
-        { label: "Sector de Cobertura", val: inst.sector || "No especificado" }
+        { label: "Estado de Disponibilidad", val: inst.estado || "No disponible" }
     ];
 
     items.forEach(item => {
@@ -3431,15 +3482,14 @@ window._exportFichaPdf = async function(nombreParam) {
     doc.text("Ficha oficial generada desde Tu Gobierno en Números — Gobierno de Guatemala", margin, pageHeight - 10);
     doc.text(`Fecha y hora de impresión: ${now.toLocaleDateString('es-GT')} ${now.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })}`, margin + contentWidth, pageHeight - 10, { align: 'right' });
 
-    const safeFilename = inst.nombre_institucion.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const safeFilename = (inst.dependencia || inst.nombre_institucion).replace(/[^a-zA-Z0-9_-]/g, '_');
     doc.save(`Ficha_Gobierno_Numeros_${safeFilename}.pdf`);
 };
 async function exportToPdf() {
     const { jsPDF } = window.jspdf;
     const filtered = filtrar();
-    if (!filtered.length) { alert('No hay datos para exportar.'); return; }
-    const doc = new jsPDF({ orientation: 'l', unit: 'mm', format: 'legal' });
-    const pageWidth = doc.internal.pageSize.getWidth();
+    if (!filtered.length) { showToast('No hay datos para exportar.'); return; }
+    const pageWidth = 355.6;
     const margin = 10;
     const logoUrl = '/img/logo-gobierno-pdf.png';
     const loadImg = url => new Promise((res) => {
@@ -3461,12 +3511,12 @@ async function exportToPdf() {
     const cols = [
         { header: 'Institución', dataKey: 'nombre_institucion', width: 45 },
         { header: 'Siglas', dataKey: 'siglas', width: 12 },
-        { header: 'Tipo dependencia', dataKey: 'tipo_dependencia', width: 22 },
-        { header: 'Sector', dataKey: 'sector', width: 18 },
+        { header: 'Tipo institución', dataKey: 'tipo_dependencia', width: 22 },
+        { header: 'Dependencia', dataKey: 'dependencia', width: 32 },
         { header: 'Estado', dataKey: 'estado', width: 14 },
         { header: 'Actualización', dataKey: 'fecha_actualizacion', width: 16 },
-        { header: 'Descripción', dataKey: 'descripcion', width: 50 },
-        { header: 'Enlace', dataKey: 'link_tablero', width: 70 }
+        { header: 'Descripción', dataKey: 'descripcion', width: 42 },
+        { header: 'Enlace', dataKey: 'link_tablero', width: 64 }
     ];
     const rows = filtered.map(inst => cols.map(c => inst[c.dataKey] || ''));
     const finalDoc = new jsPDF({ orientation: 'l', unit: 'mm', format: 'legal' });
@@ -3489,13 +3539,13 @@ async function exportToPdf() {
 
 function exportToExcel() {
     const filtered = filtrar();
-    if (!filtered.length) { alert('No hay datos para exportar.'); return; }
-    const headers = ['Institución', 'Siglas', 'Tipo dependencia', 'Sector', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
+    if (!filtered.length) { showToast('No hay datos para exportar.'); return; }
+    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Dependencia', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
     const rows = filtered.map(i => [
         i.nombre_institucion,
         i.siglas || '',
         i.tipo_dependencia || '',
-        i.sector || '',
+        i.dependencia || '',
         i.estado || '',
         i.fecha_actualizacion || '',
         i.descripcion || '',
@@ -3503,7 +3553,7 @@ function exportToExcel() {
     ]);
     const wsData = [headers, ...rows];
     const ws = XLSX.utils.aoa_to_sheet(wsData);
-    ws['!cols'] = [{ wch: 40 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 16 }, { wch: 50 }, { wch: 70 }];
+    ws['!cols'] = [{ wch: 40 }, { wch: 12 }, { wch: 22 }, { wch: 36 }, { wch: 14 }, { wch: 16 }, { wch: 50 }, { wch: 70 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Tableros');
     XLSX.writeFile(wb, `Tu_Gobierno_Numeros_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -3512,17 +3562,17 @@ function exportToExcel() {
 
 function exportToCsv() {
     const filtered = filtrar();
-    if (!filtered.length) { alert('No hay datos para exportar.'); return; }
-    const headers = ['Institución', 'Siglas', 'Tipo dependencia', 'Sector', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
+    if (!filtered.length) { showToast('No hay datos para exportar.'); return; }
+    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Dependencia', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
     const rows = filtered.map(i => [
-        `"${i.nombre_institucion}"`,
-        `"${i.siglas || ''}"`,
-        `"${i.tipo_dependencia || ''}"`,
-        `"${i.sector || ''}"`,
-        `"${i.estado || ''}"`,
-        `"${i.fecha_actualizacion || ''}"`,
+        `"${(i.nombre_institucion || '').replace(/"/g, '""')}"`,
+        `"${(i.siglas || '').replace(/"/g, '""')}"`,
+        `"${(i.tipo_dependencia || '').replace(/"/g, '""')}"`,
+        `"${(i.dependencia || '').replace(/"/g, '""')}"`,
+        `"${(i.estado || '').replace(/"/g, '""')}"`,
+        `"${(i.fecha_actualizacion || '').replace(/"/g, '""')}"`,
         `"${(i.descripcion || '').replace(/"/g, '""')}"`,
-        `"${i.link_tablero || ''}"`
+        `"${(i.link_tablero || '').replace(/"/g, '""')}"`
     ]);
     const csvContent = headers.join(',') + '\n' + rows.map(r => r.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -3602,10 +3652,17 @@ if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
 if ($tipoFilter) {
     $tipoFilter.addEventListener('change', () => {
         populateInstFilter($tipoFilter.value);
+        populateDepFilter($tipoFilter.value, $institucionFilter ? $institucionFilter.value : '');
         readFilters();
     });
 }
-if ($institucionFilter) $institucionFilter.addEventListener('change', readFilters);
+if ($institucionFilter) {
+    $institucionFilter.addEventListener('change', () => {
+        populateDepFilter($tipoFilter ? $tipoFilter.value : '', $institucionFilter.value);
+        readFilters();
+    });
+}
+if ($dependenciaFilter) $dependenciaFilter.addEventListener('change', readFilters);
 if ($estadoFilter) $estadoFilter.addEventListener('change', readFilters);
 if ($searchInput) $searchInput.addEventListener('input', readFilters);
 
@@ -3855,9 +3912,9 @@ function sendPushNotification(title, body) {
 }
 
 function simularCambioEstadoPush() {
-    if (!tableros || tableros.length === 0) return;
-    const item = tableros[Math.floor(Math.random() * tableros.length)];
-    sendPushNotification("✅ Actualización en Institución", `${item.nombre_institucion} ha reportado nueva información pública.`);
+    if (!Array.isArray(instituciones) || instituciones.length === 0) return;
+    const item = instituciones[Math.floor(Math.random() * instituciones.length)];
+    sendPushNotification("✅ Actualización en Institución", `${item.dependencia || item.nombre_institucion} ha reportado nueva información pública.`);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

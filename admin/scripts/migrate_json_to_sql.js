@@ -152,7 +152,7 @@ export const SQL_TABLE_COLUMN_SPECS = {
     nombre_institucion: { type: 'varchar', maxLength: 300, required: true },
     siglas: { type: 'varchar', maxLength: 80 },
     tipo_dependencia: { type: 'varchar', maxLength: 150 },
-    sector: { type: 'varchar', maxLength: 150 },
+    dependencia: { type: 'varchar', maxLength: 300 },
     link_tablero: { type: 'varchar', maxLength: 600 },
     descripcion: { type: 'text' },
     fecha_actualizacion: { type: 'varchar', maxLength: 40 },
@@ -596,10 +596,10 @@ function normalizeAndValidateModuleRecords(modDef, rawJson) {
         nombre_institucion: toStr(item.nombre_institucion).trim(),
         siglas: toStr(item.siglas).trim(),
         tipo_dependencia: toStr(item.tipo_dependencia).trim(),
-        sector: toStr(item.sector).trim(),
+        dependencia: toStr(item.dependencia).trim(),
         link_tablero: toStr(item.link_tablero).trim(),
         descripcion: toStr(item.descripcion),
-        fecha_actualizacion: toStr(item.fecha_actualizacion).trim(),
+        fecha_actualizacion: toStr(item.fecha_actualizacion).trim() || new Date().toISOString().split('T')[0],
         estado: toStr(item.estado, 'Disponible').trim() || 'Disponible'
       };
 
@@ -611,11 +611,14 @@ function normalizeAndValidateModuleRecords(modDef, rawJson) {
 
       if (check.valid) {
         seenIds.add(id);
+        const labelRef = row.dependencia
+          ? `${row.nombre_institucion} - ${row.dependencia}`
+          : (row.siglas ? `${row.siglas} - ${row.nombre_institucion}` : row.nombre_institucion);
         result.validRecords.push({
           table: 'pia_tableros_gobierno',
           index: idx + 1,
           recordId: id,
-          ref: row.siglas ? `${row.siglas} - ${row.nombre_institucion}` : row.nombre_institucion,
+          ref: labelRef,
           row
         });
       } else {
@@ -1710,11 +1713,11 @@ export async function runBulkJsonToSqlMigration({
               try {
                 await conn.execute(
                   `UPDATE pia_tableros_gobierno SET
-                    nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, sector = ?, link_tablero = ?,
+                    nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, dependencia = ?, link_tablero = ?,
                     descripcion = ?, fecha_actualizacion = ?, estado = ?
                    WHERE id = ?`,
                   [
-                    item.row.nombre_institucion, item.row.siglas, item.row.tipo_dependencia, item.row.sector,
+                    item.row.nombre_institucion, item.row.siglas, item.row.tipo_dependencia, item.row.dependencia,
                     item.row.link_tablero, item.row.descripcion, item.row.fecha_actualizacion, item.row.estado, item.row.id
                   ]
                 );
@@ -1743,11 +1746,11 @@ export async function runBulkJsonToSqlMigration({
           await executeMultiRowInsertWithFallback({
             conn,
             table: 'pia_tableros_gobierno',
-            columns: ['id', 'nombre_institucion', 'siglas', 'tipo_dependencia', 'sector', 'link_tablero', 'descripcion', 'fecha_actualizacion', 'estado'],
+            columns: ['id', 'nombre_institucion', 'siglas', 'tipo_dependencia', 'dependencia', 'link_tablero', 'descripcion', 'fecha_actualizacion', 'estado'],
             items: toInsert,
             mapParams: it => [
               it.row.id, it.row.nombre_institucion, it.row.siglas, it.row.tipo_dependencia,
-              it.row.sector, it.row.link_tablero, it.row.descripcion, it.row.fecha_actualizacion, it.row.estado
+              it.row.dependencia, it.row.link_tablero, it.row.descripcion, it.row.fecha_actualizacion, it.row.estado
             ],
             moduleKey: 'tableros',
             logger,

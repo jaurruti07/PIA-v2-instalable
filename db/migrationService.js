@@ -310,6 +310,7 @@ export async function importJsonToSql({
             const item = items[idx] || {};
             const id = toInt(item.id, idx + 1);
             const [exist] = await conn.execute('SELECT id FROM pia_tableros_gobierno WHERE id = ?', [id]);
+            const fechaAct = toStr(item.fecha_actualizacion) || new Date().toISOString().split('T')[0];
             if (exist.length > 0) {
               if (mode === 'skip') {
                 report.skipped++;
@@ -317,12 +318,12 @@ export async function importJsonToSql({
               }
               await conn.execute(
                 `UPDATE pia_tableros_gobierno SET
-                  nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, sector = ?, link_tablero = ?,
+                  nombre_institucion = ?, siglas = ?, tipo_dependencia = ?, dependencia = ?, link_tablero = ?,
                   descripcion = ?, fecha_actualizacion = ?, estado = ?
                  WHERE id = ?`,
                 [
-                  toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.tipo_dependencia), toStr(item.sector),
-                  toStr(item.link_tablero), toStr(item.descripcion), toStr(item.fecha_actualizacion),
+                  toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.tipo_dependencia), toStr(item.dependencia),
+                  toStr(item.link_tablero), toStr(item.descripcion), fechaAct,
                   toStr(item.estado, 'Disponible'), id
                 ]
               );
@@ -330,11 +331,11 @@ export async function importJsonToSql({
             } else {
               await conn.execute(
                 `INSERT INTO pia_tableros_gobierno
-                  (id, nombre_institucion, siglas, tipo_dependencia, sector, link_tablero, descripcion, fecha_actualizacion, estado)
+                  (id, nombre_institucion, siglas, tipo_dependencia, dependencia, link_tablero, descripcion, fecha_actualizacion, estado)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
-                  id, toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.tipo_dependencia), toStr(item.sector),
-                  toStr(item.link_tablero), toStr(item.descripcion), toStr(item.fecha_actualizacion),
+                  id, toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.tipo_dependencia), toStr(item.dependencia),
+                  toStr(item.link_tablero), toStr(item.descripcion), fechaAct,
                   toStr(item.estado, 'Disponible')
                 ]
               );
