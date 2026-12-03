@@ -129,7 +129,6 @@ export const SQL_TABLE_COLUMN_SPECS = {
     nombre_institucion: { type: 'varchar', maxLength: 300, required: true },
     siglas: { type: 'varchar', maxLength: 80 },
     sector: { type: 'varchar', maxLength: 150 },
-    departamento: { type: 'varchar', maxLength: 120 },
     correo: { type: 'varchar', maxLength: 255 },
     telefono: { type: 'varchar', maxLength: 150 },
     direccion: { type: 'varchar', maxLength: 500 },
@@ -491,12 +490,20 @@ function normalizeAndValidateModuleRecords(modDef, rawJson) {
       }
 
       const id = toIntOrNull(item.id ?? (idx + 1));
+      const rawSec = toStr(item.sector).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const normSec = rawSec.includes('ministerio')
+        ? 'Ministerios'
+        : rawSec.includes('secretar')
+          ? 'Secretarías'
+          : rawSec.includes('gobernacion')
+            ? 'Gobernaciones Departamentales'
+            : 'Otras dependencias';
+      const todayIso = new Date().toISOString().split('T')[0];
       const row = {
         id,
         nombre_institucion: toStr(item.nombre_institucion).trim(),
         siglas: toStr(item.siglas).trim(),
-        sector: toStr(item.sector).trim(),
-        departamento: toStr(item.departamento).trim(),
+        sector: normSec,
         correo: toStr(item.correo).trim(),
         telefono: toStr(item.telefono).trim(),
         direccion: toStr(item.direccion).trim(),
@@ -506,7 +513,7 @@ function normalizeAndValidateModuleRecords(modDef, rawJson) {
         sitio_web: toStr(item.sitio_web).trim(),
         latitud: toFloatOrNaN(item.latitud, 0),
         longitud: toFloatOrNaN(item.longitud, 0),
-        ultima_actualizacion: toStr(item.ultima_actualizacion).trim()
+        ultima_actualizacion: toStr(item.ultima_actualizacion).trim() || todayIso
       };
 
       const check = validateRowAgainstSpec('pia_directorio_acceso', row);
@@ -1632,12 +1639,12 @@ export async function runBulkJsonToSqlMigration({
               try {
                 await conn.execute(
                   `UPDATE pia_directorio_acceso SET
-                    nombre_institucion = ?, siglas = ?, sector = ?, departamento = ?, correo = ?, telefono = ?,
+                    nombre_institucion = ?, siglas = ?, sector = ?, correo = ?, telefono = ?,
                     direccion = ?, horario_atencion = ?, solicitud_en_linea = ?, informacion_publica_oficio = ?,
                     sitio_web = ?, latitud = ?, longitud = ?, ultima_actualizacion = ?
                    WHERE id = ?`,
                   [
-                    item.row.nombre_institucion, item.row.siglas, item.row.sector, item.row.departamento,
+                    item.row.nombre_institucion, item.row.siglas, item.row.sector,
                     item.row.correo, item.row.telefono, item.row.direccion, item.row.horario_atencion,
                     item.row.solicitud_en_linea, item.row.informacion_publica_oficio, item.row.sitio_web,
                     item.row.latitud, item.row.longitud, item.row.ultima_actualizacion, item.row.id
@@ -1670,10 +1677,10 @@ export async function runBulkJsonToSqlMigration({
           const insertedParents = await executeMultiRowInsertWithFallback({
             conn,
             table: 'pia_directorio_acceso',
-            columns: ['id', 'nombre_institucion', 'siglas', 'sector', 'departamento', 'correo', 'telefono', 'direccion', 'horario_atencion', 'solicitud_en_linea', 'informacion_publica_oficio', 'sitio_web', 'latitud', 'longitud', 'ultima_actualizacion'],
+            columns: ['id', 'nombre_institucion', 'siglas', 'sector', 'correo', 'telefono', 'direccion', 'horario_atencion', 'solicitud_en_linea', 'informacion_publica_oficio', 'sitio_web', 'latitud', 'longitud', 'ultima_actualizacion'],
             items: toInsert,
             mapParams: it => [
-              it.row.id, it.row.nombre_institucion, it.row.siglas, it.row.sector, it.row.departamento,
+              it.row.id, it.row.nombre_institucion, it.row.siglas, it.row.sector,
               it.row.correo, it.row.telefono, it.row.direccion, it.row.horario_atencion,
               it.row.solicitud_en_linea, it.row.informacion_publica_oficio, it.row.sitio_web,
               it.row.latitud, it.row.longitud, it.row.ultima_actualizacion

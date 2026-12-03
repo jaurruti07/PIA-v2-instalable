@@ -9,7 +9,8 @@ import {
   computeCanalesCount,
   fetchFullRiesgoDocument,
   fetchFullVehiculosDocument,
-  getSqlModuleRecords
+  getSqlModuleRecords,
+  normalizeDirectorioSector
 } from './sqlRepository.js';
 
 function toBool(v) {
@@ -238,10 +239,13 @@ export async function importJsonToSql({
           }
         } else if (mod === 'directorio') {
           const items = jsonDatasets.directorio;
+          const autoDate = new Date().toISOString().split('T')[0];
           report.sourceCount = items.length;
           for (let idx = 0; idx < items.length; idx++) {
             const item = items[idx] || {};
             const id = toInt(item.id, idx + 1);
+            const normSector = normalizeDirectorioSector(item.sector);
+            const fechaAct = toStr(item.ultima_actualizacion).trim() || autoDate;
             const [exist] = await conn.execute('SELECT id FROM pia_directorio_acceso WHERE id = ?', [id]);
             if (exist.length > 0) {
               if (mode === 'skip') {
@@ -250,16 +254,16 @@ export async function importJsonToSql({
               }
               await conn.execute(
                 `UPDATE pia_directorio_acceso SET
-                  nombre_institucion = ?, siglas = ?, sector = ?, departamento = ?, correo = ?, telefono = ?,
+                  nombre_institucion = ?, siglas = ?, sector = ?, correo = ?, telefono = ?,
                   direccion = ?, horario_atencion = ?, solicitud_en_linea = ?, informacion_publica_oficio = ?,
                   sitio_web = ?, latitud = ?, longitud = ?, ultima_actualizacion = ?
                  WHERE id = ?`,
                 [
-                  toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.sector), toStr(item.departamento),
+                  toStr(item.nombre_institucion), toStr(item.siglas), normSector,
                   toStr(item.correo), toStr(item.telefono), toStr(item.direccion), toStr(item.horario_atencion),
                   toBool(item.solicitud_en_linea) ? 1 : 0, toBool(item.informacion_publica_oficio) ? 1 : 0,
                   toStr(item.sitio_web), toFloat(item.latitud, 0), toFloat(item.longitud, 0),
-                  toStr(item.ultima_actualizacion), id
+                  fechaAct, id
                 ]
               );
               await conn.execute('DELETE FROM pia_directorio_enlaces WHERE directorio_id = ?', [id]);
@@ -267,14 +271,14 @@ export async function importJsonToSql({
             } else {
               await conn.execute(
                 `INSERT INTO pia_directorio_acceso
-                  (id, nombre_institucion, siglas, sector, departamento, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                  (id, nombre_institucion, siglas, sector, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
-                  id, toStr(item.nombre_institucion), toStr(item.siglas), toStr(item.sector), toStr(item.departamento),
+                  id, toStr(item.nombre_institucion), toStr(item.siglas), normSector,
                   toStr(item.correo), toStr(item.telefono), toStr(item.direccion), toStr(item.horario_atencion),
                   toBool(item.solicitud_en_linea) ? 1 : 0, toBool(item.informacion_publica_oficio) ? 1 : 0,
                   toStr(item.sitio_web), toFloat(item.latitud, 0), toFloat(item.longitud, 0),
-                  toStr(item.ultima_actualizacion)
+                  fechaAct
                 ]
               );
               report.inserted++;

@@ -2247,6 +2247,48 @@ function renderTableRows(data) {
         return;
     }
 
+    if (currentModule === 'directorio') {
+        let headerHtml = `<tr style="background: #F0F5FB; border-bottom: 2px solid rgba(26,92,143,0.14);">
+            <th style="padding: 0.85rem 1rem;">ID</th>
+            <th style="padding: 0.85rem 1rem;">Institución / Siglas</th>
+            <th style="padding: 0.85rem 1rem;">Tipo dependencia</th>
+            <th style="padding: 0.85rem 1rem;">Contacto UIP</th>
+            <th style="padding: 0.85rem 1rem;">Acceso / Actualización</th>
+            <th style="padding: 0.85rem 1rem; text-align: right;">Acciones</th>
+        </tr>`;
+
+        let bodyHtml = data.map(row => {
+            const hasSol = Boolean(row.solicitud_en_linea);
+            const hasOfi = Boolean(row.informacion_publica_oficio);
+            return `<tr style="border-bottom: 1px solid #E8EEF7;">
+                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">#${row.id}</td>
+                <td style="padding: 0.85rem 1rem;">
+                    <strong style="color:#05111F; font-size: 0.92rem;">${escapeHtml(row.nombre_institucion || '')}</strong>
+                    ${row.siglas ? `<span style="font-size:0.75rem; color:#5E7A8E; font-weight:bold; margin-left:4px;">(${escapeHtml(row.siglas)})</span>` : ''}
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                    <span style="font-size:0.78rem; background:#E0F2FE; color:#0369A1; padding:3px 9px; border-radius:10px; font-weight:700;">${escapeHtml(row.sector || 'Otras dependencias')}</span>
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                    ${row.correo ? `<div style="font-size:0.82rem; color:#1A5C8F;"><i class="fas fa-envelope" style="margin-right:4px;"></i> ${escapeHtml(row.correo)}</div>` : '<div style="font-size:0.78rem; color:#A8BFCC;">Sin correo</div>'}
+                    ${row.telefono ? `<div style="font-size:0.78rem; color:#5E7A8E;"><i class="fas fa-phone" style="margin-right:4px;"></i> ${escapeHtml(row.telefono)}</div>` : ''}
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                    <div style="font-size:0.76rem; font-weight:700; color:${hasSol ? '#15803D' : '#94A3B8'};">Solicitud en línea: ${hasSol ? 'Sí' : 'No'}</div>
+                    <div style="font-size:0.76rem; font-weight:700; color:${hasOfi ? '#15803D' : '#94A3B8'};">De oficio: ${hasOfi ? 'Sí' : 'No'}</div>
+                    <div style="font-size:0.74rem; color:#5E7A8E; margin-top:2px;">Act.: ${escapeHtml(String(row.ultima_actualizacion || ''))}</div>
+                </td>
+                <td style="padding: 0.85rem 1rem; text-align: right;">
+                    <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar registro"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar registro"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>`;
+        }).join('');
+
+        table.innerHTML = `<thead>${headerHtml}</thead><tbody>${bodyHtml}</tbody>`;
+        return;
+    }
+
     const keys = Object.keys(data[0]);
     const displayKeys = keys.filter(k => k !== 'id').slice(0, 5);
 
@@ -2571,17 +2613,21 @@ function openCrudModal(record = null) {
         }
 
         const dirSectoresBase = [
-            'MINISTERIO',
-            'SECRETARÍA',
-            'VICEPRESIDENCIA',
-            'GOBERNACIÓN DEPARTAMENTAL',
-            'OTRAS DEPENDENCIAS',
-            'DEPENDENCIAS TEMPORALES'
+            'Ministerios',
+            'Secretarías',
+            'Gobernaciones Departamentales',
+            'Otras dependencias'
         ];
-        const currentDirSector = String(record?.sector || 'MINISTERIO').trim();
-        const dirSectorOptions = dirSectoresBase.includes(currentDirSector)
-            ? dirSectoresBase
-            : [...dirSectoresBase, currentDirSector];
+        const normDirSector = (raw) => {
+            const v = String(raw || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (!v) return 'Ministerios';
+            if (v.includes('ministerio')) return 'Ministerios';
+            if (v.includes('secretar')) return 'Secretarías';
+            if (v.includes('gobernacion')) return 'Gobernaciones Departamentales';
+            return 'Otras dependencias';
+        };
+        const currentDirSector = record?.sector ? normDirSector(record.sector) : 'Ministerios';
+        const autoDateToday = new Date().toISOString().split('T')[0];
 
         fieldsContainer.innerHTML = `
             <h4 style="margin: 0 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Datos Generales de la Institución</h4>
@@ -2596,9 +2642,9 @@ function openCrudModal(record = null) {
                     <input type="text" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MINFIN" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo dependencia / Sector <span style="color:#EF4444;">*</span></label>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo de dependencia <span style="color:#EF4444;">*</span></label>
                     <select name="sector" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px; background: #fff;">
-                        ${dirSectorOptions.map(s => `<option value="${escapeHtml(s)}" ${currentDirSector === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                        ${dirSectoresBase.map(s => `<option value="${escapeHtml(s)}" ${currentDirSector === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
                     </select>
                 </div>
             </div>
@@ -2616,12 +2662,15 @@ function openCrudModal(record = null) {
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Departamento</label>
-                    <input type="text" name="departamento" value="${escapeHtml(record?.departamento || 'Guatemala')}" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
-                <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Sitio Web Institucional</label>
                     <input type="url" name="sitio_web" value="${escapeHtml(record?.sitio_web || '')}" placeholder="https://www.minfin.gob.gt" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                </div>
+                <div>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">
+                        Fecha de Actualización <span style="font-size:0.72rem; color:#0284C7; font-weight:700;">(Automática)</span>
+                    </label>
+                    <input type="text" id="directorio_fecha" name="ultima_actualizacion" value="${escapeHtml(record?.ultima_actualizacion || autoDateToday)}" readonly style="width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; border-radius: 8px; cursor: not-allowed;" />
+                    <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 3px;"><i class="fas fa-clock" style="margin-right:3px;"></i> Se registrará automáticamente <strong>${autoDateToday}</strong> al guardar.</div>
                 </div>
             </div>
 
@@ -3229,7 +3278,6 @@ async function saveCrudRecord(e) {
             nombre_institucion: getVal('nombre_institucion'),
             siglas: getVal('siglas'),
             sector: getVal('sector'),
-            departamento: getVal('departamento') || 'Guatemala',
             correo: getVal('correo'),
             telefono: getVal('telefono'),
             direccion: getVal('direccion'),

@@ -42,7 +42,6 @@ CREATE TABLE IF NOT EXISTS `pia_directorio_acceso` (
   `nombre_institucion` VARCHAR(300) NOT NULL,
   `siglas` VARCHAR(80) NOT NULL DEFAULT '',
   `sector` VARCHAR(150) NOT NULL DEFAULT '',
-  `departamento` VARCHAR(120) NOT NULL DEFAULT '',
   `correo` VARCHAR(255) NOT NULL DEFAULT '',
   `telefono` VARCHAR(150) NOT NULL DEFAULT '',
   `direccion` VARCHAR(500) NOT NULL DEFAULT '',
@@ -57,7 +56,6 @@ CREATE TABLE IF NOT EXISTS `pia_directorio_acceso` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   INDEX `idx_dir_sector` (`sector`),
-  INDEX `idx_dir_departamento` (`departamento`),
   INDEX `idx_dir_siglas` (`siglas`),
   INDEX `idx_dir_nombre` (`nombre_institucion`(191))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

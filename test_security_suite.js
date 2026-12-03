@@ -2086,6 +2086,7 @@ async function runTests() {
       idxGlosario > idxDirectorio &&
       idxFaq > idxGlosario &&
       gobHtml.includes('function contarInstitucionesDistintas(') &&
+      !gobHtml.includes('id="estadoFilter"') &&
       distinctInstCount === 68;
 
     recordTest(
@@ -2105,6 +2106,135 @@ async function runTests() {
     );
   } catch (err) {
     recordTest('25. Tu Gobierno en Números: 82 tableros, dependencia y fecha automática', false, err.message);
+  }
+
+  // Test 26: Orden de secciones en Directorio: Acceso al Ejecutivo
+  try {
+    const dirHtml = fs.readFileSync(path.resolve('directorio/index.html'), 'utf8');
+    const idxRibbon = dirHtml.indexOf('<div class="stats-ribbon">');
+    const idxServicios = dirHtml.indexOf('id="servicios"');
+    const idxDir = dirHtml.indexOf('id="directorio"');
+    const idxSobre = dirHtml.indexOf('id="sobre"');
+    const idxGlosario = dirHtml.indexOf('id="glosario"');
+    const idxFaq = dirHtml.indexOf('id="faq"');
+
+    const orderOk = idxRibbon !== -1 &&
+      idxServicios > idxRibbon &&
+      idxDir > idxServicios &&
+      idxSobre > idxDir &&
+      idxGlosario > idxSobre &&
+      idxFaq > idxGlosario;
+
+    recordTest(
+      '26. Directorio Acceso al Ejecutivo: Servicios disponibles y Directorio tras banner; Sobre la plataforma y Conceptos clave antes de FAQ',
+      orderOk
+    );
+  } catch (err) {
+    recordTest('26. Orden de secciones en Directorio Acceso al Ejecutivo', false, err.message);
+  }
+
+  // Test 27: Directorio Acceso al Ejecutivo - Sin departamento, catálogo homologado y fecha automática
+  try {
+    const resDir = await fetch(`${BASE_URL}/api/directorio`);
+    const dirRows = await resDir.json();
+    const validSectors = new Set(['Ministerios', 'Secretarías', 'Gobernaciones Departamentales', 'Otras dependencias']);
+    const noDepto = Array.isArray(dirRows) && dirRows.every(r => !Object.prototype.hasOwnProperty.call(r, 'departamento'));
+    const allValidSectors = Array.isArray(dirRows) && dirRows.every(r => validSectors.has(r.sector));
+    const allValidDates = Array.isArray(dirRows) && dirRows.every(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.ultima_actualizacion || '')));
+    const viceRow = dirRows.find(r => String(r.siglas || '').toUpperCase() === 'VICE');
+    const cncRow = dirRows.find(r => String(r.siglas || '').toUpperCase() === 'CNC');
+    const mergedToOtras = Boolean(viceRow && viceRow.sector === 'Otras dependencias' && cncRow && cncRow.sector === 'Otras dependencias');
+
+    const { mapDirectorioRowToJson } = await import('./db/sqlRepository.js');
+    const dirMapped = mapDirectorioRowToJson({
+      id: 999,
+      nombre_institucion: 'Entidad Temporal Demo',
+      siglas: 'ETD',
+      sector: 'DEPENDENCIAS TEMPORALES',
+      departamento: 'Guatemala',
+      correo: 'uip@demo.gob.gt',
+      telefono: '2200-0000',
+      direccion: 'Ciudad',
+      horario_atencion: '08:00 a 16:00',
+      solicitud_en_linea: 1,
+      informacion_publica_oficio: 1,
+      sitio_web: 'https://demo.gob.gt',
+      latitud: 0,
+      longitud: 0,
+      ultima_actualizacion: '2026-12-03'
+    }, []);
+    const dirMapperOk = dirMapped.sector === 'Otras dependencias' && !Object.prototype.hasOwnProperty.call(dirMapped, 'departamento');
+
+    const resLoginAdmin27 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: adminToken27 } = await resLoginAdmin27.json();
+    const todayStr27 = new Date().toISOString().split('T')[0];
+
+    const resCreateDir = await fetch(`${BASE_URL}/api/directorio`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken27}` },
+      body: JSON.stringify({
+        nombre_institucion: 'Institución Homologada Prueba',
+        siglas: 'IHP',
+        sector: 'VICEPRESIDENCIA',
+        departamento: 'Sacatepéquez',
+        correo: 'uip@ihp.gob.gt',
+        ultima_actualizacion: '1995-01-01'
+      })
+    });
+    const createdDir = await resCreateDir.json();
+    const dirCreateOk = resCreateDir.status === 201 &&
+      createdDir.sector === 'Otras dependencias' &&
+      createdDir.ultima_actualizacion === todayStr27 &&
+      !Object.prototype.hasOwnProperty.call(createdDir, 'departamento');
+
+    let dirUpdateOk = false;
+    let dirDeleteOk = false;
+    if (createdDir?.id) {
+      const resPutDir = await fetch(`${BASE_URL}/api/directorio/${createdDir.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken27}` },
+        body: JSON.stringify({
+          sector: 'SECRETARÍA',
+          departamento: 'Petén',
+          ultima_actualizacion: '2002-02-02'
+        })
+      });
+      const updatedDir = await resPutDir.json();
+      dirUpdateOk = resPutDir.status === 200 &&
+        updatedDir.sector === 'Secretarías' &&
+        updatedDir.ultima_actualizacion === todayStr27 &&
+        !Object.prototype.hasOwnProperty.call(updatedDir, 'departamento');
+
+      const resDelDir = await fetch(`${BASE_URL}/api/directorio/${createdDir.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminToken27}` }
+      });
+      dirDeleteOk = resDelDir.status === 200;
+    }
+
+    const dirHtml27 = fs.readFileSync(path.resolve('directorio/index.html'), 'utf8');
+    const dirUiOk = dirHtml27.includes('DIRECTORIO_SECTOR_CATALOG') && !dirHtml27.includes('i.departamento');
+
+    recordTest(
+      '27. Directorio Acceso al Ejecutivo: 67 registros sin departamento, catálogo homologado (4 tipos) y fecha automática',
+      resDir.status === 200 &&
+      dirRows.length === 67 &&
+      noDepto &&
+      allValidSectors &&
+      allValidDates &&
+      mergedToOtras &&
+      dirMapperOk &&
+      dirCreateOk &&
+      dirUpdateOk &&
+      dirDeleteOk &&
+      dirUiOk
+    );
+  } catch (err) {
+    recordTest('27. Directorio Acceso al Ejecutivo: homologación, sin departamento y fecha automática', false, err.message);
   }
 
     console.log('\n=============================================================');

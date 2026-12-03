@@ -1363,7 +1363,143 @@ function saveModuleRecords(module, records, user = 'sistema', expectedHash = nul
     return atomicWriteJson(filePath, normalized, expectedHash, user);
   }
 
+  if (normalizeModuleKey(module) === 'directorio') {
+    const today = new Date().toISOString().split('T')[0];
+    const normalized = (Array.isArray(records) ? records : []).map(item => {
+      const { departamento, ...rest } = item || {};
+      return {
+        ...rest,
+        nombre_institucion: String(rest.nombre_institucion || '').trim().slice(0, 300),
+        siglas: String(rest.siglas || '').trim().slice(0, 80),
+        sector: normalizeDirectorioSector(rest.sector),
+        correo: String(rest.correo || '').trim().slice(0, 255),
+        telefono: String(rest.telefono || '').trim().slice(0, 150),
+        direccion: String(rest.direccion || '').trim().slice(0, 500),
+        horario_atencion: String(rest.horario_atencion || '').trim().slice(0, 255),
+        solicitud_en_linea: Boolean(rest.solicitud_en_linea),
+        informacion_publica_oficio: Boolean(rest.informacion_publica_oficio),
+        sitio_web: String(rest.sitio_web || '').trim().slice(0, 500),
+        latitud: Number.isFinite(Number(rest.latitud)) ? Number(rest.latitud) : 0,
+        longitud: Number.isFinite(Number(rest.longitud)) ? Number(rest.longitud) : 0,
+        ultima_actualizacion: String(rest.ultima_actualizacion || today).trim().slice(0, 40) || today,
+        enlaces_solicitud: Array.isArray(rest.enlaces_solicitud)
+          ? rest.enlaces_solicitud.map(u => String(u || '').trim()).filter(Boolean).slice(0, 5)
+          : [],
+        enlaces_oficio: Array.isArray(rest.enlaces_oficio)
+          ? rest.enlaces_oficio.map(u => String(u || '').trim()).filter(Boolean).slice(0, 5)
+          : []
+      };
+    });
+    return atomicWriteJson(filePath, normalized, expectedHash, user);
+  }
+
   return atomicWriteJson(filePath, records, expectedHash, user);
+}
+
+function normalizeDirectorioSector(raw) {
+  const v = String(raw || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!v) return 'Otras dependencias';
+  if (v.includes('ministerio')) return 'Ministerios';
+  if (v.includes('secretar')) return 'Secretarías';
+  if (v.includes('gobernacion')) return 'Gobernaciones Departamentales';
+  return 'Otras dependencias';
+}
+
+function sanitizeDirectorioMutationPayload(rawBody, { isCreate = false } = {}) {
+  const src = rawBody && typeof rawBody === 'object' ? rawBody : {};
+  const today = new Date().toISOString().split('T')[0];
+  const out = {};
+
+  if (isCreate || src.nombre_institucion !== undefined) {
+    const nombre = String(src.nombre_institucion || '').trim();
+    if (!nombre || nombre.length < 3) {
+      throw new Error('El nombre de la institución es obligatorio (mínimo 3 caracteres).');
+    }
+    if (nombre.length > 300) {
+      throw new Error('El nombre de la institución excede el máximo de 300 caracteres.');
+    }
+    out.nombre_institucion = nombre;
+  }
+
+  if (isCreate || src.siglas !== undefined) {
+    const siglas = String(src.siglas || '').trim();
+    if (isCreate && !siglas) {
+      throw new Error('Las siglas de la institución son obligatorias.');
+    }
+    out.siglas = siglas.slice(0, 80);
+  }
+
+  if (isCreate || src.sector !== undefined) {
+    out.sector = normalizeDirectorioSector(src.sector);
+  }
+
+  if (isCreate || src.correo !== undefined) {
+    out.correo = String(src.correo || '').trim().slice(0, 255);
+  }
+
+  if (isCreate || src.telefono !== undefined) {
+    out.telefono = String(src.telefono || '').trim().slice(0, 150);
+  }
+
+  if (isCreate || src.direccion !== undefined) {
+    out.direccion = String(src.direccion || '').trim().slice(0, 500);
+  }
+
+  if (isCreate || src.horario_atencion !== undefined) {
+    out.horario_atencion = String(src.horario_atencion || '').trim().slice(0, 255);
+  }
+
+  if (isCreate || src.sitio_web !== undefined) {
+    const web = String(src.sitio_web || '').trim();
+    if (web && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(web)) {
+      throw new Error('El sitio web institucional debe iniciar con http:// o https://.');
+    }
+    if (web.length > 500) {
+      throw new Error('El sitio web institucional excede el máximo de 500 caracteres.');
+    }
+    out.sitio_web = web;
+  }
+
+  if (isCreate || src.latitud !== undefined) {
+    out.latitud = Number.isFinite(Number(src.latitud)) ? Number(src.latitud) : 0;
+  }
+
+  if (isCreate || src.longitud !== undefined) {
+    out.longitud = Number.isFinite(Number(src.longitud)) ? Number(src.longitud) : 0;
+  }
+
+  const sanitizeLinksList = (list, label) => {
+    const clean = (Array.isArray(list) ? list : [])
+      .map(u => String(u || '').trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    for (const url of clean) {
+      if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url)) {
+        throw new Error(`El enlace de ${label} '${url}' debe iniciar con http:// o https://.`);
+      }
+    }
+    return clean;
+  };
+
+  if (isCreate || src.enlaces_solicitud !== undefined) {
+    out.enlaces_solicitud = sanitizeLinksList(src.enlaces_solicitud, 'solicitud en línea');
+  }
+
+  if (isCreate || src.enlaces_oficio !== undefined) {
+    out.enlaces_oficio = sanitizeLinksList(src.enlaces_oficio, 'información de oficio');
+  }
+
+  if (isCreate || src.solicitud_en_linea !== undefined || src.enlaces_solicitud !== undefined) {
+    out.solicitud_en_linea = Boolean(src.solicitud_en_linea) || (Array.isArray(out.enlaces_solicitud) && out.enlaces_solicitud.length > 0);
+  }
+
+  if (isCreate || src.informacion_publica_oficio !== undefined || src.enlaces_oficio !== undefined) {
+    out.informacion_publica_oficio = Boolean(src.informacion_publica_oficio) || (Array.isArray(out.enlaces_oficio) && out.enlaces_oficio.length > 0);
+  }
+
+  // Fecha de actualización automática generada en el servidor (departamento omitido)
+  out.ultima_actualizacion = today;
+  return out;
 }
 
 function sanitizeTableroMutationPayload(rawBody, { isCreate = false } = {}) {
@@ -6169,9 +6305,12 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
-    const createPayload = normalizeModuleKey(module) === 'tableros'
+    const modKey = normalizeModuleKey(module);
+    const createPayload = modKey === 'tableros'
       ? sanitizeTableroMutationPayload(req.body, { isCreate: true })
-      : req.body;
+      : modKey === 'directorio'
+        ? sanitizeDirectorioMutationPayload(req.body, { isCreate: true })
+        : req.body;
 
     const result = await hybridStorage.createRecord(module, createPayload, req.user.upn, expectedHash);
     const createdId = result.record?.id;
@@ -6215,9 +6354,12 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
-    const updatePayload = normalizeModuleKey(module) === 'tableros'
+    const modKey = normalizeModuleKey(module);
+    const updatePayload = modKey === 'tableros'
       ? sanitizeTableroMutationPayload(req.body, { isCreate: false })
-      : req.body;
+      : modKey === 'directorio'
+        ? sanitizeDirectorioMutationPayload(req.body, { isCreate: false })
+        : req.body;
 
     const result = await hybridStorage.updateRecord(module, id, updatePayload, req.user.upn, expectedHash);
     if (!result) return res.status(404).json({ error: 'Registro no encontrado' });

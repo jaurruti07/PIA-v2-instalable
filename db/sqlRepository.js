@@ -75,6 +75,15 @@ export function mapCanalRowToJson(row) {
   };
 }
 
+export function normalizeDirectorioSector(raw) {
+  const v = toStr(raw).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!v) return 'Otras dependencias';
+  if (v.includes('ministerio')) return 'Ministerios';
+  if (v.includes('secretar')) return 'Secretarías';
+  if (v.includes('gobernacion')) return 'Gobernaciones Departamentales';
+  return 'Otras dependencias';
+}
+
 export function mapDirectorioRowToJson(row, enlaces = []) {
   const solicitud = [];
   const oficio = [];
@@ -86,8 +95,7 @@ export function mapDirectorioRowToJson(row, enlaces = []) {
     id: Number(row.id),
     nombre_institucion: toStr(row.nombre_institucion),
     siglas: toStr(row.siglas),
-    sector: toStr(row.sector),
-    departamento: toStr(row.departamento),
+    sector: normalizeDirectorioSector(row.sector),
     correo: toStr(row.correo),
     telefono: toStr(row.telefono),
     direccion: toStr(row.direccion),
@@ -201,7 +209,7 @@ async function fetchCanalesAll(connOrPool) {
 
 async function fetchDirectorioAll(connOrPool) {
   const [rows] = await connOrPool.execute(
-    'SELECT id, nombre_institucion, siglas, sector, departamento, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion FROM pia_directorio_acceso ORDER BY id ASC'
+    'SELECT id, nombre_institucion, siglas, sector, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion FROM pia_directorio_acceso ORDER BY id ASC'
   );
   const [enlacesRows] = await connOrPool.execute(
     'SELECT directorio_id, tipo_enlace, url, orden FROM pia_directorio_enlaces ORDER BY directorio_id ASC, orden ASC, id ASC'
@@ -505,15 +513,15 @@ export async function createSqlModuleRecord(moduleName, payload, expectedHash = 
 
     if (canonical === 'directorio') {
       const body = payload || {};
+      const autoDate = new Date().toISOString().split('T')[0];
       const [res] = await conn.execute(
         `INSERT INTO pia_directorio_acceso
-          (nombre_institucion, siglas, sector, departamento, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (nombre_institucion, siglas, sector, correo, telefono, direccion, horario_atencion, solicitud_en_linea, informacion_publica_oficio, sitio_web, latitud, longitud, ultima_actualizacion)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           toStr(body.nombre_institucion),
           toStr(body.siglas),
-          toStr(body.sector),
-          toStr(body.departamento),
+          normalizeDirectorioSector(body.sector),
           toStr(body.correo),
           toStr(body.telefono),
           toStr(body.direccion),
@@ -523,7 +531,7 @@ export async function createSqlModuleRecord(moduleName, payload, expectedHash = 
           toStr(body.sitio_web),
           toFloat(body.latitud, 0),
           toFloat(body.longitud, 0),
-          toStr(body.ultima_actualizacion, new Date().toISOString().slice(0, 10))
+          autoDate
         ]
       );
       await insertDirectorioEnlaces(conn, res.insertId, body.enlaces_solicitud, body.enlaces_oficio);
@@ -738,17 +746,17 @@ export async function updateSqlModuleRecord(moduleName, id, payload, expectedHas
         [numId]
       );
       const merged = { ...mapDirectorioRowToJson(existing[0], oldEnlaces), ...payload, id: numId };
+      const autoDate = new Date().toISOString().split('T')[0];
       await conn.execute(
         `UPDATE pia_directorio_acceso SET
-          nombre_institucion = ?, siglas = ?, sector = ?, departamento = ?, correo = ?, telefono = ?,
+          nombre_institucion = ?, siglas = ?, sector = ?, correo = ?, telefono = ?,
           direccion = ?, horario_atencion = ?, solicitud_en_linea = ?, informacion_publica_oficio = ?,
           sitio_web = ?, latitud = ?, longitud = ?, ultima_actualizacion = ?
          WHERE id = ?`,
         [
           toStr(merged.nombre_institucion),
           toStr(merged.siglas),
-          toStr(merged.sector),
-          toStr(merged.departamento),
+          normalizeDirectorioSector(merged.sector),
           toStr(merged.correo),
           toStr(merged.telefono),
           toStr(merged.direccion),
@@ -758,7 +766,7 @@ export async function updateSqlModuleRecord(moduleName, id, payload, expectedHas
           toStr(merged.sitio_web),
           toFloat(merged.latitud, 0),
           toFloat(merged.longitud, 0),
-          toStr(merged.ultima_actualizacion),
+          autoDate,
           numId
         ]
       );

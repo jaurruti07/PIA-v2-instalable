@@ -2385,10 +2385,6 @@
                     <select id="dependenciaFilter" aria-label="Filtrar por dependencia"><option value="">Todas las dependencias</option></select>
                 </div>
                 <div class="filter-group">
-                    <span class="filter-label"><i class="fas fa-circle"></i> Estado</span>
-                    <select id="estadoFilter" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
-                </div>
-                <div class="filter-group">
                     <span class="filter-label"><i class="fas fa-search"></i> Búsqueda libre</span>
                     <div class="voice-row">
                         <div class="input-clear-wrapper" style="flex:1;">
@@ -2630,7 +2626,6 @@ let currentFilters = {
     dependencia: '',
     siglas: '',
     tipo: '',
-    estado: '',
     search: ''
 };
 let currentView = 'grid';
@@ -2646,7 +2641,6 @@ const $institucionFilter = document.getElementById('institucionFilter');
 const $dependenciaFilter = document.getElementById('dependenciaFilter');
 const $siglasFilter = document.getElementById('siglasFilter');
 const $tipoFilter = document.getElementById('tipoFilter');
-const $estadoFilter = document.getElementById('estadoFilter');
 const $searchInput = document.getElementById('searchInput');
 const $cardsContainer = document.getElementById('cardsContainer');
 const $paginationWrap = document.getElementById('paginationWrap');
@@ -2753,8 +2747,6 @@ function renderGlosarioTabs() {
    POBLAR FILTROS
 ============================================================ */
 function populateFilters() {
-    const estados = getUniqueValues(instituciones, 'estado');
-
     if ($tipoFilter) {
         $tipoFilter.innerHTML = '<option value="">Todos los tipos de institución</option>';
         TABLEROS_TIPO_CATALOG.forEach(v => {
@@ -2763,11 +2755,6 @@ function populateFilters() {
             o.textContent = v;
             $tipoFilter.appendChild(o);
         });
-    }
-
-    if ($estadoFilter) {
-        $estadoFilter.innerHTML = '<option value="">Todos los estados</option>';
-        estados.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; $estadoFilter.appendChild(o); });
     }
 
     populateInstFilter();
@@ -2822,7 +2809,6 @@ function filtrar() {
         if (currentFilters.tipo && normalizeTableroTipo(i.tipo_dependencia) !== currentFilters.tipo) return false;
         if (currentFilters.institucion && i.nombre_institucion !== currentFilters.institucion) return false;
         if (currentFilters.dependencia && (i.dependencia || '') !== currentFilters.dependencia) return false;
-        if (currentFilters.estado && i.estado !== currentFilters.estado) return false;
         if (currentFilters.search) {
             const q = cleanText(currentFilters.search);
             const hay = cleanText(`${i.nombre_institucion} ${i.dependencia || ''} ${i.siglas || ''} ${i.tipo_dependencia || ''} ${i.descripcion || ''}`);
@@ -3145,7 +3131,6 @@ function readFilters() {
     currentFilters.tipo = $tipoFilter ? $tipoFilter.value : '';
     currentFilters.institucion = $institucionFilter ? $institucionFilter.value : '';
     currentFilters.dependencia = $dependenciaFilter ? $dependenciaFilter.value : '';
-    currentFilters.estado = $estadoFilter ? $estadoFilter.value : '';
     currentFilters.search = $searchInput ? $searchInput.value : '';
 
     updateFilterStylesAndChips();
@@ -3153,7 +3138,7 @@ function readFilters() {
 }
 
 function updateFilterStylesAndChips() {
-    [$tipoFilter, $institucionFilter, $dependenciaFilter, $estadoFilter, $searchInput].forEach(el => {
+    [$tipoFilter, $institucionFilter, $dependenciaFilter, $searchInput].forEach(el => {
         if (!el) return;
         if (el.value && el.value.trim() !== '') el.classList.add('has-value');
         else el.classList.remove('has-value');
@@ -3182,10 +3167,6 @@ function updateFilterStylesAndChips() {
     if (currentFilters.dependencia) {
         activeCount++;
         chipsHtml += `<span class="active-filter-chip"><i class="fas fa-sitemap"></i> ${escapeHtml(currentFilters.dependencia)} <button onclick="clearFilterField('dependenciaFilter')"><i class="fas fa-times"></i></button></span>`;
-    }
-    if (currentFilters.estado) {
-        activeCount++;
-        chipsHtml += `<span class="active-filter-chip"><i class="fas fa-circle"></i> ${escapeHtml(currentFilters.estado)} <button onclick="clearFilterField('estadoFilter')"><i class="fas fa-times"></i></button></span>`;
     }
     if (currentFilters.search) {
         activeCount++;
@@ -3230,7 +3211,6 @@ window.resetAllFilters = function() {
     if ($institucionFilter) $institucionFilter.value = '';
     populateDepFilter('', '');
     if ($dependenciaFilter) $dependenciaFilter.value = '';
-    if ($estadoFilter) $estadoFilter.value = '';
     if ($searchInput) $searchInput.value = '';
     readFilters();
 };
@@ -3663,7 +3643,6 @@ if ($institucionFilter) {
     });
 }
 if ($dependenciaFilter) $dependenciaFilter.addEventListener('change', readFilters);
-if ($estadoFilter) $estadoFilter.addEventListener('change', readFilters);
 if ($searchInput) $searchInput.addEventListener('input', readFilters);
 
 const searchClearBtnEl = document.getElementById('searchClearBtn');
