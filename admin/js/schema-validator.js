@@ -326,15 +326,11 @@ export function validateModuleRecord(moduleName, recordObj) {
     }
 
     if (!isNonEmptyString(recordObj.department)) {
-      errors.push('Debe seleccionar o ingresar la entidad o departamento asignado.');
+      errors.push('Debe ingresar el nombre de la institución asignada.');
     }
 
-    if (recordObj.year && (isNaN(recordObj.year) || recordObj.year < 1900 || recordObj.year > 2030)) {
-      errors.push('El año del modelo debe estar comprendido entre 1900 y 2030.');
-    }
-
-    if (recordObj.multas !== undefined && (isNaN(recordObj.multas) || recordObj.multas < 0)) {
-      errors.push('El número de multas no puede ser un valor negativo.');
+    if (recordObj.year !== undefined && recordObj.year !== '' && (isNaN(recordObj.year) || Number(recordObj.year) < 1900 || Number(recordObj.year) > 2035)) {
+      errors.push('El año del vehículo debe estar comprendido entre 1900 y 2035.');
     }
   } else if (moduleName === 'vehiculos_instituciones') {
     if (!isNonEmptyString(recordObj.nombre)) {

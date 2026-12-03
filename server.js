@@ -1578,6 +1578,81 @@ function sanitizeTableroMutationPayload(rawBody, { isCreate = false } = {}) {
   return out;
 }
 
+function sanitizeVehiculoMutationPayload(rawBody, { isCreate = false } = {}) {
+  const src = rawBody && typeof rawBody === 'object' ? rawBody : {};
+  const out = {};
+
+  if (isCreate || src.plate !== undefined) {
+    const plate = String(src.plate || '').trim().toUpperCase();
+    if (!plate || plate.length < 4) {
+      throw new Error('El número de placa es obligatorio (mínimo 4 caracteres).');
+    }
+    if (plate.length > 40) {
+      throw new Error('El número de placa excede el máximo de 40 caracteres.');
+    }
+    out.plate = plate;
+  }
+
+  if (isCreate || src.plateType !== undefined) {
+    out.plateType = String(src.plateType || 'O').trim().toUpperCase().slice(0, 20) || 'O';
+  }
+
+  if (isCreate || src.department !== undefined) {
+    const dept = String(src.department || '').trim();
+    if (!dept || dept.length < 2) {
+      throw new Error('El nombre de la institución es obligatorio.');
+    }
+    if (dept.length > 300) {
+      throw new Error('El nombre de la institución excede el máximo de 300 caracteres.');
+    }
+    out.department = dept;
+  }
+
+  if (isCreate || src.tipoInst !== undefined) {
+    out.tipoInst = String(src.tipoInst || 'Ministerio').trim().slice(0, 120) || 'Ministerio';
+  }
+
+  if (isCreate || src.brand !== undefined) {
+    out.brand = String(src.brand || '').trim().slice(0, 120);
+  }
+
+  if (isCreate || src.model !== undefined) {
+    out.model = String(src.model || '').trim().slice(0, 120);
+  }
+
+  if (isCreate || src.color !== undefined) {
+    out.color = String(src.color || '').trim().slice(0, 80);
+  }
+
+  if (isCreate || src.year !== undefined) {
+    const rawYear = src.year;
+    if (rawYear !== undefined && rawYear !== null && String(rawYear).trim() !== '') {
+      const parsedYear = Number(rawYear);
+      if (!Number.isFinite(parsedYear) || parsedYear < 1900 || parsedYear > 2035) {
+        throw new Error('El año del vehículo debe estar comprendido entre 1900 y 2035.');
+      }
+      out.year = Math.trunc(parsedYear);
+    } else if (isCreate) {
+      out.year = new Date().getFullYear();
+    }
+  }
+
+  if (isCreate || src.authorizedUse !== undefined) {
+    out.authorizedUse = String(src.authorizedUse || '').trim().slice(0, 300);
+  }
+
+  // Compatibilidad SQL / esquema heredado sin exponer ISCV ni estado operativo en formularios
+  if (isCreate) {
+    out.status = 'Activo';
+    out.iscvMoroso = false;
+    out.multas = 0;
+  }
+
+  // Fecha de última actualización automática generada en el servidor
+  out.lastUpdate = new Date().toISOString();
+  return out;
+}
+
 const storageConfig = new StorageConfigManager(DATA_DIR);
 
 const hybridStorage = createHybridStorage({
@@ -6608,7 +6683,9 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
       ? sanitizeTableroMutationPayload(req.body, { isCreate: true })
       : modKey === 'directorio'
         ? sanitizeDirectorioMutationPayload(req.body, { isCreate: true })
-        : req.body;
+        : modKey === 'vehiculos'
+          ? sanitizeVehiculoMutationPayload(req.body, { isCreate: true })
+          : req.body;
 
     const result = await hybridStorage.createRecord(module, createPayload, req.user.upn, expectedHash);
     const createdId = result.record?.id;
@@ -6657,7 +6734,9 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
       ? sanitizeTableroMutationPayload(req.body, { isCreate: false })
       : modKey === 'directorio'
         ? sanitizeDirectorioMutationPayload(req.body, { isCreate: false })
-        : req.body;
+        : modKey === 'vehiculos'
+          ? sanitizeVehiculoMutationPayload(req.body, { isCreate: false })
+          : req.body;
 
     const result = await hybridStorage.updateRecord(module, id, updatePayload, req.user.upn, expectedHash);
     if (!result) return res.status(404).json({ error: 'Registro no encontrado' });

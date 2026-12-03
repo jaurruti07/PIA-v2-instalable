@@ -41,7 +41,8 @@ const TEST_SNAPSHOT_FILES = [
   'chatbot_knowledge.json',
   'chatbot_settings.json',
   'data/chatbot_conversations.json',
-  'gobierno_en_numeros/data_tableros.json'
+  'gobierno_en_numeros/data_tableros.json',
+  'vehiculos/vehiculos.json'
 ];
 
 function capturePreTestState() {
@@ -2379,6 +2380,160 @@ async function runTests() {
     );
   } catch (err) {
     recordTest('28. Administración de Visibilidad de Páginas del Portal', false, err.message);
+  }
+
+  // Test 29: Transparencia Vehicular (9 campos, sin ISCV/Historial/visualizaciones repetitivas, reordenamiento y CRUD automático)
+  try {
+    const vehHtml = fs.readFileSync(path.resolve('vehiculos/index.html'), 'utf8');
+    const catalogIdx = vehHtml.indexOf('id="catalogSection"');
+    const legalIdx = vehHtml.indexOf('id="legalSection"');
+    const orderOk = catalogIdx !== -1 && legalIdx !== -1 && catalogIdx < legalIdx;
+
+    const removedLegacyUiOk =
+      !vehHtml.includes('Historial de Cumplimiento') &&
+      !vehHtml.includes('id="resultHistory"') &&
+      !vehHtml.includes('badge-iscv') &&
+      !vehHtml.includes('Criterios Evaluados de cumplimiento institucional') &&
+      !vehHtml.includes('Repositorio por institución') &&
+      !vehHtml.includes('alert(');
+
+    const requiredFieldsInResultOk = [
+      'Institución',
+      'Tipo de institución',
+      'Marca',
+      'Modelo',
+      'Color',
+      'Año',
+      'Tipo de placa',
+      'Uso autorizado',
+      'Última actualización'
+    ].every(lbl => vehHtml.includes(lbl)) && vehHtml.includes('id="semaphoreKPIs"');
+
+    // Verificar sintaxis válida del script inline principal de vehiculos/index.html
+    let inlineScriptValid = false;
+    const scriptMatches = [...vehHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    if (scriptMatches.length > 0) {
+      const mainInline = scriptMatches[scriptMatches.length - 1][1];
+      new Function(mainInline);
+      inlineScriptValid = true;
+    }
+
+    // Verificar schema-validator.js en módulo vehiculos sin multas ni status
+    const { validateModuleRecord } = await import('./admin/js/schema-validator.js');
+    const valOk = validateModuleRecord('vehiculos', {
+      plate: 'O-999TST',
+      plateType: 'O',
+      department: 'Ministerio de Finanzas Públicas',
+      tipoInst: 'Ministerio',
+      brand: 'Toyota',
+      model: 'Hilux',
+      color: 'Blanco',
+      year: 2025,
+      authorizedUse: 'Supervisión territorial'
+    });
+    const valMissing = validateModuleRecord('vehiculos', {
+      plate: '',
+      department: ''
+    });
+    const validatorOk = valOk.isValid === true && valMissing.isValid === false && valMissing.errors.length >= 2;
+
+    // Verificar API /api/vehiculos: auth 401, validación 400, creación y actualización con lastUpdate automático
+    const unauthVehPost = await fetch(`${BASE_URL}/api/vehiculos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plate: 'O-111TST', department: 'Prueba' })
+    });
+    const unauthOk = unauthVehPost.status === 401;
+
+    const resLoginAdmin29 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: adminToken29 } = await resLoginAdmin29.json();
+
+    const invalidVehPost = await fetch(`${BASE_URL}/api/vehiculos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken29}` },
+      body: JSON.stringify({ plate: 'AB', department: '' })
+    });
+    const badReqOk = invalidVehPost.status === 400;
+
+    const createVehRes = await fetch(`${BASE_URL}/api/vehiculos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken29}` },
+      body: JSON.stringify({
+        plate: 'O-987PRB',
+        plateType: 'O',
+        department: 'Ministerio de Finanzas Públicas',
+        tipoInst: 'Ministerio',
+        brand: 'Nissan',
+        model: 'Frontier',
+        color: 'Gris',
+        year: 2025,
+        authorizedUse: 'Comisiones oficiales'
+      })
+    });
+    const createdVeh = await createVehRes.json();
+    const createOk = createVehRes.status === 201 &&
+      createdVeh.plate === 'O-987PRB' &&
+      Boolean(createdVeh.lastUpdate) &&
+      !Number.isNaN(Date.parse(createdVeh.lastUpdate));
+
+    let updateOk = false;
+    let deleteOk = false;
+    if (createOk && createdVeh.id) {
+      await new Promise(r => setTimeout(r, 25));
+      const putVehRes = await fetch(`${BASE_URL}/api/vehiculos/${createdVeh.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken29}` },
+        body: JSON.stringify({
+          plate: 'O-987PRB',
+          plateType: 'O',
+          department: 'Ministerio de Finanzas Públicas',
+          tipoInst: 'Ministerio',
+          brand: 'Nissan',
+          model: 'Frontier',
+          color: 'Azul',
+          year: 2026,
+          authorizedUse: 'Traslado institucional'
+        })
+      });
+      const updatedVeh = await putVehRes.json();
+      updateOk = putVehRes.status === 200 &&
+        updatedVeh.color === 'Azul' &&
+        updatedVeh.year === 2026 &&
+        Boolean(updatedVeh.lastUpdate) &&
+        updatedVeh.lastUpdate >= createdVeh.lastUpdate;
+
+      const delVehRes = await fetch(`${BASE_URL}/api/vehiculos/${createdVeh.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminToken29}` }
+      });
+      deleteOk = delVehRes.status === 200;
+    }
+
+    const adminAppSrc = fs.readFileSync(path.resolve('admin/js/app.js'), 'utf8');
+    const adminFormOk = !adminAppSrc.includes('name="iscvMoroso"') &&
+      !adminAppSrc.includes('name="multas"') &&
+      adminAppSrc.includes('name="lastUpdatePreview"');
+
+    recordTest(
+      '29. Transparencia Vehicular: 9 campos, sin ISCV/Historial/visualizaciones redundantes, sección reordenada y CRUD automático',
+      orderOk &&
+      removedLegacyUiOk &&
+      requiredFieldsInResultOk &&
+      inlineScriptValid &&
+      validatorOk &&
+      unauthOk &&
+      badReqOk &&
+      createOk &&
+      updateOk &&
+      deleteOk &&
+      adminFormOk
+    );
+  } catch (err) {
+    recordTest('29. Transparencia Vehicular: 9 campos, sin ISCV/Historial y CRUD automático', false, err.message);
   }
 
     console.log('\n=============================================================');

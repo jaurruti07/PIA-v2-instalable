@@ -2495,38 +2495,39 @@ function renderTableRows(data) {
     }
 
     if (currentModule === 'vehiculos') {
+        const formatVehAdminDate = (iso) => {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return String(iso);
+            return d.toLocaleDateString('es-GT', { day: '2-digit', month: 'short', year: 'numeric' });
+        };
+
         let headerHtml = `<tr style="background: #F0F5FB; border-bottom: 2px solid rgba(26,92,143,0.14);">
             <th style="padding: 0.85rem 1rem;">ID</th>
-            <th style="padding: 0.85rem 1rem;">Placa</th>
-            <th style="padding: 0.85rem 1rem;">Institución / Sector</th>
+            <th style="padding: 0.85rem 1rem;">Placa / Tipo</th>
+            <th style="padding: 0.85rem 1rem;">Institución / Tipo</th>
             <th style="padding: 0.85rem 1rem;">Vehículo</th>
             <th style="padding: 0.85rem 1rem;">Uso Autorizado</th>
-            <th style="padding: 0.85rem 1rem;">Estado</th>
-            <th style="padding: 0.85rem 1rem;">ISCV / Multas</th>
+            <th style="padding: 0.85rem 1rem;">Última Actualización</th>
             <th style="padding: 0.85rem 1rem; text-align: right;">Acciones</th>
         </tr>`;
 
         let bodyHtml = data.map(row => {
-            const statusBg = row.status === 'Activo' ? 'background: #DCFCE7; color: #15803D;' : row.status === 'Mantenimiento' ? 'background: #FEF3C7; color: #92400E;' : 'background: #FEE2E2; color: #B91C1C;';
+            const vehicleSummary = `${row.brand || ''} ${row.model || ''}`.trim();
+            const colorYear = [row.color, row.year].filter(Boolean).join(', ');
             return `<tr style="border-bottom: 1px solid #E8EEF7;">
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">#${row.id}</td>
-                <td style="padding: 0.85rem 1rem; font-weight: 800; color: #00C2E0;">${row.plate || ''} <span style="font-size:0.75rem; color:#5E7A8E; font-weight:normal;">(${row.plateType || 'O'})</span></td>
+                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">#${escapeHtml(String(row.id))}</td>
+                <td style="padding: 0.85rem 1rem; font-weight: 800; color: #00C2E0;">${escapeHtml(row.plate || '')} <span style="font-size:0.75rem; color:#5E7A8E; font-weight:normal;">(${escapeHtml(row.plateType || 'O')})</span></td>
                 <td style="padding: 0.85rem 1rem;">
-                    <strong style="color:#05111F;">${row.department || ''}</strong>
-                    <br><small style="color:#5E7A8E;">${row.tipoInst || ''} · ${row.sector || ''}</small>
+                    <strong style="color:#05111F;">${escapeHtml(row.department || '')}</strong>
+                    <br><small style="color:#5E7A8E;">${escapeHtml(row.tipoInst || '—')}</small>
                 </td>
-                <td style="padding: 0.85rem 1rem;">${row.brand || ''} ${row.model || ''} (${row.color || ''}, ${row.year || ''})</td>
-                <td style="padding: 0.85rem 1rem; color:#5E7A8E;">${row.authorizedUse || '-'}</td>
-                <td style="padding: 0.85rem 1rem;">
-                    <span style="padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; ${statusBg}">${row.status || 'Activo'}</span>
-                </td>
-                <td style="padding: 0.85rem 1rem;">
-                    <span style="font-size:0.8rem; font-weight:600; color:${row.iscvMoroso ? '#B91C1C' : '#15803D'};">ISCV: ${row.iscvMoroso ? 'Moroso' : 'Al día'}</span><br>
-                    <small style="color:#5E7A8E;">${row.multas || 0} multas</small>
-                </td>
+                <td style="padding: 0.85rem 1rem;">${escapeHtml(vehicleSummary || '—')}${colorYear ? ` <small style="color:#5E7A8E;">(${escapeHtml(colorYear)})</small>` : ''}</td>
+                <td style="padding: 0.85rem 1rem; color:#5E7A8E;">${escapeHtml(row.authorizedUse || '-')}</td>
+                <td style="padding: 0.85rem 1rem; color:#475569; font-size:0.82rem;">${escapeHtml(formatVehAdminDate(row.lastUpdate))}</td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${Number(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${Number(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2801,110 +2802,97 @@ function openCrudModal(record = null) {
     title.textContent = record ? `Editar Registro #${record.id}` : 'Nuevo Registro';
 
     if (currentModule === 'vehiculos') {
+        const autoTimestampToday = new Date().toISOString().split('T')[0];
+        const vehTipoInstBase = ['Ministerio', 'Secretaría', 'Gobernación', 'Otras dependencias'];
+        const currentTipoInst = String(record?.tipoInst || 'Ministerio').trim();
+        const tipoInstExtra = currentTipoInst && !vehTipoInstBase.includes(currentTipoInst)
+            ? `<option value="${escapeHtml(currentTipoInst)}" selected>${escapeHtml(currentTipoInst)}</option>`
+            : '';
+        const plateTypesBase = [
+            { code: 'O', label: 'Oficial (O)' },
+            { code: 'P', label: 'Particular (P)' },
+            { code: 'TC', label: 'Comercial / Carga (TC)' },
+            { code: 'A', label: 'Alquiler (A)' },
+            { code: 'M', label: 'Motocicleta / Municipal (M)' },
+            { code: 'C', label: 'Cuerpo Diplomático (C)' },
+            { code: 'G', label: 'Gobernación (G)' },
+            { code: 'E', label: 'Especial (E)' },
+            { code: 'S', label: 'Secretaría (S)' },
+            { code: 'D', label: 'Dependencia (D)' }
+        ];
+        const currentPlateType = String(record?.plateType || 'O').trim();
+        const plateTypeExtra = currentPlateType && !plateTypesBase.some(pt => pt.code === currentPlateType)
+            ? `<option value="${escapeHtml(currentPlateType)}" selected>${escapeHtml(currentPlateType)}</option>`
+            : '';
+        const lastUpdateDisplay = record?.lastUpdate
+            ? new Date(record.lastUpdate).toLocaleDateString('es-GT', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : autoTimestampToday;
+
         fieldsContainer.innerHTML = `
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Número de Placa</label>
-                    <input type="text" name="plate" value="${record?.plate || ''}" placeholder="Ej. O-123ABC" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Número de Placa <span style="color:#EF4444;">*</span></label>
+                    <input type="text" name="plate" value="${escapeHtml(record?.plate || '')}" placeholder="Ej. O-123ABC" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo de Placa</label>
-                    <select name="plateType" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                        <option value="O" ${record?.plateType === 'O' ? 'selected' : ''}>Oficial (O)</option>
-                        <option value="P" ${record?.plateType === 'P' ? 'selected' : ''}>Particular (P)</option>
-                        <option value="TC" ${record?.plateType === 'TC' ? 'selected' : ''}>Comercial / Carga (TC)</option>
-                        <option value="A" ${record?.plateType === 'A' ? 'selected' : ''}>Alquiler (A)</option>
-                        <option value="M" ${record?.plateType === 'M' ? 'selected' : ''}>Motocicleta / Municipal (M)</option>
-                        <option value="C" ${record?.plateType === 'C' ? 'selected' : ''}>Cuerpo Diplomático (C)</option>
-                        <option value="G" ${record?.plateType === 'G' ? 'selected' : ''}>Gobernación (G)</option>
-                        <option value="E" ${record?.plateType === 'E' ? 'selected' : ''}>Especial (E)</option>
-                        <option value="S" ${record?.plateType === 'S' ? 'selected' : ''}>Secretaría (S)</option>
-                        <option value="D" ${record?.plateType === 'D' ? 'selected' : ''}>Dependencia (D)</option>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo de placa</label>
+                    <select name="plateType" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px; background: #fff;">
+                        ${plateTypesBase.map(pt => `<option value="${pt.code}" ${currentPlateType === pt.code ? 'selected' : ''}>${pt.label}</option>`).join('')}
+                        ${plateTypeExtra}
                     </select>
                 </div>
             </div>
 
-            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Información de la Institución</h4>
+            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Institución Responsable</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Institución (Departamento / Nombre)</label>
-                    <input type="text" name="department" value="${record?.department || ''}" placeholder="Ej. Ministerio de Finanzas Públicas" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Institución <span style="color:#EF4444;">*</span></label>
+                    <input type="text" name="department" value="${escapeHtml(record?.department || '')}" placeholder="Ej. Ministerio de Finanzas Públicas" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo dependencia</label>
-                    <select name="tipoInst" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                        <option value="Ministerio" ${record?.tipoInst === 'Ministerio' ? 'selected' : ''}>Ministerio</option>
-                        <option value="Secretaría" ${record?.tipoInst === 'Secretaría' ? 'selected' : ''}>Secretaría</option>
-                        <option value="Gobernación" ${record?.tipoInst === 'Gobernación' ? 'selected' : ''}>Gobernación</option>
-                        <option value="Presidencia" ${record?.tipoInst === 'Presidencia' ? 'selected' : ''}>Presidencia</option>
-                        <option value="Empresa" ${record?.tipoInst === 'Empresa' ? 'selected' : ''}>Empresa</option>
-                        <option value="Autoridad" ${record?.tipoInst === 'Autoridad' ? 'selected' : ''}>Autoridad</option>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo de institución</label>
+                    <select name="tipoInst" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px; background: #fff;">
+                        ${vehTipoInstBase.map(t => `<option value="${t}" ${currentTipoInst === t ? 'selected' : ''}>${t}</option>`).join('')}
+                        ${tipoInstExtra}
                     </select>
                 </div>
             </div>
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Sector</label>
-                <select name="sector" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                    <option value="Ministerios" ${record?.sector === 'Ministerios' ? 'selected' : ''}>Ministerios</option>
-                    <option value="Secretarías" ${record?.sector === 'Secretarías' ? 'selected' : ''}>Secretarías</option>
-                    <option value="Gobernaciones" ${record?.sector === 'Gobernaciones' ? 'selected' : ''}>Gobernaciones</option>
-                    <option value="Presidencia" ${record?.sector === 'Presidencia' ? 'selected' : ''}>Presidencia</option>
-                    <option value="Otras dependencias" ${record?.sector === 'Otras dependencias' ? 'selected' : ''}>Otras dependencias</option>
-                    <option value="Entidades descentralizadas" ${record?.sector === 'Entidades descentralizadas' ? 'selected' : ''}>Entidades descentralizadas</option>
-                </select>
-            </div>
 
-            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Detalles del Vehículo</h4>
+            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Datos del Vehículo</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Marca</label>
-                    <input type="text" name="brand" value="${record?.brand || ''}" placeholder="Ej. Toyota" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="text" name="brand" value="${escapeHtml(record?.brand || '')}" placeholder="Ej. Toyota" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Modelo</label>
-                    <input type="text" name="model" value="${record?.model || ''}" placeholder="Ej. Hilux" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="text" name="model" value="${escapeHtml(record?.model || '')}" placeholder="Ej. Hilux" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Color</label>
-                    <input type="text" name="color" value="${record?.color || ''}" placeholder="Ej. Azul" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="text" name="color" value="${escapeHtml(record?.color || '')}" placeholder="Ej. Azul" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
                     <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Año</label>
-                    <input type="number" name="year" value="${record?.year || 2022}" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                    <input type="number" name="year" value="${escapeHtml(String(record?.year || 2024))}" min="1900" max="2035" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
             </div>
 
-            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Uso, Estado y Cumplimiento</h4>
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Uso Autorizado</label>
-                <input type="text" name="authorizedUse" value="${record?.authorizedUse || ''}" placeholder="Ej. Trámites oficiales" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <h4 style="margin: 1.2rem 0 0.6rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Uso Autorizado y Actualización</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Estado Operativo</label>
-                    <select name="status" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                        <option value="Activo" ${record?.status === 'Activo' ? 'selected' : ''}>Activo</option>
-                        <option value="Mantenimiento" ${record?.status === 'Mantenimiento' ? 'selected' : ''}>Mantenimiento</option>
-                        <option value="Inactivo" ${record?.status === 'Inactivo' ? 'selected' : ''}>Inactivo</option>
-                    </select>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Uso autorizado</label>
+                    <input type="text" name="authorizedUse" value="${escapeHtml(record?.authorizedUse || '')}" placeholder="Ej. Trámites oficiales" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
                 </div>
                 <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Estado ISCV</label>
-                    <select name="iscvMoroso" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
-                        <option value="false" ${!record?.iscvMoroso ? 'selected' : ''}>Al día (Cumple)</option>
-                        <option value="true" ${record?.iscvMoroso ? 'selected' : ''}>Moroso</option>
-                    </select>
+                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">
+                        Última actualización <span style="font-size:0.72rem; color:#0284C7; font-weight:700;">(Automático)</span>
+                    </label>
+                    <input type="text" name="lastUpdatePreview" value="${escapeHtml(lastUpdateDisplay)}" readonly style="width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; border-radius: 8px; cursor: not-allowed;" />
+                    <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 3px;"><i class="fas fa-clock" style="margin-right:3px;"></i> Se registrará automáticamente la fecha y hora exacta al guardar.</div>
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Número de Multas</label>
-                    <input type="number" name="multas" value="${record?.multas !== undefined ? record.multas : 0}" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
-            </div>
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Observaciones / Motivo Inactividad</label>
-                <input type="text" name="inactiveReason" value="${record?.inactiveReason || ''}" placeholder="Ej. Vehículo en reparación mayor" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
             </div>
         `;
         modal.style.display = 'flex';
@@ -3573,24 +3561,19 @@ async function saveCrudRecord(e) {
     }
 
     if (currentModule === 'vehiculos') {
-        const getVal = (name) => form.querySelector(`[name="${name}"]`)?.value || '';
+        const getVal = (name) => form.querySelector(`[name="${name}"]`)?.value?.trim() || '';
 
         const recordObj = {
-            plate: getVal('plate'),
+            plate: getVal('plate').toUpperCase(),
             plateType: getVal('plateType') || 'O',
             department: getVal('department'),
             tipoInst: getVal('tipoInst') || 'Ministerio',
-            sector: getVal('sector') || 'Ministerios',
-            authorizedUse: getVal('authorizedUse'),
             brand: getVal('brand'),
             model: getVal('model'),
-            year: Number(getVal('year') || 2024),
             color: getVal('color'),
-            status: getVal('status') || 'Activo',
-            inactiveReason: getVal('inactiveReason') || null,
-            lastUpdate: new Date().toISOString(),
-            iscvMoroso: getVal('iscvMoroso') === 'true',
-            multas: Number(getVal('multas') || 0)
+            year: Number(getVal('year') || new Date().getFullYear()),
+            authorizedUse: getVal('authorizedUse'),
+            lastUpdate: new Date().toISOString()
         };
 
         const validation = validateModuleRecord('vehiculos', recordObj);
