@@ -33,6 +33,7 @@ const TEST_SNAPSHOT_FILES = [
   'data/sync_state.json',
   'data/modules_ui_config.json',
   'data/canales_settings.json',
+  'data/pages_visibility.json',
   'data/users_roles.json',
   'db/bakedTextOverrides.json',
   'js/pia-baked-texts.js',
@@ -2235,6 +2236,149 @@ async function runTests() {
     );
   } catch (err) {
     recordTest('27. Directorio Acceso al Ejecutivo: homologación, sin departamento y fecha automática', false, err.message);
+  }
+
+  // Test 28: Administración de visibilidad de páginas del portal (Páginas del Portal / Transparencia Vehicular)
+  try {
+    const resPubVis = await fetch(`${BASE_URL}/api/pages/visibility`);
+    const pubVis = await resPubVis.json();
+    const pubDefaultsOk = resPubVis.status === 200 &&
+      pubVis?.pages?.vehiculos === false &&
+      pubVis?.pages?.directorio === true &&
+      pubVis?.pages?.tableros === true &&
+      pubVis?.pages?.riesgo === true &&
+      pubVis?.pages?.canales === true &&
+      !Object.prototype.hasOwnProperty.call(pubVis, 'updatedBy');
+
+    const resVehGate = await fetch(`${BASE_URL}/vehiculos/`, { redirect: 'manual' });
+    const resVehHtmlGate = await fetch(`${BASE_URL}/vehiculos/index.html`, { redirect: 'manual' });
+    const gatedRedirectOk = resVehGate.status === 302 &&
+      resVehHtmlGate.status === 302 &&
+      (resVehGate.headers.get('location') || '').endsWith('/');
+
+    const resUnauthGet = await fetch(`${BASE_URL}/api/admin/pages/visibility`);
+    const resUnauthPut = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: 'vehiculos', visible: true })
+    });
+    const unauthRejected = resUnauthGet.status === 401 && resUnauthPut.status === 401;
+
+    const resLoginAdmin28 = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'deteccionydenuncia@cnc.gob.gt', password: '12345' })
+    });
+    const { token: adminToken28 } = await resLoginAdmin28.json();
+
+    const resAdminGet = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      headers: { 'Authorization': `Bearer ${adminToken28}` }
+    });
+    const adminVisData = await resAdminGet.json();
+    const catalogOk = resAdminGet.status === 200 &&
+      Array.isArray(adminVisData.catalog) &&
+      ['directorio', 'vehiculos', 'tableros', 'riesgo', 'canales'].every(k =>
+        adminVisData.catalog.some(c => c.key === k)
+      );
+
+    const resBadKey = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken28}` },
+      body: JSON.stringify({ key: 'inexistente', visible: true })
+    });
+    const resBadType = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken28}` },
+      body: JSON.stringify({ key: 'vehiculos', visible: 'si' })
+    });
+    const validationOk = resBadKey.status === 400 && resBadType.status === 400;
+
+    // Probar RBAC: operador sin permiso page-visibility ni portal debe recibir 403
+    const tempEmail28 = `op_vis_test_${Date.now()}@cnc.gob.gt`;
+    let rbacForbiddenOk = false;
+    const resCreateOp28 = await fetch(`${BASE_URL}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken28}` },
+      body: JSON.stringify({
+        email: tempEmail28,
+        displayName: 'Operador Sin Visibilidad',
+        password: 'TestPass!2026',
+        role: 'data_operator',
+        modules: ['canales']
+      })
+    });
+    if (resCreateOp28.status === 201 || resCreateOp28.status === 200) {
+      const resOpLogin28 = await fetch(`${BASE_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: tempEmail28, password: 'TestPass!2026' })
+      });
+      const { token: opToken28 } = await resOpLogin28.json();
+      const resOpGet = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+        headers: { 'Authorization': `Bearer ${opToken28}` }
+      });
+      const resOpPut = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${opToken28}` },
+        body: JSON.stringify({ key: 'vehiculos', visible: true })
+      });
+      rbacForbiddenOk = resOpGet.status === 403 && resOpPut.status === 403;
+      await fetch(`${BASE_URL}/api/admin/users/${encodeURIComponent(tempEmail28)}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${adminToken28}` }
+      });
+    }
+
+    // Habilitar Transparencia Vehicular y verificar desbloqueo inmediato
+    const resEnableVeh = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken28}` },
+      body: JSON.stringify({ key: 'vehiculos', visible: true })
+    });
+    const enabledData = await resEnableVeh.json();
+    const resVehOpen = await fetch(`${BASE_URL}/vehiculos/`, { redirect: 'manual' });
+    const vehOpenHtml = await resVehOpen.text();
+    const enableOk = resEnableVeh.status === 200 &&
+      enabledData?.pages?.vehiculos === true &&
+      resVehOpen.status === 200 &&
+      vehOpenHtml.includes('Transparencia Vehicular');
+
+    // Restaurar a oculto y verificar bloqueo nuevamente
+    const resDisableVeh = await fetch(`${BASE_URL}/api/admin/pages/visibility`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken28}` },
+      body: JSON.stringify({ key: 'vehiculos', visible: false })
+    });
+    const resVehReGated = await fetch(`${BASE_URL}/vehiculos/`, { redirect: 'manual' });
+    const disableOk = resDisableVeh.status === 200 && resVehReGated.status === 302;
+
+    const htmlFilesToVerify = [
+      'index.html',
+      'directorio/index.html',
+      'canales-por-la-integridad/index.html',
+      'gobierno_en_numeros/index.html',
+      'riesgo/index.html',
+      'vehiculos/index.html'
+    ];
+    const htmlWiringOk = htmlFilesToVerify.every(rel => {
+      const content = fs.readFileSync(path.resolve(rel), 'utf8');
+      return content.includes('/js/pia-ui-runtime.js') && content.includes('data-pia-page="vehiculos"');
+    }) && fs.readFileSync(path.resolve('index.html'), 'utf8').includes('__piaSyncCarouselsVisibility');
+
+    recordTest(
+      '28. Administración de Visibilidad de Páginas del Portal: RBAC, APIs, bloqueo/desbloqueo /vehiculos/ y wiring HTML',
+      pubDefaultsOk &&
+      gatedRedirectOk &&
+      unauthRejected &&
+      catalogOk &&
+      validationOk &&
+      rbacForbiddenOk &&
+      enableOk &&
+      disableOk &&
+      htmlWiringOk
+    );
+  } catch (err) {
+    recordTest('28. Administración de Visibilidad de Páginas del Portal', false, err.message);
   }
 
     console.log('\n=============================================================');

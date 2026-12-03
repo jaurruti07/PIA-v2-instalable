@@ -1,0 +1,11 @@
+{
+  "pages": {
+    "directorio": true,
+    "vehiculos": false,
+    "tableros": true,
+    "riesgo": true,
+    "canales": true
+  },
+  "updatedAt": null,
+  "updatedBy": "sistema"
+}

@@ -1256,8 +1256,9 @@ async function runExtrasTextAndResourcesMigration({
   const rawMg = readJsonSafe(path.join(dataDir, 'multilingual_guide.json')) || {};
   const normMg = normalizeMultilingualDoc(rawMg);
 
-  // 3. Visibilidad de Canales (pia_canales_config) y UI de Módulos (pia_modules_ui_*)
+  // 3. Visibilidad de Canales (pia_canales_config), Visibilidad de Páginas (pia_site_texts) y UI de Módulos (pia_modules_ui_*)
   const canalesCfg = readJsonSafe(path.join(dataDir, 'canales_settings.json'));
+  const pagesVisibilityCfg = readJsonSafe(path.join(dataDir, 'pages_visibility.json'));
   const uiCfg = readJsonSafe(path.join(dataDir, 'modules_ui_config.json'));
 
   // 4. Imágenes subidas en backgrounds
@@ -1277,9 +1278,10 @@ async function runExtrasTextAndResourcesMigration({
   if (dryRun) {
     extrasReport.multilingual = true;
     extrasReport.canalesConfig = Boolean(canalesCfg);
+    extrasReport.pagesVisibility = Boolean(pagesVisibilityCfg);
     extrasReport.uiConfig = Boolean(uiCfg);
     extrasReport.mediaAssets = mediaFiles.length;
-    logger.info(`[EXTRAS DRY-RUN] Textos (5 módulos), Guía Multilingüe, Canales Config (${extrasReport.canalesConfig}), UI Config (${extrasReport.uiConfig}), Imágenes (${extrasReport.mediaAssets}) validados.`);
+    logger.info(`[EXTRAS DRY-RUN] Textos (5 módulos), Guía Multilingüe, Canales Config (${extrasReport.canalesConfig}), Visibilidad de Páginas (${extrasReport.pagesVisibility}), UI Config (${extrasReport.uiConfig}), Imágenes (${extrasReport.mediaAssets}) validados.`);
     return extrasReport;
   }
 
@@ -1288,7 +1290,14 @@ async function runExtrasTextAndResourcesMigration({
     for (const item of moduleTextDocs) {
       await writeSiteTextsToSql(item.modKey, item.doc.overrides, item.doc.updatedBy || executedBy, item.doc.updatedAt);
     }
-    logger.info('[EXTRAS SQL] Textos estáticos del Portal y módulos guardados en pia_site_texts.');
+    if (pagesVisibilityCfg && pagesVisibilityCfg.pages && typeof pagesVisibilityCfg.pages === 'object') {
+      const visSqlMap = Object.fromEntries(
+        Object.entries(pagesVisibilityCfg.pages).map(([k, v]) => [k, v ? 'true' : 'false'])
+      );
+      await writeSiteTextsToSql('pages_visibility', visSqlMap, pagesVisibilityCfg.updatedBy || executedBy, pagesVisibilityCfg.updatedAt);
+      extrasReport.pagesVisibility = true;
+    }
+    logger.info('[EXTRAS SQL] Textos estáticos del Portal, módulos y visibilidad de páginas guardados en pia_site_texts.');
   }
 
   if (await areSqlTablesReady(['pia_multilingual_guide'])) {

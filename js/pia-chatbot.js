@@ -61,12 +61,29 @@
         attachEventListeners();
 
         // Render Initial Suggestions
-        renderSuggestionChips([
+        renderSuggestionChips(getDefaultSuggestions());
+        window.addEventListener('pia:pages-visibility-updated', () => {
+            renderSuggestionChips(getDefaultSuggestions());
+        });
+    }
+
+    function getVisiblePagesFlags() {
+        return (typeof window !== 'undefined' && window.__piaVisiblePages && typeof window.__piaVisiblePages === 'object')
+            ? window.__piaVisiblePages
+            : { vehiculos: false, directorio: true, tableros: true, riesgo: true, canales: true };
+    }
+
+    function getDefaultSuggestions() {
+        const vis = getVisiblePagesFlags();
+        const chips = [
             "¿Cómo presento una denuncia anónima?",
-            "¿Dónde veo el directorio de ministros?",
-            "Verificar placa de vehículo oficial",
-            "Estadísticas del Gobierno en Números"
-        ]);
+            "¿Dónde veo el directorio de ministros?"
+        ];
+        if (vis.vehiculos === true) {
+            chips.push("Verificar placa de vehículo oficial");
+        }
+        chips.push("Estadísticas del Gobierno en Números");
+        return chips;
     }
 
     function renderChatbotHTML() {
@@ -125,7 +142,9 @@
                     <div class="pia-cb-msg bot">
                         <div class="pia-cb-bubble">
                             👋 ¡Hola! Soy <strong>Lupita</strong>, la asistente virtual oficial del <strong>Portal de Integridad Activa (PIA)</strong> de Guatemala.<br><br>
-                            Puedo guiarte para presentar denuncias por corrupción, consultar el directorio de funcionarios públicos, revisar la asignación de vehículos oficiales con Transparencia Vehicular y entender los tableros estadísticos.<br><br>
+                            ${getVisiblePagesFlags().vehiculos === true
+                                ? 'Puedo guiarte para presentar denuncias por corrupción, consultar el directorio de funcionarios públicos, revisar la asignación de vehículos oficiales con Transparencia Vehicular y entender los tableros estadísticos.'
+                                : 'Puedo guiarte para presentar denuncias por corrupción, consultar el directorio de funcionarios públicos y entender los tableros estadísticos del Organismo Ejecutivo.'}<br><br>
                             ¿En qué puedo ayudarte hoy?
                         </div>
                         <span class="pia-cb-timestamp">${getCurrentTimeString()}</span>
@@ -209,12 +228,7 @@
     }
 
     async function fetchConfig() {
-        renderSuggestionChips([
-            "¿Cómo presento una denuncia anónima?",
-            "¿Dónde veo el directorio de ministros?",
-            "Verificar placa de vehículo oficial",
-            "Estadísticas del Gobierno en Números"
-        ]);
+        renderSuggestionChips(getDefaultSuggestions());
     }
 
     function renderSuggestionChips(faqs) {
@@ -241,27 +255,28 @@
      */
     function generateClientFallbackResponse(query) {
         const q = (query || '').toLowerCase();
+        const vis = getVisiblePagesFlags();
 
-        if (q.includes('denunci') || q.includes('soborno') || q.includes('corrupc') || q.includes('anónim') || q.includes('anonim')) {
+        if (vis.canales !== false && (q.includes('denunci') || q.includes('soborno') || q.includes('corrupc') || q.includes('anónim') || q.includes('anonim'))) {
             return `Para presentar una denuncia por irregularidades o actos de corrupción, accede a la sección **Canales por la Integridad**. Puedes hacerlo de forma 100% confidencial o anónima.\n\n👉 [Ir al formulario de denuncias](/canales-por-la-integridad/)`;
         }
-        if (q.includes('directorio') || q.includes('ministr') || q.includes('funcionario') || q.includes('autoridad') || q.includes('probidad')) {
+        if (vis.directorio !== false && (q.includes('directorio') || q.includes('ministr') || q.includes('funcionario') || q.includes('autoridad') || q.includes('probidad'))) {
             return `Puedes consultar el directorio de autoridades y encargados de probidad en nuestro módulo oficial.\n\n👉 [Consultar Directorio Ejecutivo](/directorio/)`;
         }
-        if (q.includes('vehicul') || q.includes('carro') || q.includes('placa') || q.includes('automóvil') || q.includes('automovil')) {
+        if (vis.vehiculos === true && (q.includes('vehicul') || q.includes('carro') || q.includes('placa') || q.includes('automóvil') || q.includes('automovil'))) {
             return `En **Transparencia Vehicular** puedes buscar cualquier vehículo oficial del Estado por placa para verificar su asignación e informar uso indebido.\n\n👉 [Ingresar a Transparencia Vehicular](/vehiculos/)`;
         }
-        if (q.includes('estadist') || q.includes('numero') || q.includes('números') || q.includes('cifra') || q.includes('gobierno en números')) {
+        if (vis.tableros !== false && (q.includes('estadist') || q.includes('numero') || q.includes('números') || q.includes('cifra') || q.includes('gobierno en números'))) {
             return `En **Tu Gobierno en Números** encontrarás datos actualizados sobre oficinas de probidad, canales de denuncia y denuncias penales planteadas.\n\n👉 [Ver Gobierno en Números](/gobierno_en_numeros/)`;
         }
-        if (q.includes('riesgo') || q.includes('gestión de riesgo') || q.includes('gestion de riesgo')) {
+        if (vis.riesgo !== false && (q.includes('riesgo') || q.includes('gestión de riesgo') || q.includes('gestion de riesgo'))) {
             return `En el módulo de **Gestión de Riesgos** puedes consultar información sobre identificación y mitigación de riesgos de integridad.\n\n👉 [Ir a Gestión de Riesgos](/riesgo/)`;
         }
         if (q.includes('hola') || q.includes('buenos') || q.includes('buenas') || q.includes('saludos')) {
-            return `¡Hola! Soy **Lupita**, la Asistente Virtual del Portal de Integridad Activa (PIA). Puedo orientarte sobre denuncias, directorio de funcionarios, transparencia vehicular y estadísticas del Gobierno de Guatemala.\n\n¿En qué puedo ayudarte?`;
+            return `¡Hola! Soy **Lupita**, la Asistente Virtual del Portal de Integridad Activa (PIA). Puedo orientarte sobre denuncias, directorio de funcionarios${vis.vehiculos === true ? ', transparencia vehicular' : ''} y estadísticas del Gobierno de Guatemala.\n\n¿En qué puedo ayudarte?`;
         }
 
-        return `Gracias por tu consulta al Portal de Integridad Activa (PIA). Puedo ayudarte a resolver dudas sobre cómo presentar denuncias de corrupción, consultar el directorio de funcionarios, revisar vehículos oficiales o ver las estadísticas del Gobierno de Guatemala.\n\n¿Deseas orientación sobre alguna de estas secciones?`;
+        return `Gracias por tu consulta al Portal de Integridad Activa (PIA). Puedo ayudarte a resolver dudas sobre cómo presentar denuncias de corrupción, consultar el directorio de funcionarios${vis.vehiculos === true ? ', revisar vehículos oficiales' : ''} o ver las estadísticas del Gobierno de Guatemala.\n\n¿Deseas orientación sobre alguna de estas secciones?`;
     }
 
     function applyFallbackResponse(userText) {

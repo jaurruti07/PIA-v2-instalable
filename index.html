@@ -1783,8 +1783,8 @@
                 <li class="menu-group">
                     <a href="#"><span data-pia-text="header.nav_accede">Accede</span> <i class="fas fa-chevron-down"></i></a>
                     <ul class="submenu">
-                        <li><a href="directorio/"><i class="fas fa-folder-open"></i> Directorio acceso al ejecutivo</a></li>
-                        <!-- Transparencia Vehicular no visible temporalmente mientras se completa su validación institucional -->
+                        <li data-pia-page="directorio"><a href="directorio/"><i class="fas fa-folder-open"></i> Directorio acceso al ejecutivo</a></li>
+                        <li data-pia-page="vehiculos" style="display:none;"><a href="vehiculos/"><i class="fas fa-car-side"></i> Transparencia Vehicular</a></li>
                     </ul>
                  </li>
                 <!-- Explora -->
@@ -1792,9 +1792,9 @@
                     <a href="#"><span data-pia-text="header.nav_explora">Explora</span> <i class="fas fa-chevron-down"></i></a>
                     <ul class="submenu">
                         <li><a href="https://accesoalejecutivo.cnc.gob.gt/home.php" target="_blank" rel="noopener"><i class="fas fa-file-alt"></i> Transparencia CODEDE</a></li>
-                        <li><a href="gobierno_en_numeros/"><i class="fas fa-chart-line"></i> Tu Gobierno en números</a></li>
+                        <li data-pia-page="tableros"><a href="gobierno_en_numeros/"><i class="fas fa-chart-line"></i> Tu Gobierno en números</a></li>
                         <li><a href="https://radiografia.pia.gob.gt/" target="_blank" rel="noopener"><i class="fas fa-chart-pie"></i> Radiografía de la Corrupción</a></li>
-                        <li><a href="riesgo/"><i class="fas fa-binoculars"></i> Riesgo en la Mira</a></li>
+                        <li data-pia-page="riesgo"><a href="riesgo/"><i class="fas fa-binoculars"></i> Riesgo en la Mira</a></li>
                     </ul>
                 </li>
                <!-- Aprende -->
@@ -1808,7 +1808,7 @@
                 <li class="menu-group">
                     <a href="#"><span data-pia-text="header.nav_reporta">Reporta</span> <i class="fas fa-chevron-down"></i></a>
                     <ul class="submenu">
-                        <li><a href="canales-por-la-integridad/"><i class="fas fa-bullhorn"></i> Canales por la Integridad</a></li>
+                        <li data-pia-page="canales"><a href="canales-por-la-integridad/"><i class="fas fa-bullhorn"></i> Canales por la Integridad</a></li>
                         <li><a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener"><i class="fas fa-exclamation-triangle"></i> Vigilando la Integridad</a></li>
                     </ul>
                 </li>
@@ -2376,7 +2376,7 @@ grid-template-columns:1fr;
                 <div class="swiper-wrapper">
 
                     <!-- Directorio Acceso al Ejecutivo -->
-                    <div class="swiper-slide">
+                    <div class="swiper-slide" data-pia-page="directorio">
                         <div class="plat-card">
                             <div class="plat-card-bg" style="background-image:url('/img/wallpaper_directorio_acceso_ejecutivo.png');"></div>
                             <div class="plat-front">
@@ -2420,7 +2420,7 @@ grid-template-columns:1fr;
                     </div>
 
                     <!-- Tu Gobierno en Números -->
-                    <div class="swiper-slide">
+                    <div class="swiper-slide" data-pia-page="tableros">
                         <div class="plat-card">
                             <div class="plat-card-bg" style="background-image:url('/img/gobiernoNumerosWall.jpg');"></div>
                             <div class="plat-front">
@@ -2464,7 +2464,7 @@ grid-template-columns:1fr;
                     </div>
 
                     <!-- Riesgo en la Mira (icono, sin badge Nuevo) -->
-                    <div class="swiper-slide">
+                    <div class="swiper-slide" data-pia-page="riesgo">
                         <div class="plat-card">
                             <div class="plat-card-bg" style="background-image:url('/img/riesgo.png');"></div>
                             <div class="plat-front">
@@ -2485,9 +2485,9 @@ grid-template-columns:1fr;
                         </div>
                     </div>
 
-                    <!-- Transparencia Vehicular (Oculto temporalmente mientras se completa la información y validación)
-                    <div class="swiper-slide">
-                        <div class="plat-card" onclick="window.location.href='vehiculos/'" style="cursor:pointer;">
+                    <!-- Transparencia Vehicular -->
+                    <div class="swiper-slide" data-pia-page="vehiculos" style="display:none;">
+                        <div class="plat-card">
                             <div class="plat-card-bg" style="background-image:url('/img/vehiculosOficiales.png');"></div>
                             <div class="plat-front">
                                 <div class="plat-logo-wrap">
@@ -2501,24 +2501,17 @@ grid-template-columns:1fr;
                             <div class="plat-back">
                                 <div class="plat-back-quote">"Vehículos del Estado: tu derecho a saber, tu herramienta para exigir."</div>
                                 <div class="plat-back-item">
-                                    <h4><i class="fas fa-question-circle"></i> ¿Para qué sirve?</h4>
-                                    <p>
-                                        • Identificar a qué institución pertenece un vehículo oficial y su cumplimiento normativo.<br>
-                                        • Identificar patrones de uso e irregularidades.
-                                    </p>
+                                    <h4><i class="fas fa-question-circle"></i> ¿Qué es?</h4>
+                                    <p>Plataforma ciudadana para verificar placas, institución asignada y criterios de cumplimiento del parque vehicular oficial.</p>
                                 </div>
                                 <div class="plat-back-item">
-                                    <h4><i class="fas fa-users"></i> ¿Para quién va dirigido?</h4>
-                                    <p>
-                                        • Cualquier persona que observe un vehículo oficial en la vía pública.<br>
-                                        • Interesados en el uso adecuado de los recursos del Estado.
-                                    </p>
+                                    <h4><i class="fas fa-star-of-life"></i> ¿Por qué importa?</h4>
+                                    <p>Facilita la auditoría social y el reporte oportuno ante el uso indebido de recursos del Estado.</p>
                                 </div>
-                                <a href="vehiculos/" class="plat-link" onclick="event.stopPropagation();"><i class="fas fa-search"></i> Consultar</a>
+                                <a href="vehiculos/" class="plat-link"><i class="fas fa-search"></i> Consultar</a>
                             </div>
                         </div>
                     </div>
-                    -->
 
                     <!-- Acadeti -->
                     <div class="swiper-slide">
@@ -2543,7 +2536,7 @@ grid-template-columns:1fr;
                     </div>
 
                     <!-- Canales por la Integridad (icono) -->
-                    <div class="swiper-slide">
+                    <div class="swiper-slide" data-pia-page="canales">
                         <div class="plat-card">
                             <div class="plat-card-bg" style="background-image:url('/img/canalesfondobanner.png');"></div>
                             <div class="plat-front">
@@ -3180,7 +3173,7 @@ grid-template-columns:1fr;
         <div class="depth-carousel" id="depthCarousel" role="group" aria-roledescription="carousel" aria-label="Plataformas de Integridad" tabindex="0">
             <div class="depth-carousel__stage" id="depthStage">
                 <!-- 1. Directorio Acceso al Ejecutivo -->
-                <a href="directorio/" class="depth-carousel__card" data-theme="blue-1">
+                <a href="directorio/" class="depth-carousel__card" data-theme="blue-1" data-pia-page="directorio">
                     <div class="depth-card-inner">
                         <div class="depth-card-badge">
                             <i class="fas fa-folder-open"></i>
@@ -3210,7 +3203,7 @@ grid-template-columns:1fr;
                 </a>
 
                 <!-- 3. Tu Gobierno en Números -->
-                <a href="gobierno_en_numeros/" class="depth-carousel__card" data-theme="blue-3">
+                <a href="gobierno_en_numeros/" class="depth-carousel__card" data-theme="blue-3" data-pia-page="tableros">
                     <div class="depth-card-inner">
                         <div class="depth-card-badge">
                             <i class="fas fa-chart-line"></i>
@@ -3240,7 +3233,7 @@ grid-template-columns:1fr;
                 </a>
 
                 <!-- 5. Riesgo en la Mira -->
-                <a href="riesgo/" class="depth-carousel__card" data-theme="blue-5">
+                <a href="riesgo/" class="depth-carousel__card" data-theme="blue-5" data-pia-page="riesgo">
                     <div class="depth-card-inner">
                         <div class="depth-card-badge">
                             <i class="fas fa-crosshairs"></i>
@@ -3254,8 +3247,8 @@ grid-template-columns:1fr;
                     <span class="depth-carousel__tint"></span>
                 </a>
 
-                <!-- 6. Transparencia Vehicular (Oculto temporalmente)
-                <a href="vehiculos/" class="depth-carousel__card" data-theme="blue-6">
+                <!-- 6. Transparencia Vehicular -->
+                <a href="vehiculos/" class="depth-carousel__card" data-theme="blue-6" data-pia-page="vehiculos" style="display:none;">
                     <div class="depth-card-inner">
                         <div class="depth-card-badge">
                             <i class="fas fa-car-side"></i>
@@ -3268,7 +3261,6 @@ grid-template-columns:1fr;
                     </div>
                     <span class="depth-carousel__tint"></span>
                 </a>
-                -->
 
                 <!-- 7. Acadeti -->
                 <a href="https://acadeti.cnc.gob.gt/" target="_blank" rel="noopener noreferrer" class="depth-carousel__card" data-theme="blue-7">
@@ -3286,7 +3278,7 @@ grid-template-columns:1fr;
                 </a>
 
                 <!-- 8. Canales por la Integridad -->
-                <a href="canales-por-la-integridad/" class="depth-carousel__card" data-theme="blue-8">
+                <a href="canales-por-la-integridad/" class="depth-carousel__card" data-theme="blue-8" data-pia-page="canales">
                     <div class="depth-card-inner">
                         <div class="depth-card-badge">
                             <i class="fas fa-bullhorn"></i>
@@ -3352,9 +3344,9 @@ grid-template-columns:1fr;
             <div class="footer-col">
                 <h4 data-pia-text="footer.col3_title">Accede a la información</h4>
                 <ul class="footer-links">
-                    <li><a href="directorio/">Directorio acceso al ejecutivo</a></li>
-                    <!-- <li><a href="vehiculos/">Transparencia Vehicular</a></li> -->
-                    <li><a href="gobierno_en_numeros/">Tu Gobierno en números</a></li>
+                    <li data-pia-page="directorio"><a href="directorio/">Directorio acceso al ejecutivo</a></li>
+                    <li data-pia-page="vehiculos" style="display:none;"><a href="vehiculos/">Transparencia Vehicular</a></li>
+                    <li data-pia-page="tableros"><a href="gobierno_en_numeros/">Tu Gobierno en números</a></li>
                 </ul>
             </div>
 
@@ -3362,7 +3354,7 @@ grid-template-columns:1fr;
                 <h4 data-pia-text="footer.col2_title">Explora datos</h4>
                 <ul class="footer-links">
                     <li><a href="https://radiografia.pia.gob.gt/" target="_blank" rel="noopener">Radiografía de la Corrupción</a></li>
-                    <li><a href="riesgo/">Riesgo en la Mira</a></li>
+                    <li data-pia-page="riesgo"><a href="riesgo/">Riesgo en la Mira</a></li>
                     <li><a href="https://accesoalejecutivo.cnc.gob.gt/home.php" target="_blank" rel="noopener">Transparencia CODEDE</a></li>
                 </ul>
             </div>
@@ -3374,7 +3366,7 @@ grid-template-columns:1fr;
                 </ul>
                 <h4 style="margin-top:1.5rem;" data-pia-text="footer.col1_title">Reporta irregularidades</h4>
                 <ul class="footer-links">
-                    <li><a href="canales-por-la-integridad/">Canales por la Integridad</a></li>
+                    <li data-pia-page="canales"><a href="canales-por-la-integridad/">Canales por la Integridad</a></li>
                     <li><a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener">Vigilando</a></li>
                 </ul>
             </div>
@@ -3718,22 +3710,64 @@ grid-template-columns:1fr;
     /* ============================================================
        SWIPER DE PLATAFORMAS
     ============================================================ */
-    const platSwiper = new Swiper('#platSwiper', {
-        slidesPerView: 1,
-        spaceBetween: 24,
-        loop: true,
-        observer: true,
-        observeParents: true,
-        autoplay: { delay: 5500, disableOnInteraction: false, pauseOnMouseEnter: true },
-        pagination: { el: '.swiper-pagination', clickable: true },
-        navigation: { nextEl: '.plat-next', prevEl: '.plat-prev' },
-        breakpoints: {
-            640:  { slidesPerView: 1 },
-            768:  { slidesPerView: 2 },
-            1024: { slidesPerView: 3 },
-            1280: { slidesPerView: 4 }
+    const platWrapper = document.querySelector('#platSwiper .swiper-wrapper');
+    const allPlatSlides = platWrapper
+        ? Array.from(platWrapper.querySelectorAll(':scope > .swiper-slide'))
+        : [];
+    let platSwiper = null;
+    let activePlatSignature = '';
+
+    function syncPlatSwiper(pagesMap) {
+        if (!platWrapper || allPlatSlides.length === 0) return;
+        const map = pagesMap || { directorio: true, vehiculos: false, tableros: true, riesgo: true, canales: true };
+        const visibleSlides = allPlatSlides.filter(slide => {
+            const k = slide.getAttribute('data-pia-page');
+            return !k || (Object.prototype.hasOwnProperty.call(map, k) ? Boolean(map[k]) : true);
+        });
+        const sig = visibleSlides.map(s => s.getAttribute('data-pia-page') || 'ext').join('|');
+        if (platSwiper && sig === activePlatSignature) return;
+        activePlatSignature = sig;
+
+        if (platSwiper) {
+            try { platSwiper.destroy(true, true); } catch (_) {}
+            platSwiper = null;
         }
-    });
+
+        platWrapper.innerHTML = '';
+        visibleSlides.forEach(slide => {
+            slide.hidden = false;
+            slide.classList.remove('pia-page-hidden');
+            slide.style.display = '';
+            slide.removeAttribute('aria-hidden');
+            platWrapper.appendChild(slide);
+        });
+
+        platSwiper = new Swiper('#platSwiper', {
+            slidesPerView: 1,
+            spaceBetween: 24,
+            loop: visibleSlides.length > 1,
+            observer: true,
+            observeParents: true,
+            autoplay: { delay: 5500, disableOnInteraction: false, pauseOnMouseEnter: true },
+            pagination: { el: '#platSwiper .swiper-pagination', clickable: true },
+            navigation: { nextEl: '.plat-next', prevEl: '.plat-prev' },
+            breakpoints: {
+                640:  { slidesPerView: 1 },
+                768:  { slidesPerView: Math.min(2, visibleSlides.length) || 1 },
+                1024: { slidesPerView: Math.min(3, visibleSlides.length) || 1 },
+                1280: { slidesPerView: Math.min(4, visibleSlides.length) || 1 }
+            }
+        });
+    }
+    syncPlatSwiper({ directorio: true, vehiculos: false, tableros: true, riesgo: true, canales: true });
+    window.__piaSyncCarouselsVisibility = function(pagesMap) {
+        try { syncPlatSwiper(pagesMap); } catch (_) {}
+        try {
+            if (typeof window.__piaSyncDepthCarousel === 'function') {
+                window.__piaSyncDepthCarousel(pagesMap);
+            }
+        } catch (_) {}
+    };
 
     /* ============================================================
        FADE-UP ON SCROLL
@@ -4258,30 +4292,17 @@ grid-template-columns:1fr;
         const stage = document.getElementById('depthStage');
         if (!root || !stage) return;
 
-        const cards = Array.from(stage.querySelectorAll('.depth-carousel__card'));
-        const count = cards.length;
-        if (!count) return;
+        const allCards = Array.from(stage.querySelectorAll('.depth-carousel__card'));
+        if (!allCards.length) return;
 
         const dotsContainer = document.getElementById('depthDots');
+        let cards = [];
+        let count = 0;
         let dots = [];
-        if (dotsContainer) {
-            dotsContainer.innerHTML = '';
-            cards.forEach((_, i) => {
-                const dot = document.createElement('button');
-                dot.type = 'button';
-                dot.className = `depth-carousel__dot${i === 0 ? ' is-active' : ''}`;
-                dot.setAttribute('aria-label', `Ir a plataforma ${i + 1}`);
-                dot.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    setFocus(i, true);
-                });
-                dotsContainer.appendChild(dot);
-                dots.push(dot);
-            });
-        }
+        let activeDepthSignature = '';
 
         const cfg = {
-            count: count,
+            count: 0,
             duration: 650,
             ease: 'power3.out',
             loop: true,
@@ -4295,6 +4316,55 @@ grid-template-columns:1fr;
         let autoTimer = null;
         let isHovered = false;
         let isFocused = false;
+
+        function rebuildDepthCarousel(pagesMap) {
+            const map = pagesMap || { directorio: true, vehiculos: false, tableros: true, riesgo: true, canales: true };
+            const visibleCards = allCards.filter(card => {
+                const k = card.getAttribute('data-pia-page');
+                return !k || (Object.prototype.hasOwnProperty.call(map, k) ? Boolean(map[k]) : true);
+            });
+            const sig = visibleCards.map(c => c.getAttribute('data-pia-page') || 'ext').join('|');
+            if (cards.length > 0 && sig === activeDepthSignature) return;
+            activeDepthSignature = sig;
+
+            if (currentTween) {
+                currentTween.kill();
+                currentTween = null;
+            }
+            cards = visibleCards;
+            count = cards.length;
+            cfg.count = count;
+            pos = 0;
+            focusIndex = 0;
+
+            stage.innerHTML = '';
+            cards.forEach(card => {
+                card.hidden = false;
+                card.classList.remove('pia-page-hidden');
+                card.style.display = '';
+                stage.appendChild(card);
+            });
+
+            dots = [];
+            if (dotsContainer) {
+                dotsContainer.innerHTML = '';
+                cards.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = `depth-carousel__dot${i === 0 ? ' is-active' : ''}`;
+                    dot.setAttribute('aria-label', `Ir a plataforma ${i + 1}`);
+                    dot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        setFocus(i, true);
+                    });
+                    dotsContainer.appendChild(dot);
+                    dots.push(dot);
+                });
+            }
+
+            notify(0);
+            layout(0);
+        }
 
         function clamp(v, min, max) {
             return Math.min(Math.max(v, min), max);
@@ -4517,13 +4587,14 @@ grid-template-columns:1fr;
         });
 
         // Card Clicks
-        cards.forEach((card, i) => {
+        allCards.forEach((card) => {
             card.addEventListener('click', (e) => {
                 if (drag && drag.moved) {
                     e.preventDefault();
                     return;
                 }
-                if (i !== focusIndex) {
+                const i = cards.indexOf(card);
+                if (i !== -1 && i !== focusIndex) {
                     e.preventDefault();
                     setFocus(i, true);
                 }
@@ -4540,7 +4611,7 @@ grid-template-columns:1fr;
         function startAutoplay() {
             stopAutoplay();
             autoTimer = setInterval(() => {
-                if (!isHovered && !isFocused) {
+                if (!isHovered && !isFocused && count > 1) {
                     navigateBy(1);
                 }
             }, cfg.autoplayDelay);
@@ -4556,8 +4627,8 @@ grid-template-columns:1fr;
         root.addEventListener('focusin', () => { isFocused = true; });
         root.addEventListener('focusout', () => { isFocused = false; });
 
-        notify(0);
-        layout(0);
+        window.__piaSyncDepthCarousel = rebuildDepthCarousel;
+        rebuildDepthCarousel(window.__piaVisiblePages || { directorio: true, vehiculos: false, tableros: true, riesgo: true, canales: true });
         startAutoplay();
     })();
 

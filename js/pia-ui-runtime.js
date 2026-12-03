@@ -242,6 +242,9 @@
           grid-template-columns: 1fr !important;
         }
       }
+      .pia-page-hidden {
+        display: none !important;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -594,12 +597,124 @@
     }
   }
 
+  const DEFAULT_VISIBLE_PAGES = {
+    directorio: true,
+    vehiculos: false,
+    tableros: true,
+    riesgo: true,
+    canales: true
+  };
+
+  let visiblePagesState = { ...DEFAULT_VISIBLE_PAGES };
+  if (typeof window !== 'undefined') {
+    window.__piaVisiblePages = visiblePagesState;
+  }
+
+  function normalizeVisiblePagesMap(rawPages) {
+    const src = (rawPages && typeof rawPages === 'object' && !Array.isArray(rawPages)) ? rawPages : {};
+    const out = {};
+    Object.keys(DEFAULT_VISIBLE_PAGES).forEach((key) => {
+      if (typeof src[key] === 'boolean') {
+        out[key] = src[key];
+      } else {
+        out[key] = DEFAULT_VISIBLE_PAGES[key];
+      }
+    });
+    return out;
+  }
+
+  function applyPagesVisibility(pagesMap) {
+    injectSharedStyles();
+    visiblePagesState = normalizeVisiblePagesMap(pagesMap);
+    if (typeof window !== 'undefined') {
+      window.__piaVisiblePages = visiblePagesState;
+    }
+
+    document.querySelectorAll('[data-pia-page]').forEach((el) => {
+      if (el.closest('#platSwiper, #depthStage')) return;
+      const key = el.getAttribute('data-pia-page');
+      const isVisible = Object.prototype.hasOwnProperty.call(visiblePagesState, key)
+        ? Boolean(visiblePagesState[key])
+        : true;
+      if (isVisible) {
+        el.hidden = false;
+        el.classList.remove('pia-page-hidden');
+        if (el.style && el.style.display === 'none') {
+          el.style.display = '';
+        }
+        el.removeAttribute('aria-hidden');
+      } else {
+        el.hidden = true;
+        el.classList.add('pia-page-hidden');
+        if (el.style) {
+          el.style.display = 'none';
+        }
+        el.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Ocultar grupos de navegación que queden sin subelementos visibles
+    document.querySelectorAll('.nav-menu .menu-group').forEach((groupEl) => {
+      const subItems = Array.from(groupEl.querySelectorAll('.submenu > li'));
+      if (subItems.length === 0) return;
+      const hasVisibleChild = subItems.some((li) => (
+        !li.hidden &&
+        !li.classList.contains('pia-page-hidden') &&
+        li.style.display !== 'none'
+      ));
+      groupEl.hidden = !hasVisibleChild;
+      groupEl.classList.toggle('pia-page-hidden', !hasVisibleChild);
+      if (groupEl.style) {
+        groupEl.style.display = hasVisibleChild ? '' : 'none';
+      }
+    });
+
+    if (typeof window.__piaSyncCarouselsVisibility === 'function') {
+      try {
+        window.__piaSyncCarouselsVisibility({ ...visiblePagesState });
+      } catch (_) {}
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('pia:pages-visibility-updated', {
+        detail: { pages: { ...visiblePagesState } }
+      }));
+    } catch (_) {}
+
+    return { ...visiblePagesState };
+  }
+
+  async function initPagesVisibility() {
+    applyPagesVisibility(visiblePagesState);
+    try {
+      const res = await fetch(`/api/pages/visibility?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return visiblePagesState;
+      const data = await res.json().catch(() => null);
+      if (data && data.pages) {
+        applyPagesVisibility(data.pages);
+      }
+    } catch (_) {
+      // Mantiene configuración segura por defecto
+    }
+    return { ...visiblePagesState };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      applyPagesVisibility(visiblePagesState);
+    });
+  }
+  initPagesVisibility();
+
   window.PIA_UI = {
     init,
     updateLiveValues,
     setFlags,
     refreshKpis: renderKpis,
     sanitizeImageUrl,
-    sanitizeIconClass
+    sanitizeIconClass,
+    applyPagesVisibility,
+    refreshPagesVisibility: initPagesVisibility,
+    getVisiblePages: () => ({ ...visiblePagesState })
   };
 })();

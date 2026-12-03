@@ -424,35 +424,41 @@ const ROLE_LABELS = {
 function hasAccessToModule(moduleName) {
     if (!currentUser) return false;
     if (moduleName === 'dashboard') return true;
-    if (moduleName === 'vehiculos' || moduleName === 'vehiculos_instituciones') return false;
+    if (currentUser.role === 'admin') return true;
+
+    const userModules = Array.isArray(currentUser.modules) ? currentUser.modules : [];
 
     // Módulo de usuarios y roles
     if (moduleName === 'security' || moduleName === 'users' || moduleName === 'roles') {
-        if (!currentUser.modules || currentUser.modules.includes('users') || currentUser.role === 'admin') {
-            return true;
-        }
-        return false;
+        return userModules.length === 0 || userModules.includes('users');
     }
 
     if (moduleName === 'portal-texts') {
         return hasAccessToModule('portal');
     }
 
+    if (moduleName === 'page-visibility') {
+        return userModules.length === 0 || userModules.includes('page-visibility') || userModules.includes('portal');
+    }
+
     if (moduleName === 'module-texts') {
         return ['directorio', 'tableros', 'canales', 'riesgo'].some(m => hasAccessToModule(m));
     }
 
+    if (moduleName === 'vehiculos_instituciones') {
+        return hasAccessToModule('vehiculos');
+    }
+
     if (moduleName === 'multilingual-guide') {
-        if (currentUser.role === 'admin') return true;
-        if (Array.isArray(currentUser.modules) && currentUser.modules.length > 0) {
-            return ['multilingual-guide', 'guide', 'portal', 'canales'].some(m => currentUser.modules.includes(m));
+        if (userModules.length > 0) {
+            return ['multilingual-guide', 'guide', 'portal', 'canales'].some(m => userModules.includes(m));
         }
         return true;
     }
 
     // Verificar si el módulo está en la lista asignada por el administrador
-    if (Array.isArray(currentUser.modules) && currentUser.modules.length > 0) {
-        return currentUser.modules.includes(moduleName);
+    if (userModules.length > 0) {
+        return userModules.includes(moduleName);
     }
     return true;
 }
@@ -466,14 +472,15 @@ function updateSidebarPermissions() {
         const mod = btn.dataset.module;
         const parent = btn.closest('li') || btn;
 
-        if (mod === 'vehiculos') {
-            parent.style.display = 'none';
-        } else if (mod === 'dashboard') {
+        if (mod === 'dashboard') {
             parent.style.display = 'block';
         } else if (mod === 'security' || mod === 'users') {
             parent.style.display = (isAdmin || userModules.includes('users')) ? 'block' : 'none';
         } else if (mod === 'portal-texts') {
             const hasPerm = isAdmin || userModules.length === 0 || userModules.includes('portal');
+            parent.style.display = hasPerm ? 'block' : 'none';
+        } else if (mod === 'page-visibility') {
+            const hasPerm = isAdmin || userModules.length === 0 || userModules.includes('page-visibility') || userModules.includes('portal');
             parent.style.display = hasPerm ? 'block' : 'none';
         } else if (mod === 'module-texts') {
             const textMods = ['directorio', 'tableros', 'canales', 'riesgo'];
@@ -537,8 +544,10 @@ window.logout = async function(reason) {
 
 window.navigateTo = async function(module, options = {}) {
     if (!hasAccessToModule(module)) {
-        showToast(`El módulo '${module}' ha sido sustituido en el modelo exclusivo de dos operadores.`, 'info');
-        navigateTo('security');
+        showToast(`No cuentas con permisos asignados para acceder al módulo '${module}'.`, 'warning');
+        if (module !== 'dashboard') {
+            navigateTo('dashboard');
+        }
         return;
     }
 
@@ -621,6 +630,11 @@ window.navigateTo = async function(module, options = {}) {
         return;
     }
 
+    if (module === 'page-visibility') {
+        await initPageVisibilityManager();
+        return;
+    }
+
     // Dynamic CRUD Module (canales, directorio, tableros, riesgo, vehiculos)
     renderCrudView(module);
     await fetchAndRenderTable(module);
@@ -688,6 +702,8 @@ function renderDashboardView() {
                 <button onclick="navigateTo('directorio')" style="padding: 0.6rem 1rem; background: #1A5C8F; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-address-book"></i> Directorio</button>
                 <button onclick="navigateTo('tableros')" style="padding: 0.6rem 1rem; background: #22C55E; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-chart-bar"></i> Tableros</button>
                 <button onclick="navigateTo('riesgo')" style="padding: 0.6rem 1rem; background: #F97316; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-bullseye"></i> Riesgos</button>
+                ${hasAccessToModule('vehiculos') ? `<button onclick="navigateTo('vehiculos')" style="padding: 0.6rem 1rem; background: #0EA5E9; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-car"></i> Vehículos</button>` : ''}
+                ${hasAccessToModule('page-visibility') ? `<button onclick="navigateTo('page-visibility')" style="padding: 0.6rem 1rem; background: #0C2033; color: #00C2E0; border: 1px solid rgba(0,194,224,0.35); font-weight: 700; border-radius: 8px;"><i class="fas fa-sliders-h"></i> Páginas del Portal</button>` : ''}
                 ${hasAccessToModule('portal') ? `<button onclick="navigateTo('portal-texts')" style="padding: 0.6rem 1rem; background: #0f4c75; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-file-signature"></i> Textos del Portal</button>` : ''}
                 ${hasAccessToModule('module-texts') ? `<button onclick="navigateTo('module-texts')" style="padding: 0.6rem 1rem; background: #145374; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-file-alt"></i> Textos de Páginas</button>` : ''}
                 ${hasAccessToModule('multilingual-guide') ? `<button onclick="navigateTo('multilingual-guide')" style="padding: 0.6rem 1rem; background: #0E7490; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-language"></i> Guía Multilingüe y Técnica</button>` : ''}
@@ -1764,6 +1780,25 @@ function renderCrudView(module) {
 
         <div id="moduleTabRecords">
 
+        ${(module === 'vehiculos' || module === 'vehiculos_instituciones') ? `
+        <div id="vehiculosVisibilityBanner" style="margin-bottom: 1.5rem; background: #FFFBEB; border: 1px solid #FCD34D; border-left: 5px solid #F59E0B; border-radius: 14px; padding: 1rem 1.35rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div style="display:flex; align-items:center; gap:0.85rem; flex:1; min-width:260px;">
+                <div id="vehiculosVisIconBox" style="width:40px; height:40px; border-radius:10px; background:#FEF3C7; color:#D97706; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;">
+                    <i class="fas fa-eye-slash"></i>
+                </div>
+                <div>
+                    <div id="vehiculosVisTitle" style="font-weight:800; color:#92400E; font-size:0.94rem;">Consultando estado público de Transparencia Vehicular...</div>
+                    <div id="vehiculosVisDesc" style="font-size:0.82rem; color:#78350F; margin-top:2px;">Puedes completar y validar los datos, KPIs e imágenes antes de publicar esta página al público.</div>
+                </div>
+            </div>
+            ${hasAccessToModule('page-visibility') ? `
+            <button type="button" onclick="navigateTo('page-visibility')" style="padding:0.55rem 1.05rem; background:#05111F; color:#00C2E0; border-radius:10px; font-weight:700; font-size:0.83rem; cursor:pointer; display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(0,194,224,0.3);">
+                <i class="fas fa-sliders-h"></i> Administrar visibilidad pública
+            </button>
+            ` : ''}
+        </div>
+        ` : ''}
+
         ${module === 'canales' ? `
         <!-- Configuración de Visibilidad Pública (Protocolos de Actuación y Dashboard CNC) -->
         <div id="canalesVisibilityCard" style="margin-bottom: 1.5rem; background: #fff; border: 1px solid rgba(26,92,143,0.16); border-left: 5px solid #00C2E0; border-radius: 16px; padding: 1.25rem 1.5rem; box-shadow: 0 4px 16px rgba(5,17,31,0.05);">
@@ -1948,6 +1983,350 @@ function renderCrudView(module) {
 
     if (module === 'canales') {
         initCanalesVisibilityControls();
+    }
+    if (module === 'vehiculos' || module === 'vehiculos_instituciones') {
+        refreshVehiculosVisibilityNotice();
+    }
+}
+
+async function refreshVehiculosVisibilityNotice() {
+    const banner = document.getElementById('vehiculosVisibilityBanner');
+    const iconBox = document.getElementById('vehiculosVisIconBox');
+    const titleEl = document.getElementById('vehiculosVisTitle');
+    const descEl = document.getElementById('vehiculosVisDesc');
+    if (!banner || !titleEl) return;
+    try {
+        const res = await fetch(`/api/pages/visibility?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        const isVisible = Boolean(data?.pages?.vehiculos);
+        if (isVisible) {
+            banner.style.background = '#ECFDF5';
+            banner.style.borderColor = '#86EFAC';
+            banner.style.borderLeftColor = '#16A34A';
+            if (iconBox) {
+                iconBox.style.background = '#DCFCE7';
+                iconBox.style.color = '#15803D';
+                iconBox.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+            titleEl.style.color = '#166534';
+            titleEl.textContent = 'Transparencia Vehicular: Visible en el Portal Público';
+            if (descEl) {
+                descEl.style.color = '#14532D';
+                descEl.textContent = 'La página /vehiculos/ está publicada y accesible en menús, carruseles y enlaces del portal.';
+            }
+        } else {
+            banner.style.background = '#FFFBEB';
+            banner.style.borderColor = '#FCD34D';
+            banner.style.borderLeftColor = '#F59E0B';
+            if (iconBox) {
+                iconBox.style.background = '#FEF3C7';
+                iconBox.style.color = '#D97706';
+                iconBox.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            }
+            titleEl.style.color = '#92400E';
+            titleEl.textContent = 'Transparencia Vehicular: Oculta temporalmente (En preparación)';
+            if (descEl) {
+                descEl.style.color = '#78350F';
+                descEl.textContent = 'Puedes cargar y validar registros, KPIs e imágenes aquí; cuando esté lista, habilítala desde "Páginas del Portal".';
+            }
+        }
+    } catch (_) {
+        titleEl.textContent = 'Transparencia Vehicular: Modo de preparación administrativa';
+    }
+}
+
+// ============================
+// VISIBILIDAD DE PÁGINAS DEL PORTAL
+// ============================
+
+const FALLBACK_PORTAL_PAGES_CATALOG = [
+    {
+        key: 'directorio',
+        title: 'Directorio Acceso al Ejecutivo',
+        path: '/directorio/',
+        section: 'Accede',
+        icon: 'fas fa-folder-open',
+        description: 'Directorio oficial de Unidades de Acceso a la Información Pública del Organismo Ejecutivo.',
+        adminModule: 'directorio'
+    },
+    {
+        key: 'vehiculos',
+        title: 'Transparencia Vehicular',
+        path: '/vehiculos/',
+        section: 'Accede',
+        icon: 'fas fa-car-side',
+        description: 'Consulta ciudadana del parque vehicular oficial y criterios institucionales de cumplimiento.',
+        adminModule: 'vehiculos'
+    },
+    {
+        key: 'tableros',
+        title: 'Tu Gobierno en Números',
+        path: '/gobierno_en_numeros/',
+        section: 'Explora',
+        icon: 'fas fa-chart-line',
+        description: 'Tableros de rendición de cuentas, gestión y ejecución pública por institución y dependencia.',
+        adminModule: 'tableros'
+    },
+    {
+        key: 'riesgo',
+        title: 'Riesgo en la Mira',
+        path: '/riesgo/',
+        section: 'Explora',
+        icon: 'fas fa-binoculars',
+        description: 'Monitoreo y semaforización del cumplimiento en Gestión de Riesgos de Corrupción (GRC).',
+        adminModule: 'riesgo'
+    },
+    {
+        key: 'canales',
+        title: 'Canales por la Integridad',
+        path: '/canales-por-la-integridad/',
+        section: 'Reporta',
+        icon: 'fas fa-bullhorn',
+        description: 'Directorio interactivo de canales oficiales de denuncia administrativa del Organismo Ejecutivo.',
+        adminModule: 'canales'
+    }
+];
+
+let pageVisibilityState = {
+    pages: { directorio: true, vehiculos: false, tableros: true, riesgo: true, canales: true },
+    catalog: FALLBACK_PORTAL_PAGES_CATALOG,
+    updatedAt: null,
+    updatedBy: null
+};
+
+async function initPageVisibilityManager() {
+    const contentArea = document.getElementById('contentArea');
+    if (!contentArea) return;
+
+    contentArea.innerHTML = `
+        <div style="max-width: 1180px; margin: 0 auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+                <div>
+                    <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(0,194,224,0.12); color:#0284C7; padding:0.35rem 0.85rem; border-radius:20px; font-size:0.78rem; font-weight:800; margin-bottom:0.65rem;">
+                        <i class="fas fa-sliders-h"></i> Control de Publicación del Portal PIA
+                    </div>
+                    <h1 style="font-family:var(--font-head); font-size:1.8rem; font-weight:800; color:#05111F; margin:0 0 0.3rem;">
+                        Administración de Páginas del Portal
+                    </h1>
+                    <p style="color:#5E7A8E; font-size:0.93rem; margin:0; max-width:780px;">
+                        Activa o suspende en tiempo real qué páginas del portal son visibles para la ciudadanía en menús, carruseles, pie de página y rutas directas. Las páginas ocultas conservan todos sus datos para que puedas prepararlas antes de publicarlas.
+                    </p>
+                </div>
+                <button type="button" id="btnRefreshPageVisibility" style="padding:0.68rem 1.15rem; background:#fff; border:1px solid var(--border); color:#05111F; border-radius:10px; font-weight:700; font-size:0.86rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+                    <i class="fas fa-sync-alt"></i> Actualizar Estado
+                </button>
+            </div>
+            <div id="pageVisibilityContent">
+                <div style="background:#fff; border-radius:16px; padding:2rem; text-align:center; color:#5E7A8E; box-shadow:0 4px 16px rgba(5,17,31,0.05);">
+                    <i class="fas fa-spinner fa-spin" style="font-size:1.4rem; color:#00C2E0; margin-bottom:0.5rem;"></i>
+                    <div>Cargando configuración de visibilidad del portal...</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('btnRefreshPageVisibility')?.addEventListener('click', () => loadPageVisibilityData(true));
+    await loadPageVisibilityData(false);
+}
+
+async function loadPageVisibilityData(showUpdatedToast = false) {
+    try {
+        const res = await fetch(`/api/admin/pages/visibility?t=${Date.now()}`, {
+            headers: getHeaders(),
+            cache: 'no-store'
+        });
+        if (res.status === 401) {
+            await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
+            return;
+        }
+        if (res.status === 403) {
+            showToast('No tienes permisos para administrar la visibilidad de páginas del portal.', 'error');
+            navigateTo('dashboard');
+            return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'No se pudo cargar la configuración de páginas.');
+
+        pageVisibilityState = {
+            pages: data.pages || pageVisibilityState.pages,
+            catalog: Array.isArray(data.catalog) && data.catalog.length ? data.catalog : FALLBACK_PORTAL_PAGES_CATALOG,
+            updatedAt: data.updatedAt || null,
+            updatedBy: data.updatedBy || null
+        };
+        renderPageVisibilityContent();
+        if (showUpdatedToast) {
+            showToast('Estado de visibilidad actualizado.', 'info');
+        }
+    } catch (err) {
+        const container = document.getElementById('pageVisibilityContent');
+        if (container) {
+            container.innerHTML = `
+                <div style="background:#FEF2F2; border:1px solid #FCA5A5; color:#991B1B; padding:1.25rem 1.5rem; border-radius:14px; font-weight:600;">
+                    <i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i> ${escapeHtml(err.message || 'Error al cargar visibilidad de páginas.')}
+                </div>
+            `;
+        }
+        showToast(err.message || 'Error cargando páginas del portal', 'error');
+    }
+}
+
+function renderPageVisibilityContent() {
+    const container = document.getElementById('pageVisibilityContent');
+    if (!container) return;
+
+    const catalog = pageVisibilityState.catalog || FALLBACK_PORTAL_PAGES_CATALOG;
+    const pagesMap = pageVisibilityState.pages || {};
+    const visibleCount = catalog.filter(p => Boolean(pagesMap[p.key])).length;
+    const hiddenCount = catalog.length - visibleCount;
+    const lastUpdateStr = pageVisibilityState.updatedAt ? formatDate(pageVisibilityState.updatedAt) : 'Configuración inicial por defecto';
+    const updatedByStr = pageVisibilityState.updatedBy ? ` · por ${escapeHtml(pageVisibilityState.updatedBy)}` : '';
+
+    container.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+            <div style="background:#fff; padding:1.15rem 1.3rem; border-radius:14px; box-shadow:0 4px 16px rgba(5,17,31,0.04); border-left:4px solid #00C2E0;">
+                <div style="font-size:0.76rem; text-transform:uppercase; font-weight:700; color:#5E7A8E;">Páginas Configurables</div>
+                <div style="font-size:1.85rem; font-weight:800; color:#05111F; margin-top:0.2rem;">${catalog.length}</div>
+            </div>
+            <div style="background:#fff; padding:1.15rem 1.3rem; border-radius:14px; box-shadow:0 4px 16px rgba(5,17,31,0.04); border-left:4px solid #16A34A;">
+                <div style="font-size:0.76rem; text-transform:uppercase; font-weight:700; color:#15803D;">Visibles al Público</div>
+                <div style="font-size:1.85rem; font-weight:800; color:#15803D; margin-top:0.2rem;">${visibleCount}</div>
+            </div>
+            <div style="background:#fff; padding:1.15rem 1.3rem; border-radius:14px; box-shadow:0 4px 16px rgba(5,17,31,0.04); border-left:4px solid #F59E0B;">
+                <div style="font-size:0.76rem; text-transform:uppercase; font-weight:700; color:#B45309;">Ocultas / En Preparación</div>
+                <div style="font-size:1.85rem; font-weight:800; color:#B45309; margin-top:0.2rem;">${hiddenCount}</div>
+            </div>
+            <div style="background:#fff; padding:1.15rem 1.3rem; border-radius:14px; box-shadow:0 4px 16px rgba(5,17,31,0.04); border-left:4px solid #1A5C8F;">
+                <div style="font-size:0.76rem; text-transform:uppercase; font-weight:700; color:#5E7A8E;">Último Cambio</div>
+                <div style="font-size:0.88rem; font-weight:700; color:#05111F; margin-top:0.45rem; line-height:1.35;">${escapeHtml(lastUpdateStr)}${updatedByStr}</div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1.25rem;">
+            ${catalog.map(page => {
+                const isVisible = Boolean(pagesMap[page.key]);
+                const safeKey = escapeHtml(page.key);
+                const safeTitle = escapeHtml(page.title);
+                const safePath = escapeHtml(page.path);
+                const safeSection = escapeHtml(page.section || 'Portal');
+                const safeIcon = escapeHtml(page.icon || 'fas fa-file-alt');
+                const safeDesc = escapeHtml(page.description || '');
+                const canEditModule = page.adminModule && hasAccessToModule(page.adminModule);
+
+                return `
+                    <div style="background:#fff; border-radius:16px; border:1px solid ${isVisible ? 'rgba(22,163,74,0.28)' : 'rgba(245,158,11,0.38)'}; border-top:4px solid ${isVisible ? '#16A34A' : '#F59E0B'}; padding:1.35rem; box-shadow:0 4px 18px rgba(5,17,31,0.05); display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.85rem; margin-bottom:0.85rem;">
+                                <div style="display:flex; align-items:center; gap:0.75rem;">
+                                    <div style="width:44px; height:44px; border-radius:12px; background:${isVisible ? 'rgba(0,194,224,0.14)' : '#FEF3C7'}; color:${isVisible ? '#0284C7' : '#D97706'}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
+                                        <i class="${safeIcon}"></i>
+                                    </div>
+                                    <div>
+                                        <span style="display:inline-block; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#5E7A8E;">Menú ${safeSection}</span>
+                                        <h3 style="margin:0; font-family:var(--font-head); font-size:1.05rem; font-weight:800; color:#05111F;">${safeTitle}</h3>
+                                    </div>
+                                </div>
+
+                                <label style="position:relative; display:inline-block; width:52px; height:28px; flex-shrink:0; cursor:pointer;" title="Mostrar u ocultar ${safeTitle} en el portal público">
+                                    <input type="checkbox" class="pia-page-vis-toggle" data-page-key="${safeKey}" ${isVisible ? 'checked' : ''} style="opacity:0; width:0; height:0;" />
+                                    <span style="position:absolute; inset:0; background:${isVisible ? '#16A34A' : '#CBD5E1'}; border-radius:28px; transition:background 0.25s;">
+                                        <span style="position:absolute; width:22px; height:22px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform 0.25s; transform:${isVisible ? 'translateX(24px)' : 'translateX(0)'}; box-shadow:0 1px 4px rgba(0,0,0,0.2);"></span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <p style="font-size:0.85rem; color:#5E7A8E; line-height:1.45; margin:0 0 0.9rem;">${safeDesc}</p>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                                <code style="font-size:0.78rem; background:#F0F5FB; color:#1A5C8F; padding:3px 9px; border-radius:6px; font-weight:600;">${safePath}</code>
+                                <span style="display:inline-flex; align-items:center; gap:5px; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:20px; background:${isVisible ? '#DCFCE7' : '#FEF3C7'}; color:${isVisible ? '#15803D' : '#92400E'};">
+                                    <i class="fas ${isVisible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                                    ${isVisible ? 'Visible en el Portal' : 'Oculta (En preparación)'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="padding-top:0.85rem; border-top:1px solid #E8EEF7; display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                            ${isVisible ? `
+                                <a href="${safePath}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:0.45rem 0.85rem; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:8px; font-size:0.8rem; font-weight:700; text-decoration:none;">
+                                    <i class="fas fa-external-link-alt"></i> Abrir página pública
+                                </a>
+                            ` : `
+                                <span style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:#94A3B8; font-weight:600;">
+                                    <i class="fas fa-lock"></i> Ruta pública desactivada
+                                </span>
+                            `}
+
+                            ${canEditModule ? `
+                                <button type="button" class="pia-page-edit-btn" data-admin-module="${escapeHtml(page.adminModule)}" style="padding:0.45rem 0.9rem; background:#05111F; color:#00C2E0; border-radius:8px; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fas fa-edit"></i> Editar módulo
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+
+    container.querySelectorAll('.pia-page-vis-toggle').forEach(chk => {
+        chk.addEventListener('change', async () => {
+            const key = chk.dataset.pageKey;
+            const visible = chk.checked;
+            await updatePortalPageVisibility(key, visible, chk);
+        });
+    });
+
+    container.querySelectorAll('.pia-page-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const mod = btn.dataset.adminModule;
+            if (mod) navigateTo(mod);
+        });
+    });
+}
+
+async function updatePortalPageVisibility(key, visible, toggleEl) {
+    const allToggles = document.querySelectorAll('.pia-page-vis-toggle');
+    allToggles.forEach(el => { el.disabled = true; });
+    try {
+        const res = await fetch('/api/admin/pages/visibility', {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify({ key, visible }),
+            cache: 'no-store'
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+            await authLogout(data.error || 'Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
+            return;
+        }
+        if (res.status === 403) {
+            throw new Error(data.error || 'No tienes permisos para modificar la visibilidad de páginas.');
+        }
+        if (!res.ok) {
+            throw new Error(data.error || 'No se pudo guardar la visibilidad de la página.');
+        }
+
+        pageVisibilityState = {
+            pages: data.pages || pageVisibilityState.pages,
+            catalog: Array.isArray(data.catalog) && data.catalog.length ? data.catalog : pageVisibilityState.catalog,
+            updatedAt: data.updatedAt || new Date().toISOString(),
+            updatedBy: data.updatedBy || currentUser?.upn || null
+        };
+        renderPageVisibilityContent();
+        window.piaSyncModuleDataToCloud?.('pages_visibility');
+
+        const meta = (pageVisibilityState.catalog || []).find(p => p.key === key);
+        const label = meta?.title || key;
+        showToast(
+            visible
+                ? `Página "${label}" habilitada en el portal público.`
+                : `Página "${label}" ocultada del portal público.`,
+            'success'
+        );
+    } catch (err) {
+        if (toggleEl) toggleEl.checked = !visible;
+        renderPageVisibilityContent();
+        showToast(err.message || 'Error actualizando visibilidad de página.', 'error');
     }
 }
 

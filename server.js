@@ -106,6 +106,7 @@ const AUDIT_FILE = path.join(DATA_DIR, 'audit_logs.json');
 const VISITS_FILE = path.join(DATA_DIR, 'page_visits.json');
 const USERS_FILE = path.join(DATA_DIR, 'users_roles.json');
 const CANALES_SETTINGS_FILE = path.join(DATA_DIR, 'canales_settings.json');
+const PAGES_VISIBILITY_FILE = path.join(DATA_DIR, 'pages_visibility.json');
 const MODULES_UI_CONFIG_FILE = path.join(DATA_DIR, 'modules_ui_config.json');
 const PORTAL_TEXTS_FILE = path.join(DATA_DIR, 'portal_texts.json');
 const PRESERVED_TEXTS_SNAPSHOT_FILE = path.join(DATA_DIR, 'preserved_texts_snapshot.json');
@@ -293,7 +294,8 @@ const INITIAL_PAGES_META = {
   '/directorio': { name: 'Directorio Acceso al Ejecutivo', section: 'Directorio' },
   '/canales-por-la-integridad': { name: 'Canales por la Integridad', section: 'Denuncias' },
   '/gobierno_en_numeros': { name: 'Tu Gobierno en Números', section: 'Tableros' },
-  '/riesgo': { name: 'Riesgo en la Mira', section: 'Riesgo' }
+  '/riesgo': { name: 'Riesgo en la Mira', section: 'Riesgo' },
+  '/vehiculos': { name: 'Transparencia Vehicular', section: 'Vehículos' }
 };
 
 function getVisitsData() {
@@ -308,7 +310,8 @@ function getVisitsData() {
           '/directorio': { name: 'Directorio Acceso al Ejecutivo', visits: 0, lastVisit: null },
           '/canales-por-la-integridad': { name: 'Canales por la Integridad', visits: 0, lastVisit: null },
           '/gobierno_en_numeros': { name: 'Tu Gobierno en Números', visits: 0, lastVisit: null },
-          '/riesgo': { name: 'Riesgo en la Mira', visits: 0, lastVisit: null }
+          '/riesgo': { name: 'Riesgo en la Mira', visits: 0, lastVisit: null },
+          '/vehiculos': { name: 'Transparencia Vehicular', visits: 0, lastVisit: null }
         },
         recentVisits: []
       };
@@ -749,6 +752,20 @@ function requireMultilingualGuideAccess(req, res, next) {
     || modules.includes('canales');
   if (!allowed) {
     return res.status(403).json({ error: 'No posee permisos asignados para administrar la Guía Multilingüe y Técnica.' });
+  }
+  next();
+}
+
+function requirePageVisibilityAccess(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Acceso no autorizado.' });
+  }
+  const modules = Array.isArray(req.user.modules) ? req.user.modules : [];
+  const allowed = req.user.role === 'admin'
+    || modules.includes('page-visibility')
+    || modules.includes('portal');
+  if (!allowed) {
+    return res.status(403).json({ error: 'No posee permisos asignados para administrar la visibilidad de páginas del portal.' });
   }
   next();
 }
@@ -1889,6 +1906,12 @@ app.post('/api/admin/storage/migrate/texts-to-sql', requireAuth, requireOperator
         await writeSiteTextsToSql(modLocal.def.key, modLocal.doc.overrides, modLocal.doc.updatedBy || user, modLocal.doc.updatedAt);
         report.texts.push({ module: modLocal.def.key, count: Object.keys(modLocal.doc.overrides).length });
       }
+      const visLocal = getPagesVisibility();
+      const visSqlMap = Object.fromEntries(
+        VALID_PORTAL_PAGE_KEYS.map(k => [k, visLocal.pages[k] ? 'true' : 'false'])
+      );
+      await writeSiteTextsToSql('pages_visibility', visSqlMap, visLocal.updatedBy || user, visLocal.updatedAt);
+      report.pagesVisibility = true;
     }
 
     if (await areSqlTablesReady(['pia_multilingual_guide'])) {
@@ -2129,6 +2152,263 @@ app.put('/api/admin/canales/config', requireAuth, requireOperator, requireModule
     res.json({ success: true, config: nextConfig });
   } catch (err) {
     res.status(500).json({ error: 'Error al guardar la configuración de visibilidad de Canales.' });
+  }
+});
+
+// ========================================================
+// 5.C-BIS ADMINISTRACIÓN DE VISIBILIDAD DE PÁGINAS DEL PORTAL
+// ========================================================
+
+const PORTAL_PAGES_CATALOG = [
+  {
+    key: 'directorio',
+    title: 'Directorio Acceso al Ejecutivo',
+    path: '/directorio/',
+    section: 'Accede',
+    icon: 'fas fa-folder-open',
+    description: 'Directorio oficial de Unidades de Acceso a la Información Pública del Organismo Ejecutivo.',
+    adminModule: 'directorio',
+    defaultVisible: true
+  },
+  {
+    key: 'vehiculos',
+    title: 'Transparencia Vehicular',
+    path: '/vehiculos/',
+    section: 'Accede',
+    icon: 'fas fa-car-side',
+    description: 'Consulta ciudadana del parque vehicular oficial y criterios institucionales de cumplimiento.',
+    adminModule: 'vehiculos',
+    defaultVisible: false
+  },
+  {
+    key: 'tableros',
+    title: 'Tu Gobierno en Números',
+    path: '/gobierno_en_numeros/',
+    section: 'Explora',
+    icon: 'fas fa-chart-line',
+    description: 'Tableros de rendición de cuentas, gestión y ejecución pública por institución y dependencia.',
+    adminModule: 'tableros',
+    defaultVisible: true
+  },
+  {
+    key: 'riesgo',
+    title: 'Riesgo en la Mira',
+    path: '/riesgo/',
+    section: 'Explora',
+    icon: 'fas fa-binoculars',
+    description: 'Monitoreo y semaforización del cumplimiento en Gestión de Riesgos de Corrupción (GRC).',
+    adminModule: 'riesgo',
+    defaultVisible: true
+  },
+  {
+    key: 'canales',
+    title: 'Canales por la Integridad',
+    path: '/canales-por-la-integridad/',
+    section: 'Reporta',
+    icon: 'fas fa-bullhorn',
+    description: 'Directorio interactivo de canales oficiales de denuncia administrativa del Organismo Ejecutivo.',
+    adminModule: 'canales',
+    defaultVisible: true
+  }
+];
+
+const VALID_PORTAL_PAGE_KEYS = PORTAL_PAGES_CATALOG.map(p => p.key);
+const DEFAULT_PAGES_VISIBILITY = PORTAL_PAGES_CATALOG.reduce((acc, p) => {
+  acc[p.key] = Boolean(p.defaultVisible);
+  return acc;
+}, {});
+
+function normalizePagesVisibilityDoc(rawDoc) {
+  const src = (rawDoc && typeof rawDoc === 'object' && !Array.isArray(rawDoc)) ? rawDoc : {};
+  const mapSource = (src.pages && typeof src.pages === 'object' && !Array.isArray(src.pages))
+    ? src.pages
+    : src;
+  const pages = {};
+  for (const key of VALID_PORTAL_PAGE_KEYS) {
+    if (typeof mapSource[key] === 'boolean') {
+      pages[key] = mapSource[key];
+    } else if (mapSource[key] === 'true') {
+      pages[key] = true;
+    } else if (mapSource[key] === 'false') {
+      pages[key] = false;
+    } else {
+      pages[key] = Boolean(DEFAULT_PAGES_VISIBILITY[key]);
+    }
+  }
+  return {
+    pages,
+    updatedAt: src.updatedAt || null,
+    updatedBy: src.updatedBy || null
+  };
+}
+
+function getPagesVisibility() {
+  const raw = readJsonFile(PAGES_VISIBILITY_FILE);
+  return normalizePagesVisibilityDoc(raw);
+}
+
+async function getPagesVisibilityAsync() {
+  const jsonCfg = getPagesVisibility();
+  if (await isSqlFeatureActive(['pia_site_texts'])) {
+    try {
+      const sqlRow = await readSiteTextsFromSql('pages_visibility');
+      if (sqlRow && sqlRow.overrides && Object.keys(sqlRow.overrides).length > 0) {
+        return normalizePagesVisibilityDoc({
+          pages: sqlRow.overrides,
+          updatedAt: sqlRow.updatedAt,
+          updatedBy: sqlRow.updatedBy
+        });
+      }
+      if (fs.existsSync(PAGES_VISIBILITY_FILE)) {
+        const seedMap = Object.fromEntries(
+          VALID_PORTAL_PAGE_KEYS.map(k => [k, jsonCfg.pages[k] ? 'true' : 'false'])
+        );
+        await writeSiteTextsToSql('pages_visibility', seedMap, jsonCfg.updatedBy || 'sistema', jsonCfg.updatedAt).catch(() => {});
+      }
+    } catch (err) {
+      console.error('[PagesVisibility SQL] Fallback a respaldo JSON:', err.message);
+    }
+  }
+  return jsonCfg;
+}
+
+async function savePagesVisibilityAsync(nextPagesMap, userUpn = 'sistema', updatedAtIso = null) {
+  const normalized = normalizePagesVisibilityDoc({
+    pages: nextPagesMap,
+    updatedAt: updatedAtIso || new Date().toISOString(),
+    updatedBy: userUpn
+  });
+
+  let savedViaSql = false;
+  if (await isSqlFeatureActive(['pia_site_texts'])) {
+    const sqlMap = Object.fromEntries(
+      VALID_PORTAL_PAGE_KEYS.map(k => [k, normalized.pages[k] ? 'true' : 'false'])
+    );
+    await writeSiteTextsToSql('pages_visibility', sqlMap, userUpn, normalized.updatedAt);
+    savedViaSql = true;
+  }
+
+  if (savedViaSql) {
+    safeWriteJsonBackup(PAGES_VISIBILITY_FILE, normalized, userUpn);
+  } else {
+    atomicWriteJson(PAGES_VISIBILITY_FILE, normalized, null, userUpn);
+  }
+  return normalized;
+}
+
+// Endpoint público: estado de visibilidad de páginas del portal (solo banderas booleanas públicas)
+app.get('/api/pages/visibility', async (req, res) => {
+  try {
+    await reconcileDatasetWithCloud('pages_visibility').catch(() => {});
+    const cfg = await getPagesVisibilityAsync();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.json({
+      success: true,
+      pages: cfg.pages,
+      updatedAt: cfg.updatedAt
+    });
+  } catch (_) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.json({
+      success: true,
+      pages: { ...DEFAULT_PAGES_VISIBILITY },
+      updatedAt: null
+    });
+  }
+});
+
+// Lectura administrativa de visibilidad de páginas del portal
+app.get('/api/admin/pages/visibility', requireAuth, requireOperator, requirePageVisibilityAccess, async (req, res) => {
+  try {
+    await reconcileDatasetWithCloud('pages_visibility', { force: req.query?.sync === '1' }).catch(() => {});
+    const cfg = await getPagesVisibilityAsync();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.json({
+      success: true,
+      pages: cfg.pages,
+      catalog: PORTAL_PAGES_CATALOG,
+      updatedAt: cfg.updatedAt,
+      updatedBy: cfg.updatedBy
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'No fue posible consultar la configuración de visibilidad de páginas.' });
+  }
+});
+
+// Actualización administrativa de visibilidad de páginas del portal
+app.put('/api/admin/pages/visibility', requireAuth, requireOperator, requirePageVisibilityAccess, async (req, res) => {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ error: 'Formato de solicitud inválido para visibilidad de páginas.' });
+  }
+
+  let incomingPatch = null;
+  if (Object.prototype.hasOwnProperty.call(body, 'key') && Object.prototype.hasOwnProperty.call(body, 'visible')) {
+    incomingPatch = { [String(body.key || '').trim()]: body.visible };
+  } else if (body.pages && typeof body.pages === 'object' && !Array.isArray(body.pages)) {
+    incomingPatch = body.pages;
+  } else {
+    incomingPatch = body;
+  }
+
+  const patchKeys = Object.keys(incomingPatch || {});
+  if (patchKeys.length === 0) {
+    return res.status(400).json({ error: 'Debe indicar al menos una página para actualizar su visibilidad.' });
+  }
+
+  for (const key of patchKeys) {
+    if (!VALID_PORTAL_PAGE_KEYS.includes(key)) {
+      return res.status(400).json({ error: `La página "${key}" no pertenece al catálogo configurable del portal.` });
+    }
+    if (typeof incomingPatch[key] !== 'boolean') {
+      return res.status(400).json({ error: `El valor de visibilidad para "${key}" debe ser estrictamente booleano.` });
+    }
+  }
+
+  try {
+    const prevCfg = await getPagesVisibilityAsync();
+    const userUpn = req.user.upn || req.user.email || 'sistema';
+    const nextPages = { ...prevCfg.pages };
+    const changedSummaries = [];
+
+    for (const key of patchKeys) {
+      if (nextPages[key] !== incomingPatch[key]) {
+        const meta = PORTAL_PAGES_CATALOG.find(p => p.key === key);
+        changedSummaries.push(`${meta?.title || key}: ${incomingPatch[key] ? 'Visible' : 'Oculta'}`);
+      }
+      nextPages[key] = incomingPatch[key];
+    }
+
+    const saved = await savePagesVisibilityAsync(nextPages, userUpn);
+    markLocalSyncWrite('datasets', 'pages_visibility', saved.updatedAt);
+    invalidateCloudDataCache('pages_visibility');
+
+    logAudit({
+      user: req.user.upn,
+      userOid: req.user.oid,
+      userRole: req.user.role === 'admin' ? 'admin' : `data_operator_${req.user.operatorIndex}`,
+      action: 'ACTUALIZACIÓN',
+      module: 'portal',
+      target: 'pages_visibility.json',
+      recordId: patchKeys.join(','),
+      details: changedSummaries.length > 0
+        ? `Visibilidad de páginas actualizada (${changedSummaries.join(' | ')})`
+        : 'Visibilidad de páginas confirmada sin cambios de estado',
+      previousValue: prevCfg.pages,
+      newValue: saved.pages,
+      backupCreated: true,
+      ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
+    });
+
+    res.json({
+      success: true,
+      pages: saved.pages,
+      catalog: PORTAL_PAGES_CATALOG,
+      updatedAt: saved.updatedAt,
+      updatedBy: saved.updatedBy
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al guardar la configuración de visibilidad de páginas del portal.' });
   }
 });
 
@@ -5234,6 +5514,7 @@ const DATA_DOC_IDS = [
   'portal',
   'ui_config',
   'canales_settings',
+  'pages_visibility',
   'chatbot_knowledge'
 ];
 
@@ -5582,6 +5863,10 @@ async function readDatasetForCloudAsync(docId) {
     const cfg = await getCanalesSettingsAsync();
     return { docId: 'canales_settings', kind: 'object', data: { doc: cfg }, itemCount: 2 };
   }
+  if (id === 'pages_visibility') {
+    const cfg = await getPagesVisibilityAsync();
+    return { docId: 'pages_visibility', kind: 'object', data: { doc: cfg }, itemCount: VALID_PORTAL_PAGE_KEYS.length };
+  }
   // chatbot_knowledge
   const kb = getChatbotKnowledge();
   return { docId: 'chatbot_knowledge', kind: 'array', data: { items: kb }, itemCount: kb.length };
@@ -5658,6 +5943,18 @@ async function applyDatasetPayloadToDiskAsync(docId, rawWrapper, userUpn = 'clou
     return { docId: 'canales_settings', itemCount: 2, newHash: computeDatasetHash(saved) };
   }
 
+  if (id === 'pages_visibility') {
+    const obj = (rawWrapper && rawWrapper.doc && typeof rawWrapper.doc === 'object') ? rawWrapper.doc : rawWrapper;
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      throw new Error('Estructura inválida para visibilidad de páginas del portal.');
+    }
+    const normalized = normalizePagesVisibilityDoc(obj);
+    const saved = await savePagesVisibilityAsync(normalized.pages, userUpn, obj.updatedAt || nowIso);
+    if (!fromCloud) markLocalSyncWrite('datasets', 'pages_visibility', saved.updatedAt);
+    invalidateCloudDataCache('pages_visibility');
+    return { docId: 'pages_visibility', itemCount: VALID_PORTAL_PAGE_KEYS.length, newHash: computeDatasetHash(saved) };
+  }
+
   // chatbot_knowledge
   const kbItems = Array.isArray(rawWrapper)
     ? rawWrapper
@@ -5718,6 +6015,7 @@ function userHasDatasetPermission(user, docId) {
     return ['portal', 'canales', 'directorio', 'tableros', 'riesgo'].some(m => mods.includes(m));
   }
   if (docId === 'canales_settings') return mods.includes('canales');
+  if (docId === 'pages_visibility') return mods.includes('page-visibility') || mods.includes('portal');
   if (docId === 'chatbot_knowledge') return mods.includes('chatbot');
   return mods.includes(docId);
 }
@@ -6735,27 +7033,30 @@ app.put('/api/chatbot/knowledge/:id', requireAuth, requireOperator, handleUpdate
 app.delete('/api/chatbot/knowledge/:id', requireAuth, requireOperator, handleDeleteChatbotKnowledge);
 
 // Fallback heurístico institucional sin conexión externa
-function generateFallbackResponse(query, knowledgeItems) {
+function generateFallbackResponse(query, knowledgeItems, visiblePages = DEFAULT_PAGES_VISIBILITY) {
   const q = (query || '').toLowerCase();
+  const vis = visiblePages || DEFAULT_PAGES_VISIBILITY;
   if (knowledgeItems && knowledgeItems.length > 0) {
     const top = knowledgeItems[0];
+    const topLink = String(top.link || '');
+    const hideLink = topLink.includes('/vehiculos') && !vis.vehiculos;
     let reply = `De acuerdo con la información oficial del Portal de Integridad Activa:\n\n**${top.title}**\n${top.content}\n\n`;
-    if (top.link) reply += `📌 Puedes ingresar directamente a esta sección: [Ver ${top.title}](${top.link})`;
+    if (top.link && !hideLink) reply += `📌 Puedes ingresar directamente a esta sección: [Ver ${top.title}](${top.link})`;
     return reply;
   }
-  if (q.includes('denunci') || q.includes('soborno') || q.includes('corrupc')) {
+  if ((q.includes('denunci') || q.includes('soborno') || q.includes('corrupc')) && vis.canales !== false) {
     return `Para presentar una denuncia por irregularidades o actos de corrupción, accede a la sección **Canales por la Integridad**. Puedes hacerlo de forma 100% confidencial o anónima.\n\n👉 [Ir al formulario de denuncias](/canales-por-la-integridad/)`;
   }
-  if (q.includes('directorio') || q.includes('ministr') || q.includes('funcionario')) {
+  if ((q.includes('directorio') || q.includes('ministr') || q.includes('funcionario')) && vis.directorio !== false) {
     return `Puedes consultar el directorio de autoridades y encargados de probidad en nuestro módulo oficial.\n\n👉 [Consultar Directorio Ejecutivo](/directorio/)`;
   }
-  if (q.includes('vehicul') || q.includes('carro') || q.includes('placa')) {
+  if ((q.includes('vehicul') || q.includes('carro') || q.includes('placa')) && vis.vehiculos === true) {
     return `En **Transparencia Vehicular** puedes buscar cualquier vehículo oficial del Estado por placa para verificar su asignación e informar uso indebido.\n\n👉 [Ingresar a Transparencia Vehicular](/vehiculos/)`;
   }
-  if (q.includes('estadist') || q.includes('numero') || q.includes('cifra')) {
+  if ((q.includes('estadist') || q.includes('numero') || q.includes('cifra')) && vis.tableros !== false) {
     return `En **Tu Gobierno en Números** encontrarás datos actualizados sobre oficinas de probidad, canales de denuncia y denuncias penales planteadas.\n\n👉 [Ver Gobierno en Números](/gobierno_en_numeros/)`;
   }
-  return `Gracias por tu consulta al Portal de Integridad Activa (PIA). Puedo ayudarte a resolver dudas sobre cómo presentar denuncias de corrupción, consultar el directorio de funcionarios, revisar vehículos oficiales o ver las estadísticas del Gobierno de Guatemala.\n\n¿Deseas orientación sobre alguna de estas secciones?`;
+  return `Gracias por tu consulta al Portal de Integridad Activa (PIA). Puedo ayudarte a resolver dudas sobre cómo presentar denuncias de corrupción, consultar el directorio de funcionarios o ver las estadísticas del Gobierno de Guatemala.\n\n¿Deseas orientación sobre alguna de estas secciones?`;
 }
 
 // Endpoint de consulta pública a Lupita
@@ -6782,7 +7083,17 @@ app.post('/api/chatbot/chat', async (req, res) => {
 
   const cleanMessage = message.replace(/<[^>]*>?/gm, '').trim().slice(0, 1000);
   const startTime = Date.now();
-  const relevantKnowledge = searchKnowledgeBase(cleanMessage);
+  const visState = await getPagesVisibilityAsync().catch(() => ({ pages: DEFAULT_PAGES_VISIBILITY }));
+  const visiblePages = visState.pages || DEFAULT_PAGES_VISIBILITY;
+  const relevantKnowledge = searchKnowledgeBase(cleanMessage).filter(k => {
+    const lnk = String(k?.link || '');
+    return !(lnk.includes('/vehiculos') && !visiblePages.vehiculos);
+  });
+
+  const activeRelativeLinks = PORTAL_PAGES_CATALOG
+    .filter(p => visiblePages[p.key])
+    .map(p => `'${p.path}'`)
+    .join(', ');
 
   let responseText = '';
   const references = relevantKnowledge.map(k => ({ title: k.title, link: k.link || '/' }));
@@ -6795,7 +7106,7 @@ app.post('/api/chatbot/chat', async (req, res) => {
         contextText += `${idx + 1}. [${item.title}]: ${item.content} (Enlace: ${item.link || '/'})\n`;
       });
 
-      const systemInstruction = `${settings.systemPrompt}\n\n${contextText}\nInstrucciones: Responde siempre en español de manera clara, amable e institucional. Enlaces relativos a módulos: '/canales-por-la-integridad/', '/directorio/', '/gobierno_en_numeros/', '/riesgo/', '/vehiculos/'.`;
+      const systemInstruction = `${settings.systemPrompt}\n\n${contextText}\nInstrucciones: Responde siempre en español de manera clara, amable e institucional. Enlaces relativos actualmente habilitados: ${activeRelativeLinks || "'/'"}. No recomiendes módulos deshabilitados.`;
 
       let contents = [];
       if (Array.isArray(history)) {
@@ -6823,10 +7134,10 @@ app.post('/api/chatbot/chat', async (req, res) => {
       });
 
       const result = await Promise.race([generatePromise, timeoutPromise]);
-      responseText = result.text || generateFallbackResponse(cleanMessage, relevantKnowledge);
+      responseText = result.text || generateFallbackResponse(cleanMessage, relevantKnowledge, visiblePages);
     } catch (err) {
       console.warn('Fallback heurístico activado para Lupita:', err.message);
-      responseText = generateFallbackResponse(cleanMessage, relevantKnowledge);
+      responseText = generateFallbackResponse(cleanMessage, relevantKnowledge, visiblePages);
     }
   } else {
     // Modo fallback cuando GEMINI_API_KEY no está configurada aún
@@ -7215,30 +7526,41 @@ app.get('/uploads/backgrounds/:filename', async (req, res) => {
 });
 app.use('/uploads', express.static(UPLOADS_DIR));
 
-app.get(['/vehiculos', '/vehiculos/'], (req, res) => {
-  // Transparencia vehicular no visible temporalmente mientras se completa su validación
-  res.redirect(302, '/');
-});
+async function serveControlledPortalPage(pageKey, visitPath, filePath, req, res) {
+  try {
+    await reconcileDatasetWithCloud('pages_visibility').catch(() => {});
+    const vis = await getPagesVisibilityAsync();
+    if (!vis.pages[pageKey]) {
+      return res.redirect(302, '/');
+    }
+  } catch (_) {
+    if (!DEFAULT_PAGES_VISIBILITY[pageKey]) {
+      return res.redirect(302, '/');
+    }
+  }
+  recordPageVisit(visitPath, req);
+  return sendFreshHtml(filePath, res);
+}
 
-app.get(['/directorio', '/directorio/'], (req, res) => {
-  recordPageVisit('/directorio', req);
-  sendFreshHtml(path.join(__dirname, 'directorio', 'index.html'), res);
-});
+app.get(['/vehiculos', '/vehiculos/', '/vehiculos/index.html'], (req, res) =>
+  serveControlledPortalPage('vehiculos', '/vehiculos', path.join(__dirname, 'vehiculos', 'index.html'), req, res)
+);
 
-app.get(['/canales-por-la-integridad', '/canales-por-la-integridad/'], (req, res) => {
-  recordPageVisit('/canales-por-la-integridad', req);
-  sendFreshHtml(path.join(__dirname, 'canales-por-la-integridad', 'index.html'), res);
-});
+app.get(['/directorio', '/directorio/', '/directorio/index.html'], (req, res) =>
+  serveControlledPortalPage('directorio', '/directorio', path.join(__dirname, 'directorio', 'index.html'), req, res)
+);
 
-app.get(['/gobierno_en_numeros', '/gobierno_en_numeros/'], (req, res) => {
-  recordPageVisit('/gobierno_en_numeros', req);
-  sendFreshHtml(path.join(__dirname, 'gobierno_en_numeros', 'index.html'), res);
-});
+app.get(['/canales-por-la-integridad', '/canales-por-la-integridad/', '/canales-por-la-integridad/index.html'], (req, res) =>
+  serveControlledPortalPage('canales', '/canales-por-la-integridad', path.join(__dirname, 'canales-por-la-integridad', 'index.html'), req, res)
+);
 
-app.get(['/riesgo', '/riesgo/'], (req, res) => {
-  recordPageVisit('/riesgo', req);
-  sendFreshHtml(path.join(__dirname, 'riesgo', 'index.html'), res);
-});
+app.get(['/gobierno_en_numeros', '/gobierno_en_numeros/', '/gobierno_en_numeros/index.html'], (req, res) =>
+  serveControlledPortalPage('tableros', '/gobierno_en_numeros', path.join(__dirname, 'gobierno_en_numeros', 'index.html'), req, res)
+);
+
+app.get(['/riesgo', '/riesgo/', '/riesgo/index.html'], (req, res) =>
+  serveControlledPortalPage('riesgo', '/riesgo', path.join(__dirname, 'riesgo', 'index.html'), req, res)
+);
 
 app.get('/', (req, res) => {
   recordPageVisit('/', req);

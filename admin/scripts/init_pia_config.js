@@ -51,6 +51,18 @@ const DEFAULT_CANALES_SETTINGS = {
   updatedBy: 'sistema'
 };
 
+const DEFAULT_PAGES_VISIBILITY = {
+  pages: {
+    directorio: true,
+    vehiculos: false,
+    tableros: true,
+    riesgo: true,
+    canales: true
+  },
+  updatedAt: null,
+  updatedBy: 'sistema'
+};
+
 const DEFAULT_MODULES_UI_CONFIG = {
   backgrounds: {
     portal: [
@@ -151,7 +163,8 @@ function buildDefaultVisitsSeed() {
       '/directorio': { name: 'Directorio Acceso al Ejecutivo', visits: 0, lastVisit: null },
       '/canales-por-la-integridad': { name: 'Canales por la Integridad', visits: 0, lastVisit: null },
       '/gobierno_en_numeros': { name: 'Tu Gobierno en Números', visits: 0, lastVisit: null },
-      '/riesgo': { name: 'Riesgo en la Mira', visits: 0, lastVisit: null }
+      '/riesgo': { name: 'Riesgo en la Mira', visits: 0, lastVisit: null },
+      '/vehiculos': { name: 'Transparencia Vehicular', visits: 0, lastVisit: null }
     },
     recentVisits: []
   };
@@ -311,6 +324,7 @@ export async function runInitialConfigSetup({
     // Archivos de configuración y textos editoriales (toma semilla vigente del repositorio si falta en PIA_DATA_DIR)
     { name: 'storage_config.json', payload: readRepoSeedJson(rootDir, 'storage_config.json', storageDefault) },
     { name: 'canales_settings.json', payload: readRepoSeedJson(rootDir, 'canales_settings.json', DEFAULT_CANALES_SETTINGS) },
+    { name: 'pages_visibility.json', payload: readRepoSeedJson(rootDir, 'pages_visibility.json', DEFAULT_PAGES_VISIBILITY) },
     { name: 'modules_ui_config.json', payload: readRepoSeedJson(rootDir, 'modules_ui_config.json', DEFAULT_MODULES_UI_CONFIG) },
     { name: 'portal_texts.json', payload: readRepoSeedJson(rootDir, 'portal_texts.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
     { name: 'module_texts_directorio.json', payload: readRepoSeedJson(rootDir, 'module_texts_directorio.json', { overrides: {}, updatedAt: null, updatedBy: null }) },
