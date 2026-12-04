@@ -2089,6 +2089,11 @@ async function runTests() {
       idxFaq > idxGlosario &&
       gobHtml.includes('function contarInstitucionesDistintas(') &&
       !gobHtml.includes('id="estadoFilter"') &&
+      gobHtml.includes('Unidad ejecutora') &&
+      gobHtml.includes('Todas las unidades ejecutoras') &&
+      !gobHtml.includes('Todas las dependencias') &&
+      gobHtml.includes('${unitName ? `<div class="modal-detail-item"><div class="lbl">Unidad ejecutora</div><div class="val">${escapeHtml(unitName)}</div></div>` : \'\'}') &&
+      !gobHtml.includes('Institución principal') &&
       distinctInstCount === 68;
 
     recordTest(

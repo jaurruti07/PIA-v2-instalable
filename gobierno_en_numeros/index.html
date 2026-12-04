@@ -2381,8 +2381,8 @@
                     <select id="institucionFilter" aria-label="Filtrar por institución"><option value="">Todas las instituciones</option></select>
                 </div>
                 <div class="filter-group">
-                    <span class="filter-label"><i class="fas fa-sitemap"></i> Dependencia</span>
-                    <select id="dependenciaFilter" aria-label="Filtrar por dependencia"><option value="">Todas las dependencias</option></select>
+                    <span class="filter-label"><i class="fas fa-sitemap"></i> Unidad ejecutora</span>
+                    <select id="dependenciaFilter" aria-label="Filtrar por unidad ejecutora"><option value="">Todas las unidades ejecutoras</option></select>
                 </div>
                 <div class="filter-group">
                     <span class="filter-label"><i class="fas fa-search"></i> Búsqueda libre</span>
@@ -2791,7 +2791,7 @@ function populateDepFilter(selectedTipo = '', selectedInst = '') {
         list = list.filter(i => i.nombre_institucion === selectedInst);
     }
     const deps = getUniqueValues(list, 'dependencia');
-    $dependenciaFilter.innerHTML = '<option value="">Todas las dependencias</option>';
+    $dependenciaFilter.innerHTML = '<option value="">Todas las unidades ejecutoras</option>';
     deps.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; $dependenciaFilter.appendChild(o); });
     $dependenciaFilter.disabled = deps.length === 0;
     if (prevVal && deps.includes(prevVal)) {
@@ -3253,10 +3253,11 @@ function findTableroRecord(idOrName) {
 window._shareCard = function(idOrName) {
     const inst = findTableroRecord(idOrName);
     if (!inst) return;
-    const depText = inst.dependencia ? `\nDependencia: ${inst.dependencia}` : '';
+    const unitName = String(inst.dependencia || '').trim();
+    const depText = unitName ? `\nUnidad ejecutora: ${unitName}` : '';
     const msg = `Tu Gobierno en Números\n${inst.nombre_institucion}${depText}\nConsulte el tablero institucional:\n${inst.link_tablero || 'Enlace no disponible'}`;
     if (navigator.share) {
-        navigator.share({ title: `Tablero - ${inst.dependencia || inst.nombre_institucion}`, text: msg });
+        navigator.share({ title: `Tablero - ${unitName || inst.nombre_institucion}`, text: msg });
     } else {
         navigator.clipboard.writeText(msg).then(() => showToast('Información copiada al portapapeles'));
     }
@@ -3267,11 +3268,12 @@ window._openModal = function(idOrName) {
     if (!inst) return;
     const validLink = safeUrl(inst.link_tablero);
     const recId = Number(inst.id);
+    const unitName = String(inst.dependencia || '').trim();
 
     document.getElementById('modalInstName').textContent = inst.nombre_institucion + (inst.siglas ? ` (${inst.siglas})` : '');
     document.getElementById('modalMetaRow').innerHTML = `
         <span class="modal-badge"><i class="fas fa-tag"></i> ${escapeHtml(inst.tipo_dependencia || '—')}</span>
-        ${inst.dependencia ? `<span class="modal-tipo-badge"><i class="fas fa-sitemap"></i> ${escapeHtml(inst.dependencia)}</span>` : ''}
+        ${unitName ? `<span class="modal-tipo-badge"><i class="fas fa-sitemap"></i> ${escapeHtml(unitName)}</span>` : ''}
         <span class="modal-tipo-badge ${inst.estado === 'Disponible' ? 'modal-badge' : ''}">${escapeHtml(inst.estado || '—')}</span>
     `;
 
@@ -3279,7 +3281,7 @@ window._openModal = function(idOrName) {
         <div class="modal-detail-item"><div class="lbl">Institución</div><div class="val">${escapeHtml(inst.nombre_institucion)}</div></div>
         <div class="modal-detail-item"><div class="lbl">Siglas</div><div class="val">${escapeHtml(inst.siglas || '—')}</div></div>
         <div class="modal-detail-item"><div class="lbl">Tipo institución</div><div class="val">${escapeHtml(inst.tipo_dependencia || '—')}</div></div>
-        <div class="modal-detail-item"><div class="lbl">Dependencia</div><div class="val">${escapeHtml(inst.dependencia || 'Institución principal')}</div></div>
+        ${unitName ? `<div class="modal-detail-item"><div class="lbl">Unidad ejecutora</div><div class="val">${escapeHtml(unitName)}</div></div>` : ''}
         <div class="modal-detail-item full"><div class="lbl">Descripción</div><div class="val">${escapeHtml(inst.descripcion || 'No disponible')}</div></div>
         <div class="modal-detail-item"><div class="lbl">Fecha actualización</div><div class="val">${escapeHtml(inst.fecha_actualizacion || '—')}</div></div>
         <div class="modal-detail-item"><div class="lbl">Estado</div><div class="val">${escapeHtml(inst.estado || '—')}</div></div>
@@ -3374,14 +3376,15 @@ window._exportFichaPdf = async function(idOrName) {
     yPos += titleBoxHeight + 5;
 
     // Ficha de Resumen
+    const pdfUnitName = String(inst.dependencia || '').trim();
     doc.setFontSize(8.5);
     doc.setFont("helvetica", "normal");
     const tipoLines = doc.splitTextToSize(`Tipo de institución: ${inst.tipo_dependencia || 'No especificado'}`, 82);
-    const depLines = doc.splitTextToSize(`Dependencia: ${inst.dependencia || 'Institución principal'}`, 82);
+    const depLines = pdfUnitName ? doc.splitTextToSize(`Unidad ejecutora: ${pdfUnitName}`, 82) : [];
     const estadoLines = doc.splitTextToSize(`Estado del tablero: ${inst.estado || 'No especificado'}`, 82);
     const fechaLines = doc.splitTextToSize(`Última actualización: ${inst.fecha_actualizacion || 'No especificada'}`, 82);
 
-    const leftColHeight = (tipoLines.length * 4.2) + (depLines.length * 4.2) + 2;
+    const leftColHeight = (tipoLines.length * 4.2) + (depLines.length ? (depLines.length * 4.2) + 2 : 0);
     const rightColHeight = (estadoLines.length * 4.2) + (fechaLines.length * 4.2) + 2;
     const topGridHeight = Math.max(leftColHeight, rightColHeight);
     const totalResumenHeight = 11 + topGridHeight + 6;
@@ -3404,8 +3407,10 @@ window._exportFichaPdf = async function(idOrName) {
     // Renderizar Columna Izquierda
     let leftY = yPos + 12;
     doc.text(tipoLines, margin + 6, leftY);
-    leftY += (tipoLines.length * 4.2) + 2;
-    doc.text(depLines, margin + 6, leftY);
+    if (depLines.length) {
+        leftY += (tipoLines.length * 4.2) + 2;
+        doc.text(depLines, margin + 6, leftY);
+    }
 
     // Renderizar Columna Derecha
     let rightY = yPos + 12;
@@ -3427,7 +3432,7 @@ window._exportFichaPdf = async function(idOrName) {
     yPos += 7;
 
     const items = [
-        { label: "Dependencia / Unidad", val: inst.dependencia || "Institución principal" },
+        ...(pdfUnitName ? [{ label: "Unidad ejecutora", val: pdfUnitName }] : []),
         { label: "Descripción del Tablero", val: inst.descripcion || "No disponible" },
         { label: "Enlace Directo al Tablero", val: inst.link_tablero || "No disponible" },
         { label: "Estado de Disponibilidad", val: inst.estado || "No disponible" }
@@ -3492,7 +3497,7 @@ async function exportToPdf() {
         { header: 'Institución', dataKey: 'nombre_institucion', width: 45 },
         { header: 'Siglas', dataKey: 'siglas', width: 12 },
         { header: 'Tipo institución', dataKey: 'tipo_dependencia', width: 22 },
-        { header: 'Dependencia', dataKey: 'dependencia', width: 32 },
+        { header: 'Unidad ejecutora', dataKey: 'dependencia', width: 32 },
         { header: 'Estado', dataKey: 'estado', width: 14 },
         { header: 'Actualización', dataKey: 'fecha_actualizacion', width: 16 },
         { header: 'Descripción', dataKey: 'descripcion', width: 42 },
@@ -3520,7 +3525,7 @@ async function exportToPdf() {
 function exportToExcel() {
     const filtered = filtrar();
     if (!filtered.length) { showToast('No hay datos para exportar.'); return; }
-    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Dependencia', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
+    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Unidad ejecutora', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
     const rows = filtered.map(i => [
         i.nombre_institucion,
         i.siglas || '',
@@ -3543,7 +3548,7 @@ function exportToExcel() {
 function exportToCsv() {
     const filtered = filtrar();
     if (!filtered.length) { showToast('No hay datos para exportar.'); return; }
-    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Dependencia', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
+    const headers = ['Institución', 'Siglas', 'Tipo institución', 'Unidad ejecutora', 'Estado', 'Fecha Actualización', 'Descripción', 'Enlace Tablero'];
     const rows = filtered.map(i => [
         `"${(i.nombre_institucion || '').replace(/"/g, '""')}"`,
         `"${(i.siglas || '').replace(/"/g, '""')}"`,
