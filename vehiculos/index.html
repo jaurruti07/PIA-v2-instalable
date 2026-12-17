@@ -2688,34 +2688,6 @@
         /* ============================================================
            ESCÁNER Y ENCUADRE DE PLACAS GUATEMALTECAS (CÁMARA + IMAGEN)
         ============================================================ */
-        .plate-scan-hint {
-            margin-top: 0.75rem;
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.68);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-        }
-        .plate-scan-hint i { color: var(--cyan); }
-        .plate-hint-link {
-            background: rgba(0,194,224,0.14);
-            border: 1px solid rgba(0,194,224,0.35);
-            color: #7eeeff;
-            font-family: var(--font-head);
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 0.2rem 0.65rem;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .plate-hint-link:hover {
-            background: var(--cyan);
-            color: var(--navy);
-            border-color: var(--cyan);
-        }
         .plate-scanner-content {
             background: var(--surface-card);
             border: 1px solid var(--border);
@@ -3123,11 +3095,6 @@
                 <button class="btn-icon" id="voiceBtn" type="button" title="Buscar por voz" aria-label="Buscar por voz"><i class="fas fa-microphone"></i></button>
                 <input type="file" id="fileInput" accept="image/*" style="display:none;">
             </div>
-        </div>
-        <div class="plate-scan-hint">
-            <span><i class="fas fa-vector-square"></i> Escáner calibrado para placas de Guatemala (<strong>2:1</strong> · ej. O-123ABC, P-456DEF, TC-901STU):</span>
-            <button type="button" class="plate-hint-link" id="hintCameraTrigger"><i class="fas fa-camera"></i> Tomar fotografía</button>
-            <button type="button" class="plate-hint-link" id="hintUploadTrigger"><i class="fas fa-upload"></i> Subir imagen</button>
         </div>
 
         <div class="sample-plates-wrapper">
@@ -3993,8 +3960,6 @@
 
         const cameraBtn = document.getElementById('cameraBtn');
         const uploadPlateBtn = document.getElementById('uploadPlateBtn');
-        const hintCameraTrigger = document.getElementById('hintCameraTrigger');
-        const hintUploadTrigger = document.getElementById('hintUploadTrigger');
         const fileInput = document.getElementById('fileInput');
 
         const scannerModal = document.getElementById('plateScannerModal');
@@ -4741,9 +4706,7 @@
         }
 
         if (cameraBtn) cameraBtn.addEventListener('click', () => openPlateScannerModal('camera'));
-        if (hintCameraTrigger) hintCameraTrigger.addEventListener('click', () => openPlateScannerModal('camera'));
         if (uploadPlateBtn) uploadPlateBtn.addEventListener('click', () => fileInput.click());
-        if (hintUploadTrigger) hintUploadTrigger.addEventListener('click', () => fileInput.click());
         if (fallbackUploadBtn) fallbackUploadBtn.addEventListener('click', () => fileInput.click());
         if (pickAnotherImgBtn) pickAnotherImgBtn.addEventListener('click', () => fileInput.click());
         if (closePlateScannerBtn) closePlateScannerBtn.addEventListener('click', closePlateScannerModal);
