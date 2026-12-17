@@ -2523,8 +2523,27 @@ async function runTests() {
       !adminAppSrc.includes('name="multas"') &&
       adminAppSrc.includes('name="lastUpdatePreview"');
 
+    // Verificar visor de cámara, encuadre de placas de Guatemala y endpoint /api/vehiculos/recognize-plate
+    const resPolicyVeh = await fetch(`${BASE_URL}/api/vehiculos`);
+    const permHeader = resPolicyVeh.headers.get('permissions-policy') || '';
+    const cameraPolicyOk = permHeader.includes('camera=(self)');
+
+    const scannerUiOk =
+      vehHtml.includes('id="cameraBtn"') &&
+      vehHtml.includes('id="uploadPlateBtn"') &&
+      vehHtml.includes('id="plateScannerModal"') &&
+      vehHtml.includes('id="plateReticleBox"') &&
+      vehHtml.includes('extractGuatemalanPlateCandidates');
+
+    const badVisionReq = await fetch(`${BASE_URL}/api/vehiculos/recognize-plate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageDataUrl: 'invalid-payload' })
+    });
+    const visionValidationOk = badVisionReq.status === 400;
+
     recordTest(
-      '29. Transparencia Vehicular: 9 campos, sin ISCV/Historial/visualizaciones redundantes, sección reordenada y CRUD automático',
+      '29. Transparencia Vehicular: 9 campos, sin ISCV/Historial/visualizaciones redundantes, visor de placa GT y CRUD automático',
       orderOk &&
       removedLegacyUiOk &&
       requiredFieldsInResultOk &&
@@ -2535,7 +2554,10 @@ async function runTests() {
       createOk &&
       updateOk &&
       deleteOk &&
-      adminFormOk
+      adminFormOk &&
+      cameraPolicyOk &&
+      scannerUiOk &&
+      visionValidationOk
     );
   } catch (err) {
     recordTest('29. Transparencia Vehicular: 9 campos, sin ISCV/Historial y CRUD automático', false, err.message);

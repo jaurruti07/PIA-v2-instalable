@@ -2685,6 +2685,363 @@
             }
         }
 
+        /* ============================================================
+           ESCÁNER Y ENCUADRE DE PLACAS GUATEMALTECAS (CÁMARA + IMAGEN)
+        ============================================================ */
+        .plate-scan-hint {
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.68);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .plate-scan-hint i { color: var(--cyan); }
+        .plate-hint-link {
+            background: rgba(0,194,224,0.14);
+            border: 1px solid rgba(0,194,224,0.35);
+            color: #7eeeff;
+            font-family: var(--font-head);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .plate-hint-link:hover {
+            background: var(--cyan);
+            color: var(--navy);
+            border-color: var(--cyan);
+        }
+        .plate-scanner-content {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 94vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            padding: 1.5rem 1.75rem;
+            position: relative;
+        }
+        .plate-scanner-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+        .plate-scanner-header h3 {
+            font-family: var(--font-head);
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .plate-scanner-header h3 i { color: var(--cyan); }
+        .plate-scanner-header p {
+            margin: 0;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+        .plate-scanner-close {
+            background: rgba(148,163,184,0.14);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .plate-scanner-close:hover {
+            background: rgba(239,68,68,0.15);
+            color: #ef4444;
+        }
+        .plate-scanner-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+        .plate-mode-switch, .plate-shape-switch {
+            display: inline-flex;
+            gap: 0.35rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.25rem;
+            border-radius: 12px;
+        }
+        .plate-switch-btn {
+            background: transparent;
+            border: none;
+            padding: 0.42rem 0.85rem;
+            border-radius: 9px;
+            font-family: var(--font-head);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s ease;
+        }
+        .plate-switch-btn.active {
+            background: var(--cyan);
+            color: var(--navy);
+        }
+        .plate-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #030b14;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(0,194,224,0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: none;
+        }
+        .plate-viewport video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .plate-viewport img.upload-preview-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transform-origin: center center;
+            cursor: grab;
+            will-change: transform;
+        }
+        .plate-viewport img.upload-preview-img:active { cursor: grabbing; }
+        .plate-reticle-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .plate-reticle-box {
+            width: 78%;
+            max-width: 440px;
+            aspect-ratio: 2 / 1;
+            border-radius: 10px;
+            border: 2px dashed rgba(0,194,224,0.92);
+            box-shadow: 0 0 0 9999px rgba(4,12,24,0.62);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.35rem 0.65rem;
+            transition: aspect-ratio 0.2s ease, width 0.2s ease;
+        }
+        .plate-reticle-box.moto-shape {
+            width: 68%;
+            max-width: 390px;
+            aspect-ratio: 7 / 4;
+        }
+        .plate-reticle-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #00e5ff;
+        }
+        .plate-reticle-corner.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; border-top-left-radius: 10px; }
+        .plate-reticle-corner.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; border-top-right-radius: 10px; }
+        .plate-reticle-corner.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; border-bottom-left-radius: 10px; }
+        .plate-reticle-corner.br { bottom: -2px; right: -2px; border-left: none; border-top: none; border-bottom-right-radius: 10px; }
+        .plate-reticle-band-top,
+        .plate-reticle-band-bottom {
+            text-align: center;
+            font-family: var(--font-head);
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            color: rgba(255,255,255,0.72);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+            text-transform: uppercase;
+        }
+        .plate-reticle-band-center {
+            text-align: center;
+            font-family: var(--font-head);
+            font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: rgba(0, 229, 255, 0.55);
+            border-top: 1px dashed rgba(0, 229, 255, 0.28);
+            border-bottom: 1px dashed rgba(0, 229, 255, 0.28);
+            padding: 0.3rem 0;
+        }
+        .plate-cam-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            background: rgba(5,17,31,0.94);
+            color: #fff;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+            gap: 0.75rem;
+        }
+        .plate-cam-fallback.active { display: flex; }
+        .plate-cam-fallback i.cam-off-icon { font-size: 2.2rem; color: var(--cyan); }
+        .plate-cam-fallback p { margin: 0; font-size: 0.88rem; color: rgba(255,255,255,0.78); max-width: 400px; line-height: 1.5; }
+        .plate-upload-adjust {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 0.8rem;
+            padding: 0.65rem 0.9rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .plate-upload-adjust.active { display: flex; }
+        .plate-upload-adjust label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            flex: 1;
+            min-width: 190px;
+        }
+        .plate-upload-adjust input[type="range"] {
+            flex: 1;
+            accent-color: var(--cyan);
+        }
+        .plate-scanner-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-top: 0.95rem;
+        }
+        .plate-action-primary {
+            background: var(--cyan);
+            color: var(--navy);
+            border: none;
+            padding: 0.75rem 1.4rem;
+            border-radius: 999px;
+            font-family: var(--font-head);
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .plate-action-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .plate-action-secondary {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.68rem 1.1rem;
+            border-radius: 999px;
+            font-family: var(--font-head);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .plate-scan-status {
+            margin-top: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: none;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .plate-scan-status.active { display: flex; }
+        .plate-scan-status-top {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .plate-crop-thumb {
+            width: 112px;
+            height: 56px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .plate-confirm-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+        }
+        .plate-detected-input {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.48rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--cyan);
+            background: var(--surface-card);
+            color: var(--text-main);
+            width: 165px;
+        }
+        .plate-candidate-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .plate-candidate-chip {
+            background: rgba(0,194,224,0.12);
+            border: 1px solid rgba(0,194,224,0.38);
+            color: var(--text-main);
+            font-family: var(--font-head);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .plate-candidate-chip:hover {
+            background: var(--cyan);
+            color: var(--navy);
+        }
+
 </style>
 </head>
 <body>
@@ -2761,10 +3118,16 @@
             <input type="text" id="plateInput" placeholder="Ingrese el número de placa, ej. O-123ABC" />
             <button class="btn-primary" id="searchBtn"><i class="fas fa-search"></i> Consultar</button>
             <div class="search-actions">
-                <button class="btn-icon" id="cameraBtn" title="Tomar foto (OCR)"><i class="fas fa-camera"></i></button>
-                <button class="btn-icon" id="voiceBtn" title="Buscar por voz"><i class="fas fa-microphone"></i></button>
+                <button class="btn-icon" id="cameraBtn" type="button" title="Tomar fotografía de placa (con visor de encuadre)" aria-label="Tomar fotografía de placa"><i class="fas fa-camera"></i></button>
+                <button class="btn-icon" id="uploadPlateBtn" type="button" title="Subir imagen de placa (OCR)" aria-label="Subir imagen de placa"><i class="fas fa-file-image"></i></button>
+                <button class="btn-icon" id="voiceBtn" type="button" title="Buscar por voz" aria-label="Buscar por voz"><i class="fas fa-microphone"></i></button>
                 <input type="file" id="fileInput" accept="image/*" style="display:none;">
             </div>
+        </div>
+        <div class="plate-scan-hint">
+            <span><i class="fas fa-vector-square"></i> Escáner calibrado para placas de Guatemala (<strong>2:1</strong> · ej. O-123ABC, P-456DEF, TC-901STU):</span>
+            <button type="button" class="plate-hint-link" id="hintCameraTrigger"><i class="fas fa-camera"></i> Tomar fotografía</button>
+            <button type="button" class="plate-hint-link" id="hintUploadTrigger"><i class="fas fa-upload"></i> Subir imagen</button>
         </div>
 
         <div class="sample-plates-wrapper">
@@ -3214,6 +3577,87 @@
     </div>
 </div>
 
+<!-- MODAL ESCÁNER Y ENCUADRE DE PLACA DE GUATEMALA -->
+<div id="plateScannerModal" class="modal-overlay" aria-hidden="true">
+    <div class="plate-scanner-content" role="dialog" aria-modal="true" aria-labelledby="plateScannerTitle">
+        <div class="plate-scanner-header">
+            <div>
+                <h3 id="plateScannerTitle"><i class="fas fa-id-card"></i> Reconocimiento de Placa Guatemalteca</h3>
+                <p>Encuadra la placa dentro del rectángulo guía para leer su prefijo y caracteres automáticamente.</p>
+            </div>
+            <button type="button" class="plate-scanner-close" id="closePlateScannerBtn" aria-label="Cerrar escáner"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="plate-scanner-toolbar">
+            <div class="plate-mode-switch" role="tablist" aria-label="Modo de captura">
+                <button type="button" class="plate-switch-btn active" id="modeTabCamera" data-mode="camera"><i class="fas fa-camera"></i> Tomar fotografía</button>
+                <button type="button" class="plate-switch-btn" id="modeTabUpload" data-mode="upload"><i class="fas fa-file-image"></i> Subir imagen</button>
+            </div>
+            <div class="plate-shape-switch" role="group" aria-label="Proporción de placa">
+                <button type="button" class="plate-switch-btn active" id="shapeAutoBtn" data-shape="auto" title="Placa estándar 12x6 pulgadas (2:1)">Vehículo (2:1)</button>
+                <button type="button" class="plate-switch-btn" id="shapeMotoBtn" data-shape="moto" title="Placa compacta o motocicleta (7:4)">Moto (7:4)</button>
+            </div>
+        </div>
+
+        <div class="plate-viewport" id="plateViewport">
+            <video id="plateCamVideo" autoplay playsinline muted></video>
+            <img id="plateUploadPreviewImg" class="upload-preview-img" alt="Vista previa de placa cargada" style="display:none;" />
+
+            <div class="plate-reticle-layer">
+                <div class="plate-reticle-box" id="plateReticleBox">
+                    <span class="plate-reticle-corner tl"></span>
+                    <span class="plate-reticle-corner tr"></span>
+                    <span class="plate-reticle-corner bl"></span>
+                    <span class="plate-reticle-corner br"></span>
+                    <div class="plate-reticle-band-top">GUATEMALA</div>
+                    <div class="plate-reticle-band-center">O · 123ABC</div>
+                    <div class="plate-reticle-band-bottom">CENTRO AMÉRICA</div>
+                </div>
+            </div>
+
+            <div class="plate-cam-fallback" id="plateCamFallback">
+                <i class="fas fa-video-slash cam-off-icon"></i>
+                <p id="plateCamFallbackMsg">No fue posible activar la cámara en este dispositivo o el permiso fue denegado.</p>
+                <button type="button" class="plate-action-primary" id="fallbackUploadBtn"><i class="fas fa-upload"></i> Subir imagen de placa</button>
+            </div>
+        </div>
+
+        <div class="plate-upload-adjust" id="plateUploadAdjust">
+            <label for="plateUploadZoom">
+                <i class="fas fa-search-plus" style="color:var(--cyan);"></i>
+                <span>Zoom y arrastre para encuadrar:</span>
+                <input type="range" id="plateUploadZoom" min="1" max="3.5" step="0.05" value="1">
+            </label>
+            <button type="button" class="plate-action-secondary" id="resetUploadPanBtn"><i class="fas fa-compress-arrows-alt"></i> Centrar</button>
+            <button type="button" class="plate-action-secondary" id="pickAnotherImgBtn"><i class="fas fa-folder-open"></i> Elegir otra foto</button>
+        </div>
+
+        <div class="plate-scanner-actions">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+                <button type="button" class="plate-action-primary" id="capturePlateBtn"><i class="fas fa-camera"></i> Capturar y leer placa</button>
+                <button type="button" class="plate-action-primary" id="analyzeFramedBtn" style="display:none;"><i class="fas fa-magic"></i> Identificar placa encuadrada</button>
+                <button type="button" class="plate-action-secondary" id="switchCameraBtn"><i class="fas fa-sync-alt"></i> Cambiar cámara</button>
+            </div>
+            <span style="font-size:0.75rem; color:var(--text-muted);"><i class="fas fa-lightbulb" style="color:var(--cyan);"></i> Evite reflejos y alinee las letras al centro</span>
+        </div>
+
+        <div class="plate-scan-status" id="plateScanStatusBox">
+            <div class="plate-scan-status-top">
+                <img id="plateCropThumb" class="plate-crop-thumb" alt="Recorte de placa analizado" style="display:none;" />
+                <div style="flex:1; min-width:200px;">
+                    <div id="plateScanStatusTitle" style="font-family:var(--font-head); font-weight:800; font-size:0.92rem; color:var(--text-main);">Analizando placa...</div>
+                    <div id="plateScanStatusDetail" style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;"></div>
+                </div>
+            </div>
+            <div class="plate-confirm-row" id="plateConfirmRow" style="display:none;">
+                <input type="text" id="plateDetectedInput" class="plate-detected-input" maxlength="14" aria-label="Placa detectada editable" />
+                <button type="button" class="plate-action-primary" id="confirmDetectedPlateBtn"><i class="fas fa-search"></i> Consultar placa</button>
+            </div>
+            <div class="plate-candidate-chips" id="plateCandidateChips"></div>
+        </div>
+    </div>
+</div>
+
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
@@ -3548,70 +3992,891 @@
         }
 
         const cameraBtn = document.getElementById('cameraBtn');
+        const uploadPlateBtn = document.getElementById('uploadPlateBtn');
+        const hintCameraTrigger = document.getElementById('hintCameraTrigger');
+        const hintUploadTrigger = document.getElementById('hintUploadTrigger');
         const fileInput = document.getElementById('fileInput');
-        cameraBtn.addEventListener('click', () => {
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                const video = document.createElement('video');
-                video.style.display = 'none';
-                document.body.appendChild(video);
-                navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-                    .then(stream => {
-                        video.srcObject = stream;
-                        video.play();
-                        setTimeout(() => {
-                            const canvas = document.createElement('canvas');
-                            canvas.width = video.videoWidth || 640;
-                            canvas.height = video.videoHeight || 480;
-                            const ctx = canvas.getContext('2d');
-                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                            stream.getTracks().forEach(t => t.stop());
-                            video.remove();
-                            recognizePlate(canvas.toDataURL('image/png'));
-                        }, 500);
-                    })
-                    .catch(() => { fileInput.click(); });
+
+        const scannerModal = document.getElementById('plateScannerModal');
+        const closePlateScannerBtn = document.getElementById('closePlateScannerBtn');
+        const modeTabCamera = document.getElementById('modeTabCamera');
+        const modeTabUpload = document.getElementById('modeTabUpload');
+        const shapeAutoBtn = document.getElementById('shapeAutoBtn');
+        const shapeMotoBtn = document.getElementById('shapeMotoBtn');
+        const plateViewport = document.getElementById('plateViewport');
+        const plateCamVideo = document.getElementById('plateCamVideo');
+        const plateUploadPreviewImg = document.getElementById('plateUploadPreviewImg');
+        const plateReticleBox = document.getElementById('plateReticleBox');
+        const plateCamFallback = document.getElementById('plateCamFallback');
+        const plateCamFallbackMsg = document.getElementById('plateCamFallbackMsg');
+        const fallbackUploadBtn = document.getElementById('fallbackUploadBtn');
+        const plateUploadAdjust = document.getElementById('plateUploadAdjust');
+        const plateUploadZoom = document.getElementById('plateUploadZoom');
+        const resetUploadPanBtn = document.getElementById('resetUploadPanBtn');
+        const pickAnotherImgBtn = document.getElementById('pickAnotherImgBtn');
+        const capturePlateBtn = document.getElementById('capturePlateBtn');
+        const analyzeFramedBtn = document.getElementById('analyzeFramedBtn');
+        const switchCameraBtn = document.getElementById('switchCameraBtn');
+        const plateScanStatusBox = document.getElementById('plateScanStatusBox');
+        const plateCropThumb = document.getElementById('plateCropThumb');
+        const plateScanStatusTitle = document.getElementById('plateScanStatusTitle');
+        const plateScanStatusDetail = document.getElementById('plateScanStatusDetail');
+        const plateConfirmRow = document.getElementById('plateConfirmRow');
+        const plateDetectedInput = document.getElementById('plateDetectedInput');
+        const confirmDetectedPlateBtn = document.getElementById('confirmDetectedPlateBtn');
+        const plateCandidateChips = document.getElementById('plateCandidateChips');
+
+        const GT_PREFIX_1 = new Set(['O', 'P', 'C', 'A', 'M', 'U', 'T', 'E', 'D', 'G', 'S']);
+        const GT_PREFIX_2 = new Set(['TC', 'CD', 'CC', 'MI', 'OI', 'TE', 'MT']);
+        const GT_PREFIX_3 = new Set(['DIS']);
+        const GT_PLATE_TYPE_NAMES = {
+            O: 'Oficial', P: 'Particular', C: 'Comercial', A: 'Alquiler', M: 'Motocicleta',
+            U: 'Urbano', T: 'Turismo / Tráiler', E: 'Estado', D: 'Especial', G: 'Gobierno',
+            S: 'Servicio', TC: 'Transporte Comercial', CD: 'Cuerpo Diplomático',
+            CC: 'Cuerpo Consular', MI: 'Misión Internacional', OI: 'Organismo Internacional',
+            TE: 'Temporal', MT: 'Mototaxi', DIS: 'Distribuidor'
+        };
+        const GT_NOISE_WORDS = new Set([
+            'GUATEMALA', 'GUATEMAL', 'GUAT', 'CENTRO', 'AMERICA', 'CENTROAMERICA',
+            'REPUBLICA', 'SAT', 'GOBIERNO', 'TRANSITO', 'VEHICULOS', 'VEHICULO',
+            'TOYOTA', 'NISSAN', 'HYUNDAI', 'HILUX', 'PICKUP', 'TURBO', 'DIESEL',
+            'OFICIAL', 'PARTICULAR', 'COMERCIAL', 'MITSUBISHI', 'SUZUKI', 'HONDA',
+            'CHEVROLET', 'FORD', 'MAZDA', 'KIA', 'ISUZU', 'FRONTIER', 'COROLLA'
+        ]);
+
+        let activeCameraStream = null;
+        let currentFacingMode = 'environment';
+        let currentScannerMode = 'camera';
+        let currentPlateShape = 'auto';
+        let uploadImgTransform = { zoom: 1, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 };
+        let loadedUploadDataUrl = '';
+        let ocrWorkerPromise = null;
+        let isScanningPlate = false;
+
+        function fixCharAsLetter(ch) {
+            const map = { '0': 'O', '1': 'I', '2': 'Z', '3': 'E', '4': 'A', '5': 'S', '6': 'G', '7': 'T', '8': 'B' };
+            return map[ch] || ch;
+        }
+        function fixCharAsDigit(ch) {
+            const map = { 'O': '0', 'Q': '0', 'D': '0', 'I': '1', 'L': '1', 'Z': '2', 'A': '4', 'S': '5', 'G': '6', 'T': '7', 'B': '8' };
+            return map[ch] || ch;
+        }
+
+        function evaluateGuatemalanPlateCandidate(rawToken, registryPlateSet) {
+            const clean = String(rawToken || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (clean.length < 4 || clean.length > 12 || GT_NOISE_WORDS.has(clean)) return [];
+
+            const results = [];
+            const tryStandard7 = (sub, subBonus) => {
+                if (sub.length !== 7) return;
+                const p0 = fixCharAsLetter(sub[0]);
+                const d = fixCharAsDigit(sub[1]) + fixCharAsDigit(sub[2]) + fixCharAsDigit(sub[3]);
+                const s = fixCharAsLetter(sub[4]) + fixCharAsLetter(sub[5]) + fixCharAsLetter(sub[6]);
+                if (/^[A-Z]$/.test(p0) && /^\d{3}$/.test(d) && /^[A-Z]{3}$/.test(s)) {
+                    const combined = p0 + d + s;
+                    if (GT_NOISE_WORDS.has(combined)) return;
+                    let diffs = 0;
+                    for (let i = 0; i < 7; i++) if (combined[i] !== sub[i]) diffs++;
+                    if (diffs > 3) return;
+                    let score = 92 + subBonus - (diffs * 9);
+                    if (GT_PREFIX_1.has(p0)) score += 16;
+                    else score -= 10;
+                    const formatted = `${p0}-${d}${s}`;
+                    const inRegistry = registryPlateSet.has(combined);
+                    if (inRegistry) score += 28;
+                    results.push({ plate: formatted, compact: combined, prefix: p0, score, diffs, inRegistry });
+                }
+            };
+
+            const tryStandard8 = (sub, subBonus) => {
+                if (sub.length !== 8) return;
+                const p = fixCharAsLetter(sub[0]) + fixCharAsLetter(sub[1]);
+                if (!GT_PREFIX_2.has(p)) return;
+                const d = fixCharAsDigit(sub[2]) + fixCharAsDigit(sub[3]) + fixCharAsDigit(sub[4]);
+                const s = fixCharAsLetter(sub[5]) + fixCharAsLetter(sub[6]) + fixCharAsLetter(sub[7]);
+                if (/^\d{3}$/.test(d) && /^[A-Z]{3}$/.test(s)) {
+                    const combined = p + d + s;
+                    let diffs = 0;
+                    for (let i = 0; i < 8; i++) if (combined[i] !== sub[i]) diffs++;
+                    if (diffs > 3) return;
+                    let score = 96 + subBonus - (diffs * 9);
+                    const formatted = `${p}-${d}${s}`;
+                    const inRegistry = registryPlateSet.has(combined);
+                    if (inRegistry) score += 28;
+                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs, inRegistry });
+                }
+            };
+
+            const tryStandard9 = (sub, subBonus) => {
+                if (sub.length !== 9) return;
+                const p = fixCharAsLetter(sub[0]) + fixCharAsLetter(sub[1]) + fixCharAsLetter(sub[2]);
+                if (!GT_PREFIX_3.has(p)) return;
+                const d = fixCharAsDigit(sub[3]) + fixCharAsDigit(sub[4]) + fixCharAsDigit(sub[5]);
+                const s = fixCharAsLetter(sub[6]) + fixCharAsLetter(sub[7]) + fixCharAsLetter(sub[8]);
+                if (/^\d{3}$/.test(d) && /^[A-Z]{3}$/.test(s)) {
+                    const combined = p + d + s;
+                    let diffs = 0;
+                    for (let i = 0; i < 9; i++) if (combined[i] !== sub[i]) diffs++;
+                    if (diffs > 3) return;
+                    let score = 94 + subBonus - (diffs * 9);
+                    const formatted = `${p}-${d}${s}`;
+                    const inRegistry = registryPlateSet.has(combined);
+                    if (inRegistry) score += 28;
+                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs, inRegistry });
+                }
+            };
+
+            const tryLegacy = (sub, subBonus) => {
+                const m = sub.match(/^([A-Z0-9]{1,2})([A-Z0-9]{3,6})$/);
+                if (!m) return;
+                const pFixed = m[1].split('').map(fixCharAsLetter).join('');
+                if (!GT_PREFIX_1.has(pFixed) && !GT_PREFIX_2.has(pFixed)) return;
+                const digitsFixed = m[2].split('').map(fixCharAsDigit).join('');
+                if (!/^\d{3,6}$/.test(digitsFixed)) return;
+                const combined = pFixed + digitsFixed;
+                let diffs = 0;
+                for (let i = 0; i < sub.length; i++) if (combined[i] !== sub[i]) diffs++;
+                if (diffs > 2) return;
+                let score = 62 + subBonus - (diffs * 8);
+                const formatted = `${pFixed}-${digitsFixed}`;
+                const inRegistry = registryPlateSet.has(combined);
+                if (inRegistry) score += 30;
+                results.push({ plate: formatted, compact: combined, prefix: pFixed, score, diffs, inRegistry });
+            };
+
+            if (clean.length === 7) tryStandard7(clean, 8);
+            else if (clean.length === 8) {
+                tryStandard8(clean, 8);
+                tryStandard7(clean.slice(0, 7), -6);
+                tryStandard7(clean.slice(1, 8), -6);
+            } else if (clean.length === 9) {
+                tryStandard9(clean, 8);
+                tryStandard8(clean.slice(0, 8), -8);
+                tryStandard8(clean.slice(1, 9), -8);
+                tryStandard7(clean.slice(1, 8), -10);
+                tryStandard7(clean.slice(0, 7), -12);
+                tryStandard7(clean.slice(2, 9), -12);
+            } else if (clean.length >= 10) {
+                for (let i = 0; i <= clean.length - 7; i++) {
+                    tryStandard7(clean.slice(i, i + 7), -12);
+                }
+                for (let i = 0; i <= clean.length - 8; i++) {
+                    tryStandard8(clean.slice(i, i + 8), -10);
+                }
+            } else if (clean.length >= 4 && clean.length <= 6) {
+                tryLegacy(clean, 0);
+            }
+            return results;
+        }
+
+        function extractGuatemalanPlateCandidates(rawTexts) {
+            const registryPlateSet = new Set(
+                (Array.isArray(vehicles) ? vehicles : []).map(v => normalizePlate(v.plate)).filter(Boolean)
+            );
+            const scoreMap = new Map();
+
+            const texts = Array.isArray(rawTexts) ? rawTexts : [rawTexts];
+            texts.forEach(entry => {
+                const text = typeof entry === 'string' ? entry : (entry?.text || '');
+                const passWeight = typeof entry === 'object' && Number.isFinite(entry?.weight) ? entry.weight : 0;
+                const cleanedText = String(text || '')
+                    .toUpperCase()
+                    .replace(/\b(GUATEMALA|GUATEMAL|GUAT|CENTRO\s*AMERICA|CENTROAMERICA|AMERICA|CENTRO|REPUBLICA|SUPERINTENDENCIA|SAT|202[0-9])\b/g, ' ');
+
+                const lines = cleanedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                const rawSpans = [];
+                lines.forEach(line => {
+                    rawSpans.push(line);
+                    const tokens = line.split(/[^A-Z0-9]+/).filter(Boolean);
+                    for (let i = 0; i < tokens.length; i++) {
+                        rawSpans.push(tokens[i]);
+                        if (i + 1 < tokens.length) rawSpans.push(tokens[i] + tokens[i + 1]);
+                        if (i + 2 < tokens.length) rawSpans.push(tokens[i] + tokens[i + 1] + tokens[i + 2]);
+                    }
+                });
+                // Combinar líneas adyacentes solo cuando la primera línea es un prefijo corto (ej. placa moto "M" + "789GHI")
+                for (let i = 0; i + 1 < lines.length; i++) {
+                    const topClean = lines[i].replace(/[^A-Z0-9]/g, '');
+                    if (topClean.length >= 1 && topClean.length <= 3) {
+                        rawSpans.push(lines[i] + lines[i + 1]);
+                    }
+                }
+
+                const seenSpanForPass = new Set();
+                rawSpans.forEach(span => {
+                    const compactSpan = span.replace(/[^A-Z0-9]/g, '');
+                    if (compactSpan.length < 4 || compactSpan.length > 14 || seenSpanForPass.has(compactSpan)) return;
+                    seenSpanForPass.add(compactSpan);
+                    const matches = evaluateGuatemalanPlateCandidate(compactSpan, registryPlateSet);
+                    matches.forEach(m => {
+                        const prev = scoreMap.get(m.plate);
+                        const effectiveScore = m.score + passWeight;
+                        if (!prev) {
+                            scoreMap.set(m.plate, { ...m, score: effectiveScore, hits: 1 });
+                        } else {
+                            prev.hits += 1;
+                            prev.score = Math.max(prev.score, effectiveScore) + 12;
+                            prev.inRegistry = prev.inRegistry || m.inRegistry;
+                        }
+                    });
+                });
+            });
+
+            return Array.from(scoreMap.values()).sort((a, b) => b.score - a.score);
+        }
+
+        async function getPlateOcrWorker() {
+            if (!window.Tesseract) return null;
+            if (!ocrWorkerPromise) {
+                ocrWorkerPromise = (async () => {
+                    if (typeof Tesseract.createWorker === 'function') {
+                        const worker = await Tesseract.createWorker('eng');
+                        await worker.setParameters({
+                            tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',
+                            preserve_interword_spaces: '1'
+                        });
+                        return worker;
+                    }
+                    return null;
+                })().catch(() => {
+                    ocrWorkerPromise = null;
+                    return null;
+                });
+            }
+            return ocrWorkerPromise;
+        }
+
+        async function runTesseractPass(canvasEl, psmMode) {
+            if (!window.Tesseract) return '';
+            const worker = await getPlateOcrWorker();
+            if (worker) {
+                await worker.setParameters({
+                    tessedit_pageseg_mode: String(psmMode || 6),
+                    tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- '
+                });
+                const { data } = await worker.recognize(canvasEl);
+                return data?.text || '';
+            }
+            const { data } = await Tesseract.recognize(canvasEl, 'eng', { logger: () => {} });
+            return data?.text || '';
+        }
+
+        function createProcessedPlateCanvas(sourceCanvas, options = {}) {
+            const {
+                cropTop = 0, cropBottom = 1, cropLeft = 0, cropRight = 1,
+                targetWidth = 900, mode = 'contrast', pad = 26
+            } = options;
+
+            const sx = Math.max(0, Math.floor(sourceCanvas.width * cropLeft));
+            const sy = Math.max(0, Math.floor(sourceCanvas.height * cropTop));
+            const sw = Math.max(16, Math.floor(sourceCanvas.width * (cropRight - cropLeft)));
+            const sh = Math.max(16, Math.floor(sourceCanvas.height * (cropBottom - cropTop)));
+
+            const scale = targetWidth / sw;
+            const w = Math.max(120, Math.round(sw * scale));
+            const h = Math.max(48, Math.round(sh * scale));
+
+            const work = document.createElement('canvas');
+            work.width = w;
+            work.height = h;
+            const wctx = work.getContext('2d', { willReadFrequently: true });
+            wctx.imageSmoothingEnabled = true;
+            wctx.imageSmoothingQuality = 'high';
+            wctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, w, h);
+
+            const imgData = wctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const n = w * h;
+            const gray = new Uint8ClampedArray(n);
+            const hist = new Uint32Array(256);
+            let lumSum = 0;
+
+            for (let i = 0; i < n; i++) {
+                const idx = i * 4;
+                const g = Math.round(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+                gray[i] = g;
+                hist[g]++;
+                lumSum += g;
+            }
+            const meanLum = lumSum / Math.max(1, n);
+
+            // Estiramiento de contraste por percentiles (2% - 98%)
+            const lowCut = Math.floor(n * 0.02);
+            const highCut = Math.floor(n * 0.98);
+            let acc = 0, pLow = 0, pHigh = 255;
+            for (let v = 0; v < 256; v++) {
+                acc += hist[v];
+                if (acc >= lowCut) { pLow = v; break; }
+            }
+            acc = 0;
+            for (let v = 255; v >= 0; v--) {
+                acc += hist[v];
+                if (acc >= n - highCut) { pHigh = v; break; }
+            }
+            const range = Math.max(16, pHigh - pLow);
+            const stretched = new Uint8ClampedArray(n);
+            for (let i = 0; i < n; i++) {
+                let val = Math.round(((gray[i] - pLow) * 255) / range);
+                if (mode === 'inverted') val = 255 - val;
+                stretched[i] = val < 0 ? 0 : (val > 255 ? 255 : val);
+            }
+
+            // Enfoque suave 3x3
+            const sharp = new Uint8ClampedArray(n);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = y * w + x;
+                    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+                        sharp[idx] = stretched[idx];
+                        continue;
+                    }
+                    const c = stretched[idx] * 5 - stretched[idx - 1] - stretched[idx + 1] - stretched[idx - w] - stretched[idx + w];
+                    sharp[idx] = c < 0 ? 0 : (c > 255 ? 255 : c);
+                }
+            }
+
+            const finalPix = new Uint8ClampedArray(n);
+            if (mode === 'otsu' || mode === 'inverted') {
+                const sHist = new Uint32Array(256);
+                for (let i = 0; i < n; i++) sHist[sharp[i]]++;
+                let totalWeighted = 0;
+                for (let t = 0; t < 256; t++) totalWeighted += t * sHist[t];
+                let sumB = 0, wB = 0, maxVar = -1, threshold = 128;
+                for (let t = 0; t < 256; t++) {
+                    wB += sHist[t];
+                    if (wB === 0) continue;
+                    const wF = n - wB;
+                    if (wF === 0) break;
+                    sumB += t * sHist[t];
+                    const mB = sumB / wB;
+                    const mF = (totalWeighted - sumB) / wF;
+                    const varBetween = wB * wF * (mB - mF) * (mB - mF);
+                    if (varBetween > maxVar) {
+                        maxVar = varBetween;
+                        threshold = t;
+                    }
+                }
+                for (let i = 0; i < n; i++) {
+                    finalPix[i] = sharp[i] <= threshold ? 0 : 255;
+                }
+            } else if (mode === 'adaptive') {
+                const W1 = w + 1;
+                const sat = new Float64Array(W1 * (h + 1));
+                for (let y = 0; y < h; y++) {
+                    let rowSum = 0;
+                    for (let x = 0; x < w; x++) {
+                        rowSum += sharp[y * w + x];
+                        sat[(y + 1) * W1 + (x + 1)] = sat[y * W1 + (x + 1)] + rowSum;
+                    }
+                }
+                const rad = Math.max(12, Math.round(w * 0.025));
+                for (let y = 0; y < h; y++) {
+                    const y0 = Math.max(0, y - rad);
+                    const y1 = Math.min(h - 1, y + rad);
+                    for (let x = 0; x < w; x++) {
+                        const x0 = Math.max(0, x - rad);
+                        const x1 = Math.min(w - 1, x + rad);
+                        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+                        const sum = sat[(y1 + 1) * W1 + (x1 + 1)] - sat[y0 * W1 + (x1 + 1)] - sat[(y1 + 1) * W1 + x0] + sat[y0 * W1 + x0];
+                        const localMean = sum / area;
+                        const idx = y * w + x;
+                        finalPix[idx] = sharp[idx] < localMean * 0.87 ? 0 : 255;
+                    }
+                }
             } else {
+                finalPix.set(sharp);
+            }
+
+            for (let i = 0; i < n; i++) {
+                const idx = i * 4;
+                d[idx] = finalPix[i];
+                d[idx + 1] = finalPix[i];
+                d[idx + 2] = finalPix[i];
+                d[idx + 3] = 255;
+            }
+            wctx.putImageData(imgData, 0, 0);
+
+            const out = document.createElement('canvas');
+            out.width = w + pad * 2;
+            out.height = h + pad * 2;
+            const octx = out.getContext('2d');
+            octx.fillStyle = '#ffffff';
+            octx.fillRect(0, 0, out.width, out.height);
+            octx.drawImage(work, pad, pad);
+            out.dataset.meanLum = String(Math.round(meanLum));
+            return out;
+        }
+
+        function setReticleShape(shape) {
+            currentPlateShape = shape === 'moto' ? 'moto' : 'auto';
+            if (plateReticleBox) {
+                plateReticleBox.classList.toggle('moto-shape', currentPlateShape === 'moto');
+                const sample = plateReticleBox.querySelector('.plate-reticle-band-center');
+                if (sample) sample.textContent = currentPlateShape === 'moto' ? 'M · 789GHI' : 'O · 123ABC';
+            }
+            if (shapeAutoBtn) shapeAutoBtn.classList.toggle('active', currentPlateShape === 'auto');
+            if (shapeMotoBtn) shapeMotoBtn.classList.toggle('active', currentPlateShape === 'moto');
+        }
+
+        function stopActiveCameraStream() {
+            if (activeCameraStream) {
+                activeCameraStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+                activeCameraStream = null;
+            }
+            if (plateCamVideo) plateCamVideo.srcObject = null;
+        }
+
+        async function startPlateCamera() {
+            if (plateCamFallback) plateCamFallback.classList.remove('active');
+            stopActiveCameraStream();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (plateCamFallbackMsg) plateCamFallbackMsg.textContent = 'Este navegador no permite acceso directo a la cámara. Puedes subir una fotografía desde tu dispositivo.';
+                if (plateCamFallback) plateCamFallback.classList.add('active');
+                if (capturePlateBtn) capturePlateBtn.disabled = true;
+                return;
+            }
+            try {
+                let stream = null;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                        audio: false
+                    });
+                } catch (_) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                }
+                activeCameraStream = stream;
+                plateCamVideo.srcObject = stream;
+                await plateCamVideo.play();
+                if (capturePlateBtn) capturePlateBtn.disabled = false;
+            } catch (err) {
+                if (capturePlateBtn) capturePlateBtn.disabled = true;
+                if (plateCamFallbackMsg) {
+                    plateCamFallbackMsg.textContent = err?.name === 'NotAllowedError'
+                        ? 'El permiso de cámara fue bloqueado. Habilítalo en tu navegador o sube una imagen de la placa.'
+                        : 'No se detectó cámara disponible. Puedes subir una fotografía de la placa desde tu dispositivo.';
+                }
+                if (plateCamFallback) plateCamFallback.classList.add('active');
+            }
+        }
+
+        function applyUploadPreviewTransform() {
+            if (!plateUploadPreviewImg) return;
+            plateUploadPreviewImg.style.transform = `translate(${uploadImgTransform.panX}px, ${uploadImgTransform.panY}px) scale(${uploadImgTransform.zoom})`;
+            if (plateUploadZoom) plateUploadZoom.value = String(uploadImgTransform.zoom);
+        }
+
+        function setScannerMode(mode) {
+            currentScannerMode = mode === 'upload' ? 'upload' : 'camera';
+            if (modeTabCamera) modeTabCamera.classList.toggle('active', currentScannerMode === 'camera');
+            if (modeTabUpload) modeTabUpload.classList.toggle('active', currentScannerMode === 'upload');
+
+            if (currentScannerMode === 'camera') {
+                if (plateCamVideo) plateCamVideo.style.display = 'block';
+                if (plateUploadPreviewImg) plateUploadPreviewImg.style.display = 'none';
+                if (plateUploadAdjust) plateUploadAdjust.classList.remove('active');
+                if (capturePlateBtn) capturePlateBtn.style.display = 'inline-flex';
+                if (switchCameraBtn) switchCameraBtn.style.display = 'inline-flex';
+                if (analyzeFramedBtn) analyzeFramedBtn.style.display = 'none';
+                startPlateCamera();
+            } else {
+                stopActiveCameraStream();
+                if (plateCamFallback) plateCamFallback.classList.remove('active');
+                if (plateCamVideo) plateCamVideo.style.display = 'none';
+                if (plateUploadPreviewImg) plateUploadPreviewImg.style.display = loadedUploadDataUrl ? 'block' : 'none';
+                if (plateUploadAdjust) plateUploadAdjust.classList.toggle('active', Boolean(loadedUploadDataUrl));
+                if (capturePlateBtn) capturePlateBtn.style.display = 'none';
+                if (switchCameraBtn) switchCameraBtn.style.display = 'none';
+                if (analyzeFramedBtn) analyzeFramedBtn.style.display = loadedUploadDataUrl ? 'inline-flex' : 'none';
+            }
+        }
+
+        function openPlateScannerModal(mode) {
+            if (!scannerModal) return;
+            if (plateScanStatusBox) plateScanStatusBox.classList.remove('active');
+            scannerModal.classList.add('active');
+            scannerModal.setAttribute('aria-hidden', 'false');
+            setScannerMode(mode);
+        }
+
+        function closePlateScannerModal() {
+            stopActiveCameraStream();
+            if (scannerModal) {
+                scannerModal.classList.remove('active');
+                scannerModal.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        function cropReticleFromVideo() {
+            const vw = plateViewport.clientWidth || 640;
+            const vh = plateViewport.clientHeight || 400;
+            const vRect = plateViewport.getBoundingClientRect();
+            const rRect = plateReticleBox.getBoundingClientRect();
+            const srcW = plateCamVideo.videoWidth || 1280;
+            const srcH = plateCamVideo.videoHeight || 720;
+
+            const scale = Math.max(vw / srcW, vh / srcH);
+            const offsetX = (vw - srcW * scale) / 2;
+            const offsetY = (vh - srcH * scale) / 2;
+
+            const rx = rRect.left - vRect.left;
+            const ry = rRect.top - vRect.top;
+            const rw = rRect.width;
+            const rh = rRect.height;
+
+            const sxRaw = (rx - offsetX) / scale;
+            const syRaw = (ry - offsetY) / scale;
+            const swRaw = rw / scale;
+            const shRaw = rh / scale;
+
+            const padX = swRaw * 0.05;
+            const padY = shRaw * 0.07;
+            const sx = Math.max(0, Math.floor(sxRaw - padX));
+            const sy = Math.max(0, Math.floor(syRaw - padY));
+            const sw = Math.min(srcW - sx, Math.ceil(swRaw + padX * 2));
+            const sh = Math.min(srcH - sy, Math.ceil(shRaw + padY * 2));
+
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = Math.max(320, sw);
+            cropCanvas.height = Math.max(160, sh);
+            cropCanvas.getContext('2d').drawImage(plateCamVideo, sx, sy, sw, sh, 0, 0, cropCanvas.width, cropCanvas.height);
+            return cropCanvas;
+        }
+
+        function cropReticleFromUploadImage(imgEl) {
+            const vw = plateViewport.clientWidth || 640;
+            const vh = plateViewport.clientHeight || 400;
+            const vRect = plateViewport.getBoundingClientRect();
+            const rRect = plateReticleBox.getBoundingClientRect();
+            const srcW = imgEl.naturalWidth || imgEl.width || 800;
+            const srcH = imgEl.naturalHeight || imgEl.height || 600;
+
+            const baseScale = Math.min(vw / srcW, vh / srcH);
+            const effScale = baseScale * uploadImgTransform.zoom;
+            const imgLeft = vw / 2 + uploadImgTransform.panX - (srcW * effScale) / 2;
+            const imgTop = vh / 2 + uploadImgTransform.panY - (srcH * effScale) / 2;
+
+            const rx = rRect.left - vRect.left;
+            const ry = rRect.top - vRect.top;
+            const rw = rRect.width;
+            const rh = rRect.height;
+
+            const sxRaw = (rx - imgLeft) / effScale;
+            const syRaw = (ry - imgTop) / effScale;
+            const swRaw = rw / effScale;
+            const shRaw = rh / effScale;
+
+            const sx = Math.max(0, Math.floor(sxRaw - swRaw * 0.04));
+            const sy = Math.max(0, Math.floor(syRaw - shRaw * 0.06));
+            const ex = Math.min(srcW, Math.ceil(sxRaw + swRaw * 1.04));
+            const ey = Math.min(srcH, Math.ceil(syRaw + shRaw * 1.06));
+            const sw = Math.max(32, ex - sx);
+            const sh = Math.max(24, ey - sy);
+
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = sw;
+            cropCanvas.height = sh;
+            cropCanvas.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            const fullCanvas = document.createElement('canvas');
+            const maxDim = 1280;
+            const fScale = Math.min(1, maxDim / Math.max(srcW, srcH));
+            fullCanvas.width = Math.max(100, Math.round(srcW * fScale));
+            fullCanvas.height = Math.max(100, Math.round(srcH * fScale));
+            fullCanvas.getContext('2d').drawImage(imgEl, 0, 0, fullCanvas.width, fullCanvas.height);
+
+            return { cropCanvas, fullCanvas };
+        }
+
+        async function tryServerPlateVision(canvasEl) {
+            try {
+                const payloadUrl = canvasEl.toDataURL('image/jpeg', 0.9);
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5500);
+                const res = await fetch('/api/vehiculos/recognize-plate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ imageDataUrl: payloadUrl, plateFormatHint: currentPlateShape }),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data?.ok && data?.plate) return data;
+            } catch (_) {}
+            return null;
+        }
+
+        function setScanButtonBusy(busy) {
+            isScanningPlate = busy;
+            if (cameraBtn) {
+                cameraBtn.innerHTML = busy ? '<i class="fas fa-spinner fa-pulse"></i>' : '<i class="fas fa-camera"></i>';
+                cameraBtn.style.color = busy ? 'var(--cyan)' : '';
+            }
+            if (uploadPlateBtn) {
+                uploadPlateBtn.innerHTML = busy ? '<i class="fas fa-spinner fa-pulse"></i>' : '<i class="fas fa-file-image"></i>';
+                uploadPlateBtn.style.color = busy ? 'var(--cyan)' : '';
+            }
+            if (capturePlateBtn) capturePlateBtn.disabled = busy;
+            if (analyzeFramedBtn) analyzeFramedBtn.disabled = busy;
+        }
+
+        async function runGuatemalaPlatePipeline(framedCanvas, optionalFullCanvas = null) {
+            if (isScanningPlate) return;
+            setScanButtonBusy(true);
+            if (plateScanStatusBox) plateScanStatusBox.classList.add('active');
+            if (plateConfirmRow) plateConfirmRow.style.display = 'none';
+            if (plateCandidateChips) plateCandidateChips.innerHTML = '';
+            if (plateCropThumb) {
+                plateCropThumb.src = framedCanvas.toDataURL('image/jpeg', 0.85);
+                plateCropThumb.style.display = 'block';
+            }
+            if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--cyan);"></i> Analizando placa guatemalteca...';
+            if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'Aplicando lectura de prefijo, 3 dígitos y 3 letras conforme al formato SAT de Guatemala.';
+
+            try {
+                // 1) Intentar visión IA en servidor si hay llave activa
+                const aiResult = await tryServerPlateVision(framedCanvas);
+                if (aiResult && aiResult.plate) {
+                    const formattedAi = formatPlateWithHyphen(aiResult.plate);
+                    finalizeDetectedPlate(formattedAi, [{ plate: formattedAi, prefix: aiResult.plateType || formattedAi.split('-')[0], score: 130, inRegistry: Boolean(findVehicle(formattedAi)) }], true);
+                    return;
+                }
+
+                // 2) Motor local multi-pasada calibrado a placas de Guatemala (Tesseract + CV)
+                const ocrOutputs = [];
+                const topCrop = currentPlateShape === 'moto' ? 0.08 : 0.16;
+                const botCrop = currentPlateShape === 'moto' ? 0.92 : 0.84;
+
+                const bandAdaptive = createProcessedPlateCanvas(framedCanvas, { cropTop: topCrop, cropBottom: botCrop, cropLeft: 0.03, cropRight: 0.97, targetWidth: 920, mode: 'adaptive' });
+                const bandOtsu = createProcessedPlateCanvas(framedCanvas, { cropTop: topCrop, cropBottom: botCrop, cropLeft: 0.03, cropRight: 0.97, targetWidth: 920, mode: 'otsu' });
+                const bandContrast = createProcessedPlateCanvas(framedCanvas, { cropTop: Math.max(0.06, topCrop - 0.04), cropBottom: Math.min(0.94, botCrop + 0.04), cropLeft: 0.02, cropRight: 0.98, targetWidth: 920, mode: 'contrast' });
+
+                const p1 = await runTesseractPass(bandAdaptive, currentPlateShape === 'moto' ? 6 : 7);
+                ocrOutputs.push({ text: p1, weight: 8 });
+                const p2 = await runTesseractPass(bandOtsu, currentPlateShape === 'moto' ? 6 : 7);
+                ocrOutputs.push({ text: p2, weight: 8 });
+
+                let candidates = extractGuatemalanPlateCandidates(ocrOutputs);
+                const hasStrongHit = candidates.length > 0 && (candidates[0].score >= 112 || candidates[0].inRegistry);
+
+                if (!hasStrongHit) {
+                    const p3 = await runTesseractPass(bandContrast, 6);
+                    ocrOutputs.push({ text: p3, weight: 5 });
+
+                    const fullFramed = createProcessedPlateCanvas(framedCanvas, { cropTop: 0, cropBottom: 1, cropLeft: 0, cropRight: 1, targetWidth: 960, mode: 'contrast' });
+                    const p4 = await runTesseractPass(fullFramed, 6);
+                    ocrOutputs.push({ text: p4, weight: 4 });
+
+                    const meanLum = Number(bandContrast.dataset.meanLum || 140);
+                    if (meanLum < 130 || extractGuatemalanPlateCandidates(ocrOutputs).length === 0) {
+                        const bandInv = createProcessedPlateCanvas(framedCanvas, { cropTop: topCrop, cropBottom: botCrop, cropLeft: 0.03, cropRight: 0.97, targetWidth: 920, mode: 'inverted' });
+                        const p5 = await runTesseractPass(bandInv, 6);
+                        ocrOutputs.push({ text: p5, weight: 5 });
+                    }
+                    candidates = extractGuatemalanPlateCandidates(ocrOutputs);
+                }
+
+                // En subida de archivo sin zoom manual, analizar también imagen completa si el recorte central no detectó
+                if (candidates.length === 0 && optionalFullCanvas) {
+                    const fullImgContrast = createProcessedPlateCanvas(optionalFullCanvas, { cropTop: 0, cropBottom: 1, cropLeft: 0, cropRight: 1, targetWidth: 1200, mode: 'contrast' });
+                    const pFull = await runTesseractPass(fullImgContrast, 11);
+                    ocrOutputs.push({ text: pFull, weight: 2 });
+                    const fullImgOtsu = createProcessedPlateCanvas(optionalFullCanvas, { cropTop: 0, cropBottom: 1, cropLeft: 0, cropRight: 1, targetWidth: 1200, mode: 'otsu' });
+                    const pFull2 = await runTesseractPass(fullImgOtsu, 3);
+                    ocrOutputs.push({ text: pFull2, weight: 2 });
+                    candidates = extractGuatemalanPlateCandidates(ocrOutputs);
+                }
+
+                if (candidates.length > 0) {
+                    const best = candidates[0];
+                    const highConfidence = best.inRegistry || best.score >= 106;
+                    finalizeDetectedPlate(best.plate, candidates.slice(0, 4), highConfidence);
+                } else {
+                    if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> No se identificó la placa';
+                    if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'Asegúrate de encuadrar la placa horizontalmente dentro del marco punteado (evitando reflejos o inclinación excesiva) y vuelve a intentar.';
+                    if (plateConfirmRow) plateConfirmRow.style.display = 'flex';
+                    if (plateDetectedInput) plateDetectedInput.value = '';
+                }
+            } catch (_) {
+                if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> Error al analizar imagen';
+                if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'No se pudo procesar la imagen. Intenta con otra fotografía más nítida.';
+            } finally {
+                setScanButtonBusy(false);
+            }
+        }
+
+        function finalizeDetectedPlate(plate, candidates, autoSubmit) {
+            const typeName = GT_PLATE_TYPE_NAMES[plate.split('-')[0]] || 'Guatemalteca';
+            if (plateDetectedInput) plateDetectedInput.value = plate;
+            if (plateConfirmRow) plateConfirmRow.style.display = 'flex';
+            if (plateCandidateChips) {
+                plateCandidateChips.innerHTML = (candidates || []).map(c =>
+                    `<button type="button" class="plate-candidate-chip" data-cand="${escapeHtml(c.plate)}">${escapeHtml(c.plate)}${c.inRegistry ? ' ✓ Oficial' : ''}</button>`
+                ).join('');
+                plateCandidateChips.querySelectorAll('.plate-candidate-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const chosen = btn.dataset.cand;
+                        if (plateDetectedInput) plateDetectedInput.value = chosen;
+                        document.getElementById('plateInput').value = chosen;
+                        closePlateScannerModal();
+                        performSearch(chosen);
+                    });
+                });
+            }
+
+            if (autoSubmit) {
+                if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e;"></i> Placa detectada: ${escapeHtml(plate)} (${escapeHtml(typeName)})`;
+                if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'Consultando registro vehicular...';
+                document.getElementById('plateInput').value = plate;
+                showVehiculosToast(`Placa identificada: ${plate}`, 'info');
+                setTimeout(() => {
+                    closePlateScannerModal();
+                    performSearch(plate);
+                }, 320);
+            } else {
+                if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = `<i class="fas fa-search" style="color:var(--cyan);"></i> Posible placa detectada: ${escapeHtml(plate)} (${escapeHtml(typeName)})`;
+                if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'Verifica si los caracteres coinciden o ajusta el encuadre y vuelve a escanear.';
+            }
+        }
+
+        if (cameraBtn) cameraBtn.addEventListener('click', () => openPlateScannerModal('camera'));
+        if (hintCameraTrigger) hintCameraTrigger.addEventListener('click', () => openPlateScannerModal('camera'));
+        if (uploadPlateBtn) uploadPlateBtn.addEventListener('click', () => fileInput.click());
+        if (hintUploadTrigger) hintUploadTrigger.addEventListener('click', () => fileInput.click());
+        if (fallbackUploadBtn) fallbackUploadBtn.addEventListener('click', () => fileInput.click());
+        if (pickAnotherImgBtn) pickAnotherImgBtn.addEventListener('click', () => fileInput.click());
+        if (closePlateScannerBtn) closePlateScannerBtn.addEventListener('click', closePlateScannerModal);
+        if (scannerModal) {
+            scannerModal.addEventListener('click', (e) => {
+                if (e.target === scannerModal) closePlateScannerModal();
+            });
+        }
+        if (modeTabCamera) modeTabCamera.addEventListener('click', () => setScannerMode('camera'));
+        if (modeTabUpload) modeTabUpload.addEventListener('click', () => {
+            if (!loadedUploadDataUrl) {
                 fileInput.click();
+            } else {
+                setScannerMode('upload');
             }
         });
+        if (shapeAutoBtn) shapeAutoBtn.addEventListener('click', () => setReticleShape('auto'));
+        if (shapeMotoBtn) shapeMotoBtn.addEventListener('click', () => setReticleShape('moto'));
+
+        if (switchCameraBtn) {
+            switchCameraBtn.addEventListener('click', () => {
+                currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+                startPlateCamera();
+            });
+        }
+
+        if (capturePlateBtn) {
+            capturePlateBtn.addEventListener('click', () => {
+                if (!plateCamVideo || !plateCamVideo.videoWidth) {
+                    showVehiculosToast('La cámara aún está iniciando. Intenta en un momento.', 'info');
+                    return;
+                }
+                const cropCanvas = cropReticleFromVideo();
+                runGuatemalaPlatePipeline(cropCanvas, null);
+            });
+        }
+
+        if (analyzeFramedBtn) {
+            analyzeFramedBtn.addEventListener('click', () => {
+                if (!loadedUploadDataUrl || !plateUploadPreviewImg.naturalWidth) return;
+                const { cropCanvas, fullCanvas } = cropReticleFromUploadImage(plateUploadPreviewImg);
+                runGuatemalaPlatePipeline(cropCanvas, uploadImgTransform.zoom <= 1.05 ? fullCanvas : null);
+            });
+        }
+
+        if (confirmDetectedPlateBtn) {
+            confirmDetectedPlateBtn.addEventListener('click', () => {
+                const rawVal = plateDetectedInput ? plateDetectedInput.value.trim() : '';
+                if (!rawVal) {
+                    showVehiculosToast('Ingresa o captura un número de placa válido.', 'error');
+                    return;
+                }
+                const formatted = formatPlateWithHyphen(rawVal);
+                document.getElementById('plateInput').value = formatted;
+                closePlateScannerModal();
+                performSearch(formatted);
+            });
+        }
+        if (plateDetectedInput) {
+            plateDetectedInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (confirmDetectedPlateBtn) confirmDetectedPlateBtn.click();
+                }
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && scannerModal && scannerModal.classList.contains('active')) {
+                closePlateScannerModal();
+            }
+        });
+
+        if (plateUploadZoom) {
+            plateUploadZoom.addEventListener('input', () => {
+                uploadImgTransform.zoom = Number(plateUploadZoom.value) || 1;
+                applyUploadPreviewTransform();
+            });
+        }
+        if (resetUploadPanBtn) {
+            resetUploadPanBtn.addEventListener('click', () => {
+                uploadImgTransform.zoom = 1;
+                uploadImgTransform.panX = 0;
+                uploadImgTransform.panY = 0;
+                applyUploadPreviewTransform();
+            });
+        }
+
+        if (plateUploadPreviewImg) {
+            plateUploadPreviewImg.addEventListener('pointerdown', (e) => {
+                if (currentScannerMode !== 'upload') return;
+                uploadImgTransform.dragging = true;
+                uploadImgTransform.startX = e.clientX;
+                uploadImgTransform.startY = e.clientY;
+                uploadImgTransform.origPanX = uploadImgTransform.panX;
+                uploadImgTransform.origPanY = uploadImgTransform.panY;
+                plateUploadPreviewImg.setPointerCapture(e.pointerId);
+            });
+            plateUploadPreviewImg.addEventListener('pointermove', (e) => {
+                if (!uploadImgTransform.dragging) return;
+                uploadImgTransform.panX = uploadImgTransform.origPanX + (e.clientX - uploadImgTransform.startX);
+                uploadImgTransform.panY = uploadImgTransform.origPanY + (e.clientY - uploadImgTransform.startY);
+                applyUploadPreviewTransform();
+            });
+            const stopDrag = () => { uploadImgTransform.dragging = false; };
+            plateUploadPreviewImg.addEventListener('pointerup', stopDrag);
+            plateUploadPreviewImg.addEventListener('pointercancel', stopDrag);
+        }
+
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = (ev) => recognizePlate(ev.target.result);
+                reader.onload = (ev) => {
+                    loadedUploadDataUrl = ev.target.result;
+                    uploadImgTransform = { zoom: 1, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 };
+                    openPlateScannerModal('upload');
+                    plateUploadPreviewImg.onload = () => {
+                        requestAnimationFrame(() => {
+                            applyUploadPreviewTransform();
+                            const { cropCanvas, fullCanvas } = cropReticleFromUploadImage(plateUploadPreviewImg);
+                            runGuatemalaPlatePipeline(cropCanvas, fullCanvas);
+                        });
+                    };
+                    plateUploadPreviewImg.src = loadedUploadDataUrl;
+                };
                 reader.readAsDataURL(file);
             }
             fileInput.value = '';
         });
 
-        function recognizePlate(imageDataUrl) {
-            cameraBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i>';
-            cameraBtn.style.color = 'var(--cyan)';
-            if (window.Tesseract) {
-                Tesseract.recognize(imageDataUrl, 'eng', { logger: () => {} })
-                    .then(({ data: { text } }) => {
-                        cameraBtn.innerHTML = '<i class="fas fa-camera"></i>';
-                        cameraBtn.style.color = '';
-                        const lines = text.split('\n');
-                        let plate = '';
-                        for (const line of lines) {
-                            const clean = line.replace(/[^A-Z0-9\-]/g, '').toUpperCase();
-                            const match = clean.match(/[A-Z0-9\-]{6,10}/);
-                            if (match) { plate = match[0]; break; }
-                        }
-                        if (plate) {
-                            document.getElementById('plateInput').value = plate;
-                            performSearch(plate);
-                        } else {
-                            showVehiculosToast('No se pudo reconocer la placa. Intenta con otra foto.', 'error');
-                        }
-                    })
-                    .catch(() => {
-                        cameraBtn.innerHTML = '<i class="fas fa-camera"></i>';
-                        cameraBtn.style.color = '';
-                    });
-            }
-        }
+        window.__gtPlateScannerHelpers = {
+            extractGuatemalanPlateCandidates
+        };
     }
 
     function getInstitutionCriteriaSummary(inst) {

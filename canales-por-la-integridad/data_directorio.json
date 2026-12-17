@@ -973,5 +973,19 @@
     "ubicacion": "6.ª avenida 1-49, zona 1, Guatemala, Guatemala",
     "horario": "Lunes a viernes, de 9:00 a 17:00",
     "Protocolo de actuación": false
+  },
+  {
+    "institucion": "Fondo de Desarrollo Indígena Guatemalteco - FODIGUA",
+    "tipo": "Otras dependencias",
+    "canales": 3,
+    "correo": "probidad@fodigua.gob.gt",
+    "telefono": "",
+    "formulario": "https://docs.google.com/forms/d/e/1FAIpQLSc-quuAyNlepMRilR9RZH-UIYJ_gQbAYUYlldcUR0jaCtFAPA/viewform?pli=1",
+    "tipocom": "",
+    "otro": "Buzón de denuncias físicas",
+    "direccion": "6.ª avenida A 8-43, zona 9, Guatemala, Guatemala",
+    "ubicacion": "6.ª avenida A 8-43, zona 9, Guatemala, Guatemala",
+    "horario": "Lunes a viernes, de 9:00 a 17:00",
+    "Protocolo de actuación": true
   }
 ]

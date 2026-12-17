@@ -776,7 +776,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
   res.setHeader('Access-Control-Expose-Headers', 'ETag');
   if (req.url.endsWith('.json') || req.url.startsWith('/api/')) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -7604,6 +7604,121 @@ app.get('/uploads/backgrounds/:filename', async (req, res) => {
   return res.status(404).json({ error: 'Imagen no encontrada.' });
 });
 app.use('/uploads', express.static(UPLOADS_DIR));
+
+let plateVisionAIInstance = null;
+function getPlateVisionAI() {
+  if (!plateVisionAIInstance && process.env.GEMINI_API_KEY) {
+    plateVisionAIInstance = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+  }
+  return plateVisionAIInstance;
+}
+
+function normalizeGuatemalanPlateCodeServer(raw) {
+  const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!clean) return '';
+  const mStd = clean.match(/^([A-Z]{1,3})(\d{3})([A-Z]{3})$/);
+  if (mStd) return `${mStd[1]}-${mStd[2]}${mStd[3]}`;
+  const mLegacy = clean.match(/^([A-Z]{1,3})(\d{3,6})$/);
+  if (mLegacy) return `${mLegacy[1]}-${mLegacy[2]}`;
+  return '';
+}
+
+app.post('/api/vehiculos/recognize-plate', async (req, res) => {
+  const { imageDataUrl, plateFormatHint } = req.body || {};
+  if (typeof imageDataUrl !== 'string' || !imageDataUrl.trim()) {
+    return res.status(400).json({ ok: false, error: 'Se requiere la imagen codificada en Base64 (imageDataUrl).' });
+  }
+  const match = imageDataUrl.trim().match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!match) {
+    return res.status(400).json({ ok: false, error: 'Formato de imagen inválido. Solo se admiten JPEG, PNG o WebP en Data URL.' });
+  }
+  const mimeType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  const base64Data = match[2].replace(/\s+/g, '');
+  if (base64Data.length > 5600000) {
+    return res.status(400).json({ ok: false, error: 'La imagen excede el tamaño máximo permitido (4 MB).' });
+  }
+
+  const ai = getPlateVisionAI();
+  if (!ai) {
+    return res.status(503).json({
+      ok: false,
+      fallbackLocal: true,
+      reason: 'unconfigured',
+      error: 'Servicio de visión en la nube no configurado en este entorno.'
+    });
+  }
+
+  const formatHint = plateFormatHint === 'moto'
+    ? 'El usuario encuadró una placa compacta o de motocicleta guatemalteca (ej. M-123ABC).'
+    : 'El usuario encuadró una placa rectangular estándar de vehículo guatemalteco 2:1 (ej. O-123ABC, P-456DEF, TC-901STU).';
+
+  try {
+    const interactionPromise = ai.interactions.create({
+      model: 'gemini-4-hydrogen',
+      store: false,
+      system_instruction: [
+        'Eres un lector especializado en placas de circulación de la República de Guatemala (SAT).',
+        'Extrae únicamente el número de placa vehicular visible en la imagen.',
+        'Formatos válidos de Guatemala: 1 a 3 letras de prefijo (O, P, C, A, M, U, T, E, D, G, S, TC, CD, CC, MI, OI, TE, MT, DIS) + 3 dígitos + 3 letras (ej. O-123ABC, P-456DEF, TC-901STU) o formato antiguo prefijo + dígitos (ej. CD-1234).',
+        'IGNORA los textos impresos del marco como "GUATEMALA", "CENTRO AMÉRICA", "SAT", años o marcas de vehículos.',
+        'Devuelve la placa normalizada con guion después del prefijo (ej. "O-123ABC"). Si no hay una placa legible, indica detected=false y plate="".'
+      ].join(' '),
+      generation_config: { thinking_level: 'low' },
+      input: [
+        { type: 'image', mime_type: mimeType, data: base64Data },
+        { type: 'text', text: `${formatHint} Identifica exactamente los caracteres de la placa guatemalteca.` }
+      ],
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: {
+          type: 'object',
+          properties: {
+            detected: { type: 'boolean', description: 'true si se distingue claramente una placa guatemalteca' },
+            plate: { type: 'string', description: 'Placa normalizada con guion, ej. O-123ABC, o cadena vacía' },
+            plateType: { type: 'string', description: 'Prefijo de tipo de placa (O, P, C, A, M, TC, etc.)' },
+            confidence: { type: 'number', description: 'Confianza estimada entre 0 y 1' }
+          },
+          required: ['detected', 'plate', 'plateType', 'confidence']
+        }
+      }
+    });
+
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al analizar la placa.')), 6500)
+    );
+    const interaction = await Promise.race([interactionPromise, timeoutPromise]);
+    const rawJson = String(interaction.output_text || '{}').trim();
+    const parsed = JSON.parse(rawJson);
+    const normalized = normalizeGuatemalanPlateCodeServer(parsed.plate);
+    if (parsed.detected && normalized) {
+      return res.json({
+        ok: true,
+        engine: 'gemini-vision',
+        plate: normalized,
+        plateType: String(parsed.plateType || normalized.split('-')[0] || '').toUpperCase().slice(0, 6),
+        confidence: Math.max(0, Math.min(1, Number(parsed.confidence) || 0.85))
+      });
+    }
+    return res.json({
+      ok: false,
+      engine: 'gemini-vision',
+      fallbackLocal: true,
+      plate: '',
+      confidence: 0
+    });
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      fallbackLocal: true,
+      reason: 'upstream_error',
+      error: err?.message || 'No fue posible consultar el servicio de visión en la nube.'
+    });
+  }
+});
 
 async function serveControlledPortalPage(pageKey, visitPath, filePath, req, res) {
   try {
