@@ -102,16 +102,20 @@ Puede realizarse de **dos maneras equivalentes**:
   mysql -u pia_app_user -p < sql\01_schema_mysql.sql
   mysql -u pia_app_user -p < sql\02_seed_initial_config.sql
   mysql -u pia_app_user -p pia_db < sql\03_texts_and_resources_mysql.sql
+  # Opcional (Diseño completo unificado de referencia actual, incluyendo IA, usuarios, auditoría y visitas):
+  mysql -u pia_app_user -p < sql\pia_diseno_bd_actual_mysql.sql
   ```
 - **Opción B (Desde el Panel Administrativo `/admin/` o Script `init_pia_config.js --init-sql`):**
   1. Inicie el servidor (`node server.js`).
   2. Ingrese a `http://localhost:3000/admin/` con su cuenta `@cnc.gob.gt` (autenticación local PBKDF2 + HMAC).
-  3. Vaya a **Almacenamiento y BD** → pestaña **Almacenamiento Híbrido y SQL**.
+  3. Vaya a **Almacenamiento y BD** → pestaña **Almacenamiento Híbrido y SQL** o **Diseño BD: JSON vs SQL**.
   4. Haga clic en **Probar Conexión SQL** y luego en **Inicializar / Verificar Tablas SQL** (ejecuta idempotente `01_schema_mysql.sql` + `02_seed_initial_config.sql` + `03_texts_and_resources_mysql.sql`).
 
 ---
 
-## 4. Tablas Relacionales Generadas (21 Tablas Oficiales)
+## 4. Tablas Relacionales Generadas (21 Tablas Híbridas Activas y Diseño Integral)
+
+> Consulte la guía detallada **`docs/GUIA_DISENO_SQL_Y_MIGRACION.md`** y el script descargable **`sql/pia_diseno_bd_actual_mysql.sql`** para ver el mapeo completo campo por campo entre los ficheros JSON actuales, las tablas SQL relacionales y los documentos de Firebase Firestore.
 
 ### A. Tablas de Módulos Ciudadanos y Métricas (`sql/01_schema_mysql.sql`)
 1. `pia_canales_integridad` ← `canales-por-la-integridad/data_directorio.json`
@@ -128,8 +132,8 @@ Puede realizarse de **dos maneras equivalentes**:
 10. `pia_modules_ui_backgrounds` ← `data/modules_ui_config.json` (Carrusel de fondos Hero del Portal y los 5 sub-módulos).
 11. `pia_modules_ui_section_images` ← `data/modules_ui_config.json` (Imagen de sección *«¿Por qué existe?»* del Portal = `/img/wallpaperdirectorio.jpg`).
 
-### C. Tablas de Textos Editables, Guía Multilingüe y Media Subida (`sql/03_texts_and_resources_mysql.sql`)
-12. `pia_site_texts` ← `data/portal_texts.json` y `data/module_texts_*.json`.
+### C. Tablas de Textos Editables, Visibilidad de Páginas, Guía Multilingüe y Media Subida (`sql/03_texts_and_resources_mysql.sql`)
+12. `pia_site_texts` ← `data/portal_texts.json`, `data/module_texts_*.json` y `data/pages_visibility.json`.
 13. `pia_multilingual_guide` ← `data/multilingual_guide.json` (Portal, Canales Maya y diccionario `i18n`).
 14. `pia_ui_media_assets` ← Respaldo binario (`LONGBLOB`) de imágenes subidas en `uploads/backgrounds/`.
 

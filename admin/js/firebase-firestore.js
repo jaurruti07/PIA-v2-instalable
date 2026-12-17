@@ -7,8 +7,14 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import {
   getFirestore,
   doc,
+  collection,
+  query,
+  where,
+  limit,
+  getDocs,
   getDocFromServer,
   setDoc,
+  writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
@@ -30,10 +36,11 @@ export const OperationType = {
 
 export const TEXT_DOC_IDS = ['portal', 'directorio', 'tableros', 'canales', 'riesgo'];
 export const MULTILINGUAL_DOC_IDS = ['portal', 'canales', 'i18n'];
-export const DATA_DOC_IDS = ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'ui_config', 'canales_settings', 'chatbot_knowledge'];
+export const DATA_DOC_IDS = ['canales', 'directorio', 'tableros', 'riesgo', 'portal', 'vehiculos', 'ui_config', 'canales_settings', 'pages_visibility', 'chatbot_knowledge', 'chatbot_settings'];
 
 let firestoreDbInstance = null;
 let firebaseAuthRef = null;
+let activeFirebaseConfig = null;
 let connectionTested = false;
 let connectionPromise = null;
 
@@ -83,7 +90,9 @@ async function testConnection(db) {
 }
 
 export async function ensureFirestore() {
-  if (firestoreDbInstance) return { db: firestoreDbInstance, auth: firebaseAuthRef };
+  if (firestoreDbInstance) {
+    return { db: firestoreDbInstance, auth: firebaseAuthRef, config: activeFirebaseConfig };
+  }
 
   const config = await getFirebaseConfig();
   if (!config || !config.apiKey || !config.projectId) {
@@ -104,11 +113,15 @@ export async function ensureFirestore() {
     });
   }
 
+  activeFirebaseConfig = {
+    projectId: config.projectId,
+    firestoreDatabaseId: config.firestoreDatabaseId
+  };
   firebaseAuthRef = (await initFirebaseAuth()) || getAuth(app);
   firestoreDbInstance = getFirestore(app, config.firestoreDatabaseId);
   await testConnection(firestoreDbInstance);
 
-  return { db: firestoreDbInstance, auth: firebaseAuthRef };
+  return { db: firestoreDbInstance, auth: firebaseAuthRef, config: activeFirebaseConfig };
 }
 
 export async function getCloudSyncAuthState() {
@@ -476,4 +489,294 @@ export async function pushModuleDataToCloud(docId, wrappedData, itemCount = 0, c
     clientUpdatedAtIso: nowIso
   };
 }
+
+// ============================================================================
+// BASE DE DATOS RELACIONAL EN FIRESTORE (28 COLECCIONES PREPARADAS)
+// Nota: Las vistas públicas de la aplicación aún NO leen de estas colecciones.
+// ============================================================================
+
+export const RELATIONAL_TABLES_SPEC = [
+  { name: 'pia_canales_integridad', phase: 1, role: 'Principal', fk: '—', module: 'Canales por la Integridad' },
+  { name: 'pia_directorio_acceso', phase: 1, role: 'Padre (1:N)', fk: '—', module: 'Directorio Acceso al Ejecutivo' },
+  { name: 'pia_tableros_gobierno', phase: 1, role: 'Principal', fk: '—', module: 'Tu Gobierno en Números' },
+  { name: 'pia_riesgo_ciclos', phase: 1, role: 'Padre (1:N)', fk: '—', module: 'Riesgo en la Mira' },
+  { name: 'pia_riesgo_frecuentes', phase: 1, role: 'Catálogo', fk: '—', module: 'Riesgo en la Mira' },
+  { name: 'pia_vehiculos_instituciones', phase: 1, role: 'Padre (1:N)', fk: '—', module: 'Transparencia Vehicular' },
+  { name: 'pia_portal_metricas', phase: 1, role: 'Configuración', fk: '—', module: 'Portal Principal' },
+  { name: 'pia_pages_visibility', phase: 1, role: 'Configuración', fk: '—', module: 'Visibilidad de Páginas' },
+  { name: 'pia_canales_config', phase: 1, role: 'Configuración', fk: '—', module: 'Banderas Canales CNC' },
+  { name: 'pia_modules_ui_kpis', phase: 1, role: 'Configuración UI', fk: '—', module: 'KPIs Dinámicos UI' },
+  { name: 'pia_modules_ui_backgrounds', phase: 1, role: 'Configuración UI', fk: '—', module: 'Fondos Hero UI' },
+  { name: 'pia_modules_ui_section_images', phase: 1, role: 'Configuración UI', fk: '—', module: 'Imágenes de Sección' },
+  { name: 'pia_ui_media_assets', phase: 1, role: 'Multimedia', fk: '—', module: 'Metadatos de Recursos UI' },
+  { name: 'pia_site_texts', phase: 1, role: 'Contenidos', fk: '—', module: 'Textos Estáticos Editables' },
+  { name: 'pia_multilingual_guide', phase: 1, role: 'Contenidos', fk: '—', module: 'Guía Multilingüe Maya/i18n' },
+  { name: 'pia_chatbot_knowledge', phase: 1, role: 'IA / RAG', fk: '—', module: 'Base Conocimiento Lupita' },
+  { name: 'pia_chatbot_settings', phase: 1, role: 'IA / Config', fk: '—', module: 'Parámetros IA Lupita' },
+  { name: 'pia_chatbot_conversations', phase: 1, role: 'IA / Historial', fk: '—', module: 'Conversaciones Lupita' },
+  { name: 'pia_users_roles', phase: 1, role: 'Seguridad RBAC', fk: '—', module: 'Roles RBAC (Sin contraseñas)' },
+  { name: 'pia_audit_logs', phase: 1, role: 'Auditoría (Inmutable)', fk: '—', module: 'Bitácora de Auditoría' },
+  { name: 'pia_page_visits', phase: 1, role: 'Padre (1:N)', fk: '—', module: 'Analítica Visitas por Ruta' },
+  { name: 'pia_storage_migrations', phase: 1, role: 'Migraciones', fk: '—', module: 'Bitácora de Migraciones' },
+  { name: 'pia_directorio_enlaces', phase: 2, role: 'Hija (FK)', fk: 'fk_directorio_doc_id → pia_directorio_acceso', module: 'Enlaces de Directorio' },
+  { name: 'pia_riesgo_instituciones', phase: 2, role: 'Hija (FK)', fk: 'fk_ciclo_doc_id → pia_riesgo_ciclos', module: 'Instituciones Riesgo' },
+  { name: 'pia_vehiculos_institucion_criterios', phase: 2, role: 'Hija (FK)', fk: 'fk_institucion_doc_id → pia_vehiculos_instituciones', module: 'Criterios Vehiculares' },
+  { name: 'pia_vehiculos_institucion_documentos', phase: 2, role: 'Hija (FK)', fk: 'fk_institucion_doc_id → pia_vehiculos_instituciones', module: 'Documentos Vehiculares' },
+  { name: 'pia_vehiculos', phase: 2, role: 'Hija (FK opcional)', fk: 'fk_institucion_doc_id → pia_vehiculos_instituciones', module: 'Parque Vehicular Activo' },
+  { name: 'pia_page_visit_events', phase: 2, role: 'Hija (FK)', fk: 'fk_visit_page_doc_id → pia_page_visits', module: 'Eventos de Visitas' }
+];
+
+const PHASE2_CORE_TABLES = [
+  'pia_directorio_enlaces',
+  'pia_riesgo_instituciones',
+  'pia_vehiculos_institucion_criterios',
+  'pia_vehiculos_institucion_documentos',
+  'pia_vehiculos'
+];
+
+function extractMigrationTimestampIso(relMigrationDoc) {
+  if (!relMigrationDoc) return null;
+  try {
+    if (typeof relMigrationDoc.updatedAt?.toDate === 'function') {
+      return relMigrationDoc.updatedAt.toDate().toISOString();
+    }
+  } catch (_) {}
+  const match = String(relMigrationDoc.docId || '').match(/mig_fb_rel_(\d{10,15})/);
+  if (match) {
+    const ms = Number(match[1]);
+    if (Number.isFinite(ms) && ms > 0) return new Date(ms).toISOString();
+  }
+  return null;
+}
+
+function buildRelationalStatus({ config, countsOrExists, relMigrationDoc }) {
+  const projectId = config?.projectId || 'pia-portal-integridad';
+  const firestoreDatabaseId = config?.firestoreDatabaseId || '(default)';
+  const environmentKey = `${projectId}/${firestoreDatabaseId}`;
+  const populatedCount = RELATIONAL_TABLES_SPEC.filter(
+    spec => Number(countsOrExists?.[spec.name] || 0) > 0
+  ).length;
+  const all28Populated = populatedCount === RELATIONAL_TABLES_SPEC.length;
+  const phase2Ready = PHASE2_CORE_TABLES.every(
+    colName => Number(countsOrExists?.[colName] || 0) > 0
+  );
+  const hasRelInitMigration = Boolean(relMigrationDoc);
+  const alreadyCreated = Boolean(
+    all28Populated || (hasRelInitMigration && populatedCount >= 22 && phase2Ready)
+  );
+
+  return {
+    environmentKey,
+    projectId,
+    firestoreDatabaseId,
+    populatedCount,
+    all28Populated,
+    phase2Ready,
+    hasRelInitMigration,
+    alreadyCreated,
+    initializedAt: extractMigrationTimestampIso(relMigrationDoc),
+    initializedBy: relMigrationDoc?.executed_by || null
+  };
+}
+
+async function fetchRelationalInitMarker(db) {
+  try {
+    const migSnap = await getDocs(
+      query(
+        collection(db, 'pia_storage_migrations'),
+        where('direction', '==', 'json_to_firebase_rel'),
+        limit(5)
+      )
+    );
+    let matchedDoc = null;
+    migSnap.forEach(d => {
+      const data = d.data() || {};
+      if (data.module_name === 'all_28_tables' && !matchedDoc) {
+        matchedDoc = { docId: d.id, ...data };
+      }
+    });
+    return matchedDoc;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'pia_storage_migrations');
+  }
+  return null;
+}
+
+export async function checkRelationalSchemaStatusInFirestore() {
+  const authState = await getCloudSyncAuthState();
+  if (!authState.isAuthorizedOperator) {
+    return { inspected: false, reason: 'AUTH_REQUIRED', authState, alreadyCreated: false };
+  }
+
+  const { db, config } = await ensureFirestore();
+  const relMigrationDoc = await fetchRelationalInitMarker(db);
+  const existsMap = {};
+
+  for (const spec of RELATIONAL_TABLES_SPEC) {
+    try {
+      const snap = await getDocs(query(collection(db, spec.name), limit(1)));
+      existsMap[spec.name] = snap.size > 0 ? 1 : 0;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, spec.name);
+    }
+  }
+
+  return {
+    inspected: true,
+    checkedAt: new Date().toISOString(),
+    tableCount: RELATIONAL_TABLES_SPEC.length,
+    existsMap,
+    ...buildRelationalStatus({ config, countsOrExists: existsMap, relMigrationDoc })
+  };
+}
+
+export async function inspectRelationalTablesInFirestore() {
+  const authState = await getCloudSyncAuthState();
+  if (!authState.isAuthorizedOperator) {
+    return { inspected: false, reason: 'AUTH_REQUIRED', authState, counts: {}, alreadyCreated: false };
+  }
+
+  const { db, config } = await ensureFirestore();
+  const relMigrationDoc = await fetchRelationalInitMarker(db);
+  const counts = {};
+
+  for (const spec of RELATIONAL_TABLES_SPEC) {
+    try {
+      const snap = await getDocs(query(collection(db, spec.name), limit(500)));
+      counts[spec.name] = snap.size;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, spec.name);
+    }
+  }
+
+  return {
+    inspected: true,
+    checkedAt: new Date().toISOString(),
+    tableCount: RELATIONAL_TABLES_SPEC.length,
+    counts,
+    ...buildRelationalStatus({ config, countsOrExists: counts, relMigrationDoc })
+  };
+}
+
+async function commitBatchedDocs(db, collectionName, docsArray, phase, onProgress) {
+  if (!Array.isArray(docsArray) || docsArray.length === 0) return 0;
+
+  let existingIds = null;
+  if (collectionName === 'pia_audit_logs' || collectionName === 'pia_storage_migrations') {
+    existingIds = new Set();
+    try {
+      const existingSnap = await getDocs(query(collection(db, collectionName), limit(500)));
+      existingSnap.forEach(d => existingIds.add(d.id));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, collectionName);
+    }
+  }
+
+  const targetDocs = existingIds
+    ? docsArray.filter(row => row && row.docId && !existingIds.has(row.docId))
+    : docsArray.filter(row => row && row.docId);
+
+  // Firestore limita a 20 llamadas exists()/get() por writeBatch completo; las tablas Fase 2 ejecutan 1 exists() por documento
+  const CHUNK_SIZE = phase === 2 ? 15 : 350;
+  let written = 0;
+
+  for (let i = 0; i < targetDocs.length; i += CHUNK_SIZE) {
+    const chunk = targetDocs.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const row of chunk) {
+      const payload = sanitizeForFirestore(row);
+      payload.updatedAt = serverTimestamp();
+      batch.set(doc(db, collectionName, String(row.docId)), payload);
+    }
+    try {
+      await batch.commit();
+      written += chunk.length;
+      if (typeof onProgress === 'function') {
+        onProgress({ collectionName, writtenInTable: written, totalInTable: targetDocs.length });
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, collectionName);
+    }
+  }
+
+  return written;
+}
+
+export async function prepareRelationalTablesInFirestore(relationalPayload, onProgress = null) {
+  const authState = await getCloudSyncAuthState();
+  if (!authState.isAuthorizedOperator) {
+    return { prepared: false, reason: 'AUTH_REQUIRED', authState };
+  }
+
+  const currentStatus = await checkRelationalSchemaStatusInFirestore();
+  if (currentStatus?.alreadyCreated) {
+    const err = new Error(
+      `Las 28 colecciones relacionales ya están creadas en este entorno Firebase (${currentStatus.environmentKey}). No se permite volver a crearlas en el mismo entorno.`
+    );
+    err.code = 'RELATIONAL_SCHEMA_ALREADY_CREATED';
+    err.schemaStatus = currentStatus;
+    throw err;
+  }
+
+  const tablesData = relationalPayload?.tables && typeof relationalPayload.tables === 'object'
+    ? relationalPayload.tables
+    : {};
+
+  const { db } = await ensureFirestore();
+  const perTableSummary = {};
+  let totalWritten = 0;
+
+  // Ejecutar primero Fase 1 (Padres y tablas base) y luego Fase 2 (Hijas con validación FK exists())
+  const orderedSpecs = [
+    ...RELATIONAL_TABLES_SPEC.filter(s => s.phase === 1),
+    ...RELATIONAL_TABLES_SPEC.filter(s => s.phase === 2)
+  ];
+
+  for (const spec of orderedSpecs) {
+    const rows = Array.isArray(tablesData[spec.name]) ? tablesData[spec.name] : [];
+    const written = await commitBatchedDocs(db, spec.name, rows, spec.phase, onProgress);
+    perTableSummary[spec.name] = {
+      phase: spec.phase,
+      sourceRows: rows.length,
+      writtenRows: written
+    };
+    totalWritten += written;
+  }
+
+  // Registrar evento real en pia_storage_migrations para garantizar la existencia de bitácora relacional
+  const prepDocId = `mig_fb_rel_${Date.now()}`;
+  const prepRecord = {
+    docId: prepDocId,
+    direction: 'json_to_firebase_rel',
+    module_name: 'all_28_tables',
+    conflict_mode: 'upsert_parent_first',
+    inserted_count: totalWritten,
+    updated_count: 0,
+    skipped_count: 0,
+    error_count: 0,
+    executed_by: String(authState.email || 'operador@cnc.gob.gt').slice(0, 160),
+    details: `Preparación de 28 colecciones relacionales en Firestore (${totalWritten} documentos). Lectura pública NO vinculada.`,
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    await setDoc(doc(db, 'pia_storage_migrations', prepDocId), prepRecord);
+    if (perTableSummary.pia_storage_migrations) {
+      perTableSummary.pia_storage_migrations.writtenRows += 1;
+    }
+    totalWritten += 1;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `pia_storage_migrations/${prepDocId}`);
+  }
+
+  return {
+    prepared: true,
+    readBindingActive: false,
+    preparedAt: new Date().toISOString(),
+    tableCount: RELATIONAL_TABLES_SPEC.length,
+    totalWritten,
+    perTableSummary
+  };
+}
+
 

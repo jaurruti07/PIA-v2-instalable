@@ -34,6 +34,19 @@ service cloud.firestore {
         id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isOptString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isReqString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isHomologatedSector(val) {
+      return val is string &&
+        val in ['Ministerios', 'Secretarías', 'Gobernaciones Departamentales', 'Otras dependencias'];
+    }
+
     function isValidTextDocId(docId) {
       return docId is string &&
         docId.size() >= 5 &&
@@ -58,13 +71,16 @@ service cloud.firestore {
           'tableros',
           'riesgo',
           'portal',
+          'vehiculos',
           'ui_config',
           'canales_settings',
-          'chatbot_knowledge'
+          'pages_visibility',
+          'chatbot_knowledge',
+          'chatbot_settings'
         ];
     }
 
-    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    // 3. Existing Cloud Sync Entity Validators
     function isValidPublishedTextsDoc(data, docId) {
       return data.keys().hasAll(['docId', 'overrides', 'modifiedCount', 'schemaVersion', 'updatedAt']) &&
         data.keys().hasOnly(['docId', 'overrides', 'modifiedCount', 'schemaVersion', 'updatedAt', 'clientUpdatedAtIso']) &&
@@ -171,7 +187,413 @@ service cloud.firestore {
         (!('details' in data) || (data.details is string && data.details.size() <= 500));
     }
 
-    // 4. Published Website Copy (Zero PII, Fixed IDs, Public get-only)
+    // 4. Relational Schema Validators (28 PIA Relational Collections)
+    function isValidPiaCanalesIntegridad(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'institucion', 'tipo', 'canales', 'correo', 'telefono', 'formulario', 'tipocom', 'otro', 'direccion', 'ubicacion', 'horario', 'protocolo_actuacion', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'institucion', 'tipo', 'canales', 'correo', 'telefono', 'formulario', 'tipocom', 'otro', 'direccion', 'ubicacion', 'horario', 'protocolo_actuacion', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id >= 0 && data.id <= 1000000 &&
+        isReqString(data.institucion, 300) &&
+        isHomologatedSector(data.tipo) &&
+        data.canales is int && data.canales >= 0 && data.canales <= 500 &&
+        isOptString(data.correo, 300) &&
+        isOptString(data.telefono, 200) &&
+        isOptString(data.formulario, 700) &&
+        isOptString(data.tipocom, 250) &&
+        isOptString(data.otro, 600) &&
+        isOptString(data.direccion, 600) &&
+        isOptString(data.ubicacion, 600) &&
+        isOptString(data.horario, 300) &&
+        data.protocolo_actuacion is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaDirectorioAcceso(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'nombre_institucion', 'siglas', 'sector', 'correo', 'telefono', 'direccion', 'horario_atencion', 'solicitud_en_linea', 'informacion_publica_oficio', 'sitio_web', 'latitud', 'longitud', 'ultima_actualizacion', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'nombre_institucion', 'siglas', 'sector', 'correo', 'telefono', 'direccion', 'horario_atencion', 'solicitud_en_linea', 'informacion_publica_oficio', 'sitio_web', 'latitud', 'longitud', 'ultima_actualizacion', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id >= 0 && data.id <= 1000000 &&
+        isReqString(data.nombre_institucion, 300) &&
+        isOptString(data.siglas, 100) &&
+        isHomologatedSector(data.sector) &&
+        isOptString(data.correo, 300) &&
+        isOptString(data.telefono, 200) &&
+        isOptString(data.direccion, 600) &&
+        isOptString(data.horario_atencion, 300) &&
+        data.solicitud_en_linea is bool &&
+        data.informacion_publica_oficio is bool &&
+        isOptString(data.sitio_web, 600) &&
+        data.latitud is number && data.latitud >= -90 && data.latitud <= 90 &&
+        data.longitud is number && data.longitud >= -180 && data.longitud <= 180 &&
+        isOptString(data.ultima_actualizacion, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaDirectorioEnlaces(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_directorio_doc_id', 'directorio_id', 'tipo_enlace', 'url', 'orden', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_directorio_doc_id', 'directorio_id', 'tipo_enlace', 'url', 'orden', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isValidId(data.fk_directorio_doc_id) &&
+        data.directorio_id is int && data.directorio_id >= 0 && data.directorio_id <= 1000000 &&
+        data.tipo_enlace is string && data.tipo_enlace in ['solicitud', 'oficio'] &&
+        isReqString(data.url, 800) &&
+        data.orden is int && data.orden >= 0 && data.orden <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaTablerosGobierno(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'nombre_institucion', 'siglas', 'tipo_dependencia', 'dependencia', 'link_tablero', 'descripcion', 'fecha_actualizacion', 'estado', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'nombre_institucion', 'siglas', 'tipo_dependencia', 'dependencia', 'link_tablero', 'descripcion', 'fecha_actualizacion', 'estado', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id >= 0 && data.id <= 1000000 &&
+        isReqString(data.nombre_institucion, 300) &&
+        isOptString(data.siglas, 100) &&
+        isHomologatedSector(data.tipo_dependencia) &&
+        isOptString(data.dependencia, 350) &&
+        isOptString(data.link_tablero, 700) &&
+        isOptString(data.descripcion, 2000) &&
+        isOptString(data.fecha_actualizacion, 50) &&
+        isOptString(data.estado, 80) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaRiesgoCiclos(data, docId) {
+      return data.keys().hasAll(['docId', 'anio', 'estado_recoleccion', 'fecha_actualizacion', 'ribbon_stats', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'anio', 'estado_recoleccion', 'fecha_actualizacion', 'ribbon_stats', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.anio, 12) &&
+        isReqString(data.estado_recoleccion, 80) &&
+        isOptString(data.fecha_actualizacion, 50) &&
+        data.ribbon_stats is list && data.ribbon_stats.size() <= 20 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaRiesgoInstituciones(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_ciclo_doc_id', 'id', 'anio', 'siglas', 'nombre', 'sector', 'estado', 'nivel', 'check_identificacion', 'check_analisis', 'check_presentacion', 'buenas_practicas', 'verificacion_cgc', 'fecha_actualizacion', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_ciclo_doc_id', 'id', 'anio', 'siglas', 'nombre', 'sector', 'estado', 'nivel', 'check_identificacion', 'check_analisis', 'check_presentacion', 'buenas_practicas', 'verificacion_cgc', 'fecha_actualizacion', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isValidId(data.fk_ciclo_doc_id) &&
+        data.id is int && data.id >= 0 && data.id <= 1000000 &&
+        isReqString(data.anio, 12) &&
+        isOptString(data.siglas, 100) &&
+        isReqString(data.nombre, 300) &&
+        isOptString(data.sector, 160) &&
+        isOptString(data.estado, 80) &&
+        isOptString(data.nivel, 100) &&
+        data.check_identificacion is bool &&
+        data.check_analisis is bool &&
+        data.check_presentacion is bool &&
+        data.buenas_practicas is bool &&
+        isOptString(data.verificacion_cgc, 300) &&
+        isOptString(data.fecha_actualizacion, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaRiesgoFrecuentes(data, docId) {
+      return data.keys().hasAll(['docId', 'orden', 'icono', 'texto', 'descripcion_breve', 'detalle_completo', 'fuente', 'categoria', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'orden', 'icono', 'texto', 'descripcion_breve', 'detalle_completo', 'fuente', 'categoria', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.orden is int && data.orden >= 0 && data.orden <= 500 &&
+        isOptString(data.icono, 100) &&
+        isReqString(data.texto, 350) &&
+        isOptString(data.descripcion_breve, 600) &&
+        isOptString(data.detalle_completo, 3000) &&
+        isOptString(data.fuente, 250) &&
+        isOptString(data.categoria, 160) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaVehiculosInstituciones(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'nombre', 'siglas', 'sector', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'nombre', 'siglas', 'sector', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.id, 191) &&
+        isReqString(data.nombre, 300) &&
+        isOptString(data.siglas, 100) &&
+        isOptString(data.sector, 160) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaVehiculosCriterios(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'doc_url', 'doc_nombre', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'doc_url', 'doc_nombre', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isValidId(data.fk_institucion_doc_id) &&
+        isReqString(data.institucion_id, 191) &&
+        isReqString(data.clave_criterio, 120) &&
+        isReqString(data.label, 350) &&
+        data.cumple is bool &&
+        isOptString(data.doc_url, 700) &&
+        isOptString(data.doc_nombre, 350) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaVehiculosDocumentos(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'institucion_id', 'tipo', 'titulo', 'url', 'orden', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'institucion_id', 'tipo', 'titulo', 'url', 'orden', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isValidId(data.fk_institucion_doc_id) &&
+        isReqString(data.institucion_id, 191) &&
+        isOptString(data.tipo, 180) &&
+        isReqString(data.titulo, 350) &&
+        isOptString(data.url, 700) &&
+        data.orden is int && data.orden >= 0 && data.orden <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaVehiculos(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'plate', 'plate_type', 'department', 'tipo_inst', 'brand', 'model', 'color', 'year', 'authorized_use', 'last_update', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'plate', 'plate_type', 'department', 'tipo_inst', 'brand', 'model', 'color', 'year', 'authorized_use', 'last_update', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isOptString(data.fk_institucion_doc_id, 128) &&
+        (data.fk_institucion_doc_id == '' || isValidId(data.fk_institucion_doc_id)) &&
+        isReqString(data.plate, 40) &&
+        isOptString(data.plate_type, 40) &&
+        isReqString(data.department, 300) &&
+        isOptString(data.tipo_inst, 160) &&
+        isOptString(data.brand, 120) &&
+        isOptString(data.model, 120) &&
+        isOptString(data.color, 80) &&
+        data.year is int && data.year >= 1950 && data.year <= 2100 &&
+        isOptString(data.authorized_use, 300) &&
+        isOptString(data.last_update, 60) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaPortalMetricas(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'oficinas_probidad', 'canales_denuncia', 'denuncias_penales', 'plataformas_activas', 'metricas', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'oficinas_probidad', 'canales_denuncia', 'denuncias_penales', 'plataformas_activas', 'metricas', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id == 1 &&
+        data.oficinas_probidad is int && data.oficinas_probidad >= 0 && data.oficinas_probidad <= 100000 &&
+        data.canales_denuncia is int && data.canales_denuncia >= 0 && data.canales_denuncia <= 100000 &&
+        data.denuncias_penales is int && data.denuncias_penales >= 0 && data.denuncias_penales <= 100000 &&
+        data.plataformas_activas is int && data.plataformas_activas >= 0 && data.plataformas_activas <= 1000 &&
+        data.metricas is list && data.metricas.size() <= 30 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaPagesVisibility(data, docId) {
+      return data.keys().hasAll(['docId', 'page_key', 'visible', 'updated_at_iso', 'updated_by', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'page_key', 'visible', 'updated_at_iso', 'updated_by', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.page_key is string && data.page_key in ['directorio', 'vehiculos', 'tableros', 'riesgo', 'canales'] &&
+        data.visible is bool &&
+        isOptString(data.updated_at_iso, 50) &&
+        isOptString(data.updated_by, 150) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaCanalesConfig(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_by', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_by', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id == 1 &&
+        data.show_protocolos is bool &&
+        data.show_dashboard_cnc is bool &&
+        isOptString(data.updated_by, 150) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaModulesUiKpis(data, docId) {
+      return data.keys().hasAll(['docId', 'module_key', 'kpi_id', 'clave', 'modo_valor', 'auto_key', 'valor', 'sufijo', 'titulo', 'descripcion', 'icono', 'requires_config_flag', 'activo', 'orden', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'module_key', 'kpi_id', 'clave', 'modo_valor', 'auto_key', 'valor', 'sufijo', 'titulo', 'descripcion', 'icono', 'requires_config_flag', 'activo', 'orden', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.module_key, 40) &&
+        data.kpi_id is int && data.kpi_id >= 0 && data.kpi_id <= 100000 &&
+        isOptString(data.clave, 80) &&
+        data.modo_valor is string && data.modo_valor in ['auto', 'manual'] &&
+        isOptString(data.auto_key, 80) &&
+        isOptString(data.valor, 60) &&
+        isOptString(data.sufijo, 20) &&
+        isReqString(data.titulo, 160) &&
+        isOptString(data.descripcion, 300) &&
+        isOptString(data.icono, 100) &&
+        isOptString(data.requires_config_flag, 60) &&
+        data.activo is bool &&
+        data.orden is int && data.orden >= 0 && data.orden <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaModulesUiBackgrounds(data, docId) {
+      return data.keys().hasAll(['docId', 'module_key', 'bg_id', 'url', 'titulo', 'activo', 'orden', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'module_key', 'bg_id', 'url', 'titulo', 'activo', 'orden', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.module_key, 40) &&
+        data.bg_id is int && data.bg_id >= 0 && data.bg_id <= 100000 &&
+        isReqString(data.url, 600) &&
+        isOptString(data.titulo, 150) &&
+        data.activo is bool &&
+        data.orden is int && data.orden >= 0 && data.orden <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaModulesUiSectionImages(data, docId) {
+      return data.keys().hasAll(['docId', 'module_key', 'section_key', 'image_url', 'updated_by', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'module_key', 'section_key', 'image_url', 'updated_by', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.module_key, 40) &&
+        isReqString(data.section_key, 80) &&
+        isOptString(data.image_url, 600) &&
+        isOptString(data.updated_by, 150) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaUiMediaAssets(data, docId) {
+      return data.keys().hasAll(['docId', 'filename', 'mime_type', 'size_bytes', 'public_url', 'uploaded_by', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'filename', 'mime_type', 'size_bytes', 'public_url', 'uploaded_by', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.filename, 200) &&
+        isReqString(data.mime_type, 80) &&
+        data.size_bytes is int && data.size_bytes >= 0 && data.size_bytes <= 25000000 &&
+        isReqString(data.public_url, 600) &&
+        isOptString(data.uploaded_by, 150) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaSiteTexts(data, docId) {
+      return data.keys().hasAll(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.module_key, 40) &&
+        isReqString(data.text_key, 150) &&
+        isOptString(data.text_value, 4000) &&
+        isOptString(data.updated_by, 150) &&
+        isOptString(data.updated_at_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaMultilingualGuide(data, docId) {
+      return data.keys().hasAll(['docId', 'section_key', 'lang_key', 'payload', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'section_key', 'lang_key', 'payload', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.section_key is string && data.section_key in ['portal', 'canales', 'i18n'] &&
+        isReqString(data.lang_key, 32) &&
+        data.payload is map && data.payload.size() <= 80 &&
+        isOptString(data.updated_by, 150) &&
+        isOptString(data.updated_at_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaChatbotKnowledge(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'title', 'category', 'content', 'keywords', 'link', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'title', 'category', 'content', 'keywords', 'link', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.id, 100) &&
+        isReqString(data.title, 250) &&
+        isOptString(data.category, 100) &&
+        isReqString(data.content, 4000) &&
+        data.keywords is list && data.keywords.size() <= 50 &&
+        isOptString(data.link, 400) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaChatbotSettings(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'model', 'temperature', 'max_tokens', 'system_prompt', 'enabled', 'features', 'updated_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'model', 'temperature', 'max_tokens', 'system_prompt', 'enabled', 'features', 'updated_at_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        data.id is int && data.id == 1 &&
+        isReqString(data.model, 100) &&
+        data.temperature is number && data.temperature >= 0 && data.temperature <= 2 &&
+        data.max_tokens is int && data.max_tokens >= 64 && data.max_tokens <= 32768 &&
+        isOptString(data.system_prompt, 5000) &&
+        data.enabled is bool &&
+        data.features is map && data.features.size() <= 20 &&
+        isOptString(data.updated_at_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaChatbotConversations(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'session_id', 'user_message', 'bot_response', 'response_time_ms', 'matched_count', 'rating', 'created_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'session_id', 'user_message', 'bot_response', 'response_time_ms', 'matched_count', 'rating', 'created_at_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.id, 100) &&
+        isOptString(data.session_id, 100) &&
+        isOptString(data.user_message, 500) &&
+        isOptString(data.bot_response, 1000) &&
+        data.response_time_ms is int && data.response_time_ms >= 0 && data.response_time_ms <= 600000 &&
+        data.matched_count is int && data.matched_count >= 0 && data.matched_count <= 200 &&
+        isOptString(data.rating, 20) &&
+        isOptString(data.created_at_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaUsersRoles(data, docId) {
+      return data.keys().hasAll(['docId', 'id', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.id, 80) &&
+        isReqString(data.email, 160) &&
+        isReqString(data.display_name, 200) &&
+        data.role is string && data.role in ['admin', 'data_operator'] &&
+        data.modules is list && data.modules.size() <= 30 &&
+        data.status is string && data.status in ['active', 'inactive'] &&
+        data.operator_index is int && data.operator_index >= 1 && data.operator_index <= 1000 &&
+        isOptString(data.updated_at_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaAuditLogs(data, docId) {
+      return data.keys().hasAll(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'backup_created', 'ip', 'timestamp_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'backup_created', 'ip', 'timestamp_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.log_id, 64) &&
+        isOptString(data.user_oid, 128) &&
+        isReqString(data.user_email, 160) &&
+        isReqString(data.user_role, 60) &&
+        isReqString(data.action, 150) &&
+        isReqString(data.module, 80) &&
+        isOptString(data.target, 250) &&
+        isOptString(data.record_id, 150) &&
+        isOptString(data.details, 1500) &&
+        isOptString(data.backup_created, 260) &&
+        isOptString(data.ip, 100) &&
+        isOptString(data.timestamp_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaPageVisits(data, docId) {
+      return data.keys().hasAll(['docId', 'page_path', 'page_name', 'visits', 'last_visit_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'page_path', 'page_name', 'visits', 'last_visit_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.page_path, 150) &&
+        isReqString(data.page_name, 200) &&
+        data.visits is int && data.visits >= 0 && data.visits <= 1000000000 &&
+        isOptString(data.last_visit_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaPageVisitEvents(data, docId) {
+      return data.keys().hasAll(['docId', 'fk_visit_page_doc_id', 'id', 'page_path', 'page_name', 'masked_ip', 'user_agent', 'timestamp_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_visit_page_doc_id', 'id', 'page_path', 'page_name', 'masked_ip', 'user_agent', 'timestamp_iso', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isValidId(data.fk_visit_page_doc_id) &&
+        isReqString(data.id, 64) &&
+        isReqString(data.page_path, 150) &&
+        isReqString(data.page_name, 200) &&
+        isOptString(data.masked_ip, 80) &&
+        isOptString(data.user_agent, 250) &&
+        isOptString(data.timestamp_iso, 50) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPiaStorageMigrations(data, docId) {
+      return data.keys().hasAll(['docId', 'direction', 'module_name', 'conflict_mode', 'inserted_count', 'updated_count', 'skipped_count', 'error_count', 'executed_by', 'details', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'direction', 'module_name', 'conflict_mode', 'inserted_count', 'updated_count', 'skipped_count', 'error_count', 'executed_by', 'details', 'updatedAt']) &&
+        isValidId(data.docId) && data.docId == docId &&
+        isReqString(data.direction, 40) &&
+        isReqString(data.module_name, 100) &&
+        isReqString(data.conflict_mode, 50) &&
+        data.inserted_count is int && data.inserted_count >= 0 && data.inserted_count <= 1000000 &&
+        data.updated_count is int && data.updated_count >= 0 && data.updated_count <= 1000000 &&
+        data.skipped_count is int && data.skipped_count >= 0 && data.skipped_count <= 1000000 &&
+        data.error_count is int && data.error_count >= 0 && data.error_count <= 1000000 &&
+        isReqString(data.executed_by, 160) &&
+        isOptString(data.details, 1500) &&
+        data.updatedAt is timestamp;
+    }
+
+    // 5. Existing Sync Collections (Preserved Intact)
     match /published_texts/{docId} {
       allow get: if isValidTextDocId(docId);
       allow list: if false;
@@ -188,7 +610,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 5. Published Multilingual Guide (Zero PII, Fixed IDs, Public get-only)
     match /published_multilingual/{docId} {
       allow get: if isValidMultilingualDocId(docId);
       allow list: if false;
@@ -205,7 +626,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 6. Published Module JSON Datasets (Zero PII, Fixed IDs, Public get-only)
     match /published_data/{docId} {
       allow get: if isValidDataDocId(docId);
       allow list: if false;
@@ -222,7 +642,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 7. Private Multi-Module Snapshot Storage (Strict Operator Isolation)
     match /admin_text_snapshots/{snapshotId} {
       allow get: if isValidId(snapshotId) && isAuthorizedOperator();
       allow list: if false;
@@ -239,7 +658,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 8. Immutable Admin Audit Logs (Strict Operator Isolation, Append-Only)
     match /admin_audit_logs/{logId} {
       allow get: if isValidId(logId) && isAuthorizedOperator();
       allow list: if false;
@@ -248,6 +666,274 @@ service cloud.firestore {
         isValidAdminAuditLog(incoming()) &&
         incoming().timestamp == request.time;
       allow update, delete: if false;
+    }
+
+    // 6. Relational Firestore Collections (28 Tables Prepared - Operator-Only, App Reads NOT Linked)
+    match /pia_canales_integridad/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_directorio_acceso/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_directorio_enlaces/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaDirectorioEnlaces(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pia_directorio_acceso/$(incoming().fk_directorio_doc_id));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaDirectorioEnlaces(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().fk_directorio_doc_id == existing().fk_directorio_doc_id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_tableros_gobierno/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_riesgo_ciclos/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_riesgo_instituciones/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaRiesgoInstituciones(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pia_riesgo_ciclos/$(incoming().fk_ciclo_doc_id));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaRiesgoInstituciones(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().fk_ciclo_doc_id == existing().fk_ciclo_doc_id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_riesgo_frecuentes/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_vehiculos_instituciones/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_vehiculos_institucion_criterios/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculosCriterios(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculosCriterios(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_vehiculos_institucion_documentos/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculosDocumentos(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculosDocumentos(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_vehiculos/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculos(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        (incoming().fk_institucion_doc_id == '' ||
+         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaVehiculos(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().updatedAt == request.time &&
+        (incoming().fk_institucion_doc_id == '' ||
+         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)));
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_portal_metricas/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_pages_visibility/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPagesVisibility(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPagesVisibility(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_canales_config/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesConfig(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesConfig(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_modules_ui_kpis/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_modules_ui_backgrounds/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_modules_ui_section_images/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_ui_media_assets/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUiMediaAssets(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUiMediaAssets(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_site_texts/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_multilingual_guide/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaMultilingualGuide(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaMultilingualGuide(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_chatbot_knowledge/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotKnowledge(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotKnowledge(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_chatbot_settings/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotSettings(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotSettings(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_chatbot_conversations/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotConversations(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotConversations(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_users_roles/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUsersRoles(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUsersRoles(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_audit_logs/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaAuditLogs(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /pia_page_visits/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPageVisits(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPageVisits(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_page_visit_events/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaPageVisitEvents(incoming(), docId) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pia_page_visits/$(incoming().fk_visit_page_doc_id));
+      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+        isValidPiaPageVisitEvents(incoming(), docId) &&
+        incoming().docId == existing().docId &&
+        incoming().fk_visit_page_doc_id == existing().fk_visit_page_doc_id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    }
+
+    match /pia_storage_migrations/{docId} {
+      allow get: if isValidId(docId) && isAuthorizedOperator();
+      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaStorageMigrations(incoming(), docId) && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaStorageMigrations(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
+      allow delete: if false;
     }
   }
 }

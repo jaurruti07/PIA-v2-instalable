@@ -9,7 +9,15 @@ import {
 import {
   validateJsonSyntax, validateJsonSchema, validateDbEngineConfig
 } from './schema-validator.js';
-import { syncModuleDataToCloud } from './texts-sync-ui.js';
+import { syncModuleDataToCloud, pushAllDataAndTextsToCloud, fetchSyncStatusSummary } from './texts-sync-ui.js';
+import {
+  getCloudSyncAuthState,
+  connectGoogleForCloudSync,
+  RELATIONAL_TABLES_SPEC,
+  checkRelationalSchemaStatusInFirestore,
+  inspectRelationalTablesInFirestore,
+  prepareRelationalTablesInFirestore
+} from './firebase-firestore.js';
 
 const AVAILABLE_PAGES = [
   'canales-por-la-integridad',
@@ -44,10 +52,19 @@ let currentTab = 'hybrid';
 let storageStatus = null;
 let migrationHistory = [];
 let installAssets = null;
+let syncStatusSummary = null;
+let cloudAuthState = null;
+let schemaCategoryFilter = 'all';
+let schemaSearchQuery = '';
 let draftMode = 'json';
 let draftModules = {};
 let lastOpReport = null;
 let isBusy = false;
+let firebaseRelationalCounts = null;
+let firebaseRelationalStatus = null;
+let firebaseRelationalChecking = false;
+let firebaseRelationalCheckedAt = null;
+let firebaseRelationalProgressText = '';
 
 const FALLBACK_ENV_TEMPLATE = `PORT=3000
 NODE_ENV=production
@@ -134,7 +151,7 @@ async function fetchStorageStatus() {
       draftModules = { ...(data.config?.modules || {}) };
 
       try {
-        const [migRes, assetsRes] = await Promise.all([
+        const [migRes, assetsRes, syncSum, fbAuth] = await Promise.all([
           fetch('/api/admin/storage/migrations', {
             headers: getAuthHeaders(),
             cache: 'no-store'
@@ -142,11 +159,18 @@ async function fetchStorageStatus() {
           fetch('/api/admin/storage/install-assets', {
             headers: getAuthHeaders(),
             cache: 'no-store'
-          })
+          }),
+          fetchSyncStatusSummary(getAuthHeaders).catch(() => null),
+          getCloudSyncAuthState().catch(() => null)
         ]);
         migrationHistory = migRes.ok ? await migRes.json() : [];
         if (assetsRes.ok) {
           installAssets = await assetsRes.json();
+        }
+        syncStatusSummary = syncSum || null;
+        cloudAuthState = fbAuth || null;
+        if (currentTab === 'schemadesign' && cloudAuthState?.isAuthorizedOperator) {
+          ensureRelationalStatusChecked(false);
         }
       } catch (_) {
         migrationHistory = [];
@@ -162,7 +186,41 @@ async function fetchStorageStatus() {
   }
 }
 
-let activeScriptTab = 'sql';
+async function ensureRelationalStatusChecked(force = false) {
+  if (firebaseRelationalChecking) return firebaseRelationalStatus;
+  try {
+    const auth = cloudAuthState || await getCloudSyncAuthState().catch(() => null);
+    if (auth) cloudAuthState = auth;
+    if (!auth?.isAuthorizedOperator) return null;
+
+    const currentEnvKey = (syncStatusSummary?.firebaseProjectId && syncStatusSummary?.firestoreDatabaseId)
+      ? `${syncStatusSummary.firebaseProjectId}/${syncStatusSummary.firestoreDatabaseId}`
+      : null;
+
+    if (!force && firebaseRelationalStatus && (!currentEnvKey || firebaseRelationalStatus.environmentKey === currentEnvKey)) {
+      return firebaseRelationalStatus;
+    }
+
+    firebaseRelationalChecking = true;
+    const status = await checkRelationalSchemaStatusInFirestore();
+    if (status?.inspected) {
+      firebaseRelationalStatus = status;
+      if (!firebaseRelationalCheckedAt) {
+        firebaseRelationalCheckedAt = status.checkedAt;
+      }
+    }
+    return status;
+  } catch (_) {
+    return null;
+  } finally {
+    firebaseRelationalChecking = false;
+    if (currentTab === 'schemadesign') {
+      renderDatabaseManager();
+    }
+  }
+}
+
+let activeScriptTab = 'currentsql';
 
 export async function initDatabaseManager(initialTab = null) {
   if (initialTab) {
@@ -170,6 +228,9 @@ export async function initDatabaseManager(initialTab = null) {
   }
   await fetchStorageStatus();
   renderDatabaseManager();
+  if (currentTab === 'schemadesign' && cloudAuthState?.isAuthorizedOperator) {
+    ensureRelationalStatusChecked(false);
+  }
 }
 
 function switchTab(tabName) {
@@ -186,6 +247,8 @@ function switchTab(tabName) {
 
   if (tabName === 'mockdata') {
     renderMockFiles();
+  } else if (tabName === 'schemadesign') {
+    ensureRelationalStatusChecked(false);
   }
 }
 
@@ -314,7 +377,7 @@ function renderHybridSqlTab() {
 
       <div class="storage-kpi-card">
         <div class="storage-kpi-label"><i class="fas fa-table" style="color:var(--cyan);"></i> Tablas SQL Verificadas</div>
-        <div class="storage-kpi-value">${Number(schema.tablesFound) || 0} / ${Number(schema.totalTables) || 18}</div>
+        <div class="storage-kpi-value">${Number(schema.tablesFound) || 0} / ${Number(schema.totalTables) || 21}</div>
         <div class="storage-kpi-sub">${schema.ready ? 'Esquema relacional completo y verificado.' : 'Requiere ejecutar inicialización controlada de BD.'}</div>
       </div>
 
@@ -558,7 +621,909 @@ function renderHybridSqlTab() {
   `;
 }
 
+function renderSchemaDesignTab() {
+  const CURRENT_BD_SCHEMA_DESIGN = [
+    {
+      id: 'canales',
+      category: 'modules',
+      title: 'Canales por la Integridad',
+      icon: 'fa-comments',
+      moduleKey: 'canales',
+      jsonFile: '/canales-por-la-integridad/data_directorio.json',
+      jsonType: 'Array de objetos',
+      jsonNote: 'Catálogo homologado de 4 tipos (Ministerios, Secretarías, Gobernaciones Departamentales, Otras dependencias).',
+      jsonFields: [
+        ['id', 'number'], ['institucion', 'string'], ['tipo', 'enum(4)'], ['canales', 'number'],
+        ['correo', 'string'], ['telefono', 'string'], ['formulario', 'url'], ['tipocom', 'string'],
+        ['otro', 'string'], ['direccion', 'string'], ['ubicacion', 'string'], ['horario', 'string'],
+        ['Protocolo de actuación', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_canales_integridad',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['institucion', 'VARCHAR(255) NOT NULL'],
+            ['tipo', 'ENUM(4 categorías homologadas)', 'IDX'],
+            ['canales', 'TINYINT UNSIGNED'],
+            ['correo', 'VARCHAR(255)'],
+            ['telefono', 'VARCHAR(120)'],
+            ['formulario', 'VARCHAR(500)'],
+            ['tipocom', 'VARCHAR(120)'],
+            ['otro', 'VARCHAR(255)'],
+            ['direccion / ubicacion', 'TEXT'],
+            ['horario', 'VARCHAR(180)'],
+            ['protocolo_actuacion', 'VARCHAR(500)']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/canales',
+      firebaseRule: 'Público (get-only) · Sin PII · Sincronizado'
+    },
+    {
+      id: 'directorio',
+      category: 'modules',
+      title: 'Directorio Acceso al Ejecutivo',
+      icon: 'fa-address-book',
+      moduleKey: 'directorio',
+      jsonFile: '/directorio/data_acceso.json',
+      jsonType: 'Array de objetos + sub-arreglos',
+      jsonNote: 'Sin campo departamento. Sector homologado a 4 categorías. ultima_actualizacion automática al guardar.',
+      jsonFields: [
+        ['id', 'number'], ['nombre_institucion', 'string'], ['siglas', 'string'], ['sector', 'enum(4)'],
+        ['correo', 'string'], ['telefono', 'string'], ['direccion', 'string'], ['horario_atencion', 'string'],
+        ['solicitud_en_linea', 'url'], ['informacion_publica_oficio', 'url'], ['sitio_web', 'url'],
+        ['latitud / longitud', 'number'], ['ultima_actualizacion', 'date'],
+        ['enlaces_solicitud[]', 'array<{etiqueta,url}>'], ['enlaces_oficio[]', 'array<{etiqueta,url}>']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_directorio_acceso',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['nombre_institucion', 'VARCHAR(255) NOT NULL'],
+            ['siglas', 'VARCHAR(40)'],
+            ['sector', 'VARCHAR(100)', 'IDX'],
+            ['correo / telefono', 'VARCHAR(255 / 120)'],
+            ['direccion / horario_atencion', 'TEXT / VARCHAR(180)'],
+            ['solicitud_en_linea / info_oficio / sitio_web', 'VARCHAR(500)'],
+            ['latitud / longitud', 'DECIMAL(10,7)'],
+            ['ultima_actualizacion', 'DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE']
+          ]
+        },
+        {
+          name: 'pia_directorio_enlaces',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['directorio_id', 'INT UNSIGNED', 'FK'],
+            ['tipo_enlace', "ENUM('solicitud','oficio')", 'IDX'],
+            ['etiqueta', 'VARCHAR(180)'],
+            ['url', 'VARCHAR(500) NOT NULL'],
+            ['orden', 'SMALLINT UNSIGNED']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/directorio',
+      firebaseRule: 'Público (get-only) · Sin PII · Sincronizado'
+    },
+    {
+      id: 'tableros',
+      category: 'modules',
+      title: 'Tu Gobierno en Números',
+      icon: 'fa-chart-bar',
+      moduleKey: 'tableros',
+      jsonFile: '/gobierno_en_numeros/data_tableros.json',
+      jsonType: 'Array de objetos',
+      jsonNote: 'Campo dependencia etiquetado como Unidad ejecutora (opcional). Sin campo sector ni filtro estado. KPI usa COUNT(DISTINCT).',
+      jsonFields: [
+        ['id', 'number'], ['nombre_institucion', 'string'], ['siglas', 'string'],
+        ['tipo_dependencia', 'string'], ['dependencia (Unidad ejecutora)', 'string?'],
+        ['link_tablero', 'url'], ['descripcion', 'string'], ['fecha_actualizacion', 'date'], ['estado', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_tableros_gobierno (+ vista vw_tableros_instituciones_resumen)',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['nombre_institucion', 'VARCHAR(255) NOT NULL', 'IDX'],
+            ['siglas', 'VARCHAR(40)'],
+            ['tipo_dependencia', 'VARCHAR(100)', 'IDX'],
+            ['dependencia', 'VARCHAR(200) NULL (Unidad ejecutora)'],
+            ['link_tablero', 'VARCHAR(600) NOT NULL'],
+            ['descripcion', 'TEXT'],
+            ['fecha_actualizacion', 'VARCHAR(30)'],
+            ['estado', 'VARCHAR(40)']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/tableros',
+      firebaseRule: 'Público (get-only) · Sin PII · Sincronizado'
+    },
+    {
+      id: 'riesgo',
+      category: 'modules',
+      title: 'Riesgo en la Mira',
+      icon: 'fa-bullseye',
+      moduleKey: 'riesgo',
+      jsonFile: '/riesgo/datos.json',
+      jsonType: 'Objeto (ciclos anuales + catálogo)',
+      jsonNote: 'Ciclos por año con estadísticas de cabecera e instituciones evaluadas, más catálogo de riesgos frecuentes.',
+      jsonFields: [
+        ['years.{anio}.estadoRecoleccion', 'string'], ['years.{anio}.fechaActualizacion', 'date'],
+        ['years.{anio}.ribbonStats[]', 'array'], ['years.{anio}.instituciones[]', 'array'],
+        ['riesgosFrecuentes[]', 'array<{id,titulo,descripcion,recomendacion}>']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_riesgo_ciclos',
+          columns: [
+            ['anio', 'SMALLINT UNSIGNED', 'PK'],
+            ['estado_recoleccion', 'VARCHAR(60)'],
+            ['fecha_actualizacion', 'DATE NULL'],
+            ['ribbon_stats_json', 'JSON']
+          ]
+        },
+        {
+          name: 'pia_riesgo_instituciones',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['anio', 'SMALLINT UNSIGNED', 'FK'],
+            ['nombre / siglas / tipo_dependencia', 'VARCHAR'],
+            ['estado / puntuacion / niveles', 'VARCHAR / DECIMAL'],
+            ['recomendaciones_json / datos_extra_json', 'JSON']
+          ]
+        },
+        {
+          name: 'pia_riesgo_frecuentes',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['titulo / categoria / descripcion', 'VARCHAR / TEXT'],
+            ['mitigacion_recomendada', 'TEXT']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/riesgo',
+      firebaseRule: 'Público (get-only) · Sin PII · Sincronizado'
+    },
+    {
+      id: 'vehiculos',
+      category: 'modules',
+      title: 'Transparencia Vehicular',
+      icon: 'fa-car',
+      moduleKey: 'vehiculos',
+      jsonFile: '/vehiculos/vehiculos.json',
+      jsonType: 'Objeto (catálogo instituciones + flota)',
+      jsonNote: 'Solo 9 campos activos (Institución, Tipo institución, Marca, Modelo, Color, Año, Tipo placa, Uso autorizado, Última actualización automática). Sin ISCV ni multas.',
+      jsonFields: [
+        ['catalogInstituciones[].nombre', 'string'], ['catalogInstituciones[].tipo', 'string'],
+        ['catalogInstituciones[].criterios[]', 'array'], ['catalogInstituciones[].documentosPublicos[]', 'array'],
+        ['vehicles[].plate', 'string'], ['vehicles[].plateType', 'string'], ['vehicles[].department', 'string'],
+        ['vehicles[].tipoInst', 'string'], ['vehicles[].brand / model / color / year', 'string/num'],
+        ['vehicles[].authorizedUse', 'string'], ['vehicles[].lastUpdate', 'date (auto)']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_vehiculos_instituciones + criterios + documentos',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['nombre', 'VARCHAR(255) NOT NULL', 'UK'],
+            ['tipo / siglas / semaforo / promedio_pct', 'VARCHAR / INT'],
+            ['criterios (pia_vehiculos_institucion_criterios)', 'institucion_id FK'],
+            ['documentos (pia_vehiculos_institucion_documentos)', 'institucion_id FK']
+          ]
+        },
+        {
+          name: 'pia_vehiculos (+ vista vw_vehiculos_resumen_institucion)',
+          columns: [
+            ['id', 'INT UNSIGNED', 'PK'],
+            ['plate', 'VARCHAR(20) NOT NULL', 'UK'],
+            ['plate_type', 'VARCHAR(80) NOT NULL'],
+            ['department (Institución)', 'VARCHAR(255) NOT NULL', 'IDX'],
+            ['tipo_inst', 'VARCHAR(100)', 'IDX'],
+            ['brand / model / color / model_year', 'VARCHAR / SMALLINT'],
+            ['authorized_use', 'VARCHAR(180)'],
+            ['last_update', 'DATETIME CURRENT_TIMESTAMP ON UPDATE']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/vehiculos',
+      firebaseRule: 'Público (get-only) · Nuevo en Firestore'
+    },
+    {
+      id: 'portal',
+      category: 'modules',
+      title: 'Métricas del Portal Principal',
+      icon: 'fa-globe',
+      moduleKey: 'portal',
+      jsonFile: '/data_portal.json',
+      jsonType: 'Objeto KPIs',
+      jsonNote: 'Contadores agregados mostrados en la portada institucional de PIA.',
+      jsonFields: [
+        ['oficinasProbidad', 'number'], ['canalesDenuncia', 'number'],
+        ['denunciasPenales', 'number'], ['plataformasActivas', 'number'],
+        ['metricas[]', 'array<{etiqueta,valor}>']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_portal_metricas',
+          columns: [
+            ['id', 'TINYINT UNSIGNED', 'PK'],
+            ['oficinas_probidad / canales_denuncia', 'INT UNSIGNED'],
+            ['denuncias_penales / plataformas_activas', 'INT UNSIGNED'],
+            ['metricas_json', 'JSON'],
+            ['updated_at', 'DATETIME']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/portal',
+      firebaseRule: 'Público (get-only) · Sin PII · Sincronizado'
+    },
+    {
+      id: 'pages_visibility',
+      category: 'config',
+      title: 'Control de Visibilidad de Páginas',
+      icon: 'fa-eye',
+      moduleKey: 'pages_visibility',
+      jsonFile: '/data/pages_visibility.json',
+      jsonType: 'Objeto flags booleanos',
+      jsonNote: 'Habilita o deshabilita páginas públicas desde Admin (ej. /vehiculos/) ocultando enlaces y retornando 404 público.',
+      jsonFields: [
+        ['pages.directorio / vehiculos / tableros / riesgo / canales', 'boolean'],
+        ['updatedAt', 'ISO-8601'], ['updatedBy', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_pages_visibility',
+          columns: [
+            ['page_key', 'VARCHAR(40)', 'PK'],
+            ['visible', 'TINYINT(1) DEFAULT 1'],
+            ['route_path / label', 'VARCHAR(80)'],
+            ['updated_at / updated_by', 'DATETIME / VARCHAR(120)']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/pages_visibility',
+      firebaseRule: 'Público (get-only) · Nuevo en Firestore'
+    },
+    {
+      id: 'canales_settings',
+      category: 'config',
+      title: 'Banderas de Canales CNC',
+      icon: 'fa-toggle-on',
+      moduleKey: 'canales_settings',
+      jsonFile: '/data/canales_settings.json',
+      jsonType: 'Objeto banderas UI',
+      jsonNote: 'Controla visibilidad de Protocolos de actuación y Dashboard CNC en el módulo Canales.',
+      jsonFields: [
+        ['showProtocolos', 'boolean'], ['showDashboardCnc', 'boolean'],
+        ['updatedAt', 'ISO-8601'], ['updatedBy', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_canales_config',
+          columns: [
+            ['config_key', 'VARCHAR(80)', 'PK'],
+            ['config_value', 'TINYINT(1)'],
+            ['updated_at / updated_by', 'DATETIME / VARCHAR(120)']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/canales_settings',
+      firebaseRule: 'Público (get-only) · Sincronizado'
+    },
+    {
+      id: 'ui_config',
+      category: 'config',
+      title: 'Diseño Visual, Fondos e Imágenes',
+      icon: 'fa-palette',
+      moduleKey: 'ui_config',
+      jsonFile: '/data/modules_ui_config.json + /uploads/backgrounds/*',
+      jsonType: 'Objeto UI + Binarios imagen',
+      jsonNote: 'KPIs personalizados por módulo, fondos Hero por vista y galería multimedia.',
+      jsonFields: [
+        ['backgrounds.{module}', 'array'], ['sectionImages.{key}', 'object'], ['kpis.{module}', 'array'],
+        ['uploads/backgrounds/*.{png,jpg,webp}', 'binary']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_modules_ui_kpis / backgrounds / section_images',
+          columns: [
+            ['id / module_key', 'INT UNSIGNED / VARCHAR(40)', 'PK'],
+            ['image_url / title / orden / activo', 'VARCHAR / INT / TINYINT']
+          ]
+        },
+        {
+          name: 'pia_ui_media_assets',
+          columns: [
+            ['filename', 'VARCHAR(160)', 'PK'],
+            ['mime_type / size_bytes', 'VARCHAR / INT'],
+            ['content_blob', 'LONGBLOB']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/ui_config',
+      firebaseRule: 'Público (get-only) · Config UI en Firestore'
+    },
+    {
+      id: 'site_texts',
+      category: 'texts',
+      title: 'Textos Estáticos Editables',
+      icon: 'fa-font',
+      moduleKey: null,
+      jsonFile: '/data/portal_texts.json + /data/module_texts_{4}.json',
+      jsonType: '5 JSON de sobrescrituras KV',
+      jsonNote: 'Sobrescrituras por clave para Portal, Directorio, Tableros, Canales y Riesgo sin modificar HTML.',
+      jsonFields: [
+        ['overrides.{text_key}', 'string'], ['updatedAt', 'ISO-8601'], ['updatedBy', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_site_texts',
+          columns: [
+            ['module_key', 'VARCHAR(40)', 'PK'],
+            ['text_key', 'VARCHAR(120)', 'PK'],
+            ['text_value', 'TEXT NOT NULL'],
+            ['updated_by / updated_at', 'VARCHAR / DATETIME']
+          ]
+        }
+      ],
+      firebasePath: '/published_texts/{portal|directorio|tableros|canales|riesgo}',
+      firebaseRule: 'Público get-only + /admin_text_snapshots/latest_bundle (Operadores)'
+    },
+    {
+      id: 'multilingual_guide',
+      category: 'texts',
+      title: 'Guía Multilingüe Maya & i18n',
+      icon: 'fa-language',
+      moduleKey: null,
+      jsonFile: '/data/multilingual_guide.json',
+      jsonType: 'Objeto estructurado multilingüe',
+      jsonNote: 'Textos traducidos y locuciones en idiomas mayas (K’iche’, Q’eqchi’, Kaqchikel, Mam, Garífuna, Xinka) e inglés.',
+      jsonFields: [
+        ['portal.{lang}', 'object'], ['canales.{lang}', 'object'], ['i18n.{lang}', 'object'],
+        ['sectionUpdatedAt', 'object'], ['schemaVersion', 'number']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_multilingual_guide',
+          columns: [
+            ['section_key', "ENUM('portal','canales','i18n')", 'PK'],
+            ['lang_key', 'VARCHAR(24)', 'PK'],
+            ['payload_json', 'JSON NOT NULL'],
+            ['updated_at / updated_by', 'DATETIME / VARCHAR(120)']
+          ]
+        }
+      ],
+      firebasePath: '/published_multilingual/{portal|canales|i18n}',
+      firebaseRule: 'Público (get-only) · Sincronizado'
+    },
+    {
+      id: 'chatbot_knowledge',
+      category: 'security',
+      title: 'Base de Conocimiento Lupita (IA)',
+      icon: 'fa-book-open',
+      moduleKey: 'chatbot_knowledge',
+      jsonFile: '/chatbot_knowledge.json',
+      jsonType: 'Array de artículos RAG',
+      jsonNote: 'Preguntas frecuentes, enlaces oficiales y contexto utilizado por Lupita para responder consultas ciudadanas.',
+      jsonFields: [
+        ['id', 'string'], ['title', 'string'], ['category', 'string'],
+        ['content', 'string'], ['keywords[]', 'string[]'], ['link', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_chatbot_knowledge',
+          columns: [
+            ['id', 'VARCHAR(80)', 'PK'],
+            ['title', 'VARCHAR(200) NOT NULL'],
+            ['category', 'VARCHAR(80)', 'IDX'],
+            ['content', 'TEXT NOT NULL'],
+            ['keywords_json', 'JSON'],
+            ['link', 'VARCHAR(300)']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/chatbot_knowledge',
+      firebaseRule: 'Público (get-only) · Sincronizado'
+    },
+    {
+      id: 'chatbot_settings',
+      category: 'security',
+      title: 'Parámetros de IA (Lupita)',
+      icon: 'fa-robot',
+      moduleKey: 'chatbot_settings',
+      jsonFile: '/chatbot_settings.json',
+      jsonType: 'Objeto de configuración LLM',
+      jsonNote: 'Modelo Gemini activo, temperatura, maxTokens, systemPrompt e interruptor público del asistente.',
+      jsonFields: [
+        ['model', 'string'], ['temperature', 'number(0..1)'], ['maxTokens', 'integer'],
+        ['systemPrompt', 'string'], ['enabled', 'boolean'], ['features', 'object']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_chatbot_settings',
+          columns: [
+            ['id', 'TINYINT UNSIGNED', 'PK'],
+            ['model', 'VARCHAR(80) NOT NULL'],
+            ['temperature / max_tokens', 'DECIMAL(3,2) / INT'],
+            ['system_prompt', 'TEXT'],
+            ['enabled', 'TINYINT(1)'],
+            ['features_json', 'JSON']
+          ]
+        }
+      ],
+      firebasePath: '/published_data/chatbot_settings',
+      firebaseRule: 'Público (get-only) · Nuevo en Firestore'
+    },
+    {
+      id: 'chatbot_conversations',
+      category: 'security',
+      title: 'Historial de Conversaciones IA',
+      icon: 'fa-comment-dots',
+      moduleKey: null,
+      jsonFile: '/data/chatbot_conversations.json',
+      jsonType: 'Array de sesiones',
+      jsonNote: 'Almacena mensajes anónimos, latencia y calificación (like/dislike) para métricas administrativas.',
+      jsonFields: [
+        ['id / sessionId', 'string'], ['timestamp', 'ISO-8601'], ['userMessage', 'string(300)'],
+        ['botResponse', 'string(400)'], ['responseTimeMs', 'number'], ['rating', 'enum(like,dislike)?']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_chatbot_conversations',
+          columns: [
+            ['id', 'VARCHAR(80)', 'PK'],
+            ['session_id', 'VARCHAR(64)', 'IDX'],
+            ['user_message / bot_response', 'TEXT'],
+            ['response_time_ms / matched_count', 'INT / SMALLINT'],
+            ['rating', "ENUM('like','dislike') NULL"]
+          ]
+        }
+      ],
+      firebasePath: 'No publicado en Firestore (Privado servidor)',
+      firebaseRule: 'Uso exclusivo estadístico del panel'
+    },
+    {
+      id: 'users_roles',
+      category: 'security',
+      title: 'Usuarios y Control RBAC',
+      icon: 'fa-users-cog',
+      moduleKey: null,
+      jsonFile: '/data/users_roles.json',
+      jsonType: 'Array de cuentas administrativas',
+      jsonNote: 'Credenciales PBKDF2-SHA512 con salt y permisos granulares por módulo. Nunca se expone en web.',
+      jsonFields: [
+        ['id', 'string'], ['email', 'string'], ['displayName', 'string'], ['role', 'enum(admin,operator)'],
+        ['passwordHash', 'pbkdf2_sha512'], ['modules[]', 'string[]'], ['status', 'active|inactive']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_users_roles',
+          columns: [
+            ['id', 'VARCHAR(64)', 'PK'],
+            ['email', 'VARCHAR(160) NOT NULL', 'UK'],
+            ['display_name / role / operator_index', 'VARCHAR / ENUM / TINYINT'],
+            ['password_hash', 'VARCHAR(255) NOT NULL'],
+            ['modules_json', 'JSON'],
+            ['status', "ENUM('active','inactive')"]
+          ]
+        }
+      ],
+      firebasePath: 'Allowlist verificada en firestore.rules (Cero exposición pública)',
+      firebaseRule: 'Firebase Auth Google verifica email_verified == true'
+    },
+    {
+      id: 'audit_logs',
+      category: 'security',
+      title: 'Bitácora de Auditoría',
+      icon: 'fa-clipboard-list',
+      moduleKey: null,
+      jsonFile: '/data/audit_logs.json',
+      jsonType: 'Array inmutable append-only',
+      jsonNote: 'Registra cada alta, edición, eliminación, respaldo y cambio de modalidad con IP y usuario.',
+      jsonFields: [
+        ['id', 'string'], ['timestamp', 'ISO-8601'], ['user / userOid / userRole', 'string'],
+        ['action / module / target / recordId', 'string'], ['details / backupCreated / ip', 'string']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_audit_logs',
+          columns: [
+            ['id', 'BIGINT UNSIGNED AUTO_INCREMENT', 'PK'],
+            ['user_email / user_oid / user_role', 'VARCHAR'],
+            ['action / module_name / target / record_id', 'VARCHAR', 'IDX'],
+            ['details / backup_created / ip_address', 'TEXT / VARCHAR'],
+            ['created_at', 'DATETIME', 'IDX']
+          ]
+        }
+      ],
+      firebasePath: '/admin_audit_logs/{logId}',
+      firebaseRule: 'Solo operadores verificados (Append-Only)'
+    },
+    {
+      id: 'page_visits',
+      category: 'security',
+      title: 'Analítica de Visitas del Portal',
+      icon: 'fa-chart-area',
+      moduleKey: null,
+      jsonFile: '/data/page_visits.json',
+      jsonType: 'Objeto contadores + eventos',
+      jsonNote: 'Mide visitas totales, últimas visitas por ruta y eventos recientes sin exponer PII.',
+      jsonFields: [
+        ['totalVisits', 'number'], ['pages.{route}.visits', 'number'],
+        ['pages.{route}.lastVisit', 'ISO-8601'], ['recentVisits[]', 'array']
+      ],
+      sqlTables: [
+        {
+          name: 'pia_page_visits',
+          columns: [
+            ['page_path', 'VARCHAR(120)', 'PK'],
+            ['page_name', 'VARCHAR(120)'],
+            ['visits', 'BIGINT UNSIGNED'],
+            ['last_visit', 'DATETIME']
+          ]
+        },
+        {
+          name: 'pia_page_visit_events',
+          columns: [
+            ['id', 'BIGINT UNSIGNED AUTO_INCREMENT', 'PK'],
+            ['page_path', 'VARCHAR(120)', 'FK'],
+            ['visited_at', 'DATETIME', 'IDX'],
+            ['referrer / session_tag', 'VARCHAR']
+          ]
+        }
+      ],
+      firebasePath: 'Almacenamiento interno (JSON / SQL)',
+      firebaseRule: 'Sin exposición de datos de visitantes'
+    }
+  ];
+
+  const getLiveCountForItem = (item) => {
+    const modList = storageStatus?.modules || [];
+    const foundMod = item.moduleKey ? modList.find(m => m.key === item.moduleKey) : null;
+    if (foundMod) return Number(foundMod.jsonCount) || 0;
+    if (item.moduleKey && syncStatusSummary?.datasetsSummary?.[item.moduleKey]) {
+      return Number(syncStatusSummary.datasetsSummary[item.moduleKey].itemCount) || 0;
+    }
+    if (item.id === 'site_texts' && syncStatusSummary?.textsSummary) {
+      return Object.values(syncStatusSummary.textsSummary).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+    if (item.id === 'multilingual_guide' && syncStatusSummary?.multilingualStats) {
+      return (syncStatusSummary.multilingualStats.portal || 0) + (syncStatusSummary.multilingualStats.canales || 0);
+    }
+    return null;
+  };
+
+  const renderSchemaCardsHtml = () => {
+    const q = schemaSearchQuery.trim().toLowerCase();
+    const filtered = CURRENT_BD_SCHEMA_DESIGN.filter(item => {
+      if (schemaCategoryFilter !== 'all' && item.category !== schemaCategoryFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        item.title,
+        item.jsonFile,
+        item.jsonNote,
+        item.firebasePath,
+        ...item.jsonFields.map(f => f[0]),
+        ...item.sqlTables.map(t => `${t.name} ${t.columns.map(c => c[0]).join(' ')}`)
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      return `<div class="storage-panel"><p class="text-muted" style="margin:0; text-align:center;">No se encontraron entidades que coincidan con el filtro aplicado.</p></div>`;
+    }
+
+    return filtered.map(item => {
+      const liveCount = getLiveCountForItem(item);
+      const countBadge = liveCount !== null
+        ? `<span class="pill-source pill-source-json"><i class="fas fa-layer-group"></i> ${liveCount} reg. actuales</span>`
+        : '';
+
+      return `
+        <article class="schema-mapping-card">
+          <div class="schema-mapping-header">
+            <div class="schema-mapping-title">
+              <i class="fas ${escapeHtml(item.icon)}" style="color:var(--cyan);"></i>
+              <span>${escapeHtml(item.title)}</span>
+            </div>
+            <div class="schema-mapping-badges">
+              ${countBadge}
+              <span class="pill-source pill-source-sql"><i class="fas fa-table"></i> ${item.sqlTables.length} ${item.sqlTables.length === 1 ? 'Tabla SQL' : 'Tablas SQL'}</span>
+            </div>
+          </div>
+
+          <div class="schema-compare-grid">
+            <!-- Lado Izquierdo: JSON Actual -->
+            <div class="schema-side-col json-side">
+              <div class="schema-col-label">
+                <span><i class="fas fa-file-code" style="color:var(--blue-bright);"></i> Fichero JSON Actual</span>
+                <span>${escapeHtml(item.jsonType)}</span>
+              </div>
+              <div class="schema-file-chip">${escapeHtml(item.jsonFile)}</div>
+              <p class="schema-note-text">${escapeHtml(item.jsonNote)}</p>
+              <div class="schema-field-list">
+                ${item.jsonFields.map(([fname, ftype]) => `
+                  <span class="schema-field-item">${escapeHtml(fname)} <span class="schema-field-type">: ${escapeHtml(ftype)}</span></span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Centro: Conector de Equivalencia -->
+            <div class="schema-connector-col" aria-hidden="true">
+              <div class="schema-connector-arrow"><i class="fas fa-exchange-alt"></i></div>
+              <span style="font-size:0.7rem; font-weight:800; color:var(--text-muted);">SQL + FB</span>
+            </div>
+
+            <!-- Lado Derecho: Diseño SQL Relacional -->
+            <div class="schema-side-col sql-side">
+              <div class="schema-col-label">
+                <span><i class="fas fa-database" style="color:#16a34a;"></i> Diseño Relacional MySQL / MariaDB</span>
+                <span>InnoDB · utf8mb4</span>
+              </div>
+              ${item.sqlTables.map(tbl => `
+                <div class="schema-sql-table-box">
+                  <div class="schema-sql-table-head">
+                    <span class="schema-sql-table-name"><i class="fas fa-table"></i> ${escapeHtml(tbl.name)}</span>
+                  </div>
+                  <div class="schema-field-list">
+                    ${tbl.columns.map(([cname, ctype, keyTag]) => {
+                      const tagHtml = keyTag === 'PK'
+                        ? '<span class="schema-key-tag schema-key-pk">PK</span>'
+                        : (keyTag === 'FK'
+                          ? '<span class="schema-key-tag schema-key-fk">FK</span>'
+                          : (keyTag === 'UK' ? '<span class="schema-key-tag schema-key-uk">UK</span>' : (keyTag === 'IDX' ? '<span class="schema-key-tag schema-key-uk">IDX</span>' : '')));
+                      return `<span class="schema-field-item">${tagHtml}${escapeHtml(cname)} <span class="schema-field-type">${escapeHtml(ctype)}</span></span>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Pie: Mapeo Firebase Firestore -->
+          <div class="schema-firebase-bar">
+            <div>
+              <i class="fas fa-fire" style="color:#f97316; margin-right:5px;"></i>
+              <strong>Firebase Firestore:</strong>
+              <span class="schema-fb-path">${escapeHtml(item.firebasePath)}</span>
+            </div>
+            <span class="text-muted">${escapeHtml(item.firebaseRule)}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+  };
+
+  window.__piaRenderSchemaCardsOnly = renderSchemaCardsHtml;
+
+  const hasCurrentSql = Boolean(installAssets && installAssets.currentSqlDesignScript);
+  const hasMigrationGuide = Boolean(installAssets && installAssets.migrationGuideMarkdown);
+  const currentSqlText = installAssets?.currentSqlDesignScript || '-- Ejecute el servidor Node.js para cargar sql/pia_diseno_bd_actual_mysql.sql';
+  const currentSqlLines = currentSqlText.split(/\r?\n/).length;
+
+  const fbConfigured = Boolean(syncStatusSummary?.cloudConfigured);
+  const fbLinked = Boolean(cloudAuthState?.isAuthorizedOperator);
+  const fbProject = syncStatusSummary?.firebaseProjectId || 'pia-portal-integridad';
+  const fbDbId = syncStatusSummary?.firestoreDatabaseId || 'ai-studio-piaoficialwindow-...';
+
+  return `
+    ${renderOperationReportBox()}
+
+    <!-- KPIs del Diseño Unificado -->
+    <div class="storage-kpi-grid">
+      <div class="storage-kpi-card">
+        <div class="storage-kpi-label"><i class="fas fa-file-code" style="color:var(--blue-bright);"></i> Modelo Actual JSON</div>
+        <div class="storage-kpi-value">17 Ficheros</div>
+        <div class="storage-kpi-sub">Estructura vigente de módulos, UI, visibilidad, textos, IA y auditoría.</div>
+      </div>
+
+      <div class="storage-kpi-card">
+        <div class="storage-kpi-label"><i class="fas fa-database" style="color:#16a34a;"></i> Diseño Relacional SQL</div>
+        <div class="storage-kpi-value">${Number(installAssets?.currentSqlTableCount) || 28} Tablas · ${Number(installAssets?.currentSqlViewCount) || 2} Vistas</div>
+        <div class="storage-kpi-sub">MySQL 8.0+ / MariaDB 10.6+ (InnoDB · FKs · Vistas analíticas).</div>
+      </div>
+
+      <div class="storage-kpi-card">
+        <div class="storage-kpi-label"><i class="fas fa-fire" style="color:#f97316;"></i> Firebase Firestore</div>
+        <div class="storage-kpi-value" style="font-size:1.05rem;">${fbConfigured ? (fbLinked ? '<span class="pill-source pill-source-sql"><i class="fas fa-check-circle"></i> Vinculado y Listo</span>' : '<span class="pill-source pill-source-warn"><i class="fas fa-plug"></i> Configurar Sesión Google</span>') : 'No Detectado'}</div>
+        <div class="storage-kpi-sub">Proyecto: <code>${escapeHtml(fbProject)}</code> · BD configurada.</div>
+      </div>
+
+      <div class="storage-kpi-card">
+        <div class="storage-kpi-label"><i class="fas fa-project-diagram" style="color:var(--cyan);"></i> Firestore Relacional (28 Tablas)</div>
+        <div class="storage-kpi-value">28 Colecciones</div>
+        <div class="storage-kpi-sub">Reglas desplegadas · Lectura de app <strong>NO vinculada</strong> (Solo preparación).</div>
+      </div>
+    </div>
+
+    <!-- Barra de Descargas del Diseño SQL, Guía y Sincronización Firebase -->
+    <div class="storage-panel">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <div>
+          <h3 style="margin:0; color:var(--navy);"><i class="fas fa-project-diagram" style="color:var(--cyan);"></i> Diseño Comparativo de Base de Datos (JSON Actual ↔ SQL ↔ Firebase)</h3>
+          <p class="text-muted" style="margin:0.25rem 0 0;">
+            Visualice la equivalencia exacta de cada fichero JSON vigente hacia tablas relacionales SQL y documentos en Firebase Firestore (${escapeHtml(fbDbId)}).
+          </p>
+        </div>
+      </div>
+
+      <div class="storage-btn-toolbar">
+        <button type="button" class="btn btn-primary" id="btnDownloadCurrentSqlDesign" ${!hasCurrentSql ? 'disabled' : ''}>
+          <i class="fas fa-download"></i> Descargar Diseño SQL Actual (.sql)
+        </button>
+        <button type="button" class="btn btn-info-alt" id="btnDownloadMigrationGuide" ${!hasMigrationGuide ? 'disabled' : ''}>
+          <i class="fas fa-book"></i> Descargar Guía Diseño & Migración (.md)
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnDownloadSqlScriptSchema2">
+          <i class="fas fa-database"></i> 01_schema_mysql.sql (Motor Híbrido)
+        </button>
+        <button type="button" class="btn btn-warning-alt" id="btnPushCurrentDesignToFirebase" ${isBusy ? 'disabled' : ''}>
+          <i class="fas fa-cloud-upload-alt"></i> ${fbLinked ? 'Sincronizar Datos Actuales → Firebase' : 'Vincular Google & Sincronizar Firebase'}
+        </button>
+      </div>
+    </div>
+
+    <!-- Preparación de Base de Datos Relacional en Firebase Firestore (28 Tablas) -->
+    ${(() => {
+      const currentEnvKey = `${fbProject}/${fbDbId}`;
+      const statusMatchesEnv = firebaseRelationalStatus &&
+        (!firebaseRelationalStatus.environmentKey || firebaseRelationalStatus.environmentKey === currentEnvKey);
+      const isAlreadyCreated = Boolean(statusMatchesEnv && firebaseRelationalStatus?.alreadyCreated);
+      const initAtStr = firebaseRelationalStatus?.initializedAt
+        ? new Date(firebaseRelationalStatus.initializedAt).toLocaleString('es-GT')
+        : null;
+      const initByStr = firebaseRelationalStatus?.initializedBy || null;
+      const initMetaHtml = (initAtStr || initByStr)
+        ? ` (${initAtStr ? `el ${escapeHtml(initAtStr)}` : ''}${initAtStr && initByStr ? ' · ' : ''}${initByStr ? `operador: ${escapeHtml(initByStr)}` : ''})`
+        : '';
+
+      return `
+    <div class="storage-panel">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:0.85rem;">
+        <div>
+          <h3 style="margin:0; color:var(--navy);"><i class="fas fa-sitemap" style="color:#f97316;"></i> Base de Datos Relacional en Firebase Firestore (28 Colecciones)</h3>
+          <p class="text-muted" style="margin:0.25rem 0 0;">
+            Las reglas de seguridad con llaves foráneas (<code>exists()</code>) y el esquema <code>firebase-blueprint.json</code> ya están desplegados en <code>${escapeHtml(fbProject)}</code>.
+            Use esta herramienta para inicializar y poblar las 28 tablas relacionales en Firestore sin vincular la lectura pública del portal.
+          </p>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.4rem;">
+          <span class="pill-source pill-source-warn">
+            <i class="fas fa-lock"></i> Lectura Pública NO Vinculada (Modo Preparación)
+          </span>
+          ${isAlreadyCreated ? `
+            <span class="pill-source pill-source-sql">
+              <i class="fas fa-check-double"></i> 28 Colecciones Ya Creadas (Bloqueado en este entorno)
+            </span>
+          ` : ''}
+        </div>
+      </div>
+
+      <div class="storage-btn-toolbar" style="margin-bottom:0.85rem;">
+        <button
+          type="button"
+          class="btn ${isAlreadyCreated ? 'btn-secondary' : 'btn-primary'}"
+          id="btnPrepareRelationalFirebase"
+          ${isBusy || isAlreadyCreated ? 'disabled' : ''}
+          title="${isAlreadyCreated ? 'Las 28 colecciones relacionales ya están creadas en este entorno Firebase. No se permite volver a crearlas en el mismo entorno.' : 'Crear y poblar las 28 colecciones relacionales en Firebase Firestore'}"
+        >
+          <i class="fas ${isAlreadyCreated ? 'fa-lock' : 'fa-layer-group'}"></i>
+          ${isAlreadyCreated
+            ? '28 Colecciones Ya Creadas en Este Entorno'
+            : (fbLinked ? 'Crear / Poblar 28 Tablas Relacionales en Firebase' : 'Vincular Google & Crear 28 Tablas en Firebase')}
+        </button>
+        <button type="button" class="btn btn-info-alt" id="btnInspectRelationalFirebase" ${isBusy ? 'disabled' : ''}>
+          <i class="fas fa-search"></i> Verificar Conteo en Firebase (28 Tablas)
+        </button>
+      </div>
+
+      ${isAlreadyCreated ? `
+        <div style="margin-bottom:0.85rem; padding:0.8rem 1rem; border-radius:10px; background:#ECFDF5; border:1px solid #A7F3D0; font-size:0.85rem; color:#065F46;">
+          <i class="fas fa-shield-alt"></i>
+          <strong>Entorno ya inicializado:</strong> Las 28 colecciones relacionales ya están creadas en el entorno Firebase
+          <code>${escapeHtml(fbProject)} / ${escapeHtml(fbDbId)}</code>${initMetaHtml}. Para proteger la integridad de este entorno, no se permite volver a ejecutar la creación aquí.
+        </div>
+      ` : ''}
+
+      ${firebaseRelationalProgressText ? `<div id="fbRelProgressBox" style="margin-bottom:0.85rem; padding:0.75rem 1rem; border-radius:10px; background:rgba(0,194,224,0.08); border:1px solid rgba(0,194,224,0.28); font-size:0.85rem; color:var(--navy);"><i class="fas fa-spinner fa-spin" style="color:var(--cyan);"></i> ${escapeHtml(firebaseRelationalProgressText)}</div>` : ''}
+
+      ${firebaseRelationalCheckedAt ? `<p class="text-muted" style="font-size:0.8rem; margin:0 0 0.65rem;">Última verificación en Firestore: ${escapeHtml(new Date(firebaseRelationalCheckedAt).toLocaleString('es-GT'))}</p>` : ''}
+
+      <div class="storage-table-wrap" style="max-height:360px; overflow:auto;">
+        <table class="storage-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Colección Firestore (Tabla Relacional)</th>
+              <th>Fase</th>
+              <th>Rol Relacional / FK</th>
+              <th>Módulo Asociado</th>
+              <th>Docs en Firebase</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${RELATIONAL_TABLES_SPEC.map((spec, idx) => {
+              const fbCount = firebaseRelationalCounts && typeof firebaseRelationalCounts[spec.name] === 'number'
+                ? firebaseRelationalCounts[spec.name]
+                : null;
+              const fbExists = statusMatchesEnv && firebaseRelationalStatus?.existsMap
+                ? firebaseRelationalStatus.existsMap[spec.name]
+                : null;
+              let countCell = '<span class="text-muted">Sin verificar</span>';
+              if (fbCount !== null) {
+                countCell = fbCount > 0
+                  ? `<span class="pill-source pill-source-sql"><i class="fas fa-check"></i> ${fbCount}${fbCount === 500 ? '+' : ''}</span>`
+                  : '<span class="pill-source pill-source-warn">0</span>';
+              } else if (fbExists !== null) {
+                countCell = fbExists > 0
+                  ? '<span class="pill-source pill-source-sql"><i class="fas fa-check"></i> Creada</span>'
+                  : '<span class="pill-source pill-source-warn">0</span>';
+              }
+              return `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td style="font-family:monospace; font-weight:700;">${escapeHtml(spec.name)}</td>
+                  <td><span class="badge ${spec.phase === 1 ? 'badge-info' : 'badge-success'}">Fase ${spec.phase}</span></td>
+                  <td style="font-size:0.78rem;"><strong>${escapeHtml(spec.role)}</strong>${spec.fk !== '—' ? `<div style="font-family:monospace; color:var(--text-muted);">${escapeHtml(spec.fk)}</div>` : ''}</td>
+                  <td>${escapeHtml(spec.module)}</td>
+                  <td>${countCell}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+    })()}
+
+    <!-- Barra de Filtros y Buscador de Entidades -->
+    <div class="schema-filter-bar">
+      <div class="schema-filter-chips">
+        <button type="button" class="schema-chip-btn ${schemaCategoryFilter === 'all' ? 'active' : ''}" data-schema-cat="all">Todas (17)</button>
+        <button type="button" class="schema-chip-btn ${schemaCategoryFilter === 'modules' ? 'active' : ''}" data-schema-cat="modules">Módulos Públicos (6)</button>
+        <button type="button" class="schema-chip-btn ${schemaCategoryFilter === 'config' ? 'active' : ''}" data-schema-cat="config">Visibilidad & UI (3)</button>
+        <button type="button" class="schema-chip-btn ${schemaCategoryFilter === 'texts' ? 'active' : ''}" data-schema-cat="texts">Textos & Multilingüe (2)</button>
+        <button type="button" class="schema-chip-btn ${schemaCategoryFilter === 'security' ? 'active' : ''}" data-schema-cat="security">IA, RBAC y Auditoría (6)</button>
+      </div>
+      <input type="search" id="schemaSearchInput" class="schema-search-input" value="${escapeHtml(schemaSearchQuery)}" placeholder="Buscar tabla, JSON, campo o Firebase..." />
+    </div>
+
+    <!-- Lista Comparativa Lado a Lado -->
+    <div class="schema-mapping-list" id="schemaMappingList">
+      ${renderSchemaCardsHtml()}
+    </div>
+
+    <!-- Vista Previa del Script SQL Completo Actual -->
+    <div class="storage-panel" style="margin-top:1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:0.85rem;">
+        <div>
+          <h3 style="margin:0; color:var(--navy);"><i class="fas fa-code" style="color:var(--cyan);"></i> Script SQL Completo Generado: <code>sql/pia_diseno_bd_actual_mysql.sql</code></h3>
+          <p class="text-muted" style="margin:0.2rem 0 0;">Incluye 28 tablas normalizadas, llaves foráneas en cascada, 2 vistas analíticas y semilla de visibilidad (${currentSqlLines} líneas).</p>
+        </div>
+        <div class="storage-btn-toolbar">
+          <button type="button" class="btn btn-info-alt" data-copy-id="codeCurrentSqlDesignPreview">
+            <i class="fas fa-copy"></i> Copiar SQL
+          </button>
+          <button type="button" class="btn btn-primary" id="btnDownloadCurrentSqlPreview" ${!hasCurrentSql ? 'disabled' : ''}>
+            <i class="fas fa-download"></i> Descargar .sql
+          </button>
+        </div>
+      </div>
+      <div class="install-code-wrap">
+        <div class="install-code-header">
+          <span>sql/pia_diseno_bd_actual_mysql.sql · MySQL 8.0+ / MariaDB 10.6+</span>
+          <span>${currentSqlLines} líneas</span>
+        </div>
+        <pre class="install-code-pre install-sql-viewer" id="codeCurrentSqlDesignPreview">${escapeHtml(currentSqlText)}</pre>
+      </div>
+    </div>
+  `;
+}
+
 function renderInstallGuideTab() {
+  const currentSqlDesignScript = (installAssets && installAssets.currentSqlDesignScript) ? installAssets.currentSqlDesignScript : FALLBACK_SQL_NOTICE;
+  const migrationGuideMarkdown = (installAssets && installAssets.migrationGuideMarkdown) ? installAssets.migrationGuideMarkdown : '# Ejecuta el servidor Node.js activo para cargar docs/GUIA_DISENO_SQL_Y_MIGRACION.md.';
   const sqlScript = (installAssets && installAssets.sqlScript) ? installAssets.sqlScript : FALLBACK_SQL_NOTICE;
   const sqlSeedScript = (installAssets && installAssets.sqlSeedScript) ? installAssets.sqlSeedScript : '-- Ejecuta el servidor Node.js activo para cargar sql/02_seed_initial_config.sql.';
   const sqlTextsScript = (installAssets && installAssets.sqlTextsScript) ? installAssets.sqlTextsScript : '-- Ejecuta el servidor Node.js activo para cargar sql/03_texts_and_resources_mysql.sql.';
@@ -569,6 +1534,8 @@ function renderInstallGuideTab() {
   const migrateScript = (installAssets && installAssets.migrateScript) ? installAssets.migrateScript : '// Ejecuta el servidor Node.js activo para cargar admin/scripts/migrate_json_to_sql.js.';
   const initConfigScript = (installAssets && installAssets.initConfigScript) ? installAssets.initConfigScript : '// Ejecuta el servidor Node.js activo para cargar admin/scripts/init_pia_config.js.';
 
+  const hasLiveCurrentSql = Boolean(installAssets && installAssets.currentSqlDesignScript);
+  const hasLiveMigGuide = Boolean(installAssets && installAssets.migrationGuideMarkdown);
   const hasLiveSql = Boolean(installAssets && installAssets.sqlScript);
   const hasLiveSqlSeed = Boolean(installAssets && installAssets.sqlSeedScript);
   const hasLiveSqlTexts = Boolean(installAssets && installAssets.sqlTextsScript);
@@ -579,6 +1546,20 @@ function renderInstallGuideTab() {
   const hasLiveInitCfg = Boolean(installAssets && installAssets.initConfigScript);
 
   const scriptMeta = {
+    currentsql: {
+      title: 'sql/pia_diseno_bd_actual_mysql.sql',
+      subtitle: 'Diseño SQL completo de datos actuales: 28 tablas normalizadas + 2 vistas analíticas + semilla de visibilidad',
+      content: currentSqlDesignScript,
+      fileName: 'pia_diseno_bd_actual_mysql.sql',
+      mime: 'application/sql;charset=utf-8'
+    },
+    miguide: {
+      title: 'docs/GUIA_DISENO_SQL_Y_MIGRACION.md',
+      subtitle: 'Guía comparativa completa JSON Actual ↔ SQL Relacional ↔ Firebase Firestore y pasos de migración',
+      content: migrationGuideMarkdown,
+      fileName: 'GUIA_DISENO_SQL_Y_MIGRACION.md',
+      mime: 'text/markdown;charset=utf-8'
+    },
     sql: {
       title: 'sql/01_schema_mysql.sql',
       subtitle: 'MySQL 8.0+ / MariaDB 10.6+ · InnoDB · utf8mb4_unicode_ci · 18 tablas base',
@@ -643,13 +1624,13 @@ function renderInstallGuideTab() {
       mime: 'text/plain;charset=utf-8'
     }
   };
-  const activeScript = scriptMeta[activeScriptTab] || scriptMeta.sql;
+  const activeScript = scriptMeta[activeScriptTab] || scriptMeta.currentsql;
   const activeLineCount = activeScript.content.split(/\r?\n/).length;
 
   const cmdInstall = `cd C:\\inetpub\\wwwroot\\PIA\nnpm install --omit=dev\n\n# Inicializar configuración base y carpetas protegidas:\nnpm run setup:init\n\n# Despliegue automatizado completo IIS + C:\\PIA_Data (PowerShell Administrador):\n.\\deploy-iis.ps1`;
   const cmdSessionSecret = `# Generar llave criptográfica segura de 96 caracteres hexadecimales para PIA_SESSION_SECRET:\nnode -e "console.log(require('crypto').randomBytes(48).toString('hex'))"\n\n# O ejecutar el asistente de configuración inicial con generación automática:\nnode admin/scripts/init_pia_config.js --generate-secret`;
   const cmdCreateDbUser = `CREATE DATABASE IF NOT EXISTS \`pia_db\`\n  CHARACTER SET utf8mb4\n  COLLATE utf8mb4_unicode_ci;\n\nCREATE USER IF NOT EXISTS 'pia_app_user'@'localhost' IDENTIFIED BY 'CONTRASEÑA_SEGURA_AQUI';\nGRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER\n  ON \`pia_db\`.* TO 'pia_app_user'@'localhost';\nFLUSH PRIVILEGES;`;
-  const cmdRunSqlCli = `# 1. Crear estructura relacional base (18 tablas):\nmysql -u pia_app_user -p < sql\\01_schema_mysql.sql\n\n# 2. Cargar configuración inicial (métricas, KPIs, fondos de héroe y banderas):\nmysql -u pia_app_user -p < sql\\02_seed_initial_config.sql\n\n# 3. Tablas mínimas para textos, guía multilingüe y recursos en producción (3 tablas):\nmysql -u pia_app_user -p pia_db < sql\\03_texts_and_resources_mysql.sql`;
+  const cmdRunSqlCli = `# Opción A — Diseño completo de datos actuales (28 tablas + 2 vistas):\nmysql -u root -p < sql\\pia_diseno_bd_actual_mysql.sql\n\n# Opción B — Capa híbrida estándar (18 tablas base + semilla + 3 tablas textos/recursos):\nmysql -u pia_app_user -p < sql\\01_schema_mysql.sql\nmysql -u pia_app_user -p < sql\\02_seed_initial_config.sql\nmysql -u pia_app_user -p pia_db < sql\\03_texts_and_resources_mysql.sql`;
   const cmdMigrateCli = `# 1. Simular y validar los archivos JSON contra el esquema SQL sin escribir en BD:\nnpm run migrate:sql:dry-run\n\n# 2. Ejecutar inserción masiva hacia MySQL/MariaDB (crea 18 tablas + semilla + logs en data/migration_logs/):\nnode admin/scripts/migrate_json_to_sql.js --init-schema --include-portal`;
   const cmdService = `# Opción A — PM2 como servicio de Windows:\nnpm install -g pm2 pm2-windows-service\npm2-service-install -n PIA_Portal\npm2 start server.js --name pia-backend --env production\npm2 save\n\n# Opción B — NSSM (Servicio nativo Windows):\nnssm install PIA_Service "C:\\Program Files\\nodejs\\node.exe" "C:\\inetpub\\wwwroot\\PIA\\server.js"\nnssm set PIA_Service AppDirectory "C:\\inetpub\\wwwroot\\PIA"\nnssm start PIA_Service`;
   const cmdLinuxSystemd = `# Opción rápida automatizada en Linux:\nsudo bash deploy-linux.sh --install-systemd\n\n# O manualmente en /etc/systemd/system/pia.service:\n[Unit]\nDescription=Portal de Integridad Activa (PIA) - CNC\nAfter=network.target mysql.service mariadb.service\n\n[Service]\nType=simple\nUser=www-data\nWorkingDirectory=/var/www/pia\nEnvironmentFile=/var/www/pia/.env\nEnvironment=NODE_ENV=production\nExecStart=/usr/bin/node /var/www/pia/server.js\nRestart=always\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target`;
@@ -668,6 +1649,12 @@ function renderInstallGuideTab() {
           </p>
         </div>
         <div class="storage-btn-toolbar">
+          <button type="button" class="btn btn-primary" id="btnDownloadCurrentSqlGuide" ${!hasLiveCurrentSql ? 'disabled' : ''}>
+            <i class="fas fa-project-diagram"></i> pia_diseno_bd_actual_mysql.sql
+          </button>
+          <button type="button" class="btn btn-info-alt" id="btnDownloadMigrationGuideFromTab" ${!hasLiveMigGuide ? 'disabled' : ''}>
+            <i class="fas fa-book-open"></i> GUIA_DISENO_SQL_Y_MIGRACION.md
+          </button>
           <button type="button" class="btn btn-primary" id="btnDownloadSqlScript" ${!hasLiveSql ? 'disabled' : ''}>
             <i class="fas fa-database"></i> 01_schema_mysql.sql
           </button>
@@ -696,7 +1683,7 @@ function renderInstallGuideTab() {
             <i class="fas fa-file-alt"></i> .env.example
           </button>
           <button type="button" class="btn btn-secondary" id="btnDownloadFullGuide" ${!(installAssets && installAssets.guideMarkdown) ? 'disabled' : ''}>
-            <i class="fas fa-book"></i> Guía (.md)
+            <i class="fas fa-book"></i> Guía Windows/SQL (.md)
           </button>
         </div>
       </div>
@@ -919,6 +1906,12 @@ function renderInstallGuideTab() {
       </div>
 
       <div class="script-subtabs" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+        <button type="button" class="btn ${activeScriptTab === 'currentsql' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="currentsql" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
+          <i class="fas fa-project-diagram"></i> pia_diseno_bd_actual_mysql.sql
+        </button>
+        <button type="button" class="btn ${activeScriptTab === 'miguide' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="miguide" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
+          <i class="fas fa-book-open"></i> GUIA_DISENO_SQL_Y_MIGRACION.md
+        </button>
         <button type="button" class="btn ${activeScriptTab === 'sql' ? 'btn-primary' : 'btn-secondary'} script-subtab-btn" data-script-tab="sql" style="font-size:0.82rem; padding:0.45rem 0.9rem;">
           <i class="fas fa-database"></i> 01_schema_mysql.sql
         </button>
@@ -1020,6 +2013,9 @@ function renderDatabaseManager() {
         <button class="tab-btn ${currentTab === 'hybrid' ? 'active' : ''}" data-tab="hybrid">
           <i class="fas fa-database"></i> Almacenamiento Híbrido y SQL
         </button>
+        <button class="tab-btn ${currentTab === 'schemadesign' ? 'active' : ''}" data-tab="schemadesign">
+          <i class="fas fa-project-diagram"></i> Diseño BD: JSON vs SQL
+        </button>
         <button class="tab-btn ${currentTab === 'installguide' ? 'active' : ''}" data-tab="installguide">
           <i class="fas fa-book-open"></i> Guía de Instalación en Servidor
         </button>
@@ -1039,6 +2035,10 @@ function renderDatabaseManager() {
 
       <div class="tab-content ${currentTab === 'hybrid' ? '' : 'hidden'}" id="hybridTab">
         ${renderHybridSqlTab()}
+      </div>
+
+      <div class="tab-content ${currentTab === 'schemadesign' ? '' : 'hidden'}" id="schemadesignTab">
+        ${renderSchemaDesignTab()}
       </div>
 
       <div class="tab-content ${currentTab === 'installguide' ? '' : 'hidden'}" id="installguideTab">
@@ -1337,7 +2337,7 @@ async function handleTestSqlConnection() {
       lastOpReport = {
         success: true,
         title: 'Conexión SQL verificada exitosamente',
-        message: `Motor ${data.connection?.engine || 'MySQL'} (${data.connection?.serverVersion || ''}) accesible en ${data.connection?.hostMasked}:${data.connection?.port}. Tablas verificadas: ${data.schema?.tablesFound || 0}/${data.schema?.totalTables || 14}.`
+        message: `Motor ${data.connection?.engine || 'MySQL'} (${data.connection?.serverVersion || ''}) accesible en ${data.connection?.hostMasked}:${data.connection?.port}. Tablas verificadas: ${data.schema?.tablesFound || 0}/${data.schema?.totalTables || 21}.`
       };
       showToast('Conexión MySQL/MariaDB activa y verificada', 'success');
     } else {
@@ -1411,7 +2411,7 @@ function handleOpenInitSqlModal() {
     bodyHtml: `
       <div style="background:rgba(0,194,224,0.08); border:1px solid rgba(0,194,224,0.25); padding:1rem; border-radius:12px; margin-bottom:1rem;">
         <strong style="color:var(--navy); display:block; margin-bottom:0.35rem;"><i class="fas fa-info-circle" style="color:var(--cyan);"></i> Proceso Idempotente y Seguro</strong>
-        <p style="margin:0; font-size:0.86rem; color:var(--navy);">Se verificará y creará la base de datos <code>${escapeHtml(dbName)}</code> junto con las 14 tablas relacionales, llaves foráneas e índices mediante <code>CREATE TABLE IF NOT EXISTS</code>. <strong>No elimina ni sobrescribe registros existentes.</strong></p>
+        <p style="margin:0; font-size:0.86rem; color:var(--navy);">Se verificará y creará la base de datos <code>${escapeHtml(dbName)}</code> junto con las 21 tablas relacionales, llaves foráneas e índices mediante <code>CREATE TABLE IF NOT EXISTS</code>. <strong>No elimina ni sobrescribe registros existentes.</strong></p>
       </div>
       <div class="form-check">
         <input type="checkbox" id="confirmInitSqlCheck" class="form-check-input" checked />
@@ -1848,12 +2848,206 @@ function setupEventListeners() {
     }
   });
 
+  const handleDownloadCurrentSql = () => {
+    if (installAssets && installAssets.currentSqlDesignScript) {
+      downloadTextFile('pia_diseno_bd_actual_mysql.sql', installAssets.currentSqlDesignScript, 'application/sql;charset=utf-8');
+    }
+  };
+  const handleDownloadMigrationGuide = () => {
+    if (installAssets && installAssets.migrationGuideMarkdown) {
+      downloadTextFile('GUIA_DISENO_SQL_Y_MIGRACION.md', installAssets.migrationGuideMarkdown, 'text/markdown;charset=utf-8');
+    }
+  };
+  document.getElementById('btnDownloadCurrentSqlDesign')?.addEventListener('click', handleDownloadCurrentSql);
+  document.getElementById('btnDownloadCurrentSqlPreview')?.addEventListener('click', handleDownloadCurrentSql);
+  document.getElementById('btnDownloadCurrentSqlGuide')?.addEventListener('click', handleDownloadCurrentSql);
+  document.getElementById('btnDownloadMigrationGuide')?.addEventListener('click', handleDownloadMigrationGuide);
+  document.getElementById('btnDownloadMigrationGuideFromTab')?.addEventListener('click', handleDownloadMigrationGuide);
+
+  document.querySelectorAll('[data-schema-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      schemaCategoryFilter = btn.dataset.schemaCat || 'all';
+      renderDatabaseManager();
+    });
+  });
+
+  document.getElementById('schemaSearchInput')?.addEventListener('input', (e) => {
+    schemaSearchQuery = e.target.value || '';
+    const container = document.getElementById('schemaMappingList');
+    if (container && typeof window.__piaRenderSchemaCardsOnly === 'function') {
+      container.innerHTML = window.__piaRenderSchemaCardsOnly();
+    }
+  });
+
+  document.getElementById('btnPushCurrentDesignToFirebase')?.addEventListener('click', async () => {
+    if (isBusy) return;
+    isBusy = true;
+    renderDatabaseManager();
+    try {
+      const authState = await getCloudSyncAuthState();
+      if (!authState.isAuthorizedOperator) {
+        await connectGoogleForCloudSync();
+      }
+      const res = await pushAllDataAndTextsToCloud(getAuthHeaders, window.logout);
+      await fetchStorageStatus();
+      if (res) {
+        lastOpReport = {
+          success: true,
+          title: 'Diseño actual sincronizado con Firebase Firestore',
+          message: `Publicado en la nube: ${res.dsCount} conjuntos JSON (incluidos Vehículos, Visibilidad y Configuración IA), ${res.textsCount} módulos de textos y ${res.mgCount} secciones multilingües.`
+        };
+        showToast('Todos los datos actuales sincronizados con Firebase Firestore', 'success');
+      }
+    } catch (err) {
+      lastOpReport = {
+        success: false,
+        title: 'No se pudo completar la sincronización Firebase',
+        message: err?.message || 'Verifique la cuenta institucional vinculada (@cnc.gob.gt).'
+      };
+      showToast(lastOpReport.message, 'error');
+    } finally {
+      isBusy = false;
+      renderDatabaseManager();
+    }
+  });
+
+  document.getElementById('btnInspectRelationalFirebase')?.addEventListener('click', async () => {
+    if (isBusy) return;
+    isBusy = true;
+    firebaseRelationalProgressText = 'Consultando conteo de documentos en las 28 colecciones relacionales...';
+    renderDatabaseManager();
+    try {
+      let authState = await getCloudSyncAuthState();
+      if (!authState.isAuthorizedOperator) {
+        await connectGoogleForCloudSync();
+        authState = await getCloudSyncAuthState();
+      }
+      if (!authState.isAuthorizedOperator) {
+        throw new Error('Se requiere cuenta de operador verificada en Firebase Auth para consultar las 28 tablas.');
+      }
+      cloudAuthState = authState;
+      const res = await inspectRelationalTablesInFirestore();
+      firebaseRelationalStatus = res;
+      firebaseRelationalCounts = res.counts || {};
+      firebaseRelationalCheckedAt = res.checkedAt || new Date().toISOString();
+      const populatedCount = Object.values(firebaseRelationalCounts).filter(c => c > 0).length;
+      const totalDocs = Object.values(firebaseRelationalCounts).reduce((a, b) => a + b, 0);
+      lastOpReport = {
+        success: true,
+        title: 'Verificación de 28 colecciones relacionales en Firebase completada',
+        message: `${populatedCount} de 28 colecciones contienen documentos (${totalDocs} documentos totales verificados).${res.alreadyCreated ? ' La estructura ya está creada en este entorno (creación bloqueada).' : ''} Lectura pública del portal: NO vinculada.`
+      };
+      showToast('Conteo en Firebase Firestore verificado correctamente', 'success');
+    } catch (err) {
+      lastOpReport = {
+        success: false,
+        title: 'No se pudo verificar el conteo en Firebase',
+        message: err?.message || 'Error al consultar colecciones relacionales.'
+      };
+      showToast(lastOpReport.message, 'error');
+    } finally {
+      firebaseRelationalProgressText = '';
+      isBusy = false;
+      renderDatabaseManager();
+    }
+  });
+
+  document.getElementById('btnPrepareRelationalFirebase')?.addEventListener('click', async () => {
+    if (isBusy || firebaseRelationalStatus?.alreadyCreated) return;
+    isBusy = true;
+    firebaseRelationalProgressText = 'Autenticando operador y verificando estado actual en Firebase...';
+    renderDatabaseManager();
+    try {
+      let authState = await getCloudSyncAuthState();
+      if (!authState.isAuthorizedOperator) {
+        await connectGoogleForCloudSync();
+        authState = await getCloudSyncAuthState();
+      }
+      if (!authState.isAuthorizedOperator) {
+        throw new Error('Se requiere iniciar sesión con un operador autorizado en Firebase (josueurrutia@gmail.com o @cnc.gob.gt).');
+      }
+      cloudAuthState = authState;
+
+      const preCheck = await checkRelationalSchemaStatusInFirestore();
+      firebaseRelationalStatus = preCheck;
+      if (preCheck?.checkedAt) {
+        firebaseRelationalCheckedAt = preCheck.checkedAt;
+      }
+      if (preCheck?.alreadyCreated) {
+        lastOpReport = {
+          success: false,
+          title: 'Las 28 colecciones relacionales ya existen en este entorno Firebase',
+          message: `Las colecciones ya fueron creadas anteriormente en ${preCheck.environmentKey}. No se permite volver a crearlas en el mismo entorno.`
+        };
+        showToast('Las 28 colecciones ya están creadas en este entorno Firebase', 'warning');
+        return;
+      }
+
+      firebaseRelationalProgressText = 'Extrayendo los 28 conjuntos relacionales desde el servidor...';
+      const progressBox = document.getElementById('fbRelProgressBox');
+      if (progressBox) {
+        progressBox.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:var(--cyan);"></i> ${escapeHtml(firebaseRelationalProgressText)}`;
+      }
+
+      const payloadRes = await fetch('/api/admin/firebase/relational-payload', {
+        headers: getAuthHeaders(),
+        cache: 'no-store'
+      });
+      if (payloadRes.status === 401 && typeof window.logout === 'function') {
+        window.logout('Tu sesión ha expirado. Inicia sesión nuevamente.');
+        return;
+      }
+      const payloadData = await payloadRes.json().catch(() => ({}));
+      if (!payloadRes.ok || !payloadData.success) {
+        throw new Error(payloadData.error || 'No se pudo generar el payload relacional desde el servidor.');
+      }
+
+      const prepRes = await prepareRelationalTablesInFirestore(payloadData, (prog) => {
+        firebaseRelationalProgressText = `Escribiendo en Firestore: ${prog.collectionName} (${prog.writtenInTable}/${prog.totalInTable})...`;
+        const box = document.getElementById('fbRelProgressBox');
+        if (box) {
+          box.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:var(--cyan);"></i> ${escapeHtml(firebaseRelationalProgressText)}`;
+        }
+      });
+
+      const inspectRes = await inspectRelationalTablesInFirestore();
+      firebaseRelationalStatus = inspectRes;
+      firebaseRelationalCounts = inspectRes.counts || {};
+      firebaseRelationalCheckedAt = inspectRes.checkedAt || new Date().toISOString();
+      await fetchStorageStatus();
+
+      lastOpReport = {
+        success: true,
+        title: '28 Tablas Relacionales creadas y preparadas en Firebase Firestore',
+        message: `Se escribieron ${prepRes.totalWritten} documentos respetando jerarquía Padre → Hija (llaves foráneas). La lectura de las páginas públicas sigue intacta sobre JSON/SQL local.`
+      };
+      showToast('28 tablas relacionales preparadas en Firebase Firestore', 'success');
+    } catch (err) {
+      if (err?.code === 'RELATIONAL_SCHEMA_ALREADY_CREATED' && err?.schemaStatus) {
+        firebaseRelationalStatus = err.schemaStatus;
+      }
+      lastOpReport = {
+        success: false,
+        title: err?.code === 'RELATIONAL_SCHEMA_ALREADY_CREATED'
+          ? 'Creación bloqueada: las 28 colecciones ya existen en este entorno'
+          : 'Error preparando tablas relacionales en Firebase',
+        message: err?.message || 'Ocurrió un error al escribir en Firestore.'
+      };
+      showToast(lastOpReport.message, err?.code === 'RELATIONAL_SCHEMA_ALREADY_CREATED' ? 'warning' : 'error');
+    } finally {
+      firebaseRelationalProgressText = '';
+      isBusy = false;
+      renderDatabaseManager();
+    }
+  });
+
   const handleDownloadSql = () => {
     if (installAssets && installAssets.sqlScript) {
       downloadTextFile('01_schema_mysql.sql', installAssets.sqlScript, 'application/sql;charset=utf-8');
     }
   };
   document.getElementById('btnDownloadSqlScript')?.addEventListener('click', handleDownloadSql);
+  document.getElementById('btnDownloadSqlScriptSchema2')?.addEventListener('click', handleDownloadSql);
 
   document.getElementById('btnDownloadSqlSeedScript')?.addEventListener('click', () => {
     if (installAssets && installAssets.sqlSeedScript) {
@@ -1920,6 +3114,8 @@ function setupEventListeners() {
 
   document.getElementById('btnDownloadActiveScript')?.addEventListener('click', () => {
     const map = {
+      currentsql: { file: 'pia_diseno_bd_actual_mysql.sql', content: installAssets?.currentSqlDesignScript || FALLBACK_SQL_NOTICE, mime: 'application/sql;charset=utf-8' },
+      miguide: { file: 'GUIA_DISENO_SQL_Y_MIGRACION.md', content: installAssets?.migrationGuideMarkdown || '', mime: 'text/markdown;charset=utf-8' },
       sql: { file: '01_schema_mysql.sql', content: installAssets?.sqlScript || FALLBACK_SQL_NOTICE, mime: 'application/sql;charset=utf-8' },
       sqlseed: { file: '02_seed_initial_config.sql', content: installAssets?.sqlSeedScript || '', mime: 'application/sql;charset=utf-8' },
       sqltexts: { file: '03_texts_and_resources_mysql.sql', content: installAssets?.sqlTextsScript || '', mime: 'application/sql;charset=utf-8' },
@@ -1930,7 +3126,7 @@ function setupEventListeners() {
       webconfig: { file: 'web.config', content: installAssets?.webConfig || '', mime: 'application/xml;charset=utf-8' },
       env: { file: '.env.example', content: installAssets?.envTemplate || FALLBACK_ENV_TEMPLATE, mime: 'text/plain;charset=utf-8' }
     };
-    const chosen = map[activeScriptTab] || map.sql;
+    const chosen = map[activeScriptTab] || map.currentsql;
     if (chosen.content) {
       downloadTextFile(chosen.file, chosen.content, chosen.mime);
     }
@@ -2391,7 +3587,8 @@ async function saveJsonEditor() {
       '/canales-por-la-integridad/data_directorio.json': 'canales',
       '/directorio/data_acceso.json': 'directorio',
       '/gobierno_en_numeros/data_tableros.json': 'tableros',
-      '/riesgo/datos.json': 'riesgo'
+      '/riesgo/datos.json': 'riesgo',
+      '/vehiculos/vehiculos.json': 'vehiculos'
     };
     const mappedDocId = jsonCloudMap[currentJsonPath];
     if (mappedDocId) {

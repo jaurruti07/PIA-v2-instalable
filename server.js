@@ -2047,8 +2047,10 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
     const sqlPath = path.join(__dirname, 'sql', '01_schema_mysql.sql');
     const sqlSeedPath = path.join(__dirname, 'sql', '02_seed_initial_config.sql');
     const sqlTextsPath = path.join(__dirname, 'sql', '03_texts_and_resources_mysql.sql');
+    const currentSqlPath = path.join(__dirname, 'sql', 'pia_diseno_bd_actual_mysql.sql');
     const envExamplePath = path.join(__dirname, '.env.example');
     const guidePath = path.join(__dirname, 'docs', 'GUIA_INSTALACION_WINDOWS_SQL.md');
+    const migrationGuidePath = path.join(__dirname, 'docs', 'GUIA_DISENO_SQL_Y_MIGRACION.md');
     const readmePath = path.join(__dirname, 'README.md');
     const deployPs1Path = path.join(__dirname, 'deploy-iis.ps1');
     const deployLinuxPath = path.join(__dirname, 'deploy-linux.sh');
@@ -2059,8 +2061,10 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
     const sqlScript = fs.existsSync(sqlPath) ? fs.readFileSync(sqlPath, 'utf8') : '';
     const sqlSeedScript = fs.existsSync(sqlSeedPath) ? fs.readFileSync(sqlSeedPath, 'utf8') : '';
     const sqlTextsScript = fs.existsSync(sqlTextsPath) ? fs.readFileSync(sqlTextsPath, 'utf8') : '';
+    const currentSqlDesignScript = fs.existsSync(currentSqlPath) ? fs.readFileSync(currentSqlPath, 'utf8') : '';
     const envTemplate = fs.existsSync(envExamplePath) ? fs.readFileSync(envExamplePath, 'utf8') : '';
     const guideMarkdown = fs.existsSync(guidePath) ? fs.readFileSync(guidePath, 'utf8') : '';
+    const migrationGuideMarkdown = fs.existsSync(migrationGuidePath) ? fs.readFileSync(migrationGuidePath, 'utf8') : '';
     const readmeMarkdown = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : '';
     const deployPs1 = fs.existsSync(deployPs1Path) ? fs.readFileSync(deployPs1Path, 'utf8') : '';
     const deployLinuxSh = fs.existsSync(deployLinuxPath) ? fs.readFileSync(deployLinuxPath, 'utf8') : '';
@@ -2073,11 +2077,15 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
       tableCount: 18,
       sqlTextsTableCount: 3,
       totalTableCount: 21,
+      currentSqlTableCount: 28,
+      currentSqlViewCount: 2,
       sqlScript,
       sqlSeedScript,
       sqlTextsScript,
+      currentSqlDesignScript,
       envTemplate,
       guideMarkdown,
+      migrationGuideMarkdown,
       readmeMarkdown,
       deployPs1,
       deployLinuxSh,
@@ -2088,8 +2096,10 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
         sql: '01_schema_mysql.sql',
         sqlSeed: '02_seed_initial_config.sql',
         sqlTexts: '03_texts_and_resources_mysql.sql',
+        currentSql: 'pia_diseno_bd_actual_mysql.sql',
         env: '.env.example',
         guide: 'GUIA_INSTALACION_WINDOWS_SQL.md',
+        migrationGuide: 'GUIA_DISENO_SQL_Y_MIGRACION.md',
         readme: 'README.md',
         deployPs1: 'deploy-iis.ps1',
         deployLinuxSh: 'deploy-linux.sh',
@@ -2100,6 +2110,603 @@ app.get('/api/admin/storage/install-assets', requireAuth, requireOperator, requi
     });
   } catch (err) {
     res.status(500).json({ success: false, error: 'No fue posible cargar los artefactos de instalación del servidor.' });
+  }
+});
+
+// Exportación normalizada de las 28 tablas relacionales para preparar/poblar Firebase Firestore (sin vincular lectura pública)
+app.get('/api/admin/firebase/relational-payload', requireAuth, requireOperator, requireDatabaseAccess, async (req, res) => {
+  try {
+    const toSafeDocId = (prefix, rawId, idx = 0) => {
+      const cleaned = String(rawId ?? '')
+        .trim()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      const base = `${prefix}_${cleaned || String(idx + 1)}`;
+      return base.slice(0, 120);
+    };
+    const toStr = (v, maxLen = 500) => {
+      if (v === null || v === undefined) return '';
+      return String(v).slice(0, maxLen);
+    };
+    const toInt = (v, min = 0, max = 1000000000, fallback = 0) => {
+      const n = Number.parseInt(v, 10);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    };
+    const toNum = (v, min = -180, max = 180, fallback = 0) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    };
+    const toBool = (v) => Boolean(v === true || v === 1 || v === '1' || v === 'true' || v === 'Sí' || v === 'si');
+    const parseIsoBool = (v) => {
+      if (typeof v === 'boolean') return v;
+      const s = String(v ?? '').trim().toLowerCase();
+      return s === 'true' || s === '1' || s === 'sí' || s === 'si';
+    };
+
+    const tables = {};
+
+    // 1. pia_canales_integridad
+    const canalesRaw = Array.isArray(readJsonFile(DATASET_CANALES_FILE)) ? readJsonFile(DATASET_CANALES_FILE) : [];
+    tables.pia_canales_integridad = canalesRaw.map((row, i) => ({
+      docId: toSafeDocId('canal', row.id ?? i + 1, i),
+      id: toInt(row.id ?? i + 1, 0, 1000000, i + 1),
+      institucion: toStr(row.institucion || `Institución ${i + 1}`, 300),
+      tipo: normalizeDirectorioSector(row.tipo),
+      canales: toInt(row.canales, 0, 500, 1),
+      correo: toStr(row.correo, 300),
+      telefono: toStr(row.telefono, 200),
+      formulario: toStr(row.formulario, 700),
+      tipocom: toStr(row.tipocom, 250),
+      otro: toStr(row.otro, 600),
+      direccion: toStr(row.direccion, 600),
+      ubicacion: toStr(row.ubicacion, 600),
+      horario: toStr(row.horario, 300),
+      protocolo_actuacion: parseIsoBool(row['Protocolo de actuación'] ?? row.protocolo_actuacion)
+    }));
+
+    // 2. pia_directorio_acceso + 2.1 pia_directorio_enlaces
+    const dirRaw = Array.isArray(readJsonFile(DATASET_DIRECTORIO_FILE)) ? readJsonFile(DATASET_DIRECTORIO_FILE) : [];
+    const dirDocIdMap = new Map();
+    tables.pia_directorio_acceso = [];
+    tables.pia_directorio_enlaces = [];
+    dirRaw.forEach((row, i) => {
+      const numericId = toInt(row.id ?? i + 1, 0, 1000000, i + 1);
+      const docId = toSafeDocId('dir', numericId, i);
+      dirDocIdMap.set(numericId, docId);
+      tables.pia_directorio_acceso.push({
+        docId,
+        id: numericId,
+        nombre_institucion: toStr(row.nombre_institucion || `Institución ${i + 1}`, 300),
+        siglas: toStr(row.siglas, 100),
+        sector: normalizeDirectorioSector(row.sector),
+        correo: toStr(row.correo, 300),
+        telefono: toStr(row.telefono, 200),
+        direccion: toStr(row.direccion, 600),
+        horario_atencion: toStr(row.horario_atencion, 300),
+        solicitud_en_linea: parseIsoBool(row.solicitud_en_linea),
+        informacion_publica_oficio: parseIsoBool(row.informacion_publica_oficio),
+        sitio_web: toStr(row.sitio_web, 600),
+        latitud: toNum(row.latitud, -90, 90, 0),
+        longitud: toNum(row.longitud, -180, 180, 0),
+        ultima_actualizacion: toStr(row.ultima_actualizacion, 50)
+      });
+      const enlacesSol = Array.isArray(row.enlaces_solicitud) ? row.enlaces_solicitud : [];
+      enlacesSol.forEach((item, idx) => {
+        const urlStr = typeof item === 'string' ? item : (item?.url || '');
+        if (!urlStr) return;
+        tables.pia_directorio_enlaces.push({
+          docId: toSafeDocId('enlace', `${numericId}_sol_${idx + 1}`, idx),
+          fk_directorio_doc_id: docId,
+          directorio_id: numericId,
+          tipo_enlace: 'solicitud',
+          url: toStr(urlStr, 800) || '#',
+          orden: toInt(idx + 1, 0, 500, idx + 1)
+        });
+      });
+      const enlacesOf = Array.isArray(row.enlaces_oficio) ? row.enlaces_oficio : [];
+      enlacesOf.forEach((item, idx) => {
+        const urlStr = typeof item === 'string' ? item : (item?.url || '');
+        if (!urlStr) return;
+        tables.pia_directorio_enlaces.push({
+          docId: toSafeDocId('enlace', `${numericId}_of_${idx + 1}`, idx),
+          fk_directorio_doc_id: docId,
+          directorio_id: numericId,
+          tipo_enlace: 'oficio',
+          url: toStr(urlStr, 800) || '#',
+          orden: toInt(idx + 1, 0, 500, idx + 1)
+        });
+      });
+    });
+
+    // 3. pia_tableros_gobierno
+    const tabRaw = Array.isArray(readJsonFile(DATASET_TABLEROS_FILE)) ? readJsonFile(DATASET_TABLEROS_FILE) : [];
+    tables.pia_tableros_gobierno = tabRaw.map((row, i) => ({
+      docId: toSafeDocId('tab', row.id ?? i + 1, i),
+      id: toInt(row.id ?? i + 1, 0, 1000000, i + 1),
+      nombre_institucion: toStr(row.nombre_institucion || `Institución ${i + 1}`, 300),
+      siglas: toStr(row.siglas, 100),
+      tipo_dependencia: normalizeDirectorioSector(row.tipo_dependencia || row.sector),
+      dependencia: toStr(row.dependencia, 350),
+      link_tablero: toStr(row.link_tablero, 700),
+      descripcion: toStr(row.descripcion, 2000),
+      fecha_actualizacion: toStr(row.fecha_actualizacion, 50),
+      estado: toStr(row.estado || 'Disponible', 80)
+    }));
+
+    // 4. pia_riesgo_ciclos, pia_riesgo_instituciones, pia_riesgo_frecuentes
+    const riesgoRaw = readJsonFile(DATASET_RIESGO_FILE) || { years: {}, riesgosFrecuentes: [] };
+    tables.pia_riesgo_ciclos = [];
+    tables.pia_riesgo_instituciones = [];
+    const yearsEntries = Object.entries(riesgoRaw.years || {});
+    yearsEntries.forEach(([anioKey, yObj], idx) => {
+      const anio = toStr(anioKey, 12) || String(2025 + idx);
+      const cicloDocId = toSafeDocId('ciclo', anio, idx);
+      const ribbon = Array.isArray(yObj?.ribbonStats)
+        ? yObj.ribbonStats.slice(0, 20).map(s => ({
+            label: toStr(s?.label, 120),
+            value: toStr(s?.value, 60),
+            icon: toStr(s?.icon, 80)
+          }))
+        : [];
+      tables.pia_riesgo_ciclos.push({
+        docId: cicloDocId,
+        anio,
+        estado_recoleccion: toStr(yObj?.estadoRecoleccion || 'activo', 80) || 'activo',
+        fecha_actualizacion: toStr(yObj?.fechaActualizacion, 50),
+        ribbon_stats: ribbon
+      });
+      const insts = Array.isArray(yObj?.instituciones) ? yObj.instituciones : [];
+      insts.forEach((inst, j) => {
+        const numericId = toInt(inst.id ?? j + 1, 0, 1000000, j + 1);
+        const checks = inst.checks && typeof inst.checks === 'object' ? inst.checks : {};
+        tables.pia_riesgo_instituciones.push({
+          docId: toSafeDocId('rinst', `${anio}_${numericId}`, j),
+          fk_ciclo_doc_id: cicloDocId,
+          id: numericId,
+          anio,
+          siglas: toStr(inst.siglas, 100),
+          nombre: toStr(inst.nombre || `Institución ${j + 1}`, 300),
+          sector: toStr(inst.sector, 160),
+          estado: toStr(inst.estado || 'en_proceso', 80),
+          nivel: toStr(inst.nivel || 'Inicial', 100),
+          check_identificacion: toBool(checks.identificacion ?? inst.check_identificacion),
+          check_analisis: toBool(checks.analisis ?? inst.check_analisis),
+          check_presentacion: toBool(checks.presentacion ?? inst.check_presentacion),
+          buenas_practicas: toBool(inst.buenasPracticas ?? inst.buenas_practicas),
+          verificacion_cgc: toStr(inst.verificacionCGC ?? inst.verificacion_cgc, 300),
+          fecha_actualizacion: toStr(inst.fechaActualizacion ?? inst.fecha_actualizacion, 50)
+        });
+      });
+    });
+
+    const frecRaw = Array.isArray(riesgoRaw.riesgosFrecuentes) ? riesgoRaw.riesgosFrecuentes : [];
+    tables.pia_riesgo_frecuentes = frecRaw.map((rf, i) => ({
+      docId: toSafeDocId('rfrec', i + 1, i),
+      orden: toInt(i + 1, 0, 500, i + 1),
+      icono: toStr(rf.icono, 100),
+      texto: toStr(rf.texto || `Riesgo frecuente ${i + 1}`, 350),
+      descripcion_breve: toStr(rf.descripcionBreve ?? rf.descripcion_breve, 600),
+      detalle_completo: toStr(rf.detalleCompleto ?? rf.detalle_completo, 3000),
+      fuente: toStr(rf.fuente, 250),
+      categoria: toStr(rf.categoria, 160)
+    }));
+
+    // 5. pia_vehiculos_instituciones, criterios, documentos, pia_vehiculos
+    const vehRaw = readJsonFile(DATASET_VEHICULOS_FILE) || { catalogInstituciones: [], vehicles: [] };
+    tables.pia_vehiculos_instituciones = [];
+    tables.pia_vehiculos_institucion_criterios = [];
+    tables.pia_vehiculos_institucion_documentos = [];
+    tables.pia_vehiculos = [];
+    const vehInstIdToDocId = new Map();
+    const vehInstNombreToDocId = new Map();
+
+    const catalogInsts = Array.isArray(vehRaw.catalogInstituciones) ? vehRaw.catalogInstituciones : [];
+    catalogInsts.forEach((inst, i) => {
+      const rawInstId = toStr(inst.id || `inst_${i + 1}`, 191) || `inst_${i + 1}`;
+      const instDocId = toSafeDocId('vinst', rawInstId, i);
+      vehInstIdToDocId.set(rawInstId, instDocId);
+      if (inst.nombre) vehInstNombreToDocId.set(String(inst.nombre).trim(), instDocId);
+      tables.pia_vehiculos_instituciones.push({
+        docId: instDocId,
+        id: rawInstId,
+        nombre: toStr(inst.nombre || rawInstId, 300),
+        siglas: toStr(inst.siglas, 100),
+        sector: toStr(inst.sector, 160)
+      });
+
+      const criteriosObj = inst.criterios && typeof inst.criterios === 'object' ? inst.criterios : {};
+      Object.entries(criteriosObj).forEach(([clave, c], j) => {
+        tables.pia_vehiculos_institucion_criterios.push({
+          docId: toSafeDocId('vcrit', `${instDocId}_${clave}`, j),
+          fk_institucion_doc_id: instDocId,
+          institucion_id: rawInstId,
+          clave_criterio: toStr(clave, 120) || `criterio_${j + 1}`,
+          label: toStr(c?.label || clave, 350),
+          cumple: toBool(c?.cumple),
+          doc_url: toStr(c?.docUrl, 700),
+          doc_nombre: toStr(c?.docNombre, 350)
+        });
+      });
+
+      const docsList = Array.isArray(inst.documentosPublicos) ? inst.documentosPublicos : [];
+      docsList.forEach((d, j) => {
+        tables.pia_vehiculos_institucion_documentos.push({
+          docId: toSafeDocId('vdoc', `${instDocId}_${j + 1}`, j),
+          fk_institucion_doc_id: instDocId,
+          institucion_id: rawInstId,
+          tipo: toStr(d?.tipo, 180),
+          titulo: toStr(d?.titulo || d?.tipo || `Documento ${j + 1}`, 350),
+          url: toStr(d?.url, 700),
+          orden: toInt(j + 1, 0, 500, j + 1)
+        });
+      });
+    });
+
+    const vehList = Array.isArray(vehRaw.vehicles) ? vehRaw.vehicles : [];
+    vehList.forEach((v, i) => {
+      const dep = toStr(v.department || v.institucion || 'Sin especificar', 300);
+      const fkDocId = vehInstIdToDocId.get(dep) || vehInstNombreToDocId.get(dep) || '';
+      const plate = toStr(v.plate || `VEH_${i + 1}`, 40) || `VEH_${i + 1}`;
+      tables.pia_vehiculos.push({
+        docId: toSafeDocId('veh', `${i + 1}_${plate}`, i),
+        fk_institucion_doc_id: fkDocId,
+        plate,
+        plate_type: toStr(v.plateType ?? v.plate_type, 40),
+        department: dep,
+        tipo_inst: toStr(v.tipoInst ?? v.tipo_inst, 160),
+        brand: toStr(v.brand, 120),
+        model: toStr(v.model, 120),
+        color: toStr(v.color, 80),
+        year: toInt(v.year, 1950, 2100, 2024),
+        authorized_use: toStr(v.authorizedUse ?? v.authorized_use, 300),
+        last_update: toStr(v.lastUpdate ?? v.last_update, 60)
+      });
+    });
+
+    // 6. pia_portal_metricas
+    const portalRaw = readJsonFile(DATASET_PORTAL_FILE) || {};
+    const metricasList = Array.isArray(portalRaw.metricas)
+      ? portalRaw.metricas.slice(0, 30).map((m, i) => ({
+          id: toInt(m.id ?? i + 1, 0, 1000, i + 1),
+          clave: toStr(m.clave, 80),
+          valor: toInt(m.valor, 0, 10000000, 0),
+          sufijo: toStr(m.sufijo, 20),
+          titulo: toStr(m.titulo, 160),
+          descripcion: toStr(m.descripcion, 300),
+          icono: toStr(m.icono, 100),
+          activo: m.activo !== false,
+          orden: toInt(m.orden ?? i + 1, 0, 100, i + 1)
+        }))
+      : [];
+    tables.pia_portal_metricas = [{
+      docId: 'portal_1',
+      id: 1,
+      oficinas_probidad: toInt(portalRaw.oficinasProbidad, 0, 100000, 0),
+      canales_denuncia: toInt(portalRaw.canalesDenuncia, 0, 100000, 0),
+      denuncias_penales: toInt(portalRaw.denunciasPenales, 0, 100000, 0),
+      plataformas_activas: toInt(portalRaw.plataformasActivas, 0, 1000, 0),
+      metricas: metricasList
+    }];
+
+    // 7. pia_pages_visibility
+    const pagesVis = getPagesVisibility();
+    const validPageKeys = ['directorio', 'vehiculos', 'tableros', 'riesgo', 'canales'];
+    tables.pia_pages_visibility = validPageKeys.map((pk) => ({
+      docId: `page_${pk}`,
+      page_key: pk,
+      visible: Boolean(pagesVis?.pages?.[pk] ?? (pk !== 'vehiculos')),
+      updated_at_iso: toStr(pagesVis?.updatedAt, 50),
+      updated_by: toStr(pagesVis?.updatedBy || 'sistema', 150)
+    }));
+
+    // 8. pia_canales_config
+    const canalesCfg = getCanalesSettings();
+    tables.pia_canales_config = [{
+      docId: 'config_1',
+      id: 1,
+      show_protocolos: Boolean(canalesCfg?.showProtocolos),
+      show_dashboard_cnc: Boolean(canalesCfg?.showDashboardCnc),
+      updated_by: toStr(canalesCfg?.updatedBy || 'sistema', 150)
+    }];
+
+    // 9. pia_modules_ui_kpis, backgrounds, section_images, pia_ui_media_assets
+    const uiCfg = readJsonFile(MODULES_UI_CONFIG_FILE) || {};
+    tables.pia_modules_ui_kpis = [];
+    for (const [modKey, arr] of Object.entries(uiCfg.kpis || {})) {
+      if (!Array.isArray(arr)) continue;
+      arr.forEach((k, i) => {
+        const kpiId = toInt(k.id ?? i + 1, 0, 100000, i + 1);
+        tables.pia_modules_ui_kpis.push({
+          docId: toSafeDocId('kpi', `${modKey}_${kpiId}`, i),
+          module_key: toStr(modKey, 40) || 'portal',
+          kpi_id: kpiId,
+          clave: toStr(k.clave, 80),
+          modo_valor: k.modo === 'auto' || k.modo_valor === 'auto' ? 'auto' : 'manual',
+          auto_key: toStr(k.autoKey ?? k.auto_key, 80),
+          valor: toStr(k.valor ?? '0', 60),
+          sufijo: toStr(k.sufijo, 20),
+          titulo: toStr(k.titulo || `KPI ${kpiId}`, 160),
+          descripcion: toStr(k.descripcion, 300),
+          icono: toStr(k.icono || 'fas fa-chart-line', 100),
+          requires_config_flag: toStr(k.requiresConfigFlag ?? k.requires_config_flag, 60),
+          activo: k.activo !== false,
+          orden: toInt(k.orden ?? i + 1, 0, 500, i + 1)
+        });
+      });
+    }
+
+    tables.pia_modules_ui_backgrounds = [];
+    for (const [modKey, arr] of Object.entries(uiCfg.backgrounds || {})) {
+      if (!Array.isArray(arr)) continue;
+      arr.forEach((bg, i) => {
+        const bgId = toInt(bg.id ?? i + 1, 0, 100000, i + 1);
+        tables.pia_modules_ui_backgrounds.push({
+          docId: toSafeDocId('bg', `${modKey}_${bgId}`, i),
+          module_key: toStr(modKey, 40) || 'portal',
+          bg_id: bgId,
+          url: toStr(bg.url || '/', 600) || '/',
+          titulo: toStr(bg.titulo, 150),
+          activo: bg.activo !== false,
+          orden: toInt(bg.orden ?? i + 1, 0, 500, i + 1)
+        });
+      });
+    }
+
+    tables.pia_modules_ui_section_images = [];
+    for (const [secKey, val] of Object.entries(uiCfg.sectionImages || {})) {
+      const modKey = toStr(secKey, 40) || 'portal';
+      if (typeof val === 'string') {
+        tables.pia_modules_ui_section_images.push({
+          docId: toSafeDocId('secimg', `${modKey}_default`),
+          module_key: modKey,
+          section_key: 'default',
+          image_url: toStr(val, 600),
+          updated_by: toStr(uiCfg.updatedBy || 'sistema', 150)
+        });
+      } else if (val && typeof val === 'object') {
+        for (const [subKey, subVal] of Object.entries(val)) {
+          const url = typeof subVal === 'string' ? subVal : (subVal?.url || subVal?.imageUrl || '');
+          if (!url) continue;
+          tables.pia_modules_ui_section_images.push({
+            docId: toSafeDocId('secimg', `${modKey}_${subKey}`),
+            module_key: modKey,
+            section_key: toStr(subKey, 80) || 'section',
+            image_url: toStr(url, 600),
+            updated_by: toStr(uiCfg.updatedBy || 'sistema', 150)
+          });
+        }
+      }
+    }
+
+    tables.pia_ui_media_assets = [];
+    const seenAssets = new Set();
+    for (const dir of [DATA_UPLOADS_BG_DIR, UPLOADS_BG_DIR]) {
+      if (!fs.existsSync(dir)) continue;
+      for (const fname of fs.readdirSync(dir)) {
+        if (fname === '.gitkeep' || seenAssets.has(fname)) continue;
+        const full = path.join(dir, fname);
+        try {
+          const st = fs.statSync(full);
+          if (!st.isFile()) continue;
+          seenAssets.add(fname);
+          const ext = path.extname(fname).toLowerCase();
+          const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : (ext === '.svg' ? 'image/svg+xml' : 'image/jpeg'));
+          tables.pia_ui_media_assets.push({
+            docId: toSafeDocId('asset', fname, seenAssets.size),
+            filename: toStr(fname, 200),
+            mime_type: mime,
+            size_bytes: toInt(st.size, 0, 25000000, 0),
+            public_url: `/uploads/backgrounds/${toStr(fname, 200)}`,
+            uploaded_by: toStr(uiCfg.updatedBy || 'sistema', 150)
+          });
+        } catch (_) {}
+      }
+    }
+
+    // 10. pia_site_texts
+    tables.pia_site_texts = [];
+    let siteTextIdx = 0;
+    for (const modId of ALL_TEXT_DOC_IDS) {
+      const state = modId === 'portal' ? await readPortalTextsStateAsync() : await readModuleTextsStateAsync(modId);
+      const doc = state?.doc || {};
+      const overrides = doc.overrides && typeof doc.overrides === 'object' ? doc.overrides : {};
+      for (const [tKey, tVal] of Object.entries(overrides)) {
+        siteTextIdx += 1;
+        tables.pia_site_texts.push({
+          docId: toSafeDocId('txt', `${modId}_${tKey}`, siteTextIdx),
+          module_key: toStr(modId, 40),
+          text_key: toStr(tKey, 150),
+          text_value: toStr(tVal, 4000),
+          updated_by: toStr(doc.updatedBy || 'sistema', 150),
+          updated_at_iso: toStr(doc.updatedAt, 50)
+        });
+      }
+    }
+
+    // 11. pia_multilingual_guide
+    tables.pia_multilingual_guide = [];
+    const { doc: mgDoc } = await readMultilingualGuideStateAsync();
+    for (const secKey of ['portal', 'canales', 'i18n']) {
+      const secObj = mgDoc?.[secKey];
+      if (!secObj || typeof secObj !== 'object') continue;
+      for (const [langKey, langPayload] of Object.entries(secObj)) {
+        const cleanPayload = {};
+        if (langPayload && typeof langPayload === 'object' && !Array.isArray(langPayload)) {
+          for (const [pk, pv] of Object.entries(langPayload).slice(0, 75)) {
+            if (pv === undefined || pv === null) continue;
+            cleanPayload[String(pk).slice(0, 64)] = typeof pv === 'object' ? JSON.parse(JSON.stringify(pv)) : pv;
+          }
+        }
+        tables.pia_multilingual_guide.push({
+          docId: toSafeDocId('mg', `${secKey}_${langKey}`),
+          section_key: secKey,
+          lang_key: toStr(langKey, 32),
+          payload: cleanPayload,
+          updated_by: toStr(mgDoc?.updatedBy || 'sistema', 150),
+          updated_at_iso: toStr(mgDoc?.updatedAt, 50)
+        });
+      }
+    }
+
+    // 12. pia_chatbot_knowledge
+    const kbRaw = Array.isArray(getChatbotKnowledge()) ? getChatbotKnowledge() : [];
+    tables.pia_chatbot_knowledge = kbRaw.map((k, i) => ({
+      docId: toSafeDocId('kb', k.id || i + 1, i),
+      id: toStr(k.id || `kb_${i + 1}`, 100) || `kb_${i + 1}`,
+      title: toStr(k.title || `Artículo ${i + 1}`, 250),
+      category: toStr(k.category || 'General', 100),
+      content: toStr(k.content || 'Sin contenido', 4000) || 'Sin contenido',
+      keywords: Array.isArray(k.keywords) ? k.keywords.slice(0, 50).map(x => toStr(x, 60)) : [],
+      link: toStr(k.link || '/', 400)
+    }));
+
+    // 13. pia_chatbot_settings
+    const cbSet = getChatbotSettings() || {};
+    const cbFeatures = {};
+    if (cbSet.features && typeof cbSet.features === 'object') {
+      for (const [fk, fv] of Object.entries(cbSet.features).slice(0, 20)) {
+        cbFeatures[String(fk).slice(0, 60)] = Boolean(fv);
+      }
+    }
+    tables.pia_chatbot_settings = [{
+      docId: 'settings_1',
+      id: 1,
+      model: toStr(cbSet.model || 'gemini-3.6-flash', 100),
+      temperature: toNum(cbSet.temperature, 0, 2, 0.2),
+      max_tokens: toInt(cbSet.maxTokens, 64, 32768, 1024),
+      system_prompt: toStr(cbSet.systemPrompt, 5000),
+      enabled: cbSet.enabled !== false,
+      features: cbFeatures,
+      updated_at_iso: toStr(cbSet.updatedAt, 50)
+    }];
+
+    // 14. pia_chatbot_conversations
+    const convRaw = Array.isArray(getChatbotConversations()) ? getChatbotConversations() : [];
+    tables.pia_chatbot_conversations = convRaw.slice(0, 200).map((c, i) => ({
+      docId: toSafeDocId('conv', c.id || i + 1, i),
+      id: toStr(c.id || `conv_${i + 1}`, 100) || `conv_${i + 1}`,
+      session_id: toStr(c.sessionId ?? c.session_id, 100),
+      user_message: toStr(c.userMessage ?? c.user_message, 500),
+      bot_response: toStr(c.botResponse ?? c.bot_response, 1000),
+      response_time_ms: toInt(c.responseTimeMs ?? c.response_time_ms, 0, 600000, 0),
+      matched_count: toInt(c.matchedCount ?? c.matched_count, 0, 200, 0),
+      rating: toStr(c.rating, 20),
+      created_at_iso: toStr(c.timestamp ?? c.created_at_iso, 50)
+    }));
+
+    // 15. pia_users_roles (ESTRICTO: metadatos RBAC únicamente, NUNCA passwordHash)
+    const usersRaw = Array.isArray(getUsersRoles()) ? getUsersRoles() : [];
+    tables.pia_users_roles = usersRaw.map((u, i) => ({
+      docId: toSafeDocId('usr', u.id || i + 1, i),
+      id: toStr(u.id || `usr_${i + 1}`, 80) || `usr_${i + 1}`,
+      email: toStr(u.email || `operator_${i + 1}@cnc.gob.gt`, 160),
+      display_name: toStr(u.displayName || u.email || 'Operador', 200),
+      role: u.role === 'data_operator' ? 'data_operator' : 'admin',
+      modules: Array.isArray(u.modules) ? u.modules.slice(0, 30).map(m => toStr(m, 40)) : [],
+      status: u.status === 'inactive' ? 'inactive' : 'active',
+      operator_index: toInt(u.operatorIndex ?? i + 1, 1, 1000, i + 1),
+      updated_at_iso: toStr(u.updatedAt, 50)
+    }));
+
+    // 16. pia_audit_logs (append-only; lote controlado)
+    const auditRaw = Array.isArray(getAuditLogs()) ? getAuditLogs() : [];
+    tables.pia_audit_logs = auditRaw.slice(-350).map((a, i) => ({
+      docId: toSafeDocId('audit', a.id ?? i + 1, i),
+      log_id: toStr(a.id ?? i + 1, 64) || String(i + 1),
+      user_oid: toStr(a.userOid, 128),
+      user_email: toStr(a.user || 'sistema@cnc.gob.gt', 160),
+      user_role: toStr(a.userRole || 'admin', 60),
+      action: toStr(a.action || 'EVENTO', 150),
+      module: toStr(a.module || 'sistema', 80),
+      target: toStr(a.target, 250),
+      record_id: toStr(a.recordId, 150),
+      details: toStr(a.details, 1500),
+      backup_created: toStr(a.backupCreated, 260),
+      ip: toStr(a.ip, 100),
+      timestamp_iso: toStr(a.timestamp, 50)
+    }));
+
+    // 17. pia_page_visits + pia_page_visit_events
+    const visitsData = getVisitsData() || { pages: {}, recentVisits: [] };
+    const visitPageToDocId = new Map();
+    tables.pia_page_visits = [];
+    Object.entries(visitsData.pages || {}).forEach(([pagePath, meta], i) => {
+      const normalizedKey = pagePath === '/' ? 'root' : pagePath.replace(/^\/+/, '');
+      const vDocId = toSafeDocId('pv', normalizedKey, i);
+      visitPageToDocId.set(pagePath, vDocId);
+      tables.pia_page_visits.push({
+        docId: vDocId,
+        page_path: toStr(pagePath, 150) || '/',
+        page_name: toStr(meta?.name || pagePath, 200),
+        visits: toInt(meta?.visits, 0, 1000000000, 0),
+        last_visit_iso: toStr(meta?.lastVisit, 50)
+      });
+    });
+
+    const recentVisits = Array.isArray(visitsData.recentVisits) ? visitsData.recentVisits : [];
+    tables.pia_page_visit_events = [];
+    recentVisits.forEach((ev, i) => {
+      const pPath = toStr(ev.path || '/', 150) || '/';
+      const fkDocId = visitPageToDocId.get(pPath);
+      if (!fkDocId) return;
+      tables.pia_page_visit_events.push({
+        docId: toSafeDocId('pve', ev.id || i + 1, i),
+        fk_visit_page_doc_id: fkDocId,
+        id: toStr(ev.id || `evt_${i + 1}`, 64) || `evt_${i + 1}`,
+        page_path: pPath,
+        page_name: toStr(ev.pageName || pPath, 200),
+        masked_ip: toStr(ev.maskedIp, 80),
+        user_agent: toStr(ev.userAgent, 250),
+        timestamp_iso: toStr(ev.timestamp, 50)
+      });
+    });
+
+    // 18. pia_storage_migrations (incluye historial SQL local si está activo)
+    let migLogs = [];
+    try {
+      if (typeof isSqlConfigured === 'function' && isSqlConfigured()) {
+        const pool = getSqlPool();
+        const [rows] = await pool.execute(
+          'SELECT id, direction, module_name, conflict_mode, inserted_count, updated_count, skipped_count, error_count, executed_by, details FROM pia_storage_migrations ORDER BY id DESC LIMIT 50'
+        );
+        if (Array.isArray(rows)) migLogs = rows;
+      }
+    } catch (_) {
+      migLogs = [];
+    }
+    tables.pia_storage_migrations = [];
+    if (Array.isArray(migLogs)) {
+      migLogs.forEach((m, i) => {
+        tables.pia_storage_migrations.push({
+          docId: toSafeDocId('mig', m.id || i + 1, i),
+          direction: toStr(m.direction || 'json_to_sql', 40),
+          module_name: toStr(m.module_name || 'all', 100),
+          conflict_mode: toStr(m.conflict_mode || 'skip', 50),
+          inserted_count: toInt(m.inserted_count, 0, 1000000, 0),
+          updated_count: toInt(m.updated_count, 0, 1000000, 0),
+          skipped_count: toInt(m.skipped_count, 0, 1000000, 0),
+          error_count: toInt(m.error_count, 0, 1000000, 0),
+          executed_by: toStr(m.executed_by || 'sistema', 160),
+          details: toStr(m.details, 1500)
+        });
+      });
+    }
+
+    const totalDocs = Object.values(tables).reduce((acc, arr) => acc + arr.length, 0);
+
+    res.json({
+      success: true,
+      readBindingActive: false,
+      preparedAt: new Date().toISOString(),
+      tableCount: Object.keys(tables).length,
+      totalDocs,
+      tables
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message || 'No fue posible preparar el payload relacional para Firebase.' });
   }
 });
 
@@ -5587,10 +6194,12 @@ const DATA_DOC_IDS = [
   'tableros',
   'riesgo',
   'portal',
+  'vehiculos',
   'ui_config',
   'canales_settings',
   'pages_visibility',
-  'chatbot_knowledge'
+  'chatbot_knowledge',
+  'chatbot_settings'
 ];
 
 const CLOUD_GENERIC_CACHE_TTL_MS = 15000;
@@ -5929,6 +6538,14 @@ async function readDatasetForCloudAsync(docId) {
     const doc = normalizePortalDocument(raw);
     return { docId: 'portal', kind: 'object', data: { doc }, itemCount: doc.metricas.length };
   }
+  if (id === 'vehiculos') {
+    const full = readJsonFile(WHITELIST_JSON_MAP['vehiculos']) || { catalogInstituciones: [], vehicles: [] };
+    const normalized = {
+      catalogInstituciones: Array.isArray(full.catalogInstituciones) ? full.catalogInstituciones : [],
+      vehicles: Array.isArray(full.vehicles) ? full.vehicles : []
+    };
+    return { docId: 'vehiculos', kind: 'object', data: { doc: normalized }, itemCount: normalized.vehicles.length };
+  }
   if (id === 'ui_config') {
     const { config } = await readModulesUiConfigAsync();
     const kpiTotal = Object.values(config.kpis || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
@@ -5941,6 +6558,10 @@ async function readDatasetForCloudAsync(docId) {
   if (id === 'pages_visibility') {
     const cfg = await getPagesVisibilityAsync();
     return { docId: 'pages_visibility', kind: 'object', data: { doc: cfg }, itemCount: VALID_PORTAL_PAGE_KEYS.length };
+  }
+  if (id === 'chatbot_settings') {
+    const cfg = getChatbotSettings();
+    return { docId: 'chatbot_settings', kind: 'object', data: { doc: cfg }, itemCount: 1 };
   }
   // chatbot_knowledge
   const kb = getChatbotKnowledge();
@@ -5993,6 +6614,29 @@ async function applyDatasetPayloadToDiskAsync(docId, rawWrapper, userUpn = 'clou
     return { docId: 'portal', itemCount: normalized.metricas.length, newHash: writeRes.newHash };
   }
 
+  if (id === 'vehiculos') {
+    const obj = (rawWrapper && rawWrapper.doc && typeof rawWrapper.doc === 'object') ? rawWrapper.doc : rawWrapper;
+    if (!obj || typeof obj !== 'object' || (!Array.isArray(obj.vehicles) && !Array.isArray(obj))) {
+      throw new Error('Estructura inválida para el dataset de Transparencia Vehicular.');
+    }
+    const existing = readJsonFile(WHITELIST_JSON_MAP['vehiculos']) || { catalogInstituciones: [], vehicles: [] };
+    const normalized = Array.isArray(obj)
+      ? {
+          catalogInstituciones: Array.isArray(existing.catalogInstituciones) ? existing.catalogInstituciones : [],
+          vehicles: obj
+        }
+      : {
+          catalogInstituciones: Array.isArray(obj.catalogInstituciones)
+            ? obj.catalogInstituciones
+            : (Array.isArray(existing.catalogInstituciones) ? existing.catalogInstituciones : []),
+          vehicles: obj.vehicles
+        };
+    const writeRes = atomicWriteJson(WHITELIST_JSON_MAP['vehiculos'], normalized, null, userUpn);
+    if (!fromCloud) markLocalSyncWrite('datasets', 'vehiculos', nowIso);
+    invalidateCloudDataCache('vehiculos');
+    return { docId: 'vehiculos', itemCount: normalized.vehicles.length, newHash: writeRes.newHash };
+  }
+
   if (id === 'ui_config') {
     const obj = (rawWrapper && rawWrapper.doc && typeof rawWrapper.doc === 'object') ? rawWrapper.doc : rawWrapper;
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
@@ -6028,6 +6672,30 @@ async function applyDatasetPayloadToDiskAsync(docId, rawWrapper, userUpn = 'clou
     if (!fromCloud) markLocalSyncWrite('datasets', 'pages_visibility', saved.updatedAt);
     invalidateCloudDataCache('pages_visibility');
     return { docId: 'pages_visibility', itemCount: VALID_PORTAL_PAGE_KEYS.length, newHash: computeDatasetHash(saved) };
+  }
+
+  if (id === 'chatbot_settings') {
+    const obj = (rawWrapper && rawWrapper.doc && typeof rawWrapper.doc === 'object') ? rawWrapper.doc : rawWrapper;
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      throw new Error('Estructura inválida para configuración del asistente IA.');
+    }
+    const current = getChatbotSettings();
+    const parsedTemp = Number(obj.temperature);
+    const parsedMaxTokens = Number(obj.maxTokens);
+    const normalized = {
+      ...current,
+      model: typeof obj.model === 'string' && obj.model.trim() ? obj.model.trim().slice(0, 80) : current.model,
+      temperature: Number.isFinite(parsedTemp) && parsedTemp >= 0 && parsedTemp <= 1 ? parsedTemp : current.temperature,
+      maxTokens: Number.isInteger(parsedMaxTokens) && parsedMaxTokens >= 128 && parsedMaxTokens <= 8192 ? parsedMaxTokens : current.maxTokens,
+      systemPrompt: typeof obj.systemPrompt === 'string' && obj.systemPrompt.trim() ? obj.systemPrompt.trim().slice(0, 4000) : current.systemPrompt,
+      enabled: obj.enabled !== undefined ? Boolean(obj.enabled) : current.enabled,
+      features: (obj.features && typeof obj.features === 'object' && !Array.isArray(obj.features)) ? obj.features : current.features,
+      updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : nowIso
+    };
+    const writeRes = atomicWriteJson(CHATBOT_SETTINGS_FILE, normalized, null, userUpn);
+    if (!fromCloud) markLocalSyncWrite('datasets', 'chatbot_settings', normalized.updatedAt);
+    invalidateCloudDataCache('chatbot_settings');
+    return { docId: 'chatbot_settings', itemCount: 1, newHash: writeRes.newHash };
   }
 
   // chatbot_knowledge
@@ -6087,11 +6755,11 @@ function userHasDatasetPermission(user, docId) {
   if (user.role === 'admin') return true;
   const mods = Array.isArray(user.modules) ? user.modules : [];
   if (docId === 'ui_config') {
-    return ['portal', 'canales', 'directorio', 'tableros', 'riesgo'].some(m => mods.includes(m));
+    return ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'].some(m => mods.includes(m));
   }
   if (docId === 'canales_settings') return mods.includes('canales');
   if (docId === 'pages_visibility') return mods.includes('page-visibility') || mods.includes('portal');
-  if (docId === 'chatbot_knowledge') return mods.includes('chatbot');
+  if (docId === 'chatbot_knowledge' || docId === 'chatbot_settings') return mods.includes('chatbot');
   return mods.includes(docId);
 }
 
@@ -7087,7 +7755,8 @@ function checkChatbotRateLimit(ip) {
 }
 
 // Configuración pública del chatbot
-app.get('/api/chatbot/config', (req, res) => {
+app.get('/api/chatbot/config', async (req, res) => {
+  await reconcileDatasetWithCloud('chatbot_settings').catch(() => {});
   const settings = getChatbotSettings();
   res.json({
     enabled: settings.enabled,
@@ -7355,7 +8024,8 @@ app.get('/api/admin/chatbot/conversations', requireAuth, requireOperator, (req, 
   res.json(getChatbotConversations());
 });
 
-app.get('/api/admin/chatbot/settings', requireAuth, requireOperator, (req, res) => {
+app.get('/api/admin/chatbot/settings', requireAuth, requireOperator, async (req, res) => {
+  await reconcileDatasetWithCloud('chatbot_settings', { force: req.query?.sync === '1' }).catch(() => {});
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.json(getChatbotSettings());
 });
@@ -7388,6 +8058,8 @@ app.put('/api/admin/chatbot/settings', requireAuth, requireOperator, (req, res) 
   };
 
   const writeRes = atomicWriteJson(CHATBOT_SETTINGS_FILE, updated, null, req.user.upn || req.user.email);
+  markLocalSyncWrite('datasets', 'chatbot_settings', updated.updatedAt);
+  invalidateCloudDataCache('chatbot_settings');
 
   logAudit({
     user: req.user.upn || req.user.email,

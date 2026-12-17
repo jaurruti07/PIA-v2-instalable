@@ -69,8 +69,8 @@ export function initTechnicalGuide({ containerId = 'contentArea', embedded = fal
                 <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem;">
                     <i class="fas fa-database" style="color: var(--blue-bright); margin-right: 4px;"></i> Motor de Datos Híbrido
                 </div>
-                <div style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">JSON + MySQL/MariaDB</div>
-                <div style="font-size: 0.8rem; color: #22C55E; font-weight: 600; margin-top: 0.25rem;"><i class="fas fa-lock"></i> 3 Modalidades · 18 Tablas SQL</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">JSON + MySQL + Firebase</div>
+                <div style="font-size: 0.8rem; color: #22C55E; font-weight: 600; margin-top: 0.25rem;"><i class="fas fa-lock"></i> 21 Tablas Híbridas · 28 Diseño Actual</div>
             </div>
 
             <div style="background: #fff; padding: 1.25rem 1.5rem; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
@@ -171,8 +171,10 @@ npm test            # Suite integral de seguridad, RBAC, UI dinámica y mappers 
 ├── <span style="color: #22C55E;">test_security_suite.js</span>           <span style="color: #94A3B8;"># Suite automatizada de seguridad, RBAC, UI dinámica y SQL (55+ pruebas)</span>
 │
 ├── <span style="color: #38BDF8;">/sql/</span>                            <span style="color: #94A3B8;"># Scripts DDL y semilla para base de datos relacional</span>
-│   ├── <span style="color: #22C55E;">01_schema_mysql.sql</span>          <span style="color: #94A3B8;"># Esquema oficial MySQL/MariaDB de 18 tablas, FKs e índices</span>
-│   └── <span style="color: #22C55E;">02_seed_initial_config.sql</span>   <span style="color: #94A3B8;"># Semilla idempotente de métricas, KPIs, fondos y banderas iniciales</span>
+│   ├── <span style="color: #22C55E;">01_schema_mysql.sql</span>          <span style="color: #94A3B8;"># Esquema híbrido MySQL/MariaDB (18 tablas, FKs e índices)</span>
+│   ├── <span style="color: #22C55E;">02_seed_initial_config.sql</span>   <span style="color: #94A3B8;"># Semilla idempotente de métricas, KPIs, fondos y banderas iniciales</span>
+│   ├── <span style="color: #22C55E;">03_texts_and_resources_mysql.sql</span> <span style="color: #94A3B8;"># 3 tablas para textos estáticos, guía multilingüe y multimedia</span>
+│   └── <span style="color: #22C55E;">pia_diseno_bd_actual_mysql.sql</span>   <span style="color: #94A3B8;"># Diseño SQL integral actual (28 tablas normalizadas + 2 vistas)</span>
 │
 ├── <span style="color: #38BDF8;">/db/</span>                             <span style="color: #94A3B8;"># Capa de Acceso a Datos Híbrida (JSON + SQL)</span>
 │   ├── <span style="color: #F97316;">sqlClient.js</span>                 <span style="color: #94A3B8;"># Pool de conexiones MySQL2 parametrizado y manejo de transacciones</span>
@@ -211,13 +213,13 @@ npm test            # Suite integral de seguridad, RBAC, UI dinámica y mappers 
                         <i class="fas fa-database"></i>
                     </div>
                     <div>
-                        <h2 style="font-family: var(--font-head); font-size: 1.35rem; font-weight: 800; color: var(--navy); margin: 0;">3. Arquitectura Híbrida de Datos (JSON + MySQL/MariaDB)</h2>
-                        <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Convivencia de los archivos JSON institucionales y configuración visual con 18 tablas relacionales SQL</p>
+                        <h2 style="font-family: var(--font-head); font-size: 1.35rem; font-weight: 800; color: var(--navy); margin: 0;">3. Arquitectura Híbrida y Diseño BD Actual (JSON ↔ SQL ↔ Firebase)</h2>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Convivencia de los 17 archivos JSON vigentes con 21 tablas híbridas / 28 tablas del diseño SQL actual y Firebase Firestore</p>
                     </div>
                 </div>
 
                 <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 1.25rem;">
-                    El sistema opera por defecto con escrituras atómicas sobre archivos <strong>JSON</strong> (sin requerir motor SQL instalado) y permite activar por módulo la persistencia en <strong>MySQL 8.0+ / MariaDB 10.6+</strong> desde <em>Almacenamiento y BD</em> con una única fuente autoritativa por módulo.
+                    El sistema opera por defecto con escrituras atómicas sobre archivos <strong>JSON</strong> (sin requerir motor SQL instalado), mantiene respaldo en la nube con <strong>Firebase Firestore</strong> (11 datasets públicos sin PII + textos y guía multilingüe) y permite activar la persistencia en <strong>MySQL 8.0+ / MariaDB 10.6+</strong> desde <em>Almacenamiento y BD → Diseño BD: JSON vs SQL</em>.
                 </p>
 
                 <div style="overflow-x: auto; margin-bottom: 1.5rem;">
@@ -227,45 +229,45 @@ npm test            # Suite integral de seguridad, RBAC, UI dinámica y mappers 
                                 <th style="padding: 0.85rem 1rem; border-radius: 8px 0 0 0;">Módulo en Panel</th>
                                 <th style="padding: 0.85rem 1rem;">Archivo JSON Oficial</th>
                                 <th style="padding: 0.85rem 1rem;">Tabla(s) SQL Relacional(es)</th>
-                                <th style="padding: 0.85rem 1rem; border-radius: 0 8px 0 0;">Seguridad / Concurrencia</th>
+                                <th style="padding: 0.85rem 1rem; border-radius: 0 8px 0 0;">Firebase / Concurrencia</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr style="border-bottom: 1px solid var(--border);">
                                 <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-comments" style="color: var(--cyan);"></i> Canales x Integridad</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/canales-por-la-integridad/data_directorio.json</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_canales_integridad</code></td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">ETag OCC + Audit Log</span></td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_canales_integridad</code> (4 tipos homologados)</td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">published_data/canales · ETag</span></td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--border); background: var(--surface);">
                                 <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-address-book" style="color: var(--blue-bright);"></i> Directorio Ejecutivo</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/directorio/data_acceso.json</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_directorio_acceso</code>, <code>pia_directorio_enlaces</code></td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">FK CASCADE + ETag</span></td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_directorio_acceso</code> (sin depto, 4 tipos), <code>pia_directorio_enlaces</code></td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">published_data/directorio · FK CASCADE</span></td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--border);">
                                 <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-chart-bar" style="color: #22C55E;"></i> Gobierno en Números</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/gobierno_en_numeros/data_tableros.json</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_tableros_gobierno</code></td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">ETag OCC + Audit Log</span></td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_tableros_gobierno</code> (<code>dependencia</code> = Unidad ejecutora)</td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">published_data/tableros · COUNT(DISTINCT)</span></td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--border); background: var(--surface);">
                                 <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-bullseye" style="color: var(--orange);"></i> Riesgo en la Mira</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/riesgo/datos.json</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_riesgo_ciclos</code>, <code>pia_riesgo_instituciones</code>, <code>pia_riesgo_frecuentes</code></td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">Transacción ACID</span></td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">published_data/riesgo · ACID</span></td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--border);">
                                 <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-car" style="color: var(--cyan);"></i> Transparencia Vehicular</td>
                                 <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/vehiculos/vehiculos.json</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_vehiculos*</code> (5 tablas relacionales)</td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">Transacción ACID</span></td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_vehiculos*</code> (4 tablas vigentes sin ISCV + vista resumen)</td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(34,197,94,0.12); color: #22C55E; padding: 2px 8px; border-radius: 6px; font-weight: 700;">published_data/vehiculos · ACID</span></td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--border); background: var(--surface);">
-                                <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-globe" style="color: #8b5cf6;"></i> Portal & Configuración UI</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/data_portal.json · /data/modules_ui_config.json · /data/canales_settings.json</td>
-                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_portal_metricas</code>, <code>pia_canales_config</code>, <code>pia_modules_ui_*</code> (3), <code>pia_storage_migrations</code></td>
-                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(239,68,68,0.12); color: var(--red); padding: 2px 8px; border-radius: 6px; font-weight: 700;">Fuera de wwwroot</span></td>
+                                <td style="padding: 0.85rem 1rem; font-weight: 700; color: var(--navy);"><i class="fas fa-globe" style="color: #8b5cf6;"></i> Visibilidad, Textos, UI e IA</td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace; color: var(--blue-bright);">/data/pages_visibility.json · /data_portal.json · /data/modules_ui_config.json · /chatbot_*</td>
+                                <td style="padding: 0.85rem 1rem; font-family: monospace;"><code>pia_pages_visibility</code>, <code>pia_site_texts</code>, <code>pia_multilingual_guide</code>, <code>pia_chatbot_*</code>, <code>pia_users_roles</code>, <code>pia_audit_logs</code>, <code>pia_page_visits*</code></td>
+                                <td style="padding: 0.85rem 1rem;"><span class="badge-audit" style="background: rgba(239,68,68,0.12); color: var(--red); padding: 2px 8px; border-radius: 6px; font-weight: 700;">Firestore RBAC + Datos Protegidos</span></td>
                             </tr>
                         </tbody>
                     </table>

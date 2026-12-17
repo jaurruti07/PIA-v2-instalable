@@ -513,6 +513,7 @@ async function loadSettingsTab() {
                 if (await handleUnauthorizedResponse(updateRes)) return;
 
                 if (updateRes.ok) {
+                    Promise.resolve(syncModuleDataToCloud('chatbot_settings', getAuthHeaders)).catch(() => {});
                     showToast('¡Configuración del Asistente IA actualizada en servidor!', 'success');
                 } else {
                     const errData = await updateRes.json().catch(() => ({}));

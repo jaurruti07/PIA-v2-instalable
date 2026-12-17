@@ -934,3 +934,301 @@
     gap: 0.75rem;
   }
 }
+
+/* ============================================================
+   Visualizador de Diseño BD: Ficheros JSON Actuales vs SQL vs Firebase
+   ============================================================ */
+.schema-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.schema-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.schema-chip-btn {
+  border: 1px solid var(--border-color);
+  background: var(--bg-light, #F0F5FB);
+  color: var(--navy, #05111F);
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.schema-chip-btn:hover {
+  border-color: var(--cyan, #00C2E0);
+}
+
+.schema-chip-btn.active {
+  background: linear-gradient(135deg, #00C2E0, #2B82C9);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(0, 194, 224, 0.25);
+}
+
+.schema-search-input {
+  min-width: 240px;
+  max-width: 340px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg, #fff);
+  color: var(--text, #0C1F30);
+  font-size: 0.85rem;
+}
+
+.schema-mapping-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.schema-mapping-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(5, 17, 31, 0.04);
+}
+
+.schema-mapping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem;
+  background: var(--bg-light, #F0F5FB);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.schema-mapping-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-head, sans-serif);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--navy, #05111F);
+}
+
+.schema-mapping-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.schema-compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1.15fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.schema-side-col {
+  padding: 1.1rem 1.25rem;
+  min-width: 0;
+}
+
+.schema-side-col.json-side {
+  background: rgba(43, 130, 201, 0.03);
+}
+
+.schema-side-col.sql-side {
+  background: rgba(34, 197, 94, 0.03);
+}
+
+.schema-connector-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px dashed var(--border-color);
+  border-right: 1px dashed var(--border-color);
+  background: var(--bg-light, #F8FAFC);
+  padding: 0.75rem 0.35rem;
+  text-align: center;
+}
+
+.schema-connector-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(0, 194, 224, 0.14);
+  color: var(--blue-bright, #2B82C9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.schema-col-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #5E7A8E);
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.schema-file-chip {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  padding: 0.35rem 0.65rem;
+  color: var(--navy, #05111F);
+  font-weight: 700;
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  word-break: break-all;
+}
+
+.schema-note-text {
+  font-size: 0.8rem;
+  color: var(--text-muted, #5E7A8E);
+  margin: 0 0 0.65rem;
+  line-height: 1.4;
+}
+
+.schema-field-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.schema-field-item {
+  font-family: monospace;
+  font-size: 0.75rem;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 3px 7px;
+  color: var(--text, #0C1F30);
+}
+
+.schema-field-type {
+  color: var(--text-muted, #5E7A8E);
+  font-size: 0.7rem;
+}
+
+.schema-sql-table-box {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.schema-sql-table-box:last-child {
+  margin-bottom: 0;
+}
+
+.schema-sql-table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.schema-sql-table-name {
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: #15803D;
+}
+
+.schema-key-tag {
+  font-family: monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+
+.schema-key-pk {
+  background: rgba(245, 158, 11, 0.18);
+  color: #92400e;
+}
+
+.schema-key-fk {
+  background: rgba(139, 92, 246, 0.16);
+  color: #5b21b6;
+}
+
+.schema-key-uk {
+  background: rgba(14, 165, 233, 0.15);
+  color: #0369a1;
+}
+
+.schema-firebase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem 1.25rem;
+  background: rgba(249, 115, 22, 0.06);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text, #0C1F30);
+}
+
+.schema-fb-path {
+  font-family: monospace;
+  font-weight: 700;
+  color: #c2410c;
+}
+
+[data-theme="dark"] .schema-mapping-title,
+[data-theme="dark"] .schema-chip-btn,
+[data-theme="dark"] .schema-file-chip {
+  color: var(--text, #E8EDF5);
+}
+
+[data-theme="dark"] .schema-sql-table-name {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .schema-fb-path {
+  color: #fb923c;
+}
+
+@media (max-width: 960px) {
+  .schema-compare-grid {
+    grid-template-columns: 1fr;
+  }
+  .schema-connector-col {
+    flex-direction: row;
+    border-left: none;
+    border-right: none;
+    border-top: 1px dashed var(--border-color);
+    border-bottom: 1px dashed var(--border-color);
+    padding: 0.5rem 1rem;
+  }
+}
+
