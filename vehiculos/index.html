@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transparencia Vehicular · Cumplimiento Vehicular</title>
+    <!-- Acceso a datos del sitio público (Firestore en esta rama) -->
+    <script src="/js/pia-data.js"></script>
+    <!-- Página oculta por defecto: el contenido no se muestra hasta confirmar su visibilidad -->
+    <style>html.pia-visibility-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add('pia-visibility-pending');</script>
     <!-- Fuentes y estilos base -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -3097,6 +3102,11 @@
             </div>
         </div>
 
+        <p id="plateFormatHint" role="alert" hidden style="margin:0.6rem auto 0; max-width:640px; padding:0.65rem 1rem; border-radius:12px; background:rgba(245,166,35,0.12); border:1px solid rgba(245,166,35,0.45); color:#fff; font-size:0.88rem; line-height:1.45; text-align:left;">
+            <i class="fas fa-info-circle" style="color:#f5a623; margin-right:6px;"></i>
+            Formato de placa no válido. Escriba el tipo de placa seguido de 3 números y 3 letras, por ejemplo <strong>O-123ABC</strong> o <strong>TC-901STU</strong>.
+        </p>
+
         <div class="sample-plates-wrapper">
             <span class="sample-plates-label"><i class="fas fa-lightbulb"></i> Ejemplos de búsqueda:</span>
             <div class="sample-plates">
@@ -3500,7 +3510,6 @@
         <div class="modal-tabs">
             <button id="tabBtnCriterios" class="modal-tab-btn active" onclick="switchInstModalTab('criterios')"><i class="fas fa-tasks"></i> Criterios Evaluados (7)</button>
             <button id="tabBtnDocumentos" class="modal-tab-btn" onclick="switchInstModalTab('documentos')"><i class="fas fa-folder-open"></i> Documentación Pública</button>
-            <button id="tabBtnFlotilla" class="modal-tab-btn" onclick="switchInstModalTab('flotilla')"><i class="fas fa-car"></i> Flotilla Registrada</button>
         </div>
 
         <!-- TAB 1: CRITERIOS -->
@@ -3517,12 +3526,6 @@
             <h4 style="font-family:var(--font-head); font-size:1.05rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;"><i class="fas fa-file-alt" style="color:var(--cyan); margin-right:6px;"></i> Documentos Públicos Oficiales</h4>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Documentación publicada en los portales oficiales de la institución respecto a la asignación y uso de vehículos.</p>
             <div id="instDocumentosList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;"></div>
-        </div>
-
-        <!-- TAB 3: FLOTILLA -->
-        <div id="instTabFlotilla" class="modal-tab-content" style="display:none; margin-top:1.2rem;">
-            <h4 style="font-family:var(--font-head); font-size:1.05rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;"><i class="fas fa-car-side" style="color:var(--cyan); margin-right:6px;"></i> Flotilla de Vehículos Registrados</h4>
-            <div id="instFlotillaList" style="margin-top:0.8rem;"></div>
         </div>
 
         <!-- DISCLAIMER -->
@@ -3630,9 +3633,8 @@
 <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
 <script src="/js/pia-ui-runtime.js"></script>
 <script>
+    // Solo el catálogo de instituciones llega al navegador; los vehículos se consultan uno a uno por placa.
     let catalogInstituciones = [];
-    let vehicles = [];
-    let vehicleToInstitution = [];
     let catalogData = [];
     let catalogPage = 1;
     let catalogPageSize = 10;
@@ -3690,30 +3692,18 @@
 
     async function loadData() {
         try {
-            const response = await fetch('vehiculos.json', { cache: 'no-store' });
-            if (!response.ok) {
-                throw new Error('No se pudo cargar el archivo vehiculos.json');
-            }
-            const data = await response.json();
-            catalogInstituciones = data.catalogInstituciones || [];
-            vehicles = data.vehicles || [];
-            initializeApp();
+            if (!window.PIA_DATA) throw new Error('El acceso a datos no está disponible.');
+            // Paquete público `vehiculos_instituciones`: catálogo con criterios, documentos y totalVehiculos.
+            const data = await window.PIA_DATA.getBundle('vehiculos_instituciones');
+            catalogInstituciones = (data && Array.isArray(data.catalogInstituciones)) ? data.catalogInstituciones : [];
         } catch (error) {
-            console.error('Error al cargar los datos:', error);
+            console.error('Error al cargar el catálogo de instituciones:', error);
+            showVehiculosToast('No fue posible cargar el catálogo de instituciones. La consulta por placa sigue disponible.', 'error');
         }
+        initializeApp();
     }
 
     function initializeApp() {
-        vehicleToInstitution = vehicles.map(v => {
-            const instName = getInstitutionForVehicle(v.department);
-            let found = catalogInstituciones.find(i => i.nombre === instName);
-            if (!found) {
-                catalogInstituciones.push({ nombre: instName, siglas: instName.substring(0, 4).toUpperCase(), sector: 'Otras Dependencias' });
-                found = catalogInstituciones.find(i => i.nombre === instName);
-            }
-            return { ...v, instName: found.nombre, sector: found.sector };
-        });
-
         catalogData = buildCatalogDataExtended();
 
         updateSemaphore();
@@ -3728,33 +3718,9 @@
         if (initialPlate) performSearch(initialPlate);
     }
 
-    function getInstitutionForVehicle(department) {
-        if (!department) return 'Otras Dependencias';
-        for (const inst of catalogInstituciones) {
-            if (inst.nombre === department) return inst.nombre;
-            if (department.includes(inst.nombre) || inst.nombre.includes(department)) {
-                if (inst.nombre.split(' ').length > 1 && department.split(' ').length > 1) {
-                    const palabrasInst = inst.nombre.split(' ');
-                    const palabrasDept = department.split(' ');
-                    const coincidencias = palabrasInst.filter(p => palabrasDept.includes(p));
-                    if (coincidencias.length >= 2) return inst.nombre;
-                }
-                return inst.nombre;
-            }
-        }
-        return department;
-    }
-
+    // Placa canónica TIPO-123ABC ('' si no tiene formato válido); misma regla que la base de datos.
     function normalizePlate(plate) {
-        return (plate || '').toUpperCase().replace(/\s/g, '').replace(/-/g, '');
-    }
-
-    function findVehicle(plate) {
-        const norm = normalizePlate(plate);
-        const matches = vehicles.filter(v => normalizePlate(v.plate) === norm);
-        if (!matches.length) return null;
-        matches.sort((a, b) => new Date(b.lastUpdate || 0) - new Date(a.lastUpdate || 0));
-        return matches[0];
+        return window.PIA_DATA ? window.PIA_DATA.normalizePlate(plate) : '';
     }
 
     function renderResult(vehicle) {
@@ -3763,6 +3729,7 @@
             if (cardEl) cardEl.classList.remove('visible');
             return;
         }
+        setPlateFormatHint(false);
 
         const plateSafe = escapeHtml(vehicle.plate || '—');
         const plateTypeSafe = escapeHtml(vehicle.plateType || '—');
@@ -3779,9 +3746,11 @@
             <div class="field"><span class="label"><i class="fas fa-car"></i> Marca</span><span class="value">${escapeHtml(vehicle.brand || '—')}</span></div>
             <div class="field"><span class="label"><i class="fas fa-car-side"></i> Modelo</span><span class="value">${escapeHtml(vehicle.model || '—')}</span></div>
             <div class="field"><span class="label"><i class="fas fa-palette"></i> Color</span><span class="value">${escapeHtml(vehicle.color || '—')}</span></div>
-            <div class="field"><span class="label"><i class="fas fa-calendar"></i> Año</span><span class="value">${escapeHtml(vehicle.year || '—')}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-calendar"></i> Año</span><span class="value">${escapeHtml(Number(vehicle.year) > 0 ? vehicle.year : 'No indicado')}</span></div>
             <div class="field"><span class="label"><i class="fas fa-flag"></i> Tipo de placa</span><span class="value">${plateTypeSafe}</span></div>
             <div class="field"><span class="label"><i class="fas fa-tasks"></i> Uso autorizado</span><span class="value">${escapeHtml(vehicle.authorizedUse || '—')}</span></div>
+            ${vehicle.vehicleType ? `<div class="field"><span class="label"><i class="fas fa-truck-pickup"></i> Tipo de vehículo</span><span class="value">${escapeHtml(vehicle.vehicleType)}</span></div>` : ''}
+            ${vehicle.unidadEjecutora ? `<div class="field"><span class="label"><i class="fas fa-sitemap"></i> Unidad ejecutora</span><span class="value">${escapeHtml(vehicle.unidadEjecutora)}</span></div>` : ''}
             <div class="field field-full"><span class="label"><i class="fas fa-clock"></i> Última actualización</span><span class="value">${escapeHtml(lastUpdateFormatted)}</span></div>
         `;
 
@@ -3796,42 +3765,110 @@
         cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function performSearch(plate) {
+    function revealResultCard() {
+        const cardEl = document.getElementById('resultCard');
+        cardEl.classList.remove('visible');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('visible');
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderNotFound(plate) {
+        const safePlateUpper = escapeHtml(plate.trim().toUpperCase());
+        document.getElementById('resultPlate').innerHTML = `${safePlateUpper} <small>· No encontrado</small>`;
+        const statusEl = document.getElementById('resultStatus');
+        statusEl.className = 'status-badge nocumple';
+        statusEl.innerHTML = '<i class="fas fa-question-circle"></i> No registrado';
+        document.getElementById('resultBody').innerHTML = `
+            <div class="field field-full" style="padding:1.5rem; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.25); border-radius:14px; text-align:left;">
+                <div style="display:flex; align-items:center; gap:10px; color:#ef4444; font-family:var(--font-head); font-weight:700; font-size:1.05rem; margin-bottom:0.8rem;">
+                    <i class="fas fa-exclamation-triangle" style="font-size:1.3rem;"></i>
+                    <span>Información no localizada para la placa: ${safePlateUpper}</span>
+                </div>
+                <p style="color:var(--text-main); font-weight:600; margin-bottom:0.6rem; font-size:0.92rem;">
+                    La placa ingresada no se encuentra en los registros por alguna de las siguientes razones:
+                </p>
+                <ul style="margin:0; padding-left:1.4rem; color:var(--text-muted); font-size:0.88rem; line-height:1.65;">
+                    <li style="margin-bottom:0.35rem;">No pertenece a una institución del Organismo Ejecutivo.</li>
+                    <li style="margin-bottom:0.35rem;">Corresponde a un vehículo cuya información no puede hacerse pública por razones de seguridad.</li>
+                    <li>El número de placa fue ingresado incorrectamente.</li>
+                </ul>
+            </div>
+        `;
+        document.getElementById('resultFooter').innerHTML = '';
+        revealResultCard();
+    }
+
+    function renderLookupError(plate) {
+        const safePlateUpper = escapeHtml(plate.trim().toUpperCase());
+        document.getElementById('resultPlate').innerHTML = `${safePlateUpper} <small>· Sin conexión</small>`;
+        const statusEl = document.getElementById('resultStatus');
+        statusEl.className = 'status-badge proceso';
+        statusEl.innerHTML = '<i class="fas fa-wifi"></i> Consulta no disponible';
+        document.getElementById('resultBody').innerHTML = `
+            <div class="field field-full" style="padding:1.5rem; background:rgba(245,166,35,0.08); border:1px solid rgba(245,166,35,0.35); border-radius:14px; text-align:left;">
+                <div style="display:flex; align-items:center; gap:10px; color:#d97706; font-family:var(--font-head); font-weight:700; font-size:1.05rem; margin-bottom:0.6rem;">
+                    <i class="fas fa-exclamation-circle" style="font-size:1.3rem;"></i>
+                    <span>No fue posible consultar la placa en este momento.</span>
+                </div>
+                <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.6; margin:0;">
+                    Verifique su conexión a internet e intente de nuevo en unos minutos.
+                </p>
+            </div>
+        `;
+        document.getElementById('resultFooter').innerHTML = '';
+        revealResultCard();
+    }
+
+    function setPlateFormatHint(show) {
+        const hint = document.getElementById('plateFormatHint');
+        if (hint) hint.hidden = !show;
+    }
+
+    let plateLookupBusy = false;
+    let plateLookupSeq = 0;
+
+    function setSearchBusy(busy) {
+        plateLookupBusy = busy;
+        const btn = document.getElementById('searchBtn');
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+        btn.innerHTML = busy
+            ? '<i class="fas fa-spinner fa-spin"></i> Consultando...'
+            : '<i class="fas fa-search"></i> Consultar';
+    }
+
+    // Consulta por placa exacta: una sola lectura por búsqueda. El texto sin formato de placa válido
+    // no genera consulta (se muestra la pista de formato), y no se lanza otra mientras hay una en curso.
+    async function performSearch(plate) {
         const cardEl = document.getElementById('resultCard');
         if (!plate || !plate.trim()) {
             if (cardEl) cardEl.classList.remove('visible');
+            setPlateFormatHint(false);
             return;
         }
-        const v = findVehicle(plate);
-        if (v) {
-            renderResult(v);
-        } else {
-            const safePlateUpper = escapeHtml(plate.trim().toUpperCase());
-            document.getElementById('resultPlate').innerHTML = `${safePlateUpper} <small>· No encontrado</small>`;
-            const statusEl = document.getElementById('resultStatus');
-            statusEl.className = 'status-badge nocumple';
-            statusEl.innerHTML = '<i class="fas fa-question-circle"></i> No registrado';
-            document.getElementById('resultBody').innerHTML = `
-                <div class="field field-full" style="padding:1.5rem; background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.25); border-radius:14px; text-align:left;">
-                    <div style="display:flex; align-items:center; gap:10px; color:#ef4444; font-family:var(--font-head); font-weight:700; font-size:1.05rem; margin-bottom:0.8rem;">
-                        <i class="fas fa-exclamation-triangle" style="font-size:1.3rem;"></i>
-                        <span>Información no localizada para la placa: ${safePlateUpper}</span>
-                    </div>
-                    <p style="color:var(--text-main); font-weight:600; margin-bottom:0.6rem; font-size:0.92rem;">
-                        La placa ingresada no se encuentra en los registros por alguna de las siguientes razones:
-                    </p>
-                    <ul style="margin:0; padding-left:1.4rem; color:var(--text-muted); font-size:0.88rem; line-height:1.65;">
-                        <li style="margin-bottom:0.35rem;">No pertenece a una institución del Organismo Ejecutivo.</li>
-                        <li style="margin-bottom:0.35rem;">Corresponde a un vehículo cuya información no puede hacerse pública por razones de seguridad.</li>
-                        <li>El número de placa fue ingresado incorrectamente.</li>
-                    </ul>
-                </div>
-            `;
-            document.getElementById('resultFooter').innerHTML = '';
-            cardEl.classList.remove('visible');
-            void cardEl.offsetWidth;
-            cardEl.classList.add('visible');
-            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const canonical = normalizePlate(plate);
+        if (!canonical) {
+            if (cardEl) cardEl.classList.remove('visible');
+            setPlateFormatHint(true);
+            return;
+        }
+        setPlateFormatHint(false);
+        if (plateLookupBusy) return;
+
+        const seq = ++plateLookupSeq;
+        setSearchBusy(true);
+        try {
+            const v = await window.PIA_DATA.getVehicleByPlate(canonical, { catalogInstituciones });
+            if (seq !== plateLookupSeq) return;
+            if (v) renderResult(v);
+            else renderNotFound(canonical);
+        } catch (error) {
+            console.error('Error al consultar la placa:', error);
+            if (seq === plateLookupSeq) renderLookupError(canonical);
+        } finally {
+            setSearchBusy(false);
         }
     }
 
@@ -4027,7 +4064,7 @@
             return map[ch] || ch;
         }
 
-        function evaluateGuatemalanPlateCandidate(rawToken, registryPlateSet) {
+        function evaluateGuatemalanPlateCandidate(rawToken) {
             const clean = String(rawToken || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (clean.length < 4 || clean.length > 12 || GT_NOISE_WORDS.has(clean)) return [];
 
@@ -4047,9 +4084,7 @@
                     if (GT_PREFIX_1.has(p0)) score += 16;
                     else score -= 10;
                     const formatted = `${p0}-${d}${s}`;
-                    const inRegistry = registryPlateSet.has(combined);
-                    if (inRegistry) score += 28;
-                    results.push({ plate: formatted, compact: combined, prefix: p0, score, diffs, inRegistry });
+                    results.push({ plate: formatted, compact: combined, prefix: p0, score, diffs });
                 }
             };
 
@@ -4066,9 +4101,7 @@
                     if (diffs > 3) return;
                     let score = 96 + subBonus - (diffs * 9);
                     const formatted = `${p}-${d}${s}`;
-                    const inRegistry = registryPlateSet.has(combined);
-                    if (inRegistry) score += 28;
-                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs, inRegistry });
+                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs });
                 }
             };
 
@@ -4085,9 +4118,7 @@
                     if (diffs > 3) return;
                     let score = 94 + subBonus - (diffs * 9);
                     const formatted = `${p}-${d}${s}`;
-                    const inRegistry = registryPlateSet.has(combined);
-                    if (inRegistry) score += 28;
-                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs, inRegistry });
+                    results.push({ plate: formatted, compact: combined, prefix: p, score, diffs });
                 }
             };
 
@@ -4104,9 +4135,7 @@
                 if (diffs > 2) return;
                 let score = 62 + subBonus - (diffs * 8);
                 const formatted = `${pFixed}-${digitsFixed}`;
-                const inRegistry = registryPlateSet.has(combined);
-                if (inRegistry) score += 30;
-                results.push({ plate: formatted, compact: combined, prefix: pFixed, score, diffs, inRegistry });
+                results.push({ plate: formatted, compact: combined, prefix: pFixed, score, diffs });
             };
 
             if (clean.length === 7) tryStandard7(clean, 8);
@@ -4135,9 +4164,7 @@
         }
 
         function extractGuatemalanPlateCandidates(rawTexts) {
-            const registryPlateSet = new Set(
-                (Array.isArray(vehicles) ? vehicles : []).map(v => normalizePlate(v.plate)).filter(Boolean)
-            );
+            // Los candidatos se puntúan solo por formato: el padrón completo no se descarga al navegador.
             const scoreMap = new Map();
 
             const texts = Array.isArray(rawTexts) ? rawTexts : [rawTexts];
@@ -4172,7 +4199,7 @@
                     const compactSpan = span.replace(/[^A-Z0-9]/g, '');
                     if (compactSpan.length < 4 || compactSpan.length > 14 || seenSpanForPass.has(compactSpan)) return;
                     seenSpanForPass.add(compactSpan);
-                    const matches = evaluateGuatemalanPlateCandidate(compactSpan, registryPlateSet);
+                    const matches = evaluateGuatemalanPlateCandidate(compactSpan);
                     matches.forEach(m => {
                         const prev = scoreMap.get(m.plate);
                         const effectiveScore = m.score + passWeight;
@@ -4181,7 +4208,6 @@
                         } else {
                             prev.hits += 1;
                             prev.score = Math.max(prev.score, effectiveScore) + 12;
-                            prev.inRegistry = prev.inRegistry || m.inRegistry;
                         }
                     });
                 });
@@ -4553,25 +4579,6 @@
             return { cropCanvas, fullCanvas };
         }
 
-        async function tryServerPlateVision(canvasEl) {
-            try {
-                const payloadUrl = canvasEl.toDataURL('image/jpeg', 0.9);
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5500);
-                const res = await fetch('/api/vehiculos/recognize-plate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ imageDataUrl: payloadUrl, plateFormatHint: currentPlateShape }),
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
-                if (!res.ok) return null;
-                const data = await res.json();
-                if (data?.ok && data?.plate) return data;
-            } catch (_) {}
-            return null;
-        }
-
         function setScanButtonBusy(busy) {
             isScanningPlate = busy;
             if (cameraBtn) {
@@ -4600,15 +4607,8 @@
             if (plateScanStatusDetail) plateScanStatusDetail.textContent = 'Aplicando lectura de prefijo, 3 dígitos y 3 letras conforme al formato SAT de Guatemala.';
 
             try {
-                // 1) Intentar visión IA en servidor si hay llave activa
-                const aiResult = await tryServerPlateVision(framedCanvas);
-                if (aiResult && aiResult.plate) {
-                    const formattedAi = formatPlateWithHyphen(aiResult.plate);
-                    finalizeDetectedPlate(formattedAi, [{ plate: formattedAi, prefix: aiResult.plateType || formattedAi.split('-')[0], score: 130, inRegistry: Boolean(findVehicle(formattedAi)) }], true);
-                    return;
-                }
+                // Motor local multi-pasada calibrado a placas de Guatemala (Tesseract + CV), sin servicios externos
 
-                // 2) Motor local multi-pasada calibrado a placas de Guatemala (Tesseract + CV)
                 const ocrOutputs = [];
                 const topCrop = currentPlateShape === 'moto' ? 0.08 : 0.16;
                 const botCrop = currentPlateShape === 'moto' ? 0.92 : 0.84;
@@ -4623,7 +4623,7 @@
                 ocrOutputs.push({ text: p2, weight: 8 });
 
                 let candidates = extractGuatemalanPlateCandidates(ocrOutputs);
-                const hasStrongHit = candidates.length > 0 && (candidates[0].score >= 112 || candidates[0].inRegistry);
+                const hasStrongHit = candidates.length > 0 && candidates[0].score >= 112;
 
                 if (!hasStrongHit) {
                     const p3 = await runTesseractPass(bandContrast, 6);
@@ -4655,7 +4655,7 @@
 
                 if (candidates.length > 0) {
                     const best = candidates[0];
-                    const highConfidence = best.inRegistry || best.score >= 106;
+                    const highConfidence = best.score >= 106;
                     finalizeDetectedPlate(best.plate, candidates.slice(0, 4), highConfidence);
                 } else {
                     if (plateScanStatusTitle) plateScanStatusTitle.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#f59e0b;"></i> No se identificó la placa';
@@ -4677,7 +4677,7 @@
             if (plateConfirmRow) plateConfirmRow.style.display = 'flex';
             if (plateCandidateChips) {
                 plateCandidateChips.innerHTML = (candidates || []).map(c =>
-                    `<button type="button" class="plate-candidate-chip" data-cand="${escapeHtml(c.plate)}">${escapeHtml(c.plate)}${c.inRegistry ? ' ✓ Oficial' : ''}</button>`
+                    `<button type="button" class="plate-candidate-chip" data-cand="${escapeHtml(c.plate)}">${escapeHtml(c.plate)}</button>`
                 ).join('');
                 plateCandidateChips.querySelectorAll('.plate-candidate-chip').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -5209,14 +5209,13 @@ function populateCatalogFiltersExtended() {
 
 function buildCatalogDataExtended() {
     return catalogInstituciones.map(inst => {
-        const instVehicles = vehicleToInstitution.filter(v => v.instName === inst.nombre);
         const { passCount, pendingCount, cumplePct } = getInstitutionCriteriaSummary(inst);
 
         return {
             nombre: inst.nombre,
             siglas: inst.siglas || '—',
             sector: inst.sector,
-            total: instVehicles.length,
+            total: Number(inst.totalVehiculos) || 0,
             criteriosPassCount: passCount,
             criteriosPendingCount: pendingCount,
             cumplePct,
@@ -5347,6 +5346,10 @@ window.openInstitutionalProfile = function(instName) {
                     <span class="badge" style="background:var(--surface); color:var(--text-muted); margin-bottom:0.4rem; display:inline-block;">${escapeHtml(inst.sector || 'Organismo Ejecutivo')}</span>
                     <h2 style="font-family:var(--font-head); font-size:1.5rem; font-weight:800; color:var(--text-main); margin:0.2rem 0;">${escapeHtml(inst.nombre)}</h2>
                     <span style="font-weight:700; color:var(--cyan); font-size:0.95rem;">SIGLAS: ${escapeHtml(inst.siglas || '—')}</span>
+                    <div style="margin-top:0.5rem; font-size:0.88rem; color:var(--text-main); font-weight:600;">
+                        <i class="fas fa-car" style="color:var(--cyan); margin-right:6px;"></i> Vehículos registrados: <strong>${Number(inst.totalVehiculos) || 0}</strong>
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.15rem;">Cada vehículo se consulta de forma individual por su número de placa.</div>
                 </div>
                 <div style="text-align:right;">
                     <div style="font-family:var(--font-head); font-size:1.8rem; font-weight:800; color:${pctColor};">${instCumplePct}%</div>
@@ -5425,48 +5428,6 @@ window.openInstitutionalProfile = function(instName) {
         }
     }
 
-    const flotillaEl = document.getElementById('instFlotillaList');
-    if (flotillaEl) {
-        const instVehicles = vehicles.filter(v =>
-            v.department === inst.nombre ||
-            v.instName === inst.nombre ||
-            (v.department && inst.nombre && v.department.toLowerCase() === inst.nombre.toLowerCase())
-        );
-        if (instVehicles.length === 0) {
-            flotillaEl.innerHTML = '<p style="color:var(--text-main); font-weight:600; font-size:0.88rem; padding:1.2rem; background:rgba(0,194,224,0.05); border-radius:12px; border:1px solid var(--border);"><i class="fas fa-info-circle" style="color:var(--cyan); margin-right:6px;"></i> No hay registro de placas individuales asociadas directamente a esta entidad.</p>';
-        } else {
-            flotillaEl.innerHTML = `
-                <div style="font-size:0.88rem; color:#0f172a; font-weight:700; margin-bottom:0.8rem;">
-                    <i class="fas fa-car" style="color:var(--cyan); margin-right:6px;"></i> Mostrando <strong>${instVehicles.length}</strong> vehículos registrados en la flotilla oficial:
-                </div>
-                <div style="max-height:320px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-                    <table style="width:100%; border-collapse:collapse; font-size:0.85rem; color:#0f172a; background:#ffffff;">
-                        <thead style="background:#f1f5f9; text-align:left; color:#0f172a; position:sticky; top:0; z-index:10; border-bottom:2px solid #cbd5e1;">
-                            <tr>
-                                <th style="padding:0.75rem 0.9rem; color:#0f172a; font-weight:800; font-family:var(--font-head); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.03em;">Placa</th>
-                                <th style="padding:0.75rem 0.9rem; color:#0f172a; font-weight:800; font-family:var(--font-head); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.03em;">Marca / Modelo</th>
-                                <th style="padding:0.75rem 0.9rem; color:#0f172a; font-weight:800; font-family:var(--font-head); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.03em;">Color / Año</th>
-                                <th style="padding:0.75rem 0.9rem; color:#0f172a; font-weight:800; font-family:var(--font-head); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.03em;">Uso Autorizado</th>
-                                <th style="padding:0.75rem 0.9rem; color:#0f172a; font-weight:800; font-family:var(--font-head); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.03em;">Última actualización</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${instVehicles.map((v, idx) => `
-                                <tr style="border-bottom:1px solid #e2e8f0; background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; color:#0f172a;">
-                                    <td style="padding:0.65rem 0.9rem; font-weight:800; color:#0f172a; font-family:var(--font-head); font-size:0.86rem;">${escapeHtml(v.plate || '—')} <small style="color:#64748b; font-weight:600;">(${escapeHtml(v.plateType || '—')})</small></td>
-                                    <td style="padding:0.65rem 0.9rem; color:#334155; font-weight:600; font-size:0.84rem;">${escapeHtml(`${v.brand || ''} ${v.model || ''}`.trim() || '—')}</td>
-                                    <td style="padding:0.65rem 0.9rem; color:#334155; font-weight:600; font-size:0.84rem;">${escapeHtml([v.color, v.year].filter(Boolean).join(' · ') || '—')}</td>
-                                    <td style="padding:0.65rem 0.9rem; color:#1e293b; font-weight:600; font-size:0.84rem;">${escapeHtml(v.authorizedUse || 'Uso institucional oficial')}</td>
-                                    <td style="padding:0.65rem 0.9rem; color:#475569; font-weight:500; font-size:0.8rem;">${escapeHtml(formatVehiculoDate(v.lastUpdate))}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-    }
-
     switchInstModalTab('criterios');
     const modalEl = document.getElementById('institutionalModal');
     if (modalEl) modalEl.classList.add('active');
@@ -5478,7 +5439,7 @@ window.closeInstModal = function() {
 };
 
 window.switchInstModalTab = function(tabName) {
-    const tabs = ['criterios', 'documentos', 'flotilla'];
+    const tabs = ['criterios', 'documentos'];
     tabs.forEach(t => {
         const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
         const content = document.getElementById('instTab' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -5496,7 +5457,7 @@ window.switchInstModalTab = function(tabName) {
 window.exportCurrentInstPDF = function() {
     if (!currentSelectedInstName) return;
     const inst = catalogInstituciones.find(i => i.nombre === currentSelectedInstName) || { nombre: currentSelectedInstName };
-    const instVehicles = vehicles.filter(v => v.department === inst.nombre || v.instName === inst.nombre);
+    const totalVehiculos = Number(inst.totalVehiculos) || 0;
 
     const criteriosKeys = [
         { key: 'procedimiento_asignacion', num: '1', label: 'Procedimiento para la asignación y uso de vehículos', desc: 'Reglamento o procedimiento para la asignación y uso de vehículos dentro de la institución.' },
@@ -5567,7 +5528,7 @@ window.exportCurrentInstPDF = function() {
 
         doc.text(`Siglas: ${inst.siglas || '—'}`, 18, currentY + 16);
         doc.text(`Tipo: ${inst.sector || 'Organismo Ejecutivo'}`, 75, currentY + 16);
-        doc.text(`Vehículos Registrados: ${instVehicles.length || 0}`, 145, currentY + 16);
+        doc.text(`Vehículos Registrados: ${totalVehiculos}`, 145, currentY + 16);
 
         doc.text(`Criterios Cumplidos: ${passCount} de 7`, 18, currentY + 24);
 
@@ -5673,61 +5634,10 @@ window.exportCurrentInstPDF = function() {
             currentY += 12;
         }
 
-        if (currentY > pageHeight - 45) {
-            doc.addPage();
-            currentY = 20;
-        }
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10.5);
-        doc.setTextColor(5, 17, 31);
-        doc.text('3. FLOTILLA VEHICULAR REGISTRADA', 14, currentY);
-
-        if (instVehicles.length > 0) {
-            const maxShow = 20;
-            const displayedVehicles = instVehicles.slice(0, maxShow);
-            const vehRows = displayedVehicles.map(v => [
-                `${v.plate || '—'} (${v.plateType || '—'})`,
-                `${v.brand || ''} ${v.model || ''}`.trim() || '—',
-                [v.color, v.year].filter(Boolean).join(' · ') || '—',
-                v.authorizedUse || 'Uso institucional oficial',
-                formatVehiculoDate(v.lastUpdate)
-            ]);
-
-            doc.autoTable({
-                head: [['Placa / Tipo', 'Marca / Modelo', 'Color / Año', 'Uso Autorizado', 'Última actualización']],
-                body: vehRows,
-                startY: currentY + 4,
-                margin: { left: 14, right: 14 },
-                theme: 'striped',
-                headStyles: {
-                    fillColor: [30, 41, 59],
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold',
-                    fontSize: 8
-                },
-                columnStyles: {
-                    0: { cellWidth: 30, fontStyle: 'bold', fontSize: 7.8 },
-                    1: { cellWidth: 36, fontSize: 7.8 },
-                    2: { cellWidth: 28, fontSize: 7.8 },
-                    3: { fontSize: 7.8 },
-                    4: { cellWidth: 34, fontSize: 7.5 }
-                }
-            });
-
-            currentY = doc.lastAutoTable.finalY + 3;
-            if (instVehicles.length > maxShow) {
-                doc.setFont('helvetica', 'italic');
-                doc.setFontSize(7.8);
-                doc.setTextColor(100, 116, 139);
-                doc.text(`* Mostrando ${maxShow} de ${instVehicles.length} vehículos registrados. Consulte el portal para la totalidad de registros.`, 14, currentY + 4);
-            }
-        } else {
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.2);
-            doc.setTextColor(100, 116, 139);
-            doc.text('No hay registros de vehículos o placas individuales asociadas directamente a esta dependencia.', 14, currentY + 6);
-        }
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(doc.splitTextToSize(`Vehículos registrados: ${totalVehiculos}. Cada vehículo se consulta de forma individual por su número de placa en el portal.`, pageWidth - 28), 14, currentY + 2);
 
         const pageCount = doc.internal.getNumberOfPages();
         for (let i = 1; i <= pageCount; i++) {
@@ -5754,7 +5664,7 @@ window.exportCurrentInstExcel = function() {
     if (window.XLSX) {
         const wb = XLSX.utils.book_new();
         const exportData = [
-            { 'Institución': inst.nombre, 'Siglas': inst.siglas, 'Tipo Institución': inst.sector, 'Cumplimiento %': cumplePct + '%' },
+            { 'Institución': inst.nombre, 'Siglas': inst.siglas, 'Tipo Institución': inst.sector, 'Vehículos registrados': Number(inst.totalVehiculos) || 0, 'Cumplimiento %': cumplePct + '%' },
             {},
             { 'Criterio': '1. Procedimiento para la asignación y uso de vehículos', 'Estado': inst.criterios?.procedimiento_asignacion?.cumple ? 'Cumple' : 'No cumple' },
             { 'Criterio': '2. Registro interno de vehículos', 'Estado': inst.criterios?.registro_interno?.cumple ? 'Cumple' : 'No cumple' },
@@ -5772,7 +5682,6 @@ window.exportCurrentInstExcel = function() {
 };
 
 </script>
-<script src="/js/pia-chatbot.js" defer></script>
 
 </body>
 </html>

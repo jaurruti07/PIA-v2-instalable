@@ -299,23 +299,22 @@
             
             <div id="loginError" class="login-error" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.88rem; margin-bottom: 1.25rem; text-align: left; line-height: 1.4;"></div>
             
-            <!-- CONTENEDOR DE AUTENTICACIÓN INSTITUCIONAL LOCAL (PBKDF2 + HMAC) -->
+            <!-- INICIO DE SESIÓN: Firebase Authentication (correo y contraseña) -->
             <div id="firebaseAuthBox">
                 <form id="firebaseLoginForm" onsubmit="return false;" novalidate>
                     <div class="login-form-group">
-                        <label for="loginEmail"><i class="fas fa-envelope" style="color:var(--cyan); margin-right:4px;"></i> Correo Institucional</label>
+                        <label for="loginEmail"><i class="fas fa-envelope" style="color:var(--cyan); margin-right:4px;"></i> Correo electrónico</label>
                         <input
                             type="email"
                             id="loginEmail"
-                            placeholder="usuario@cnc.gob.gt"
+                            placeholder="usuario@dominio.gob.gt"
                             autocomplete="email"
-                            pattern="^[a-zA-Z0-9._%+\-]+@[cC][nN][cC]\.[gG][oO][bB]\.[gG][tT]$"
-                            title="Debe ingresar un correo institucional con dominio @cnc.gob.gt"
+                            title="Correo electrónico de su cuenta del panel"
                             aria-describedby="loginEmailHint loginEmailFeedback"
                             required
                         >
                         <div id="loginEmailHint" class="field-hint">
-                            <i class="fas fa-id-badge" style="color:var(--cyan); margin-right:4px;"></i> Formato requerido: <code>usuario@cnc.gob.gt</code>
+                            <i class="fas fa-id-badge" style="color:var(--cyan); margin-right:4px;"></i> Use el correo con el que un administrador le dio acceso.
                         </div>
                         <div id="loginEmailFeedback" class="field-feedback" aria-live="polite"></div>
                     </div>
@@ -324,7 +323,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
                             <label for="loginPassword" style="margin-bottom:0;"><i class="fas fa-key" style="color:var(--cyan); margin-right:4px;"></i> Contraseña de Acceso</label>
                             <button type="button" id="btnToggleForgotView" style="background:none; border:none; color:var(--cyan); font-size:0.78rem; cursor:pointer; text-decoration:underline;">
-                                ¿Olvidaste tu contraseña?
+                                ¿Olvidó su contraseña?
                             </button>
                         </div>
                         <div style="position: relative;">
@@ -340,34 +339,33 @@
                     </button>
                 </form>
 
-                <!-- PANEL DE INFORMACIÓN PARA RECUPERACIÓN DE CONTRASEÑA LOCAL -->
+                <!-- RECUPERACIÓN DE CONTRASEÑA (correo de restablecimiento de Firebase) -->
                 <div id="forgotPasswordPanel" style="display: none; background: rgba(8, 22, 36, 0.95); border: 1px solid rgba(0, 194, 224, 0.35); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1.25rem;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
                         <span style="font-weight:700; font-size:0.9rem; color:#fff; display:flex; align-items:center; gap:6px;">
-                            <i class="fas fa-unlock-alt" style="color:var(--cyan);"></i> Recuperar Contraseña Institucional
+                            <i class="fas fa-unlock-alt" style="color:var(--cyan);"></i> Recuperar contraseña
                         </span>
                         <button type="button" id="btnCloseForgotPanel" style="background:none; border:none; color:rgba(255,255,255,0.6); cursor:pointer;" title="Volver al inicio de sesión">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <p style="font-size:0.8rem; color:rgba(255,255,255,0.75); margin-bottom:0.75rem; line-height:1.45;">
-                        Este panel utiliza autenticación local criptográfica (<strong>PBKDF2 + HMAC</strong>) sin depender de servicios externos. Ingrese su correo para ver las instrucciones de restablecimiento.
+                        Ingrese el correo de su cuenta. Si existe, recibirá un enlace para elegir una contraseña nueva.
                     </p>
                     <div class="login-form-group" style="margin-bottom:0.75rem;">
                         <input
                             type="email"
                             id="resetEmail"
-                            placeholder="usuario@cnc.gob.gt"
+                            placeholder="usuario@dominio.gob.gt"
                             autocomplete="email"
-                            pattern="^[a-zA-Z0-9._%+\-]+@[cC][nN][cC]\.[gG][oO][bB]\.[gG][tT]$"
-                            title="Debe ingresar un correo institucional con dominio @cnc.gob.gt"
+                            title="Correo electrónico de su cuenta del panel"
                             aria-describedby="resetEmailFeedback"
                             required
                         >
                         <div id="resetEmailFeedback" class="field-feedback" aria-live="polite"></div>
                     </div>
                     <button type="button" id="btnSendPasswordReset" style="width:100%; padding:0.8rem; background:linear-gradient(135deg, var(--blue-bright), var(--cyan)); color:var(--navy); font-weight:700; border-radius:var(--radius-sm); font-size:0.88rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-                        <i class="fas fa-key"></i> Ver Instrucciones de Restablecimiento
+                        <i class="fas fa-paper-plane"></i> Enviar enlace de restablecimiento
                     </button>
                     <div id="resetFeedback" style="display:none; font-size:0.82rem; margin-top:0.75rem; padding:0.75rem; border-radius:8px; line-height:1.4;"></div>
                 </div>
@@ -399,7 +397,7 @@
             <div class="logo-area" style="justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div class="logo-icon">π</div>
-                    <div class="logo-text">Panel PIA<br><span style="font-size: 0.75rem; opacity: 0.6; font-weight: normal;">Gestor de Datos JSON</span></div>
+                    <div class="logo-text">Panel PIA<br><span style="font-size: 0.75rem; opacity: 0.6; font-weight: normal;">Firebase · Firestore</span></div>
                 </div>
                 <button class="sidebar-close-btn" id="sidebarCloseMobile" title="Cerrar menú">
                     <i class="fas fa-times"></i>
@@ -448,6 +446,11 @@
                     </button>
                 </li>
                 <li>
+                    <button data-module="vehiculos_instituciones">
+                        <i class="fas fa-building"></i> Instituciones (Vehículos)
+                    </button>
+                </li>
+                <li>
                     <button data-module="portal">
                         <i class="fas fa-globe"></i> Métricas Portal
                     </button>
@@ -472,20 +475,10 @@
                         <i class="fas fa-language"></i> Guía Multilingüe y Técnica
                     </button>
                 </li>
-                <li>
-                    <button data-module="visits">
-                        <i class="fas fa-chart-line"></i> Contador de Visitas
-                    </button>
-                </li>
             </ul>
 
             <div class="nav-section-title">Administración y Seguridad</div>
             <ul class="nav-list">
-                <li>
-                    <button data-module="chatbot">
-                        <img src="/img/asistenteVirtual2.png" alt="Lupita" style="width: 18px; height: 18px; border-radius: 50%; vertical-align: middle; margin-right: 6px; object-fit: cover;" /> Asistente Lupita
-                    </button>
-                </li>
                 <li>
                     <button data-module="security">
                         <i class="fas fa-user-shield"></i> Identidades y Seguridad
@@ -494,11 +487,6 @@
                 <li>
                     <button data-module="audit">
                         <i class="fas fa-list-alt"></i> Bitácora de Auditoría
-                    </button>
-                </li>
-                <li>
-                    <button data-module="database">
-                        <i class="fas fa-database"></i> Almacenamiento y BD
                     </button>
                 </li>
                 <li>
@@ -517,18 +505,20 @@
                         <i class="fas fa-bars"></i>
                         <span style="font-size: 0.85rem; font-weight: 700;">Menú</span>
                     </button>
-                    <span class="server-status-tag" style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-server"></i> Servidor PIA</span>
+                    <span class="server-status-tag" style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-fire"></i> Firebase</span>
                     <a href="../" class="btn-public-portal" style="display: inline-flex; align-items: center; gap: 6px; padding: 0.4rem 0.8rem; background: var(--surface); color: var(--navy); border: 1px solid var(--border); border-radius: 8px; font-weight: 700; font-size: 0.82rem; text-decoration: none; transition: all 0.2s;" title="Ir al Portal Público">
                         <i class="fas fa-home" style="color: var(--cyan);"></i> <span class="portal-btn-text">Portal Público</span>
                     </a>
                 </div>
                 <div class="user-info" style="flex-wrap: wrap; gap: 0.65rem;">
-                    <div id="globalCloudSyncWrap" style="display:flex; align-items:center;"></div>
                     <div class="user-avatar" id="userAvatar">A</div>
                     <div>
-                        <div style="font-weight: 700; font-size: 0.9rem;" id="userEmailDisplay">admin@pia.gob.gt</div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);" id="userRoleDisplay">Administrador General</div>
+                        <div style="font-weight: 700; font-size: 0.9rem;" id="userEmailDisplay"></div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);" id="userRoleDisplay"></div>
                     </div>
+                    <button type="button" id="btnChangeOwnPassword" class="btn-logout" style="background: var(--surface); color: var(--navy); border: 1px solid var(--border);" title="Cambiar mi contraseña">
+                        <i class="fas fa-key"></i> Contraseña
+                    </button>
                     <button class="btn-logout" onclick="logout()">
                         <i class="fas fa-sign-out-alt"></i> Salir
                     </button>
@@ -542,11 +532,11 @@
     </div>
 
     <!-- SCRIPTS -->
+    <!-- Primero: adaptador local que atiende fetch('/api/...') contra Firestore (no hay servidor). -->
+    <script src="js/api-local/install.js"></script>
     <script src="js/utils.js"></script>
-    <script type="module" src="js/auth.js"></script>
     <script src="js/form-builder.js"></script>
     <script type="module" src="js/app.js"></script>
-<script src="/js/pia-chatbot.js" defer></script>
 
 </body>
 </html>

@@ -1,21 +1,10 @@
 // admin/js/portal-texts-manager.js
 // Sección administrativa independiente: Administración de textos del portal
 
-import { getCloudSyncAuthState, connectGoogleForCloudSync } from "./firebase-firestore.js";
-import {
-  syncSavedModuleToCloud,
-  renderSyncToolbarHtml,
-  wireSyncToolbarEvents,
-  fetchSyncStatusSummary,
-  smartReconcileAfterGoogleLink
-} from "./texts-sync-ui.js";
-
 let state = {
   sections: [],
   items: [],
   overrides: {},
-  cloudSync: null,
-  cloudAuth: null,
   stats: { total: 0, modified: 0 },
   updatedAt: null,
   updatedBy: null,
@@ -83,15 +72,12 @@ function validateClientText(item, rawVal) {
   return { valid: true, value: normalized };
 }
 
-async function fetchPortalTextsAdmin({ forceSync = false } = {}) {
-  const url = forceSync ? '/api/admin/portal/texts?sync=1' : '/api/admin/portal/texts';
-  const [res, cloudAuth] = await Promise.all([
-    fetch(url, {
-      headers: depsRef.getHeaders(),
-      cache: 'no-store'
-    }),
-    getCloudSyncAuthState().catch(() => null)
-  ]);
+async function fetchPortalTextsAdmin() {
+  const url = '/api/admin/portal/texts';
+  const res = await fetch(url, {
+    headers: depsRef.getHeaders(),
+    cache: 'no-store'
+  });
   if (res.status === 401) {
     await depsRef.authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
     return false;
@@ -106,8 +92,6 @@ async function fetchPortalTextsAdmin({ forceSync = false } = {}) {
   state.sections = Array.isArray(data.sections) ? data.sections : [];
   state.items = Array.isArray(data.items) ? data.items : [];
   state.overrides = (data.overrides && typeof data.overrides === 'object') ? data.overrides : {};
-  state.cloudSync = data.cloudSync || null;
-  state.cloudAuth = cloudAuth;
   state.stats = data.stats || { total: state.items.length, modified: 0 };
   state.updatedAt = data.updatedAt || null;
   state.updatedBy = data.updatedBy || null;
@@ -255,47 +239,16 @@ function showInlineBanner(type, message, options = null) {
       : { bg: '#ECFDF5', border: '#86EFAC', color: '#166534', icon: 'fa-check-circle' });
 
   const conflictRetry = (options && options.updates) ? options : null;
-  const cloudConnectRetry = Boolean(options && options.cloudConnectRetry);
 
   box.style.display = 'flex';
   box.style.flexWrap = 'wrap';
   box.style.background = palette.bg;
   box.style.borderColor = palette.border;
   box.style.color = palette.color;
-  box.innerHTML = `<i class="fas ${palette.icon}" style="margin-top:2px;"></i><span style="flex:1; min-width:220px;">${esc(message)}</span>${cloudConnectRetry ? `<button type="button" id="ptBannerConnectGoogleBtn" style="padding:0.42rem 0.9rem; background:#1D4ED8; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;"><i class="fab fa-google"></i> Vincular Google y subir a la nube</button>` : ''}${conflictRetry ? `<button type="button" id="ptForceOverwriteBtn" style="padding:0.4rem 0.85rem; background:#991B1B; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Aplicar mis cambios de todos modos</button><button type="button" id="ptReloadConflictBtn" style="padding:0.4rem 0.85rem; background:#fff; color:#991B1B; border:1px solid #FCA5A5; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Recargar versión actual</button>` : ''}<button type="button" id="ptCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;">&times;</button>`;
+  box.innerHTML = `<i class="fas ${palette.icon}" style="margin-top:2px;"></i><span style="flex:1; min-width:220px;">${esc(message)}</span>${conflictRetry ? `<button type="button" id="ptForceOverwriteBtn" style="padding:0.4rem 0.85rem; background:#991B1B; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Aplicar mis cambios de todos modos</button><button type="button" id="ptReloadConflictBtn" style="padding:0.4rem 0.85rem; background:#fff; color:#991B1B; border:1px solid #FCA5A5; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;">Recargar versión actual</button>` : ''}<button type="button" id="ptCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;">&times;</button>`;
   document.getElementById('ptCloseAlertBtn')?.addEventListener('click', () => {
     box.style.display = 'none';
   });
-  if (cloudConnectRetry) {
-    const btn = document.getElementById('ptBannerConnectGoogleBtn');
-    btn?.addEventListener('click', async () => {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
-      try {
-        const user = await connectGoogleForCloudSync();
-        const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
-        const ok = await fetchPortalTextsAdmin({ forceSync: true });
-        if (ok) {
-          populateSectionFilter();
-          updateHeaderStats();
-          renderSectionsList();
-        }
-        await refreshSyncToolbar();
-        if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-          await window.piaRefreshGlobalCloudBadge();
-        }
-        const okMsg = recRes
-          ? `Cuenta ${user.email} vinculada y cambios respaldados en la nube compartida (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
-          : `Cuenta ${user.email} vinculada correctamente.`;
-        showInlineBanner('success', okMsg);
-        depsRef.showToast(okMsg, 'success');
-      } catch (err) {
-        depsRef.showToast(err?.message || 'No se pudo vincular la cuenta Google.', 'error');
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fab fa-google"></i> Vincular Google y subir a la nube';
-      }
-    });
-  }
   if (conflictRetry) {
     document.getElementById('ptForceOverwriteBtn')?.addEventListener('click', () => {
       performBatchSave(conflictRetry.updates, conflictRetry.successMessage, { forceOverwrite: true });
@@ -610,27 +563,8 @@ async function performBatchSave(updates, successMessage, { forceOverwrite = fals
     updateHeaderStats();
     renderSectionsList();
 
-    const cloudRes = await syncSavedModuleToCloud('portal', result.overrides || state.overrides, result.updatedAt, depsRef.getHeaders, depsRef.authLogout);
-    await refreshSyncToolbar();
-    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-      window.piaRefreshGlobalCloudBadge().catch(() => {});
-    }
-
-    if (cloudRes?.synced) {
-      const finalMsg = `${successMessage} Sincronizado en la nube compartida.`;
-      showInlineBanner('success', finalMsg);
-      depsRef.showToast(finalMsg, 'success');
-    } else {
-      const syncStatus = await fetchSyncStatusSummary(depsRef.getHeaders);
-      if (syncStatus?.ephemeralContainerRisk !== false) {
-        const warnMsg = `${successMessage} ATENCIÓN: guardado solo en disco temporal del contenedor. Sin vincular Google (o sin MySQL), una nueva publicación puede revertir este texto.`;
-        showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
-        depsRef.showToast(warnMsg, 'warning', null, 6500);
-      } else {
-        showInlineBanner('success', successMessage);
-        depsRef.showToast(successMessage, 'success');
-      }
-    }
+    showInlineBanner('success', successMessage);
+    depsRef.showToast(successMessage, 'success');
   } catch (err) {
     showInlineBanner(
       'error',
@@ -687,27 +621,9 @@ async function executeConfirmedReset() {
     closeResetConfirmModal();
     updateHeaderStats();
     renderSectionsList();
-    const cloudRes = await syncSavedModuleToCloud('portal', result.overrides || state.overrides, result.updatedAt, depsRef.getHeaders, depsRef.authLogout);
-    await refreshSyncToolbar();
-    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-      window.piaRefreshGlobalCloudBadge().catch(() => {});
-    }
     const baseMsg = 'Textos restaurados a su versión original correctamente.';
-    if (cloudRes?.synced) {
-      const msg = `${baseMsg} Sincronizado en la nube compartida.`;
-      showInlineBanner('success', msg);
-      depsRef.showToast(msg, 'success');
-    } else {
-      const syncStatus = await fetchSyncStatusSummary(depsRef.getHeaders);
-      if (syncStatus?.ephemeralContainerRisk !== false) {
-        const warnMsg = `${baseMsg} ATENCIÓN: restaurado solo en disco temporal del contenedor; vincula Google para conservarlo en la nube.`;
-        showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
-        depsRef.showToast(warnMsg, 'warning', null, 6500);
-      } else {
-        showInlineBanner('success', baseMsg);
-        depsRef.showToast(baseMsg, 'success');
-      }
-    }
+    showInlineBanner('success', baseMsg);
+    depsRef.showToast(baseMsg, 'success');
   } catch (err) {
     showInlineBanner('error', err.message || 'Error al restaurar textos.');
     depsRef.showToast(err.message || 'Error al restaurar textos', 'error');
@@ -727,41 +643,6 @@ function updateHeaderStats() {
   if (modEl) modEl.textContent = String(state.stats.modified || 0);
   if (updEl) updEl.textContent = state.updatedAt ? `${formatTs(state.updatedAt)}${state.updatedBy ? ` (${state.updatedBy})` : ''}` : 'Textos originales de fábrica';
   if (resetAllBtn) resetAllBtn.style.display = (state.stats.modified || 0) > 0 ? 'inline-flex' : 'none';
-}
-
-async function refreshSyncToolbar() {
-  const host = document.getElementById('ptSyncToolbarHost');
-  if (!host) return;
-  try {
-    state.cloudAuth = await getCloudSyncAuthState();
-  } catch (_) {}
-  host.innerHTML = renderSyncToolbarHtml('pt', state.cloudSync, state.cloudAuth);
-  wireSyncToolbarEvents({
-    prefix: 'pt',
-    getActiveDocId: () => 'portal',
-    getHeaders: depsRef.getHeaders,
-    authLogout: depsRef.authLogout,
-    showToast: depsRef.showToast,
-    onInlineAlert: showInlineBanner,
-    onReloadNeeded: async () => {
-      const ok = await fetchPortalTextsAdmin({ forceSync: true });
-      if (ok) {
-        populateSectionFilter();
-        updateHeaderStats();
-        renderSectionsList();
-        await refreshSyncToolbar();
-      }
-    },
-    onRefreshSyncBar: async () => {
-      const ok = await fetchPortalTextsAdmin({ forceSync: true });
-      if (ok) {
-        populateSectionFilter();
-        updateHeaderStats();
-        renderSectionsList();
-        await refreshSyncToolbar();
-      }
-    }
-  });
 }
 
 function renderShellView() {
@@ -819,7 +700,6 @@ function renderShellView() {
       </div>
 
       <!-- Sincronización Producción <-> Preview y Respaldo JSON -->
-      <div id="ptSyncToolbarHost"></div>
 
       <!-- Banner inline de confirmación o error -->
       <div id="portalTextsAlertBanner" style="display:none; align-items:center; gap:0.65rem; padding:0.85rem 1.1rem; border-radius:12px; border:1px solid; font-size:0.88rem; font-weight:600; margin-bottom:1rem;"></div>
@@ -923,12 +803,11 @@ function renderShellView() {
   });
   document.getElementById('ptReloadBtn')?.addEventListener('click', async () => {
     try {
-      const ok = await fetchPortalTextsAdmin({ forceSync: true });
+      const ok = await fetchPortalTextsAdmin();
       if (ok) {
         populateSectionFilter();
         updateHeaderStats();
         renderSectionsList();
-        await refreshSyncToolbar();
         depsRef.showToast('Textos del portal recargados', 'success');
       }
     } catch (err) {
@@ -971,12 +850,11 @@ export async function initPortalTextsManager(deps = {}) {
   renderShellView();
 
   try {
-    const ok = await fetchPortalTextsAdmin({ forceSync: true });
+    const ok = await fetchPortalTextsAdmin();
     if (!ok) return;
     populateSectionFilter();
     updateHeaderStats();
     renderSectionsList();
-    await refreshSyncToolbar();
   } catch (err) {
     showInlineBanner('error', err.message || 'No fue posible cargar los textos del portal.');
     const listEl = document.getElementById('portalTextsSectionsList');

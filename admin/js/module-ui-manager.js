@@ -1,6 +1,5 @@
 // /admin/js/module-ui-manager.js
 // Gestor modular de KPIs dinámicos e Imágenes de Fondo para cada módulo del Portal PIA
-import { syncModuleDataToCloud } from './texts-sync-ui.js';
 
 const MODULE_UI_ICON_GALLERY = [
   { cls: 'fas fa-building', label: 'Instituciones' },
@@ -145,61 +144,7 @@ async function mutateUiEndpoint(url, method, body = null) {
 
   const newEtag = res.headers.get('ETag');
   if (newEtag) uiState.etag = newEtag;
-  const syncPromise = (typeof window !== 'undefined' && typeof window.piaSyncModuleDataToCloud === 'function')
-    ? window.piaSyncModuleDataToCloud('ui_config')
-    : syncModuleDataToCloud('ui_config', getHeaders, uiState.deps?.authLogout);
-  Promise.resolve(syncPromise).catch(() => {});
   return data;
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
-    reader.readAsDataURL(file);
-  });
-}
-
-async function uploadImageFile(file, moduleKey) {
-  if (!file) throw new Error('Seleccione un archivo de imagen.');
-  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error('Solo se admiten imágenes en formato PNG, JPG/JPEG o WEBP.');
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('La imagen no debe superar los 5 MB.');
-  }
-
-  const dataUrl = await readFileAsDataUrl(file);
-  const res = await fetch('/api/admin/ui/backgrounds/upload', {
-    method: 'POST',
-    headers: getHeaders(),
-    body: JSON.stringify({
-      filename: file.name,
-      dataUrl,
-      module: moduleKey
-    })
-  });
-  if (res.status === 401) {
-    await handleUnauthorized();
-    return null;
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'No se pudo subir la imagen al servidor.');
-  return data;
-}
-
-async function loadGallery() {
-  const res = await fetch('/api/admin/ui/backgrounds/gallery', { headers: getHeaders(), cache: 'no-store' });
-  if (res.status === 401) {
-    await handleUnauthorized();
-    return [];
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'No se pudo cargar la galería.');
-  uiState.gallery = Array.isArray(data.images) ? data.images : [];
-  return uiState.gallery;
 }
 
 // ============================================================
@@ -667,16 +612,8 @@ function ensureSharedModals() {
         </div>
 
         <form id="muiBgForm">
-          <!-- Subida directa desde el equipo -->
-          <div style="background:#F0F9FF; border:1px dashed #00C2E0; border-radius:12px; padding:0.9rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
-            <div>
-              <div style="font-weight:800; color:#05111F; font-size:0.88rem;"><i class="fas fa-cloud-upload-alt" style="color:#0284C7; margin-right:6px;"></i>Subir nueva imagen desde tu equipo</div>
-              <div style="font-size:0.76rem; color:#5E7A8E;">Formatos PNG, JPG o WEBP (máximo 5 MB). En servidor CNC (<code>PIA_DATA_DIR</code>) o MySQL queda guardado permanentemente tras publicar.</div>
-            </div>
-            <label style="padding:0.55rem 1rem; background:#0284C7; color:#fff; border-radius:9px; font-weight:700; font-size:0.83rem; cursor:pointer;">
-              <i class="fas fa-folder-open" style="margin-right:5px;"></i>Seleccionar archivo
-              <input type="file" id="muiBgFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
-            </label>
+          <div style="background:#F0F9FF; border:1px dashed #00C2E0; border-radius:12px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.78rem; color:#334155;">
+            <i class="fas fa-info-circle" style="color:#0284C7; margin-right:6px;"></i>En la versión Firebase no se suben archivos: indique una imagen del sitio (<code>/img/archivo.png</code>) o una URL <code>https://</code>.
           </div>
 
           <div style="margin-bottom:0.9rem;">
@@ -687,17 +624,6 @@ function ensureSharedModals() {
           <div id="muiBgTitleRow" style="margin-bottom:0.9rem;">
             <label for="muiBgTitulo" style="display:block; font-weight:700; color:#0C1F30; font-size:0.85rem; margin-bottom:0.35rem;">Nombre descriptivo</label>
             <input type="text" id="muiBgTitulo" maxlength="100" style="width:100%; padding:0.65rem 0.85rem; border:1px solid #A8BFCC; border-radius:10px; font-size:0.92rem;" placeholder="Ej. Fondo Institucional 2026" />
-          </div>
-
-          <!-- Galería rápida del servidor -->
-          <div style="margin-bottom:0.95rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <label style="font-weight:700; color:#0C1F30; font-size:0.85rem;">O seleccionar de la Galería del Portal</label>
-              <input type="text" id="muiBgGalleryFilter" placeholder="Filtrar imágenes..." style="padding:0.3rem 0.65rem; font-size:0.78rem; border:1px solid #CBD5E1; border-radius:7px; width:170px;" />
-            </div>
-            <div id="muiBgGalleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:0.5rem; max-height:190px; overflow-y:auto; padding:0.65rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
-              <div style="grid-column:1/-1; text-align:center; color:#5E7A8E; font-size:0.82rem; padding:1rem;">Cargando galería...</div>
-            </div>
           </div>
 
           <div id="muiBgVisibilityRow" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:0.7rem 0.95rem; background:#F0F5FB; border-radius:12px; margin-bottom:1.15rem;">
@@ -765,30 +691,6 @@ function ensureSharedModals() {
   document.getElementById('muiBgForm')?.addEventListener('submit', submitBgForm);
   document.getElementById('muiBgUrl')?.addEventListener('input', updateBgModalPreview);
   document.getElementById('muiBgTitulo')?.addEventListener('input', updateBgModalPreview);
-  document.getElementById('muiBgGalleryFilter')?.addEventListener('input', (e) => renderBgGalleryGrid(e.target.value));
-  document.getElementById('muiBgFileInput')?.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      toast('Subiendo imagen...', 'info');
-      const uploaded = await uploadImageFile(file, uiState.module);
-      if (!uploaded) return;
-      const urlInput = document.getElementById('muiBgUrl');
-      const titleInput = document.getElementById('muiBgTitulo');
-      if (urlInput) urlInput.value = uploaded.url;
-      if (titleInput && !titleInput.value.trim()) {
-        titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 80);
-      }
-      updateBgModalPreview();
-      await loadGallery();
-      renderBgGalleryGrid(document.getElementById('muiBgGalleryFilter')?.value || '');
-      toast('Imagen subida correctamente al servidor', 'success');
-    } catch (err) {
-      toast(err.message || 'No se pudo subir la imagen', 'error');
-    } finally {
-      e.target.value = '';
-    }
-  });
 
   // Eventos Confirm Modal
   document.getElementById('muiConfirmClose')?.addEventListener('click', closeConfirmModal);
@@ -967,72 +869,6 @@ function updateBgModalPreview() {
   if (prevCap) prevCap.textContent = safeUrl ? `${titulo} (${safeUrl})` : 'Ingresa o selecciona una imagen válida';
 }
 
-function renderBgGalleryGrid(filterQuery = '') {
-  const grid = document.getElementById('muiBgGalleryGrid');
-  if (!grid) return;
-  const q = String(filterQuery || '').trim().toLowerCase();
-  const list = q ? uiState.gallery.filter(g => g.name.toLowerCase().includes(q) || g.url.toLowerCase().includes(q)) : uiState.gallery;
-  if (list.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#5E7A8E; font-size:0.82rem; padding:1rem;">Sin imágenes coincidentes.</div>';
-    return;
-  }
-
-  const currentUrl = (document.getElementById('muiBgUrl')?.value || '').trim();
-  grid.innerHTML = list.map(img => {
-    const selected = img.url === currentUrl;
-    const isUpload = img.source === 'upload';
-    return `
-      <div style="position:relative; border-radius:9px; overflow:hidden; border:2px solid ${selected ? '#00C2E0' : '#E2E8F0'}; background:#fff;">
-        <button type="button" class="mui-gallery-pick" data-url="${esc(img.url)}" data-name="${esc(img.name)}" style="display:block; width:100%; padding:0; background:none; border:none; cursor:pointer; text-align:left;">
-          <img src="${esc(img.url)}" alt="${esc(img.name)}" style="width:100%; height:64px; object-fit:cover; display:block; background:#05111F;" />
-          <div style="padding:4px 5px; font-size:0.66rem; color:#0C1F30; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:${selected ? '700' : '500'};" title="${esc(img.name)}">
-            ${esc(img.name)}
-          </div>
-        </button>
-        ${isUpload ? `
-          <button type="button" class="mui-gallery-del-file" data-filename="${esc(img.name)}" title="Eliminar archivo subido" style="position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:rgba(239,68,68,0.9); color:#fff; border:none; font-size:0.65rem; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-            <i class="fas fa-times"></i>
-          </button>
-        ` : ''}
-      </div>
-    `;
-  }).join('');
-
-  grid.querySelectorAll('.mui-gallery-pick').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const urlIn = document.getElementById('muiBgUrl');
-      const titIn = document.getElementById('muiBgTitulo');
-      if (urlIn) urlIn.value = btn.dataset.url || '';
-      if (titIn && !titIn.value.trim()) {
-        titIn.value = (btn.dataset.name || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 80);
-      }
-      updateBgModalPreview();
-      renderBgGalleryGrid(document.getElementById('muiBgGalleryFilter')?.value || '');
-    });
-  });
-
-  grid.querySelectorAll('.mui-gallery-del-file').forEach(btn => {
-    btn.addEventListener('click', async (ev) => {
-      ev.stopPropagation();
-      const fname = btn.dataset.filename;
-      if (!fname) return;
-      try {
-        const res = await fetch(`/api/admin/ui/backgrounds/upload/${encodeURIComponent(fname)}`, {
-          method: 'DELETE',
-          headers: getHeaders()
-        });
-        if (res.status === 401) { await handleUnauthorized(); return; }
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(d.error || 'No se pudo borrar la imagen.');
-        await loadGallery();
-        renderBgGalleryGrid(document.getElementById('muiBgGalleryFilter')?.value || '');
-        toast('Imagen subida eliminada del servidor', 'success');
-      } catch (err) {
-        toast(err.message || 'Error al eliminar archivo', 'error');
-      }
-    });
-  });
-}
 
 async function openBgModal({ mode = 'slide', bg = null } = {}) {
   ensureSharedModals();
@@ -1058,17 +894,9 @@ async function openBgModal({ mode = 'slide', bg = null } = {}) {
   document.getElementById('muiBgTitulo').value = bg?.titulo || '';
   document.getElementById('muiBgActivo').checked = bg ? (bg.activo !== false) : true;
   document.getElementById('muiBgOrden').value = bg?.orden ? String(bg.orden) : String(uiState.backgrounds.length + 1);
-  document.getElementById('muiBgGalleryFilter').value = '';
 
   updateBgModalPreview();
   if (modal) modal.style.display = 'flex';
-
-  try {
-    await loadGallery();
-    renderBgGalleryGrid('');
-  } catch (err) {
-    toast(err.message || 'No se pudo cargar la galería', 'error');
-  }
 }
 
 function closeBgModal() {
@@ -1081,7 +909,7 @@ async function submitBgForm(e) {
   e.preventDefault();
   const urlVal = document.getElementById('muiBgUrl')?.value.trim() || '';
   if (!sanitizeImageUrl(urlVal)) {
-    toast('Ingresa o selecciona una ruta de imagen válida (/img/..., /uploads/backgrounds/... o https://...).', 'error');
+    toast('Ingresa una ruta de imagen válida (/img/... o https://...).', 'error');
     return;
   }
 

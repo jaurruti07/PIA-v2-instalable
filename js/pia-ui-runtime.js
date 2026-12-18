@@ -548,6 +548,58 @@
     }
   }
 
+  const VALID_UI_MODULES = ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'];
+
+  function byOrden(a, b) {
+    return (Number(a && a.orden) || 0) - (Number(b && b.orden) || 0);
+  }
+
+  /**
+   * Configuración visual pública de un módulo calculada en el navegador a partir de los paquetes
+   * `ui_config`, `portal` y `canales_settings` (misma forma que devolvía GET /api/ui/:module):
+   * { module, kpis, totalKpisActivas, carouselActive, backgrounds, totalFondosActivos, sectionImages }.
+   */
+  async function loadModuleUiConfig(modKey) {
+    if (!VALID_UI_MODULES.includes(modKey) || !window.PIA_DATA) return null;
+    const cfg = await window.PIA_DATA.getBundle('ui_config');
+    if (!cfg || typeof cfg !== 'object') return null;
+
+    let activeKpis = [];
+    if (modKey === 'portal') {
+      const portal = await window.PIA_DATA.getBundle('portal').catch(() => null);
+      const metricas = portal && Array.isArray(portal.metricas) ? portal.metricas : [];
+      activeKpis = metricas.filter(m => m && m.activo !== false);
+    } else {
+      const canalesCfg = modKey === 'canales'
+        ? await window.PIA_DATA.getBundle('canales_settings').catch(() => null)
+        : null;
+      const list = (cfg.kpis && Array.isArray(cfg.kpis[modKey])) ? cfg.kpis[modKey] : [];
+      activeKpis = list.filter(k => {
+        if (!k || k.activo === false) return false;
+        if (modKey === 'canales' && k.requiresConfigFlag === 'showProtocolos' && !(canalesCfg && canalesCfg.showProtocolos)) {
+          return false;
+        }
+        return true;
+      });
+    }
+    activeKpis = activeKpis.slice().sort(byOrden);
+
+    const bgList = (cfg.backgrounds && Array.isArray(cfg.backgrounds[modKey])) ? cfg.backgrounds[modKey] : [];
+    const activeBackgrounds = bgList.filter(b => b && b.activo !== false).sort(byOrden);
+    const sectionImages = (cfg.sectionImages && cfg.sectionImages[modKey] && typeof cfg.sectionImages[modKey] === 'object')
+      ? cfg.sectionImages[modKey]
+      : {};
+    return {
+      module: modKey,
+      kpis: activeKpis,
+      totalKpisActivas: activeKpis.length,
+      carouselActive: activeKpis.length > 4,
+      backgrounds: activeBackgrounds,
+      totalFondosActivos: activeBackgrounds.length,
+      sectionImages
+    };
+  }
+
   async function init(options) {
     injectSharedStyles();
     const opts = options || {};
@@ -565,9 +617,8 @@
     }
 
     try {
-      const res = await fetch(`/api/ui/${encodeURIComponent(state.module)}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
+      const data = await loadModuleUiConfig(state.module);
+      if (!data) return null;
       state.config = data;
       applyHeroBackgrounds(data.backgrounds);
       applySectionImages(data.sectionImages);
@@ -684,17 +735,77 @@
     return { ...visiblePagesState };
   }
 
-  async function initPagesVisibility() {
-    applyPagesVisibility(visiblePagesState);
+  // Ruta -> clave de página controlada (misma correspondencia que usaba el servidor).
+  const PAGE_PATHS = [
+    ['/vehiculos', 'vehiculos'],
+    ['/directorio', 'directorio'],
+    ['/canales-por-la-integridad', 'canales'],
+    ['/gobierno_en_numeros', 'tableros'],
+    ['/riesgo', 'riesgo']
+  ];
+
+  function currentPageKey() {
+    const p = String(window.location.pathname || '').toLowerCase();
+    for (const [prefix, key] of PAGE_PATHS) {
+      if (p === prefix || p.startsWith(prefix + '/')) return key;
+    }
+    return null;
+  }
+
+  function leaveHiddenPage() {
     try {
-      const res = await fetch(`/api/pages/visibility?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return visiblePagesState;
-      const data = await res.json().catch(() => null);
+      window.location.replace('/');
+    } catch (_) {
+      window.location.href = '/';
+    }
+  }
+
+  // Si la página actual está oculta, regresa al inicio; si está visible, quita la compuerta
+  // (clase pia-visibility-pending) que mantiene oculto el contenido de páginas ocultas por defecto.
+  function enforceCurrentPage(pages) {
+    const key = currentPageKey();
+    if (!key) return true;
+    if (pages && pages[key] === false) {
+      leaveHiddenPage();
+      return false;
+    }
+    document.documentElement.classList.remove('pia-visibility-pending');
+    return true;
+  }
+
+  async function initPagesVisibility() {
+    const key = currentPageKey();
+    const hiddenByDefault = Boolean(key) && DEFAULT_VISIBLE_PAGES[key] === false;
+    applyPagesVisibility(visiblePagesState);
+
+    // Copia en caché (sessionStorage, 5 min): aplica de inmediato sin esperar a la red.
+    let cached;
+    try {
+      cached = window.PIA_DATA ? window.PIA_DATA.peekBundle('pages_visibility') : undefined;
+    } catch (_) {
+      cached = undefined;
+    }
+    if (cached && cached.pages) {
+      applyPagesVisibility(cached.pages);
+      enforceCurrentPage(visiblePagesState);
+      return { ...visiblePagesState };
+    }
+
+    try {
+      if (!window.PIA_DATA) throw new Error('PIA_DATA no disponible');
+      const data = await window.PIA_DATA.getBundle('pages_visibility');
       if (data && data.pages) {
         applyPagesVisibility(data.pages);
       }
+      enforceCurrentPage(visiblePagesState);
     } catch (_) {
-      // Mantiene configuración segura por defecto
+      // Sin conexión: se mantiene la configuración segura por defecto. Las páginas ocultas por
+      // defecto (vehículos) fallan cerradas y regresan al inicio.
+      if (hiddenByDefault) {
+        leaveHiddenPage();
+      } else {
+        enforceCurrentPage(visiblePagesState);
+      }
     }
     return { ...visiblePagesState };
   }

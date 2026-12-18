@@ -1,29 +1,28 @@
 {
-  "name": "pia-portal-integridad-activa",
-  "version": "1.0.0",
+  "name": "pia-portal-integridad-firebase",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portal de Integridad Activa (PIA) de la Comisión Nacional contra la Corrupción: sitio estático con Firestore y Firebase Authentication (rama Firebase, sin servidor).",
   "type": "module",
-  "scripts": {
-    "dev": "node server.js",
-    "build": "echo 'Build complete'",
-    "lint": "node --check server.js && node --check db/sqlClient.js && node --check db/schemaInit.js && node --check db/storageConfig.js && node --check db/sqlRepository.js && node --check db/firebaseRepository.js && node --check db/hybridStorage.js && node --check db/migrationService.js && node --check db/portalTextsCatalog.js && node --check db/moduleTextsCatalog.js && node --check db/multilingualGuideCatalog.js && node --check db/codeMaterializer.js && node --check js/pia-portal-texts.js && node --check js/pia-module-texts.js && node --check js/pia-i18n.js && node --check js/pia-baked-texts.js && node --check js/pia-multilingual-data.js && node --check admin/database-manager.js && node --check admin/scripts/migrate_json_to_sql.js && node --check admin/scripts/init_pia_config.js && node --check admin/scripts/sync_cloud_to_code.js && node --check admin/js/database-manager.js && node --check admin/js/technical-guide.js && node --check admin/js/auth.js && node --check admin/js/firebase-firestore.js && node --check admin/js/texts-sync-ui.js && node --check admin/js/portal-texts-manager.js && node --check admin/js/module-texts-manager.js && node --check admin/js/multilingual-guide-manager.js && node --check admin/js/app.js && node --check test_security_suite.js",
-    "test": "node test_security_suite.js",
-    "setup:init": "node admin/scripts/init_pia_config.js",
-    "setup:check": "node admin/scripts/init_pia_config.js --check",
-    "sync:cloud": "node admin/scripts/sync_cloud_to_code.js",
-    "migrate:sql": "node admin/scripts/migrate_json_to_sql.js",
-    "migrate:sql:dry-run": "node admin/scripts/migrate_json_to_sql.js --dry-run",
-    "start": "node server.js"
+  "engines": {
+    "node": ">=20"
   },
-  "dependencies": {
-    "@google/genai": "^2.14.0",
-    "dotenv": "^18.0.10",
-    "express": "^4.19.2",
-    "firebase": "^13.0.0",
-    "jose": "^6.2.12",
-    "mysql2": "^3.24.6"
+  "scripts": {
+    "build": "node scripts/firebase/build.mjs",
+    "emulators": "npm run build && firebase emulators:start --project demo-pia",
+    "seed": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-pia node scripts/firebase/seed.mjs",
+    "lint": "node scripts/lint.mjs && eslint firestore.rules",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project demo-pia \"node --test tests/rules/*.test.mjs\"",
+    "test": "npm run test:unit && npm run test:rules",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore"
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
-    "eslint": "^10.15.0"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "eslint": "^10.15.0",
+    "firebase": "^13.0.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^15.40.0"
   }
 }

@@ -30,11 +30,10 @@
   async function loadAndApplyPortalTexts() {
     applyBakedTextsSync();
     try {
-      const res = await fetch('/api/portal/texts', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || data.success !== true || !data.texts) return;
-      applyTextsMap(data.texts);
+      if (!window.PIA_DATA) return;
+      // Paquete `texts_portal`: mapa clave -> texto que reemplaza al valor por defecto.
+      const texts = await window.PIA_DATA.getBundle('texts_portal');
+      if (texts) applyTextsMap(texts);
     } catch (_) {
       // Mantiene los textos por defecto o materializados en código si hay error de red
     }

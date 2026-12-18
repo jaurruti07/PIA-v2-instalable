@@ -45,12 +45,10 @@
     if (!modKey) return;
     applyBakedModuleTextsSync(modKey);
     try {
-      var url = '/api/module-texts/' + encodeURIComponent(modKey) + '?t=' + Date.now();
-      var res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) return;
-      var data = await res.json();
-      if (!data || data.success !== true || !data.texts) return;
-      applyTextsMap(data.texts);
+      if (!window.PIA_DATA || !/^[a-z]+$/.test(modKey)) return;
+      // Paquete `texts_<módulo>`: mapa clave -> texto que reemplaza al valor por defecto.
+      var texts = await window.PIA_DATA.getBundle('texts_' + modKey);
+      if (texts) applyTextsMap(texts);
     } catch (_) {
       // Mantiene los textos por defecto o materializados en código si hay error de red
     }

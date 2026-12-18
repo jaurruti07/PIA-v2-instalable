@@ -1,108 +1,75 @@
-// app.js - Controlador principal del panel administrativo PIA
-import { initDatabaseManager } from './database-manager.js';
+// app.js - Controlador principal del panel de administración del PIA (rama Firebase).
+// Las llamadas fetch('/api/...') las atiende el adaptador local (js/api-local/) contra Firestore.
 import { initUserManager } from './user-manager.js';
-import { initChatbotManager } from './chatbot-manager.js';
 import { initTechnicalGuide } from './technical-guide.js';
 import { validateModuleRecord } from './schema-validator.js';
-import { loginWithFirebase, sendFirebasePasswordReset, verifyToken, logout as authLogout, validateInstitutionalEmail } from './auth.js';
+import { loginWithEmail, sendPasswordReset, getSessionUser, onSessionChange, changeOwnPassword, logout as authLogout, validateEmailFormat } from './auth.js';
 import { mountModuleUiTabs } from './module-ui-manager.js';
 import { initPortalTextsManager } from './portal-texts-manager.js';
 import { initModuleTextsManager } from './module-texts-manager.js';
 import { initMultilingualGuideManager } from './multilingual-guide-manager.js';
-import { getCloudSyncAuthState, connectGoogleForCloudSync, getFirebaseIdToken } from './firebase-firestore.js';
-import {
-    syncModuleDataToCloud,
-    fetchSyncStatusSummary,
-    smartReconcileAfterGoogleLink
-} from './texts-sync-ui.js';
 
-async function buildAppMutationHeaders(extra = {}) {
-    const headers = { ...(typeof getHeaders === 'function' ? getHeaders() : { 'Content-Type': 'application/json' }), ...extra };
-    try {
-        const fbToken = await getFirebaseIdToken();
-        if (fbToken) headers['X-Firebase-Id-Token'] = fbToken;
-    } catch (_) {}
-    return headers;
+// ============================
+// PUBLICACIÓN PENDIENTE (los datos se guardaron pero la versión pública no se pudo regenerar)
+// ============================
+
+const BUNDLE_LABELS = {
+    canales: 'Canales', directorio: 'Directorio', tableros: 'Tableros', riesgo: 'Riesgo en la Mira',
+    portal: 'Métricas del portal', vehiculos_instituciones: 'Transparencia Vehicular', ui_config: 'KPIs e imágenes',
+    canales_settings: 'Configuración de Canales', pages_visibility: 'Visibilidad de páginas',
+    texts_portal: 'Textos del portal', texts_directorio: 'Textos del Directorio', texts_tableros: 'Textos de Tableros',
+    texts_canales: 'Textos de Canales', texts_riesgo: 'Textos de Riesgo', multilingual: 'Guía multilingüe'
+};
+
+function readPendingBundles() {
+    try { return JSON.parse(localStorage.getItem('pia_publish_pending') || '[]'); } catch (_) { return []; }
 }
 
-function escBadgeHtml(str) {
-    return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
-
-async function refreshGlobalCloudBadge() {
-    const wrap = document.getElementById('globalCloudSyncWrap');
-    if (!wrap) return;
-    try {
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-        if (!token) {
-            wrap.innerHTML = '';
-            return;
-        }
-        const [authState, syncStatus] = await Promise.all([
-            getCloudSyncAuthState().catch(() => null),
-            fetchSyncStatusSummary(typeof getHeaders === 'function' ? getHeaders : null)
-        ]);
-        const isLinked = Boolean(authState?.isAuthorizedOperator);
-        const sqlActive = Boolean(syncStatus?.sqlActive);
-        if (isLinked) {
-            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; font-size:0.76rem; font-weight:700;" title="Tus cambios se replican automáticamente en Firestore (${escBadgeHtml(authState.email || '')})"><i class="fas fa-cloud-upload-alt"></i> Nube vinculada</span>`;
-            return;
-        }
-        if (sqlActive) {
-            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:0.76rem; font-weight:700;" title="Base de datos SQL externa activa"><i class="fas fa-database"></i> SQL activo</span>`;
-            return;
-        }
-        if (syncStatus?.isExternalDataDir) {
-            wrap.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; padding:0.35rem 0.72rem; border-radius:999px; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; font-size:0.76rem; font-weight:700;" title="Almacenamiento persistente local activo mediante PIA_DATA_DIR (sin requerir SQL ni equipo de TI)"><i class="fas fa-server"></i> Servidor CNC Persistente</span>`;
-            return;
-        }
-        wrap.innerHTML = `<button type="button" id="globalConnectGoogleBtn" style="display:inline-flex; align-items:center; gap:6px; padding:0.36rem 0.78rem; border-radius:999px; background:#FFFBEB; color:#B45309; border:1px solid #FCD34D; font-size:0.76rem; font-weight:800; cursor:pointer;" title="Sin vincular Google ni MySQL externo, una nueva publicación revertirá cambios guardados solo en disco local. Haz clic para vincular."><i class="fas fa-exclamation-triangle"></i> Nube desvinculada · Vincular Google</button>`;
-        const btn = document.getElementById('globalConnectGoogleBtn');
-        btn?.addEventListener('click', async () => {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
-            try {
-                const user = await connectGoogleForCloudSync();
-                const recRes = await smartReconcileAfterGoogleLink(getHeaders, authLogout).catch(() => null);
-                await refreshGlobalCloudBadge();
-                const msg = recRes
-                    ? `Cuenta ${user.email} vinculada. Sincronización lista (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
-                    : `Cuenta ${user.email} vinculada para resguardo en la nube.`;
-                if (typeof showToast === 'function') showToast(msg, 'success', null, 5500);
-            } catch (err) {
-                if (typeof showToast === 'function') showToast(err?.message || 'No se pudo vincular Google.', 'error');
-                await refreshGlobalCloudBadge();
-            }
-        });
-    } catch (_) {}
-}
-
-if (typeof window !== 'undefined') {
-    window.piaRefreshGlobalCloudBadge = refreshGlobalCloudBadge;
-    window.piaSyncModuleDataToCloud = async (docId) => {
+function renderPublishPendingBanner() {
+    const keys = readPendingBundles();
+    let banner = document.getElementById('piaPublishPendingBanner');
+    if (!keys.length || !currentUser) {
+        banner?.remove();
+        return;
+    }
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'piaPublishPendingBanner';
+        banner.setAttribute('role', 'alert');
+        banner.style.cssText = 'position:sticky; top:0; z-index:900; margin:0 0 1rem; background:#FFFBEB; border:1px solid #FCD34D; border-left:5px solid #F59E0B; border-radius:12px; padding:0.85rem 1.1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; color:#78350F; font-size:0.88rem;';
+        document.getElementById('contentArea')?.before(banner);
+    }
+    const names = keys.map(k => BUNDLE_LABELS[k] || k).join(', ');
+    banner.innerHTML = `
+        <div><i class="fas fa-triangle-exclamation" style="color:#D97706; margin-right:6px;"></i>
+        <strong>Los cambios se guardaron, pero la versión pública no se actualizó</strong> (${escapeHtml(names)}). El portal sigue mostrando los datos anteriores.</div>
+        <button type="button" id="btnRetryPublish" style="padding:0.5rem 1rem; background:#F59E0B; color:#fff; border:none; border-radius:9px; font-weight:700; cursor:pointer;">
+            <i class="fas fa-rotate-right"></i> Reintentar publicación
+        </button>`;
+    banner.querySelector('#btnRetryPublish')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publicando...';
         try {
-            if (typeof getHeaders === 'function') {
-                const res = await syncModuleDataToCloud(docId, getHeaders, authLogout).catch(() => null);
-                if (!res?.synced && res?.reason === 'AUTH_REQUIRED') {
-                    const syncStatus = await fetchSyncStatusSummary(getHeaders);
-                    if (syncStatus?.ephemeralContainerRisk !== false && !sessionStorage.getItem('pia_cloud_warn_shown')) {
-                        sessionStorage.setItem('pia_cloud_warn_shown', '1');
-                        if (typeof showToast === 'function') {
-                            showToast('Cambio guardado solo en disco local temporal. Vincula tu cuenta Google en la barra superior para que sobreviva a nuevas publicaciones.', 'warning', null, 7000);
-                        }
-                    }
-                } else if (res?.synced) {
-                    refreshGlobalCloudBadge().catch(() => {});
-                }
-                return res;
-            }
-        } catch (_) {}
-        return null;
-    };
+            const res = await fetch('/api/admin/publish', { method: 'POST', headers: getHeaders(), body: JSON.stringify({ keys }) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'No se pudo publicar.');
+            showToast(data.pending?.length ? 'Algunos datos públicos siguen pendientes (sin permiso o sin conexión).' : 'Datos públicos actualizados.', data.pending?.length ? 'warning' : 'success');
+        } catch (err) {
+            showToast(err.message || 'No se pudo publicar. Revise su conexión.', 'error');
+        }
+        renderPublishPendingBanner();
+    });
+}
+
+window.addEventListener('pia:publish-pending', () => {
+    renderPublishPendingBanner();
+    if (readPendingBundles().length) showToast('Los cambios se guardaron, pero no se pudo actualizar la versión pública. Use "Reintentar publicación".', 'warning', null, 7000);
+});
+
+/** Argumento seguro para atributos onclick="fn(...)" (texto con comillas, apóstrofos, etc.). */
+function jsArg(value) {
+    return escapeHtml(JSON.stringify(String(value ?? '')));
 }
 
 // Session Inactivity Timer Configuration (30 minutos)
@@ -111,10 +78,9 @@ let inactivityTimer = null;
 
 function resetInactivityTimer() {
     if (inactivityTimer) clearTimeout(inactivityTimer);
-    const token = localStorage.getItem('token');
-    if (token) {
+    if (currentUser) {
         inactivityTimer = setTimeout(() => {
-            if (localStorage.getItem('token')) {
+            if (currentUser) {
                 logout('Expiración de sesión por inactividad (30 minutos de inactividad por motivos de seguridad).');
             }
         }, INACTIVITY_TIMEOUT_MS);
@@ -150,11 +116,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Helper reutilizable de validación en tiempo real para correos institucionales (@cnc.gob.gt)
+    // Validación en tiempo real del formato del correo
     function updateInstitutionalEmailFieldState(inputEl, feedbackEl, { forceShowError = false } = {}) {
         if (!inputEl) return { valid: false, cleanEmail: '', error: 'Campo no disponible.' };
         const rawValue = (inputEl.value || '').trim();
-        const result = validateInstitutionalEmail(rawValue);
+        const result = validateEmailFormat(rawValue);
 
         if (typeof inputEl.setCustomValidity === 'function') {
             inputEl.setCustomValidity(result.valid ? '' : result.error);
@@ -174,7 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             inputEl.classList.add('input-valid');
             if (feedbackEl) {
                 feedbackEl.className = 'field-feedback valid';
-                feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i><span>Formato institucional @cnc.gob.gt válido.</span>';
+                feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i><span>Formato de correo válido.</span>';
             }
             return result;
         }
@@ -260,7 +226,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Consulta informativa sobre restablecimiento local de contraseña (PBKDF2 + HMAC)
+    // Correo de restablecimiento de contraseña (Firebase Authentication)
     const btnSendPasswordReset = document.getElementById('btnSendPasswordReset');
     const resetFeedback = document.getElementById('resetFeedback');
     if (btnSendPasswordReset) {
@@ -278,9 +244,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             btnSendPasswordReset.disabled = true;
-            btnSendPasswordReset.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+            btnSendPasswordReset.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
             try {
-                const res = await sendFirebasePasswordReset(resetValidation.cleanEmail);
+                const res = await sendPasswordReset(resetValidation.cleanEmail);
                 if (resetFeedback) {
                     resetFeedback.style.display = 'block';
                     resetFeedback.style.background = 'rgba(34, 197, 94, 0.2)';
@@ -292,16 +258,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     resetFeedback.style.display = 'block';
                     resetFeedback.style.background = 'rgba(0, 194, 224, 0.16)';
                     resetFeedback.style.color = '#bae6fd';
-                    resetFeedback.textContent = err.message || 'Consulte al administrador en Gestión de Usuarios para restablecer su contraseña local.';
+                    resetFeedback.textContent = err.message || 'No fue posible enviar el correo de restablecimiento.';
                 }
             } finally {
                 btnSendPasswordReset.disabled = false;
-                btnSendPasswordReset.innerHTML = '<i class="fas fa-key"></i> Ver Instrucciones de Restablecimiento';
+                btnSendPasswordReset.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar enlace de restablecimiento';
             }
         });
     }
 
-    // Inicio de Sesión Oficial con Validación Institucional (@cnc.gob.gt)
+    // Inicio de sesión con correo y contraseña (Firebase Authentication)
     const loginForm = document.getElementById('firebaseLoginForm');
     const btnLoginSubmit = document.getElementById('btnLoginSubmit');
     let isLoginSubmitting = false;
@@ -323,7 +289,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const passInput = document.getElementById('loginPassword');
-        const password = (passInput?.value || '').trim();
+        const password = passInput?.value || '';
 
         if (!password) {
             setAlertMessage(errorDiv, 'fas fa-exclamation-triangle', 'Debe ingresar su contraseña de acceso.');
@@ -339,14 +305,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         try {
-            const { user } = await loginWithFirebase(emailCheck.cleanEmail, password);
+            const { user } = await loginWithEmail(emailCheck.cleanEmail, password);
             showToast(`¡Bienvenido! Sesión iniciada como ${user.displayName || user.upn}`, 'success');
             showDashboard(user);
             resetInactivityTimer();
         } catch (err) {
             console.error('Login error:', err);
             setAlertMessage(errorDiv, 'fas fa-shield-alt', err.message || 'Error de autenticación');
-            showToast(err.message || 'Acceso institucional denegado', 'error');
+            showToast(err.message || 'Acceso denegado', 'error');
         } finally {
             isLoginSubmitting = false;
             if (btnLoginSubmit) {
@@ -360,27 +326,36 @@ document.addEventListener('DOMContentLoaded', async () => {
         loginForm.addEventListener('submit', handleLoginSubmit);
     }
 
-    // Verificar token guardado
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-    if (token) {
-        try {
-            const { user } = await verifyToken(token);
-            showDashboard(user);
-            resetInactivityTimer();
-        } catch (err) {
-            console.warn('Sesión no válida o expirada:', err);
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('user');
-            showLogin();
-            if (errorDiv && err && err.isAuthRejected) {
-                setAlertMessage(errorDiv, 'fas fa-clock', 'Tu sesión anterior expiró o dejó de ser válida. Inicia sesión nuevamente.');
-            }
-        }
+    // Sesión vigente en esta pestaña (Firebase Authentication con persistencia de sesión)
+    const sessionUser = await getSessionUser();
+    if (sessionUser) {
+        showDashboard(sessionUser);
+        resetInactivityTimer();
     } else {
         showLogin();
+        const reason = sessionStorage.getItem('logout_reason');
+        if (reason && errorDiv) {
+            sessionStorage.removeItem('logout_reason');
+            setAlertMessage(errorDiv, 'fas fa-exclamation-triangle', reason);
+        }
     }
+
+    // Si otra pestaña o el propio perfil cambia (p. ej. rol desactivado), refrescar permisos o salir.
+    onSessionChange((user) => {
+        if (!user && currentUser) {
+            showLogin();
+            const reason = sessionStorage.getItem('logout_reason');
+            if (reason) {
+                sessionStorage.removeItem('logout_reason');
+                setAlertMessage(errorDiv, 'fas fa-exclamation-triangle', reason);
+            }
+        } else if (user && currentUser) {
+            currentUser = user;
+            updateSidebarPermissions();
+        }
+    });
+
+    document.getElementById('btnChangeOwnPassword')?.addEventListener('click', openOwnPasswordModal);
 
     // Sidebar toggles & overlay for mobile
     const sidebar = document.getElementById('sidebar');
@@ -423,91 +398,45 @@ document.addEventListener('DOMContentLoaded', async () => {
 let currentUser = null;
 
 const ROLE_LABELS = {
-    data_operator: 'Operador(a) Institucional',
-    superadmin: 'Operador(a) Institucional',
-    module_editor: 'Operador(a) Institucional',
-    reviewer: 'Revisor Institucional',
-    viewer: 'Consulta'
+    admin: 'Administrador(a)',
+    data_operator: 'Operador(a) de datos'
 };
+
+// Secciones que la versión Firebase no ofrece (sin servidor ni APIs de pago).
+const UNAVAILABLE_SECTIONS = ['visits', 'chatbot', 'database'];
 
 function hasAccessToModule(moduleName) {
     if (!currentUser) return false;
+    if (UNAVAILABLE_SECTIONS.includes(moduleName)) return false;
     if (moduleName === 'dashboard') return true;
-    if (currentUser.role === 'admin') return true;
+    const isAdmin = currentUser.role === 'admin';
+    if (isAdmin) return true;
 
     const userModules = Array.isArray(currentUser.modules) ? currentUser.modules : [];
+    const allowsAny = (...keys) => userModules.length === 0 || keys.some(k => userModules.includes(k));
 
-    // Módulo de usuarios y roles
-    if (moduleName === 'security' || moduleName === 'users' || moduleName === 'roles') {
-        return userModules.length === 0 || userModules.includes('users');
-    }
-
-    if (moduleName === 'portal-texts') {
-        return hasAccessToModule('portal');
-    }
-
-    if (moduleName === 'page-visibility') {
-        return userModules.length === 0 || userModules.includes('page-visibility') || userModules.includes('portal');
-    }
-
-    if (moduleName === 'module-texts') {
-        return ['directorio', 'tableros', 'canales', 'riesgo'].some(m => hasAccessToModule(m));
-    }
-
-    if (moduleName === 'vehiculos_instituciones') {
-        return hasAccessToModule('vehiculos');
-    }
-
-    if (moduleName === 'multilingual-guide') {
-        if (userModules.length > 0) {
-            return ['multilingual-guide', 'guide', 'portal', 'canales'].some(m => userModules.includes(m));
-        }
-        return true;
-    }
-
-    // Verificar si el módulo está en la lista asignada por el administrador
-    if (userModules.length > 0) {
-        return userModules.includes(moduleName);
-    }
-    return true;
+    // Usuarios y roles: solo administradores (las reglas de Firestore lo exigen).
+    if (moduleName === 'security' || moduleName === 'users' || moduleName === 'roles') return false;
+    if (moduleName === 'portal-texts') return allowsAny('portal');
+    if (moduleName === 'page-visibility') return allowsAny('page-visibility', 'portal');
+    if (moduleName === 'module-texts') return ['directorio', 'tableros', 'canales', 'riesgo'].some(m => allowsAny(m));
+    if (moduleName === 'vehiculos_instituciones') return allowsAny('vehiculos');
+    if (moduleName === 'multilingual-guide') return allowsAny('multilingual-guide', 'guide', 'portal', 'canales');
+    return allowsAny(moduleName);
 }
 
 function updateSidebarPermissions() {
     if (!currentUser) return;
-    const userModules = currentUser.modules || [];
-    const isAdmin = currentUser.role === 'admin';
-
     document.querySelectorAll('[data-module]').forEach(btn => {
-        const mod = btn.dataset.module;
         const parent = btn.closest('li') || btn;
-
-        if (mod === 'dashboard') {
-            parent.style.display = 'block';
-        } else if (mod === 'security' || mod === 'users') {
-            parent.style.display = (isAdmin || userModules.includes('users')) ? 'block' : 'none';
-        } else if (mod === 'portal-texts') {
-            const hasPerm = isAdmin || userModules.length === 0 || userModules.includes('portal');
-            parent.style.display = hasPerm ? 'block' : 'none';
-        } else if (mod === 'page-visibility') {
-            const hasPerm = isAdmin || userModules.length === 0 || userModules.includes('page-visibility') || userModules.includes('portal');
-            parent.style.display = hasPerm ? 'block' : 'none';
-        } else if (mod === 'module-texts') {
-            const textMods = ['directorio', 'tableros', 'canales', 'riesgo'];
-            const hasPerm = isAdmin || userModules.length === 0 || textMods.some(m => userModules.includes(m));
-            parent.style.display = hasPerm ? 'block' : 'none';
-        } else if (mod === 'multilingual-guide') {
-            const mgMods = ['multilingual-guide', 'guide', 'portal', 'canales'];
-            const hasPerm = isAdmin || userModules.length === 0 || mgMods.some(m => userModules.includes(m));
-            parent.style.display = hasPerm ? 'block' : 'none';
-        } else {
-            const hasPerm = isAdmin || userModules.length === 0 || userModules.includes(mod);
-            parent.style.display = hasPerm ? 'block' : 'none';
-        }
+        parent.style.display = hasAccessToModule(btn.dataset.module) ? 'block' : 'none';
     });
 }
 
 function showLogin() {
     currentUser = null;
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+    document.getElementById('piaPublishPendingBanner')?.remove();
     localStorage.removeItem('user');
     sessionStorage.removeItem('user');
     const loginContainer = document.getElementById('loginContainer');
@@ -535,13 +464,13 @@ function showDashboard(user) {
 
     const name = user.displayName || user.upn || 'Operador Institucional';
     const email = user.upn || '';
-    const operatorNumber = user.operatorIndex ? `Operador #${user.operatorIndex}` : 'Operador Autorizado';
+    const operatorNumber = user.operatorIndex ? `#${user.operatorIndex}` : '';
     if (emailDisplay) emailDisplay.textContent = email ? `${name} (${email})` : name;
-    if (roleDisplay) roleDisplay.textContent = `${ROLE_LABELS[user.role] || 'Operador Institucional'} · ${operatorNumber}`;
+    if (roleDisplay) roleDisplay.textContent = [ROLE_LABELS[user.role] || 'Operador(a)', operatorNumber].filter(Boolean).join(' · ');
     if (userAvatar) userAvatar.textContent = user.operatorIndex ? String(user.operatorIndex) : name.charAt(0).toUpperCase();
 
     updateSidebarPermissions();
-    refreshGlobalCloudBadge().catch(() => {});
+    renderPublishPendingBanner();
 
     // Default navigate
     navigateTo('dashboard');
@@ -553,7 +482,9 @@ window.logout = async function(reason) {
 
 window.navigateTo = async function(module, options = {}) {
     if (!hasAccessToModule(module)) {
-        showToast(`No cuentas con permisos asignados para acceder al módulo '${module}'.`, 'warning');
+        showToast(UNAVAILABLE_SECTIONS.includes(module)
+            ? 'Esta sección no está disponible en la versión Firebase.'
+            : `No cuentas con permisos asignados para acceder al módulo '${module}'.`, 'warning');
         if (module !== 'dashboard') {
             navigateTo('dashboard');
         }
@@ -578,18 +509,8 @@ window.navigateTo = async function(module, options = {}) {
         return;
     }
 
-    if (module === 'database') {
-        await initDatabaseManager(options?.tab || null);
-        return;
-    }
-
     if (module === 'users' || module === 'roles' || module === 'security') {
         await initUserManager('operators');
-        return;
-    }
-
-    if (module === 'chatbot') {
-        await initChatbotManager();
         return;
     }
 
@@ -601,12 +522,6 @@ window.navigateTo = async function(module, options = {}) {
 
     if (module === 'guide') {
         initTechnicalGuide();
-        return;
-    }
-
-    if (module === 'visits') {
-        renderVisitsView();
-        await loadVisitsData();
         return;
     }
 
@@ -655,10 +570,27 @@ window.navigateTo = async function(module, options = {}) {
 
 function renderDashboardView() {
     const contentArea = document.getElementById('contentArea');
+    const isAdmin = currentUser?.role === 'admin';
+    const quick = [
+        ['canales', '#00C2E0', '#05111F', 'fa-comments', 'Canales'],
+        ['directorio', '#1A5C8F', '#fff', 'fa-address-book', 'Directorio'],
+        ['tableros', '#22C55E', '#fff', 'fa-chart-bar', 'Tableros'],
+        ['riesgo', '#F97316', '#fff', 'fa-bullseye', 'Riesgos'],
+        ['vehiculos', '#0EA5E9', '#fff', 'fa-car', 'Vehículos'],
+        ['vehiculos_instituciones', '#0369A1', '#fff', 'fa-building', 'Instituciones (Vehículos)'],
+        ['page-visibility', '#0C2033', '#00C2E0', 'fa-sliders-h', 'Páginas del Portal'],
+        ['portal-texts', '#0f4c75', '#fff', 'fa-file-signature', 'Textos del Portal'],
+        ['module-texts', '#145374', '#fff', 'fa-file-alt', 'Textos de Páginas'],
+        ['multilingual-guide', '#0E7490', '#fff', 'fa-language', 'Guía Multilingüe y Técnica'],
+        ['security', '#05111F', '#00C2E0', 'fa-user-shield', 'Usuarios y Permisos'],
+        ['audit', '#163250', '#fff', 'fa-shield-alt', 'Bitácora de Auditoría'],
+        ['guide', '#05111F', '#fff', 'fa-book-open', 'Guía Técnica']
+    ].filter(([m]) => hasAccessToModule(m));
+
     contentArea.innerHTML = `
         <div class="page-header">
             <h1>Dashboard de Control</h1>
-            <p>Métricas en tiempo real sincronizadas directamente con la base de datos JSON y accesos reales del portal</p>
+            <p>Totales tomados de los datos publicados en Firestore</p>
         </div>
         <div id="statsGrid" class="indicators-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
             <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
@@ -666,102 +598,69 @@ function renderDashboardView() {
                 <div style="font-size: 2rem; font-weight: 800; color: #0C1F30;" id="dashTotalRegs">...</div>
             </div>
             <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
-                <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-building"></i> Instituciones</div>
+                <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-building"></i> Instituciones (Directorio)</div>
                 <div style="font-size: 2rem; font-weight: 800; color: #1A5C8F;" id="dashTotalInst">...</div>
             </div>
             <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
                 <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-chart-bar"></i> Tableros de Gobierno</div>
                 <div style="font-size: 2rem; font-weight: 800; color: #22C55E;" id="dashTotalTableros">...</div>
             </div>
-            <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); cursor: pointer; border-left: 4px solid #2B82C9;" onclick="navigateTo('visits')" title="Clic para ver desglose detallado de visitas">
-                <div style="font-size: 0.85rem; color: #2B82C9; margin-bottom: 0.5rem; font-weight: 700;"><i class="fas fa-chart-line"></i> Visitas Totales Reales</div>
-                <div style="font-size: 2rem; font-weight: 800; color: #05111F;" id="dashTotalVisits">...</div>
-                <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 2px;">Clic para ver analítica &rarr;</div>
+            <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
+                <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-car"></i> Vehículos</div>
+                <div style="font-size: 2rem; font-weight: 800; color: #0EA5E9;" id="dashTotalVehiculos">...</div>
             </div>
             <div class="indicator-card" style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
-                <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-user-shield"></i> Modelo de Acceso</div>
-                <div style="font-size: 1.4rem; font-weight: 800; color: #00C2E0;">2 Operadores</div>
+                <div style="font-size: 0.85rem; color: #5E7A8E; margin-bottom: 0.5rem;"><i class="fas fa-user-shield"></i> Usuarios activos</div>
+                <div style="font-size: 1.6rem; font-weight: 800; color: #00C2E0;" id="dashOperators">${isAdmin ? '...' : '—'}</div>
             </div>
         </div>
 
-        <!-- Fila de Visitas Reales y Gestión Rápida -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem; margin-bottom: 2rem;">
             <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                    <h3 style="color: #05111F; font-size: 1.15rem;"><i class="fas fa-chart-line" style="color:#2B82C9; margin-right:6px;"></i> Visitas Reales por Página</h3>
-                    <button onclick="navigateTo('visits')" style="font-size:0.8rem; background:none; border:none; color:#2B82C9; font-weight:700; cursor:pointer;">Ver Analítica &rarr;</button>
-                </div>
-                <div id="dashVisitsMiniList" style="font-size: 0.9rem; color: #5E7A8E;">Cargando contador de visitas...</div>
-            </div>
-            <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
                     <h3 style="color: #05111F; font-size: 1.15rem;"><i class="fas fa-history" style="color:#00C2E0; margin-right:6px;"></i> Bitácora de Actividad Reciente</h3>
-                    <button onclick="navigateTo('audit')" style="font-size:0.8rem; background:none; border:none; color:#00C2E0; font-weight:700; cursor:pointer;">Ver Todo &rarr;</button>
+                    ${hasAccessToModule('audit') ? `<button onclick="navigateTo('audit')" style="font-size:0.8rem; background:none; border:none; color:#00C2E0; font-weight:700; cursor:pointer;">Ver Todo &rarr;</button>` : ''}
                 </div>
                 <div id="activityList" style="font-size: 0.9rem; color: #5E7A8E;">Cargando actividad...</div>
             </div>
-        </div>
-
-        <!-- Módulos de Gestión Rápida -->
-        <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
-            <h3 style="margin-bottom: 0.5rem; color: #05111F;"><i class="fas fa-tasks"></i> Gestión Rápida de Módulos Autorizados</h3>
-            <p style="font-size: 0.9rem; color: #5E7A8E; margin-bottom: 1.25rem;">Selecciona cualquiera de los módulos activos para editar o consultar los datos oficiales en tiempo real.</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-                <button onclick="navigateTo('canales')" style="padding: 0.6rem 1rem; background: #00C2E0; color: #05111F; font-weight: 700; border-radius: 8px;"><i class="fas fa-comments"></i> Canales</button>
-                <button onclick="navigateTo('directorio')" style="padding: 0.6rem 1rem; background: #1A5C8F; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-address-book"></i> Directorio</button>
-                <button onclick="navigateTo('tableros')" style="padding: 0.6rem 1rem; background: #22C55E; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-chart-bar"></i> Tableros</button>
-                <button onclick="navigateTo('riesgo')" style="padding: 0.6rem 1rem; background: #F97316; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-bullseye"></i> Riesgos</button>
-                ${hasAccessToModule('vehiculos') ? `<button onclick="navigateTo('vehiculos')" style="padding: 0.6rem 1rem; background: #0EA5E9; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-car"></i> Vehículos</button>` : ''}
-                ${hasAccessToModule('page-visibility') ? `<button onclick="navigateTo('page-visibility')" style="padding: 0.6rem 1rem; background: #0C2033; color: #00C2E0; border: 1px solid rgba(0,194,224,0.35); font-weight: 700; border-radius: 8px;"><i class="fas fa-sliders-h"></i> Páginas del Portal</button>` : ''}
-                ${hasAccessToModule('portal') ? `<button onclick="navigateTo('portal-texts')" style="padding: 0.6rem 1rem; background: #0f4c75; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-file-signature"></i> Textos del Portal</button>` : ''}
-                ${hasAccessToModule('module-texts') ? `<button onclick="navigateTo('module-texts')" style="padding: 0.6rem 1rem; background: #145374; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-file-alt"></i> Textos de Páginas</button>` : ''}
-                ${hasAccessToModule('multilingual-guide') ? `<button onclick="navigateTo('multilingual-guide')" style="padding: 0.6rem 1rem; background: #0E7490; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-language"></i> Guía Multilingüe y Técnica</button>` : ''}
-                <button onclick="navigateTo('visits')" style="padding: 0.6rem 1rem; background: #2B82C9; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-chart-line"></i> Contador de Visitas</button>
-                <button onclick="navigateTo('chatbot')" style="padding: 0.6rem 1rem; background: #8B5CF6; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-robot"></i> Asistente Lupita</button>
-                <button onclick="navigateTo('security')" style="padding: 0.6rem 1rem; background: #05111F; color: #00C2E0; border: 1px solid rgba(0,194,224,0.3); font-weight: 700; border-radius: 8px;"><i class="fas fa-user-shield"></i> Identidades y Seguridad</button>
-                <button onclick="navigateTo('audit')" style="padding: 0.6rem 1rem; background: #163250; color: #fff; font-weight: 700; border-radius: 8px;"><i class="fas fa-shield-alt"></i> Bitácora de Auditoría</button>
-                <button onclick="navigateTo('guide')" style="padding: 0.6rem 1rem; background: #05111F; color: #fff; border: 1px solid var(--border); font-weight: 700; border-radius: 8px;"><i class="fas fa-book-open"></i> Guía Técnica</button>
+            <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
+                <h3 style="margin-bottom: 0.5rem; color: #05111F;"><i class="fas fa-tasks"></i> Gestión Rápida de Módulos Autorizados</h3>
+                <p style="font-size: 0.9rem; color: #5E7A8E; margin-bottom: 1.25rem;">Seleccione un módulo para editar o consultar sus datos.</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                    ${quick.map(([m, bg, fg, icon, label]) => `<button onclick="navigateTo('${m}')" style="padding: 0.6rem 1rem; background: ${bg}; color: ${fg}; font-weight: 700; border-radius: 8px; border: 1px solid rgba(0,194,224,0.25);"><i class="fas ${icon}"></i> ${label}</button>`).join('')}
+                </div>
             </div>
         </div>
 
-        <!-- Sincronización por Ficheros (JSON + Código) -->
-        <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-top: 1.75rem; border: 1px solid rgba(0,194,224,0.28);">
+        <!-- Datos públicos: exportación y republicación -->
+        <div style="background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid rgba(0,194,224,0.28);">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
                 <div style="flex:1; min-width:260px;">
                     <h3 style="margin-bottom: 0.35rem; color: #05111F; display:flex; align-items:center; gap:8px;">
-                        <i class="fas fa-sync-alt" style="color:#00C2E0;"></i> Sincronización por Ficheros (Producción &harr; Vista Previa)
+                        <i class="fas fa-cloud-upload-alt" style="color:#00C2E0;"></i> Datos públicos
                     </h3>
                     <p style="font-size: 0.88rem; color: #5E7A8E; margin: 0;">
-                        Exporta todos los datos JSON, textos estáticos y guía multilingüe desde Producción en un único archivo <code>.json</code> e impórtalo aquí para igualar exactamente los ficheros JSON y el código antes de publicar.
+                        Cada cambio guardado regenera la versión pública del módulo. Exporte un respaldo en <code>.json</code> de los datos que puede administrar${isAdmin ? ', o vuelva a generar toda la versión pública desde la base de datos si alguna página muestra datos desactualizados' : ''}.
                     </p>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
                     <button type="button" id="dashExportAllBtn" style="padding:0.62rem 1rem; background:#05111F; color:#00C2E0; font-weight:700; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
-                        <i class="fas fa-file-export"></i> Exportar Todo (.json)
+                        <i class="fas fa-file-export"></i> Exportar todo (.json)
                     </button>
-                    <button type="button" id="dashImportAllBtn" style="padding:0.62rem 1rem; background:#00C2E0; color:#05111F; font-weight:800; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
-                        <i class="fas fa-file-import"></i> Importar Respaldo (.json &rarr; JSON + Código)
-                    </button>
-                    <button type="button" id="dashMaterializeCodeBtn" style="padding:0.62rem 1rem; background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; font-weight:700; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
-                        <i class="fas fa-code"></i> Regenerar Código (.js)
-                    </button>
-                    <input type="file" id="dashImportAllFile" accept=".json,application/json" style="display:none;" />
+                    ${isAdmin ? `<button type="button" id="dashRepublishBtn" style="padding:0.62rem 1rem; background:#00C2E0; color:#05111F; font-weight:800; border-radius:10px; font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                        <i class="fas fa-rotate"></i> Republicar datos públicos
+                    </button>` : ''}
                 </div>
             </div>
             <div id="dashFileSyncStatus" style="display:none; margin-top:0.9rem; padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; font-weight:600;"></div>
         </div>
     `;
 
-    wireDashboardFileSyncEvents();
+    wireDashboardPublicDataEvents();
 }
 
-function wireDashboardFileSyncEvents() {
-    const exportBtn = document.getElementById('dashExportAllBtn');
-    const importBtn = document.getElementById('dashImportAllBtn');
-    const materializeBtn = document.getElementById('dashMaterializeCodeBtn');
-    const fileInput = document.getElementById('dashImportAllFile');
+function wireDashboardPublicDataEvents() {
     const statusBox = document.getElementById('dashFileSyncStatus');
-
     const showStatus = (ok, text) => {
         if (!statusBox) return;
         statusBox.style.display = 'block';
@@ -771,483 +670,129 @@ function wireDashboardFileSyncEvents() {
         statusBox.textContent = text;
     };
 
+    const exportBtn = document.getElementById('dashExportAllBtn');
     exportBtn?.addEventListener('click', async () => {
         exportBtn.disabled = true;
         try {
-            const res = await fetch('/api/admin/sync/export-all', { headers: getHeaders(), cache: 'no-store' });
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-                return;
-            }
-            const bundle = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(bundle.error || 'No se pudo exportar el respaldo completo.');
-
-            const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `pia-respaldo-completo-${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showStatus(true, 'Respaldo completo descargado en formato .json con todos los datos y textos vigentes.');
-            showToast('Respaldo completo (.json) descargado.', 'success');
+            const res = await fetch('/api/admin/export-all', { headers: getHeaders(), cache: 'no-store' });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'No se pudo exportar el respaldo.');
+            window.downloadJsonFile(`pia-respaldo-${new Date().toISOString().slice(0, 10)}.json`, data);
+            showStatus(true, 'Respaldo descargado en formato .json.');
         } catch (err) {
             showStatus(false, err?.message || 'Error exportando el respaldo.');
-            showToast(err?.message || 'Error exportando el respaldo.', 'error');
         } finally {
             exportBtn.disabled = false;
         }
     });
 
-    importBtn?.addEventListener('click', () => {
-        if (fileInput) {
-            fileInput.value = '';
-            fileInput.click();
-        }
-    });
-
-    fileInput?.addEventListener('change', async (e) => {
-        const file = e.target?.files?.[0];
-        if (!file) return;
-        importBtn.disabled = true;
+    const republishBtn = document.getElementById('dashRepublishBtn');
+    republishBtn?.addEventListener('click', async () => {
+        republishBtn.disabled = true;
+        const original = republishBtn.innerHTML;
+        republishBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Republicando...';
         try {
-            const raw = await file.text();
-            const parsed = JSON.parse(raw);
-            const isUnified = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed.texts || parsed.multilingual || parsed.datasets));
-
-            let res;
-            if (isUnified) {
-                res = await fetch('/api/admin/sync/import-all', {
-                    method: 'POST',
-                    headers: getHeaders(),
-                    body: JSON.stringify({
-                        mode: 'replace',
-                        texts: parsed.texts,
-                        multilingual: parsed.multilingual,
-                        datasets: parsed.datasets
-                    }),
-                    cache: 'no-store'
-                });
-            } else {
-                const modulesPayload = parsed?.modules || parsed;
-                if (!modulesPayload || typeof modulesPayload !== 'object' || Array.isArray(modulesPayload)) {
-                    throw new Error('El archivo .json no contiene un respaldo válido de PIA.');
-                }
-                res = await fetch('/api/admin/texts/import-bundle', {
-                    method: 'POST',
-                    headers: getHeaders(),
-                    body: JSON.stringify({ modules: modulesPayload, mode: 'replace' }),
-                    cache: 'no-store'
-                });
-            }
-
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-                return;
-            }
+            const res = await fetch('/api/admin/publish', { method: 'POST', headers: getHeaders(), body: JSON.stringify({}) });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || 'No se pudo aplicar el archivo de respaldo.');
-
-            await loadDashboardData();
-            const msg = isUnified
-                ? 'Respaldo aplicado 1:1 en todos los ficheros JSON y materializado en código (.js).'
-                : `Textos importados 1:1 en JSON y código (${data.totalKeysApplied || 0} textos personalizados).`;
-            showStatus(true, msg);
-            showToast(msg, 'success');
+            if (!res.ok) throw new Error(data.error || 'No se pudo republicar.');
+            showStatus(true, `Se regeneraron ${data.published?.length || 0} paquetes de datos públicos desde la base de datos.`);
+            showToast('Datos públicos republicados.', 'success');
+            renderPublishPendingBanner();
         } catch (err) {
-            showStatus(false, err?.message || 'Error importando el respaldo .json.');
-            showToast(err?.message || 'Error importando el respaldo .json.', 'error');
+            showStatus(false, err?.message || 'Error al republicar.');
         } finally {
-            importBtn.disabled = false;
-        }
-    });
-
-    materializeBtn?.addEventListener('click', async () => {
-        materializeBtn.disabled = true;
-        try {
-            const res = await fetch('/api/admin/sync/materialize', {
-                method: 'POST',
-                headers: getHeaders(),
-                cache: 'no-store'
-            });
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-                return;
-            }
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || 'No se pudo regenerar el código.');
-            showStatus(true, 'Código estático (/js/pia-baked-texts.js, /js/pia-multilingual-data.js y /db/bakedTextOverrides.json) regenerado desde los JSON.');
-            showToast('Código regenerado correctamente desde los JSON.', 'success');
-        } catch (err) {
-            showStatus(false, err?.message || 'Error al regenerar el código.');
-            showToast(err?.message || 'Error al regenerar el código.', 'error');
-        } finally {
-            materializeBtn.disabled = false;
+            republishBtn.disabled = false;
+            republishBtn.innerHTML = original;
         }
     });
 }
 
 async function loadDashboardData() {
     try {
-        let stats = null;
-        if (window.PiaDataEngine) {
-            stats = await window.PiaDataEngine.fetchDashboardStats();
-        } else {
-            const res = await fetch('/api/dashboard/stats', { headers: getHeaders() });
-            stats = await res.json();
-        }
+        const stats = await window.PiaDataEngine.fetchDashboardStats();
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Number(v || 0).toLocaleString('es-GT'); };
+        set('dashTotalRegs', stats.registros);
+        set('dashTotalInst', stats.instituciones);
+        set('dashTotalTableros', stats.tableros);
+        set('dashTotalVehiculos', stats.vehiculos);
+        if (stats.operadoresAutorizados !== null && stats.operadoresAutorizados !== undefined) set('dashOperators', stats.operadoresAutorizados);
 
-        const dashRegs = document.getElementById('dashTotalRegs');
-        const dashInst = document.getElementById('dashTotalInst');
-        const dashTableros = document.getElementById('dashTotalTableros');
-        const dashVehiculos = document.getElementById('dashTotalVehiculos');
-        const dashVisits = document.getElementById('dashTotalVisits');
-
-        if (dashRegs) dashRegs.textContent = stats.registros || 0;
-        if (dashInst) dashInst.textContent = stats.instituciones || 0;
-        if (dashTableros) dashTableros.textContent = stats.tableros || 0;
-        if (dashVehiculos) dashVehiculos.textContent = stats.vehiculos || 0;
-        if (dashVisits && stats.visitasTotales !== undefined) {
-            dashVisits.textContent = Number(stats.visitasTotales).toLocaleString();
-        }
-
-        // Cargar desglose de visitas en el dashboard
-        try {
-            let vData = null;
-            if (window.PiaDataEngine) {
-                vData = await window.PiaDataEngine.fetchVisitsData();
-            } else {
-                const vRes = await fetch('/api/admin/visits', { headers: getHeaders() });
-                if (vRes.ok) vData = await vRes.json();
-            }
-            if (vData) {
-                if (dashVisits) dashVisits.textContent = (Number(vData.totalVisits) || 0).toLocaleString();
-                const miniList = document.getElementById('dashVisitsMiniList');
-                if (miniList && vData.pages) {
-                    const pagesArr = Object.entries(vData.pages)
-                        .sort((a, b) => (b[1].visits || 0) - (a[1].visits || 0))
-                        .slice(0, 5);
-                    const total = Number(vData.totalVisits) || 1;
-                    miniList.innerHTML = pagesArr.map(([pathUrl, info]) => {
-                        const count = Number(info.visits) || 0;
-                        const pct = Math.round((count / total) * 100);
-                        return `
-                            <div style="padding: 0.55rem 0; border-bottom: 1px solid #E8EEF7; display: flex; justify-content: space-between; align-items: center;">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <strong style="color: #05111F; font-size: 0.88rem;">${info.name}</strong>
-                                    <code style="font-size:0.75rem; color:#5E7A8E; background:#F0F5FB; padding:1px 5px; border-radius:4px;">${pathUrl}</code>
-                                </div>
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="font-weight:700; color:#1A5C8F;">${count.toLocaleString()}</span>
-                                    <span style="font-size:0.75rem; color:#5E7A8E; background:#F0F5FB; padding:2px 6px; border-radius:10px;">${pct}%</span>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-        } catch (e) {
-            console.error('Error cargando mini visitas:', e);
-        }
-
-        let audit = null;
-        if (window.PiaDataEngine) {
-            audit = await window.PiaDataEngine.fetchAuditData();
-        } else {
-            const auditRes = await fetch('/api/dashboard/audit', { headers: getHeaders() });
-            audit = await auditRes.json();
-        }
         const activityList = document.getElementById('activityList');
-
-        if (activityList) {
-            if (!audit || audit.length === 0) {
-                activityList.innerHTML = '<p>No hay actividad registrada aún.</p>';
-            } else {
-                activityList.innerHTML = audit.slice(0, 7).map(item => `
-                    <div style="padding: 0.6rem 0; border-bottom: 1px solid #E8EEF7; display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <strong style="color: #05111F;">${item.user}</strong>: ${item.action} 
-                            <span style="font-size: 0.75rem; background: #F0F5FB; padding: 2px 8px; border-radius: 12px; color: #1A5C8F;">${item.module}</span>
-                        </div>
-                        <span style="font-size: 0.75rem; color: #A8BFCC;">${formatDate(item.timestamp)}</span>
+        if (!activityList) return;
+        if (!hasAccessToModule('audit')) {
+            activityList.innerHTML = '<p>Su cuenta no tiene acceso a la bitácora.</p>';
+            return;
+        }
+        const audit = await window.PiaDataEngine.fetchAuditData();
+        activityList.innerHTML = (!audit || audit.length === 0)
+            ? '<p>No hay actividad registrada aún.</p>'
+            : audit.slice(0, 7).map(item => `
+                <div style="padding: 0.6rem 0; border-bottom: 1px solid #E8EEF7; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <div>
+                        <strong style="color: #05111F;">${escapeHtml(item.user)}</strong>: ${escapeHtml(item.action)}
+                        <span style="font-size: 0.75rem; background: #F0F5FB; padding: 2px 8px; border-radius: 12px; color: #1A5C8F;">${escapeHtml(item.module)}</span>
                     </div>
-                `).join('');
-            }
-        }
+                    <span style="font-size: 0.75rem; color: #A8BFCC; white-space: nowrap;">${formatDate(item.timestamp)}</span>
+                </div>
+            `).join('');
     } catch (err) {
-        console.error('Error loading dashboard stats:', err);
+        console.error('Error cargando el dashboard:', err);
+        showToast(err.message || 'No se pudieron cargar los datos del dashboard.', 'error');
     }
 }
 
 // ============================
-// CONTADOR REAL DE VISITAS
+// CAMBIO DE CONTRASEÑA PROPIA
 // ============================
 
-let visitsDataCache = null;
-
-function renderVisitsView() {
-    const contentArea = document.getElementById('contentArea');
-    contentArea.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #05111F;">
-                    <i class="fas fa-chart-line" style="color: #00C2E0; margin-right: 0.5rem;"></i>Contador y Analítica Real de Visitas
-                </h1>
-                <p style="color: #5E7A8E; font-size: 0.95rem;">Monitoreo en tiempo real de accesos ciudadanos a las páginas públicas del Portal de Integridad Activa (PIA).</p>
+function openOwnPasswordModal() {
+    document.getElementById('ownPasswordModal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'ownPasswordModal';
+    modal.style.cssText = 'position:fixed; inset:0; background:rgba(5,17,31,0.68); backdrop-filter:blur(4px); z-index:1200; display:flex; align-items:center; justify-content:center; padding:1rem;';
+    modal.innerHTML = `
+        <form style="background:#fff; border-radius:18px; max-width:420px; width:100%; padding:1.5rem 1.65rem; box-shadow:0 24px 60px rgba(0,0,0,0.3);" autocomplete="off">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="margin:0; font-family:var(--font-head); font-size:1.15rem; color:#05111F;"><i class="fas fa-key" style="color:#00C2E0;"></i> Cambiar mi contraseña</h3>
+                <button type="button" data-close style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#5E7A8E;" aria-label="Cerrar">&times;</button>
             </div>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                <button id="btnRefreshVisits" style="padding: 0.75rem 1.25rem; background: #00C2E0; color: #05111F; font-weight: 700; border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s;">
-                    <i class="fas fa-sync-alt"></i> Actualizar Métricas
-                </button>
-                <button id="btnExportVisitsJson" style="padding: 0.75rem 1.25rem; background: #05111F; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
-                    <i class="fas fa-file-download"></i> Exportar JSON
-                </button>
-                <button id="btnExportVisitsCsv" style="padding: 0.75rem 1.25rem; background: #1A5C8F; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
-                    <i class="fas fa-file-csv"></i> Exportar CSV
-                </button>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#05111F; margin-bottom:0.3rem;" for="ownPwdCurrent">Contraseña actual</label>
+            <input type="password" id="ownPwdCurrent" autocomplete="current-password" required style="width:100%; padding:0.65rem; border:1px solid #A8BFCC; border-radius:8px; margin-bottom:0.85rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#05111F; margin-bottom:0.3rem;" for="ownPwdNew">Contraseña nueva (mínimo 6 caracteres)</label>
+            <input type="password" id="ownPwdNew" autocomplete="new-password" required minlength="6" style="width:100%; padding:0.65rem; border:1px solid #A8BFCC; border-radius:8px; margin-bottom:0.85rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#05111F; margin-bottom:0.3rem;" for="ownPwdConfirm">Confirmar contraseña nueva</label>
+            <input type="password" id="ownPwdConfirm" autocomplete="new-password" required minlength="6" style="width:100%; padding:0.65rem; border:1px solid #A8BFCC; border-radius:8px;">
+            <div id="ownPwdError" role="alert" style="display:none; margin-top:0.85rem; padding:0.6rem 0.8rem; border-radius:8px; background:rgba(239,68,68,0.12); color:#DC2626; font-size:0.82rem;"></div>
+            <div style="display:flex; justify-content:flex-end; gap:0.65rem; margin-top:1.25rem;">
+                <button type="button" data-close style="padding:0.62rem 1.1rem; background:#E8EEF7; color:#05111F; border:none; border-radius:9px; font-weight:600; cursor:pointer;">Cancelar</button>
+                <button type="submit" style="padding:0.62rem 1.2rem; background:#05111F; color:#fff; border:none; border-radius:9px; font-weight:700; cursor:pointer;">Guardar</button>
             </div>
-        </div>
-
-        <!-- Indicadores Principales de Visitas -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-            <div style="background: #fff; padding: 1.3rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border-left: 4px solid #00C2E0;">
-                <div style="font-size: 0.8rem; color: #5E7A8E; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;"><i class="fas fa-eye"></i> Visitas Totales Reales</div>
-                <div id="statTotalVisits" style="font-size: 2.2rem; font-weight: 800; color: #05111F; margin-top: 0.3rem;">...</div>
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 0.25rem;">Accesos acumulados verificados</div>
-            </div>
-            <div style="background: #fff; padding: 1.3rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border-left: 4px solid #22C55E;">
-                <div style="font-size: 0.8rem; color: #22C55E; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;"><i class="fas fa-calendar-day"></i> Visitas Hoy</div>
-                <div id="statTodayVisits" style="font-size: 2.2rem; font-weight: 800; color: #22C55E; margin-top: 0.3rem;">...</div>
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 0.25rem;">Tráfico de la fecha actual</div>
-            </div>
-            <div style="background: #fff; padding: 1.3rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border-left: 4px solid #2B82C9;">
-                <div style="font-size: 0.8rem; color: #2B82C9; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;"><i class="fas fa-crown"></i> Página Más Consultada</div>
-                <div id="statTopPageName" style="font-size: 1.15rem; font-weight: 800; color: #0C1F30; margin-top: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">...</div>
-                <div id="statTopPageVisits" style="font-size: 0.8rem; color: #5E7A8E; margin-top: 0.25rem;">...</div>
-            </div>
-            <div style="background: #fff; padding: 1.3rem; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border-left: 4px solid #F97316;">
-                <div style="font-size: 0.8rem; color: #F97316; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;"><i class="fas fa-clock"></i> Último Acceso</div>
-                <div id="statLastVisitTime" style="font-size: 1.05rem; font-weight: 700; color: #0C1F30; margin-top: 0.5rem;">...</div>
-                <div id="statLastVisitPage" style="font-size: 0.75rem; color: #5E7A8E; margin-top: 0.25rem;">...</div>
-            </div>
-        </div>
-
-        <!-- Desglose por Página Pública -->
-        <div style="background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(5,17,31,0.06); margin-bottom: 2rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                    <h3 style="color: #05111F; font-size: 1.15rem; font-weight: 700;"><i class="fas fa-table" style="color: #00C2E0; margin-right: 6px;"></i> Desglose Detallado por Página Pública</h3>
-                    <p style="font-size: 0.85rem; color: #5E7A8E; margin-top: 2px;">Recuento exacto de solicitudes atendidas por cada módulo del portal</p>
-                </div>
-                <span style="font-size: 0.78rem; background: rgba(0,194,224,0.1); color: #00889c; padding: 4px 12px; border-radius: 20px; font-weight: 700;">
-                    <i class="fas fa-check-circle"></i> Datos Reales Verificados
-                </span>
-            </div>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
-                    <thead>
-                        <tr style="background: #F0F5FB; text-align: left; color: #0C1F30; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
-                            <th style="padding: 0.85rem 1rem; border-radius: 10px 0 0 10px;">Página / Módulo</th>
-                            <th style="padding: 0.85rem 1rem;">Ruta Oficial</th>
-                            <th style="padding: 0.85rem 1rem; text-align: center;">Visitas Reales</th>
-                            <th style="padding: 0.85rem 1rem;">% Tráfico del Portal</th>
-                            <th style="padding: 0.85rem 1rem;">Último Registro</th>
-                            <th style="padding: 0.85rem 1rem; text-align: center; border-radius: 0 10px 10px 0;">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="visitsPagesTableBody">
-                        <tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: #5E7A8E;">Cargando métricas de páginas...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Registro Cronológico de Accesos Recientes -->
-        <div style="background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(5,17,31,0.06);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                    <h3 style="color: #05111F; font-size: 1.15rem; font-weight: 700;"><i class="fas fa-history" style="color: #1A5C8F; margin-right: 6px;"></i> Registro Cronológico de Accesos Recientes</h3>
-                    <p style="font-size: 0.85rem; color: #5E7A8E; margin-top: 2px;">Trazabilidad con anonimización de IP conforme a directrices de privacidad</p>
-                </div>
-            </div>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
-                    <thead>
-                        <tr style="background: #F0F5FB; text-align: left; color: #0C1F30; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;">
-                            <th style="padding: 0.75rem 1rem; border-radius: 8px 0 0 8px;">Fecha y Hora</th>
-                            <th style="padding: 0.75rem 1rem;">Página Solicitada</th>
-                            <th style="padding: 0.75rem 1rem;">Ruta</th>
-                            <th style="padding: 0.75rem 1rem;">IP Anonimizada</th>
-                            <th style="padding: 0.75rem 1rem; border-radius: 0 8px 8px 0;">Cliente / Agente</th>
-                        </tr>
-                    </thead>
-                    <tbody id="visitsLogTableBody">
-                        <tr><td colspan="5" style="padding: 1.5rem; text-align: center; color: #5E7A8E;">Cargando historial de accesos...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    `;
-
-    document.getElementById('btnRefreshVisits')?.addEventListener('click', async () => {
-        const btn = document.getElementById('btnRefreshVisits');
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Actualizando...';
-        btn.disabled = true;
-        await loadVisitsData();
-        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Actualizar Métricas';
-        btn.disabled = false;
+        </form>`;
+    document.body.appendChild(modal);
+    const close = () => modal.remove();
+    modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    modal.querySelector('#ownPwdCurrent')?.focus();
+    modal.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = modal.querySelector('#ownPwdError');
+        const current = modal.querySelector('#ownPwdCurrent').value;
+        const next = modal.querySelector('#ownPwdNew').value;
+        const confirm = modal.querySelector('#ownPwdConfirm').value;
+        const fail = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; };
+        if (next !== confirm) return fail('Las contraseñas nuevas no coinciden.');
+        const btn = e.submitter;
+        if (btn) btn.disabled = true;
+        try {
+            await changeOwnPassword(current, next);
+            close();
+            showToast('Contraseña actualizada.', 'success');
+        } catch (err) {
+            fail(err.message);
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     });
-
-    document.getElementById('btnExportVisitsJson')?.addEventListener('click', exportVisitsJson);
-    document.getElementById('btnExportVisitsCsv')?.addEventListener('click', exportVisitsCsv);
-}
-
-async function loadVisitsData() {
-    try {
-        let data = null;
-        if (window.PiaDataEngine) {
-            data = await window.PiaDataEngine.fetchVisitsData();
-        } else {
-            const res = await fetch('/api/admin/visits', { headers: getHeaders() });
-            if (!res.ok) throw new Error('Error al consultar contador de visitas');
-            data = await res.json();
-        }
-        visitsDataCache = data;
-
-        const totalVisits = Number(data.totalVisits) || 0;
-        const statTotal = document.getElementById('statTotalVisits');
-        const statToday = document.getElementById('statTodayVisits');
-        const statTopName = document.getElementById('statTopPageName');
-        const statTopVisits = document.getElementById('statTopPageVisits');
-        const statLastTime = document.getElementById('statLastVisitTime');
-        const statLastPage = document.getElementById('statLastVisitPage');
-
-        if (statTotal) statTotal.textContent = totalVisits.toLocaleString();
-        if (statToday) statToday.textContent = (data.todayVisits || 0).toLocaleString();
-        if (statTopName) statTopName.textContent = data.topPage?.name || 'Portal Principal';
-        if (statTopVisits) statTopVisits.textContent = `${(data.topPage?.visits || 0).toLocaleString()} visitas`;
-
-        const recent = data.recentVisits || [];
-        if (recent.length > 0) {
-            if (statLastTime) statLastTime.textContent = formatDate(recent[0].timestamp);
-            if (statLastPage) statLastPage.textContent = `${recent[0].pageName || recent[0].path}`;
-        } else {
-            if (statLastTime) statLastTime.textContent = 'Sin registros recientes';
-            if (statLastPage) statLastPage.textContent = '--';
-        }
-
-        // Renderizar tabla de páginas
-        const tbodyPages = document.getElementById('visitsPagesTableBody');
-        if (tbodyPages) {
-            const pagesEntries = Object.entries(data.pages || {});
-            if (pagesEntries.length === 0) {
-                tbodyPages.innerHTML = '<tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: #5E7A8E;">Aún no hay visitas registradas.</td></tr>';
-            } else {
-                tbodyPages.innerHTML = pagesEntries
-                    .sort((a, b) => (b[1].visits || 0) - (a[1].visits || 0))
-                    .map(([pathUrl, info]) => {
-                        const visits = Number(info.visits) || 0;
-                        const pct = totalVisits > 0 ? Math.round((visits / totalVisits) * 100) : 0;
-                        const lastTime = info.lastVisit ? formatDate(info.lastVisit) : 'Sin visitas aún';
-                        return `
-                            <tr style="border-bottom: 1px solid #E8EEF7;">
-                                <td style="padding: 0.9rem 1rem;">
-                                    <strong style="color: #05111F; font-size: 0.95rem;">${info.name || pathUrl}</strong>
-                                </td>
-                                <td style="padding: 0.9rem 1rem;">
-                                    <code style="background: #F0F5FB; padding: 2px 8px; border-radius: 6px; color: #1A5C8F; font-size: 0.82rem;">${pathUrl}</code>
-                                </td>
-                                <td style="padding: 0.9rem 1rem; text-align: center;">
-                                    <span style="font-weight: 800; font-size: 1.1rem; color: #0C1F30;">${visits.toLocaleString()}</span>
-                                </td>
-                                <td style="padding: 0.9rem 1rem;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <div style="flex: 1; height: 8px; background: #E8EEF7; border-radius: 4px; overflow: hidden;">
-                                            <div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #00C2E0, #1A5C8F); border-radius: 4px;"></div>
-                                        </div>
-                                        <span style="font-size: 0.8rem; font-weight: 700; color: #1A5C8F; min-width: 36px; text-align: right;">${pct}%</span>
-                                    </div>
-                                </td>
-                                <td style="padding: 0.9rem 1rem; font-size: 0.82rem; color: #5E7A8E;">
-                                    ${lastTime}
-                                </td>
-                                <td style="padding: 0.9rem 1rem; text-align: center;">
-                                    <a href="${pathUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(0,194,224,0.12); color: #00889c; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 700; transition: all 0.2s;">
-                                        <i class="fas fa-external-link-alt"></i> Ver Página
-                                    </a>
-                                </td>
-                            </tr>
-                        `;
-                    }).join('');
-            }
-        }
-
-        // Renderizar registro cronológico
-        const tbodyLog = document.getElementById('visitsLogTableBody');
-        if (tbodyLog) {
-            if (recent.length === 0) {
-                tbodyLog.innerHTML = '<tr><td colspan="5" style="padding: 1.5rem; text-align: center; color: #5E7A8E;">No hay accesos recientes registrados.</td></tr>';
-            } else {
-                tbodyLog.innerHTML = recent.map(item => `
-                    <tr style="border-bottom: 1px solid #E8EEF7;">
-                        <td style="padding: 0.75rem 1rem; color: #05111F; font-weight: 600; white-space: nowrap;">
-                            ${formatDate(item.timestamp)}
-                        </td>
-                        <td style="padding: 0.75rem 1rem;">
-                            <span style="font-weight: 700; color: #1A5C8F;">${item.pageName || item.path}</span>
-                        </td>
-                        <td style="padding: 0.75rem 1rem;">
-                            <code style="background: #F0F5FB; padding: 2px 6px; border-radius: 4px; color: #5E7A8E; font-size: 0.8rem;">${item.path}</code>
-                        </td>
-                        <td style="padding: 0.75rem 1rem; color: #5E7A8E; font-family: monospace; font-size: 0.82rem;">
-                            ${item.maskedIp || '***.***'}
-                        </td>
-                        <td style="padding: 0.75rem 1rem; color: #5E7A8E; font-size: 0.8rem; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.userAgent}">
-                            ${item.userAgent || 'Navegador Web'}
-                        </td>
-                    </tr>
-                `).join('');
-            }
-        }
-    } catch (err) {
-        console.error('Error al cargar datos de visitas:', err);
-    }
-}
-
-function exportVisitsJson() {
-    if (!visitsDataCache) return;
-    const blob = new Blob([JSON.stringify(visitsDataCache, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `pia_contador_visitas_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-}
-
-function exportVisitsCsv() {
-    if (!visitsDataCache || !visitsDataCache.pages) return;
-    const rows = [
-        ['Página', 'Ruta', 'Visitas', 'Última Visita']
-    ];
-    for (const [pathUrl, info] of Object.entries(visitsDataCache.pages)) {
-        rows.push([
-            `"${info.name || pathUrl}"`,
-            `"${pathUrl}"`,
-            info.visits || 0,
-            `"${info.lastVisit || ''}"`
-        ]);
-    }
-    const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `pia_contador_visitas_${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
 }
 
 // ============================
@@ -1264,7 +809,7 @@ function renderAuditView() {
                 <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #05111F;">
                     <i class="fas fa-shield-alt" style="color: #00C2E0; margin-right: 0.5rem;"></i>Bitácora de Auditoría y Seguridad
                 </h1>
-                <p style="color: #5E7A8E; font-size: 0.95rem;">Registro en tiempo real y persistente de todas las modificaciones de archivos de datos en el servidor.</p>
+                <p style="color: #5E7A8E; font-size: 0.95rem;">Registro inmutable de los cambios hechos desde el panel (más recientes primero).</p>
             </div>
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
                 <button id="btnExportAuditJson" style="padding: 0.75rem 1.25rem; background: #05111F; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
@@ -1306,8 +851,7 @@ function renderAuditView() {
                         <option value="CREACIÓN">CREACIÓN</option>
                         <option value="ACTUALIZACIÓN">ACTUALIZACIÓN</option>
                         <option value="ELIMINACIÓN">ELIMINACIÓN</option>
-                        <option value="EDICIÓN DIRECTA JSON">EDICIÓN DIRECTA JSON</option>
-                        <option value="INICIO DE SESIÓN">INICIO DE SESIÓN</option>
+                        <option value="PUBLICACIÓN">PUBLICACIÓN</option>
                     </select>
                     <select id="auditFilterModule" style="padding: 0.6rem 1rem; border: 1px solid rgba(26,92,143,0.2); border-radius: 10px; background: #fff;">
                         <option value="">Todos los módulos</option>
@@ -1316,12 +860,15 @@ function renderAuditView() {
                         <option value="tableros">Tableros</option>
                         <option value="riesgo">Riesgos</option>
                         <option value="vehiculos">Vehículos</option>
+                        <option value="vehiculos_instituciones">Instituciones (Vehículos)</option>
                         <option value="portal">Portal</option>
-                        <option value="json-editor">Editor JSON</option>
-                        <option value="auth">Autenticación</option>
+                        <option value="users">Usuarios</option>
                     </select>
                 </div>
                 <span id="auditRecordCount" style="font-size: 0.85rem; color: #5E7A8E; font-weight: 600;">0 eventos registrados</span>
+                <button type="button" id="btnAuditLoadMore" style="display:none; padding:0.5rem 1rem; background:#E8EEF7; color:#05111F; border:none; border-radius:9px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-angle-double-down"></i> Cargar eventos anteriores
+                </button>
             </div>
 
             <div style="overflow-x: auto; max-height: 600px;">
@@ -1329,11 +876,11 @@ function renderAuditView() {
                     <thead>
                         <tr style="background: #F0F5FB; border-bottom: 2px solid rgba(26,92,143,0.14);">
                             <th style="padding: 0.85rem 1rem;">ID / Fecha</th>
-                            <th style="padding: 0.85rem 1rem;">Usuario / IP</th>
+                            <th style="padding: 0.85rem 1rem;">Usuario / Rol</th>
                             <th style="padding: 0.85rem 1rem;">Acción</th>
                             <th style="padding: 0.85rem 1rem;">Módulo / Archivo</th>
                             <th style="padding: 0.85rem 1rem;">Detalles</th>
-                            <th style="padding: 0.85rem 1rem; text-align: right;">Comparativa</th>
+                            <th style="padding: 0.85rem 1rem; text-align: right;">Detalle</th>
                         </tr>
                     </thead>
                     <tbody id="auditTableBody">
@@ -1370,38 +917,40 @@ function renderAuditView() {
     document.getElementById('btnExportAuditCsv')?.addEventListener('click', exportAuditCsv);
     document.getElementById('auditModalClose')?.addEventListener('click', closeAuditModal);
     document.getElementById('auditModalCloseBtn')?.addEventListener('click', closeAuditModal);
+    document.getElementById('btnAuditLoadMore')?.addEventListener('click', () => loadAuditData({ append: true }));
 }
 
-async function loadAuditData() {
+let auditNextBefore = null;
+
+async function loadAuditData({ append = false } = {}) {
     try {
         const tbody = document.getElementById('auditTableBody');
-        if (tbody) {
+        if (tbody && !append) {
             tbody.innerHTML = `
                 <tr class="skeleton-row"><td colspan="6" style="padding:1rem;"><div class="skeleton-loader" style="width:90%;"></div></td></tr>
                 <tr class="skeleton-row"><td colspan="6" style="padding:1rem;"><div class="skeleton-loader" style="width:75%;"></div></td></tr>
-                <tr class="skeleton-row"><td colspan="6" style="padding:1rem;"><div class="skeleton-loader" style="width:85%;"></div></td></tr>
             `;
         }
-        if (window.PiaDataEngine) {
-            auditLogsData = await window.PiaDataEngine.fetchAuditData();
-        } else {
-            const res = await fetch('/api/audit', { headers: getHeaders() });
-            if (!res.ok) throw new Error('Error al obtener registros de auditoría');
-            auditLogsData = await res.json();
-        }
+        const qs = new URLSearchParams({ limit: '500' });
+        if (append && auditNextBefore) qs.set('before', auditNextBefore);
+        const res = await fetch(`/api/audit?${qs}`, { headers: getHeaders(), cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Error al obtener registros de auditoría');
+        auditLogsData = append ? [...auditLogsData, ...data.items] : data.items;
+        auditNextBefore = data.nextBefore || null;
+        const moreBtn = document.getElementById('btnAuditLoadMore');
+        if (moreBtn) moreBtn.style.display = auditNextBefore ? 'inline-flex' : 'none';
 
-        // Update indicators
         const totalEv = document.getElementById('auditTotalEvents');
         const totalCr = document.getElementById('auditTotalCreations');
         const totalUp = document.getElementById('auditTotalUpdates');
         const totalDel = document.getElementById('auditTotalDeletions');
+        if (totalEv) totalEv.textContent = auditLogsData.length + (auditNextBefore ? '+' : '');
+        if (totalCr) totalCr.textContent = auditLogsData.filter(a => a.action.startsWith('CREACIÓN')).length;
+        if (totalUp) totalUp.textContent = auditLogsData.filter(a => a.action.startsWith('ACTUALIZACIÓN')).length;
+        if (totalDel) totalDel.textContent = auditLogsData.filter(a => a.action.startsWith('ELIMINACIÓN')).length;
 
-        if (totalEv) totalEv.textContent = auditLogsData.length;
-        if (totalCr) totalCr.textContent = auditLogsData.filter(a => a.action === 'CREACIÓN').length;
-        if (totalUp) totalUp.textContent = auditLogsData.filter(a => a.action === 'ACTUALIZACIÓN' || a.action === 'EDICIÓN DIRECTA JSON').length;
-        if (totalDel) totalDel.textContent = auditLogsData.filter(a => a.action === 'ELIMINACIÓN').length;
-
-        renderAuditTableRows(auditLogsData);
+        applyAuditFilters();
     } catch (err) {
         showToast('Error cargando auditoría: ' + err.message, 'error');
     }
@@ -1427,38 +976,32 @@ function renderAuditTableRows(logs) {
         else if (item.action === 'EDICIÓN DIRECTA JSON') actionBadgeClass = 'background:#E0F2FE; color:#0369A1;';
         else if (item.action === 'INICIO DE SESIÓN') actionBadgeClass = 'background:#F3E8FF; color:#6B21A8;';
 
-        const hasDiff = item.previousValue !== null || item.newValue !== null;
-
         return `
             <tr style="border-bottom: 1px solid #E8EEF7;">
                 <td style="padding: 0.85rem 1rem;">
-                    <div style="font-weight: 700; color: #05111F;">#${item.id}</div>
+                    <div style="font-weight: 700; color: #05111F; font-size: 0.78rem;">${escapeHtml(item.recordId || '—')}</div>
                     <div style="font-size: 0.78rem; color: #5E7A8E;">${formatDate(item.timestamp)}</div>
                 </td>
                 <td style="padding: 0.85rem 1rem;">
-                    <div style="font-weight: 600; color: #1A5C8F;"><i class="fas fa-user-circle"></i> ${item.user}</div>
-                    <div style="font-size: 0.75rem; color: #A8BFCC;">${item.ip || '127.0.0.1'}</div>
+                    <div style="font-weight: 600; color: #1A5C8F;"><i class="fas fa-user-circle"></i> ${escapeHtml(item.user)}</div>
+                    <div style="font-size: 0.75rem; color: #A8BFCC;">${escapeHtml(item.userRole || '')}</div>
                 </td>
                 <td style="padding: 0.85rem 1rem;">
                     <span style="font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; ${actionBadgeClass}">
-                        ${item.action}
+                        ${escapeHtml(item.action)}
                     </span>
                 </td>
                 <td style="padding: 0.85rem 1rem;">
-                    <div style="font-weight: 600; color: #0C1F30;">${capitalize(item.module)}</div>
-                    <div style="font-size: 0.75rem; color: #5E7A8E; font-family: monospace;">${item.target || '-'}</div>
+                    <div style="font-weight: 600; color: #0C1F30;">${escapeHtml(capitalize(item.module))}</div>
+                    <div style="font-size: 0.75rem; color: #5E7A8E; font-family: monospace;">${escapeHtml(item.target || '-')}</div>
                 </td>
-                <td style="padding: 0.85rem 1rem; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.details || ''}">
-                    ${item.details || '-'}
+                <td style="padding: 0.85rem 1rem; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(item.details || '')}">
+                    ${escapeHtml(item.details || '-')}
                 </td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    ${hasDiff ? `
-                        <button onclick="window.viewAuditDetail(${item.id})" style="padding: 0.4rem 0.85rem; background: #00C2E0; color: #05111F; border-radius: 8px; font-weight: 700; font-size: 0.8rem; border: none; cursor: pointer;">
-                            <i class="fas fa-exchange-alt"></i> Ver Cambios
-                        </button>
-                    ` : `
-                        <span style="font-size: 0.8rem; color: #A8BFCC;">N/A</span>
-                    `}
+                    <button onclick="window.viewAuditDetail(${jsArg(item.id)})" style="padding: 0.4rem 0.85rem; background: #00C2E0; color: #05111F; border-radius: 8px; font-weight: 700; font-size: 0.8rem; border: none; cursor: pointer;">
+                        <i class="fas fa-eye"></i> Ver
+                    </button>
                 </td>
             </tr>
         `;
@@ -1498,43 +1041,21 @@ window.viewAuditDetail = function(id) {
 
     if (!modal || !content) return;
 
-    title.textContent = `Evento #${entry.id} — ${entry.action}`;
-    subtitle.textContent = `Realizado por ${entry.user} el ${formatDate(entry.timestamp)} | IP: ${entry.ip || '127.0.0.1'}`;
-
-    const prevJson = entry.previousValue ? JSON.stringify(entry.previousValue, null, 2) : null;
-    const newJson = entry.newValue ? JSON.stringify(entry.newValue, null, 2) : null;
+    title.textContent = `Evento — ${entry.action}`;
+    subtitle.textContent = `Realizado por ${entry.user} (${entry.userRole || 'operador'}) el ${formatDate(entry.timestamp)}`;
 
     content.innerHTML = `
-        <div style="background: #F0F5FB; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.9rem;">
-            <div><strong>Módulo:</strong> ${entry.module}</div>
-            <div><strong>Archivo Objetivo:</strong> <code style="background: #fff; padding: 2px 6px; border-radius: 4px;">${entry.target}</code></div>
-            <div><strong>Registro ID:</strong> ${entry.recordId || 'N/A'}</div>
-            <div><strong>Detalles:</strong> ${entry.details || '-'}</div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-            <div>
-                <h4 style="color: #EF4444; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-history"></i> Estado Previo (Antes)
-                </h4>
-                <div style="background: #1E293B; color: #F8FAFC; padding: 1rem; border-radius: 12px; font-family: monospace; font-size: 0.85rem; max-height: 380px; overflow-y: auto; border-left: 4px solid #EF4444;">
-                    ${prevJson ? `<pre style="margin:0; white-space: pre-wrap;">${escapeHtml(prevJson)}</pre>` : '<span style="color:#94A3B8; italic;">Ninguno (Nuevo registro creado)</span>'}
-                </div>
-            </div>
-
-            <div>
-                <h4 style="color: #22C55E; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-check-circle"></i> Estado Nuevo (Después)
-                </h4>
-                <div style="background: #1E293B; color: #F8FAFC; padding: 1rem; border-radius: 12px; font-family: monospace; font-size: 0.85rem; max-height: 380px; overflow-y: auto; border-left: 4px solid #22C55E;">
-                    ${newJson ? `<pre style="margin:0; white-space: pre-wrap;">${escapeHtml(newJson)}</pre>` : '<span style="color:#94A3B8; italic;">Ninguno (Registro eliminado)</span>'}
-                </div>
-            </div>
+        <div style="background: #F0F5FB; padding: 1rem; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.9rem;">
+            <div><strong>Módulo:</strong> ${escapeHtml(entry.module)}</div>
+            <div><strong>Destino:</strong> <code style="background: #fff; padding: 2px 6px; border-radius: 4px;">${escapeHtml(entry.target)}</code></div>
+            <div><strong>Registro ID:</strong> ${escapeHtml(entry.recordId || 'N/A')}</div>
+            <div><strong>Identificador del evento:</strong> <code>${escapeHtml(entry.id)}</code></div>
+            <div style="grid-column: 1 / -1;"><strong>Detalles:</strong> ${escapeHtml(entry.details || '-')}</div>
         </div>
     `;
-
     modal.style.display = 'flex';
 };
+
 
 function closeAuditModal() {
     const modal = document.getElementById('auditDetailModal');
@@ -1744,7 +1265,7 @@ function renderCrudView(module) {
         tableros: 'Tu Gobierno en Números (Tableros)',
         riesgo: 'Riesgo en la Mira',
         vehiculos: 'Transparencia Vehicular',
-        vehiculos_instituciones: 'Criterios Evaluados (Instituciones)',
+        vehiculos_instituciones: 'Instituciones de Transparencia Vehicular (criterios evaluados)',
         portal: 'Métricas del Portal Principal'
     };
 
@@ -1754,7 +1275,7 @@ function renderCrudView(module) {
                 <h1 style="font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #05111F;">
                     <i class="fas fa-edit" style="color: #00C2E0; margin-right: 0.5rem;"></i>${moduleTitles[module] || capitalize(module)}
                 </h1>
-                <p style="color: #5E7A8E; font-size: 0.95rem;">Los cambios guardados aquí actualizan automáticamente el archivo JSON de esta página y quedan registrados en la auditoría.</p>
+                <p style="color: #5E7A8E; font-size: 0.95rem;">Los cambios guardados aquí actualizan la base de datos y la versión pública de esta página, y quedan registrados en la bitácora.</p>
             </div>
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
                 <button class="btn-primary" id="btnNewRecord" style="padding: 0.75rem 1.25rem; background: #00C2E0; color: #05111F; font-weight: 700; border-radius: 12px; border: none; cursor: pointer;">
@@ -1762,9 +1283,6 @@ function renderCrudView(module) {
                 </button>
                 <button class="btn-secondary" id="btnExportJson" style="padding: 0.75rem 1.25rem; background: #163250; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
                     <i class="fas fa-download"></i> Exportar JSON
-                </button>
-                <button class="btn-secondary" id="btnEditRaw" style="padding: 0.75rem 1.25rem; background: #05111F; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
-                    <i class="fas fa-code"></i> Editar JSON Completo
                 </button>
             </div>
         </div>
@@ -1940,7 +1458,6 @@ function renderCrudView(module) {
 
     document.getElementById('btnNewRecord')?.addEventListener('click', () => openCrudModal());
     document.getElementById('btnExportJson')?.addEventListener('click', () => exportModuleJson());
-    document.getElementById('btnEditRaw')?.addEventListener('click', () => navigateTo('database'));
     document.getElementById('crudSearch')?.addEventListener('input', (e) => filterTable(e.target.value));
     document.getElementById('crudModalClose')?.addEventListener('click', closeCrudModal);
     document.getElementById('crudModalCancel')?.addEventListener('click', closeCrudModal);
@@ -2322,7 +1839,6 @@ async function updatePortalPageVisibility(key, visible, toggleEl) {
             updatedBy: data.updatedBy || currentUser?.upn || null
         };
         renderPageVisibilityContent();
-        window.piaSyncModuleDataToCloud?.('pages_visibility');
 
         const meta = (pageVisibilityState.catalog || []).find(p => p.key === key);
         const label = meta?.title || key;
@@ -2417,7 +1933,6 @@ async function initCanalesVisibilityControls() {
             if (!res.ok) throw new Error(data.error || 'No se pudo actualizar la configuración.');
             currentCfg = data.config;
             updateCanalesVisibilitySwitchUI(currentCfg);
-            window.piaSyncModuleDataToCloud?.('canales_settings');
             showToast('Visibilidad pública de Canales actualizada correctamente', 'success');
         } catch (err) {
             updateCanalesVisibilitySwitchUI(currentCfg);
@@ -2437,17 +1952,8 @@ async function fetchAndRenderTable(module) {
         if (typeof window.renderSkeletonTable === 'function') {
             window.renderSkeletonTable('crudTable', 5, 5);
         }
-        if (window.PiaDataEngine) {
-            currentModuleData = await window.PiaDataEngine.fetchModuleRecords(module);
-        } else {
-            const res = await fetch(`${getApiBase()}/${module}`, { headers: getHeaders(), cache: 'no-store' });
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                return;
-            }
-            if (!res.ok) throw new Error('Error al cargar módulo');
-            currentModuleData = await res.json();
-        }
+        currentModuleData = await window.PiaDataEngine.fetchModuleRecords(module);
+    
         renderTableRows(currentModuleData);
     } catch (err) {
         showToast('Error cargando módulo: ' + err.message, 'error');
@@ -2490,12 +1996,12 @@ function renderTableRows(data) {
                 passCount = 7;
             }
             return `<tr style="border-bottom: 1px solid #E8EEF7;">
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">${row.nombre || ''}</td>
-                <td style="padding: 0.85rem 1rem;">${row.sector || ''} <br><small style="color:#5E7A8E;">${row.siglas || ''}</small></td>
+                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">${escapeHtml(row.nombre || '')}${row.totalVehiculos !== undefined ? `<br><small style="color:#5E7A8E; font-weight:600;">${Number(row.totalVehiculos).toLocaleString('es-GT')} vehículos</small>` : ''}</td>
+                <td style="padding: 0.85rem 1rem;">${escapeHtml(row.sector || '')} <br><small style="color:#5E7A8E;">${escapeHtml(row.siglas || '')}</small></td>
                 <td style="padding: 0.85rem 1rem;">${passCount}/7 Criterios Cumplidos</td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord('${row.nombre}')" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord('${row.nombre}')" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${jsArg(row.id ?? row.nombre)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${jsArg(row.id ?? row.nombre)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2525,7 +2031,7 @@ function renderTableRows(data) {
             const vehicleSummary = `${row.brand || ''} ${row.model || ''}`.trim();
             const colorYear = [row.color, row.year].filter(Boolean).join(', ');
             return `<tr style="border-bottom: 1px solid #E8EEF7;">
-                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">#${escapeHtml(String(row.id))}</td>
+                <td style="padding: 0.85rem 1rem; font-weight: 700; color: #1A5C8F;">${escapeHtml(String(row.id))}</td>
                 <td style="padding: 0.85rem 1rem; font-weight: 800; color: #00C2E0;">${escapeHtml(row.plate || '')} <span style="font-size:0.75rem; color:#5E7A8E; font-weight:normal;">(${escapeHtml(row.plateType || 'O')})</span></td>
                 <td style="padding: 0.85rem 1rem;">
                     <strong style="color:#05111F;">${escapeHtml(row.department || '')}</strong>
@@ -2535,8 +2041,8 @@ function renderTableRows(data) {
                 <td style="padding: 0.85rem 1rem; color:#5E7A8E;">${escapeHtml(row.authorizedUse || '-')}</td>
                 <td style="padding: 0.85rem 1rem; color:#475569; font-size:0.82rem;">${escapeHtml(formatVehAdminDate(row.lastUpdate))}</td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord(${Number(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord(${Number(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2583,8 +2089,8 @@ function renderTableRows(data) {
                     </span>
                 </td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar canal"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar canal"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar canal"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar canal"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2626,8 +2132,8 @@ function renderTableRows(data) {
                     <div style="font-size:0.75rem; color:#5E7A8E; margin-top:2px;">Act.: ${escapeHtml(String(row.fecha_actualizacion || ''))}</div>
                 </td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar tablero"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar tablero"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar tablero"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar tablero"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2668,8 +2174,8 @@ function renderTableRows(data) {
                     <div style="font-size:0.74rem; color:#5E7A8E; margin-top:2px;">Act.: ${escapeHtml(String(row.ultima_actualizacion || ''))}</div>
                 </td>
                 <td style="padding: 0.85rem 1rem; text-align: right;">
-                    <button onclick="window.editRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar registro"><i class="fas fa-edit"></i></button>
-                    <button onclick="window.deleteRecord(${row.id})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar registro"><i class="fas fa-trash"></i></button>
+                    <button onclick="window.editRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;" title="Editar registro"><i class="fas fa-edit"></i></button>
+                    <button onclick="window.deleteRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;" title="Eliminar registro"><i class="fas fa-trash"></i></button>
                 </td>
             </tr>`;
         }).join('');
@@ -2698,8 +2204,8 @@ function renderTableRows(data) {
                 return `<td style="padding: 0.85rem 1rem;">${val !== undefined && val !== null ? escapeHtml(val) : ''}</td>`;
             }).join('')}
             <td style="padding: 0.85rem 1rem; text-align: right;">
-                <button onclick="window.editRecord(${Number(row.id) || 0})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
-                <button onclick="window.deleteRecord(${Number(row.id) || 0})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
+                <button onclick="window.editRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #00C2E0; color: #05111F; border-radius: 6px; font-weight: 600; margin-right: 0.3rem;"><i class="fas fa-edit"></i></button>
+                <button onclick="window.deleteRecord(${jsArg(row.id)})" style="padding: 0.4rem 0.75rem; background: #EF4444; color: #fff; border-radius: 6px; font-weight: 600;"><i class="fas fa-trash"></i></button>
             </td>
         </tr>`;
     }).join('');
@@ -2742,7 +2248,7 @@ function openCrudDeleteConfirmModal(id, onConfirm) {
     modal.innerHTML = `
         <div style="background:#fff; border-radius:18px; max-width:440px; width:100%; padding:1.5rem 1.65rem; box-shadow:0 24px 60px rgba(0,0,0,0.3);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
-                <h3 style="margin:0; font-family:var(--font-head); font-size:1.18rem; color:#05111F;">Eliminar Registro #${escapeHtml(id)}</h3>
+                <h3 style="margin:0; font-family:var(--font-head); font-size:1.18rem; color:#05111F;">Eliminar registro ${escapeHtml(id)}</h3>
                 <button type="button" id="appCrudDelClose" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#5E7A8E;">&times;</button>
             </div>
             <p style="color:#334155; font-size:0.9rem; line-height:1.5; margin:0 0 1.25rem;">
@@ -2774,31 +2280,7 @@ function openCrudDeleteConfirmModal(id, onConfirm) {
 window.deleteRecord = async function(id) {
     openCrudDeleteConfirmModal(id, async () => {
         try {
-            let skipCloudReplication = false;
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.deleteRecord(currentModule, id);
-                skipCloudReplication = true;
-            } else {
-                const res = await fetch(`${getApiBase()}/${currentModule}/${encodeURIComponent(id)}`, {
-                    method: 'DELETE',
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store'
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al eliminar');
-                }
-                if ((res.headers.get('X-PIA-Storage-Source') || '').toLowerCase() === 'firebase') {
-                    skipCloudReplication = true;
-                }
-            }
-            if (!skipCloudReplication) {
-                window.piaSyncModuleDataToCloud?.(currentModule);
-            }
+            await window.PiaDataEngine.deleteRecord(currentModule, id);
             showToast('Registro eliminado y auditado correctamente', 'success');
             await fetchAndRenderTable(currentModule);
         } catch (err) {
@@ -3542,30 +3024,8 @@ async function saveCrudRecord(e) {
         });
 
         try {
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.saveRecord('vehiculos_instituciones', recordObj, editingRecordId);
-            } else {
-                let url = `${getApiBase()}/vehiculos_instituciones`;
-                let method = 'POST';
-                if (editingRecordId) {
-                    url += `/${encodeURIComponent(editingRecordId)}`;
-                    method = 'PUT';
-                }
-                const res = await fetch(url, {
-                    method,
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store',
-                    body: JSON.stringify(recordObj)
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al guardar');
-                }
-            }
+            await window.PiaDataEngine.saveRecord('vehiculos_instituciones', recordObj, editingRecordId);
+        
 
             showToast('Criterios institucionales actualizados', 'success');
             closeCrudModal();
@@ -3599,31 +3059,8 @@ async function saveCrudRecord(e) {
         }
 
         try {
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.saveRecord('vehiculos', recordObj, editingRecordId);
-            } else {
-                let url = `${getApiBase()}/vehiculos`;
-                let method = 'POST';
-                if (editingRecordId) {
-                    url += `/${editingRecordId}`;
-                    method = 'PUT';
-                    recordObj.id = Number(editingRecordId);
-                }
-                const res = await fetch(url, {
-                    method,
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store',
-                    body: JSON.stringify(recordObj)
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al guardar');
-                }
-            }
+            await window.PiaDataEngine.saveRecord('vehiculos', recordObj, editingRecordId);
+        
 
             showToast(editingRecordId ? 'Vehículo actualizado y guardado en bitácora' : 'Vehículo registrado y guardado en bitácora', 'success');
             closeCrudModal();
@@ -3675,31 +3112,8 @@ async function saveCrudRecord(e) {
         }
 
         try {
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.saveRecord('directorio', recordObj, editingRecordId);
-            } else {
-                let url = `${getApiBase()}/directorio`;
-                let method = 'POST';
-                if (editingRecordId) {
-                    url += `/${editingRecordId}`;
-                    method = 'PUT';
-                    recordObj.id = Number(editingRecordId);
-                }
-                const res = await fetch(url, {
-                    method,
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store',
-                    body: JSON.stringify(recordObj)
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al guardar');
-                }
-            }
+            await window.PiaDataEngine.saveRecord('directorio', recordObj, editingRecordId);
+        
 
             showToast(editingRecordId ? 'Institución actualizada y guardada en bitácora' : 'Institución registrada y guardada en bitácora', 'success');
             closeCrudModal();
@@ -3745,31 +3159,8 @@ async function saveCrudRecord(e) {
         }
 
         try {
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.saveRecord('canales', recordObj, editingRecordId);
-            } else {
-                let url = `${getApiBase()}/canales`;
-                let method = 'POST';
-                if (editingRecordId) {
-                    url += `/${editingRecordId}`;
-                    method = 'PUT';
-                    recordObj.id = Number(editingRecordId);
-                }
-                const res = await fetch(url, {
-                    method,
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store',
-                    body: JSON.stringify(recordObj)
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al guardar');
-                }
-            }
+            await window.PiaDataEngine.saveRecord('canales', recordObj, editingRecordId);
+        
 
             showToast(editingRecordId ? 'Canal de integridad actualizado y auditado' : 'Canal de integridad registrado y auditado', 'success');
             closeCrudModal();
@@ -3801,31 +3192,8 @@ async function saveCrudRecord(e) {
         }
 
         try {
-            if (window.PiaDataEngine) {
-                await window.PiaDataEngine.saveRecord('tableros', recordObj, editingRecordId);
-            } else {
-                let url = `${getApiBase()}/tableros`;
-                let method = 'POST';
-                if (editingRecordId) {
-                    url += `/${editingRecordId}`;
-                    method = 'PUT';
-                    recordObj.id = Number(editingRecordId);
-                }
-                const res = await fetch(url, {
-                    method,
-                    headers: await buildAppMutationHeaders(),
-                    cache: 'no-store',
-                    body: JSON.stringify(recordObj)
-                });
-                if (res.status === 401) {
-                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.error || 'Error al guardar');
-                }
-            }
+            await window.PiaDataEngine.saveRecord('tableros', recordObj, editingRecordId);
+        
 
             showToast(editingRecordId ? 'Tablero de gobierno actualizado y auditado' : 'Tablero de gobierno registrado y auditado', 'success');
             closeCrudModal();
@@ -3882,30 +3250,8 @@ async function saveCrudRecord(e) {
     }
 
     try {
-        if (window.PiaDataEngine) {
-            await window.PiaDataEngine.saveRecord(currentModule, bodyObj, editingRecordId);
-        } else {
-            let url = `${getApiBase()}/${currentModule}`;
-            let method = 'POST';
-            if (editingRecordId) {
-                url += `/${editingRecordId}`;
-                method = 'PUT';
-            }
-            const res = await fetch(url, {
-                method,
-                headers: await buildAppMutationHeaders(),
-                cache: 'no-store',
-                body: JSON.stringify(bodyObj)
-            });
-            if (res.status === 401) {
-                await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
-                return;
-            }
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                throw new Error(err.error || 'Error al guardar');
-            }
-        }
+        await window.PiaDataEngine.saveRecord(currentModule, bodyObj, editingRecordId);
+    
 
         showToast(editingRecordId ? 'Registro actualizado y guardado en bitácora' : 'Registro creado y guardado en bitácora', 'success');
         closeCrudModal();
@@ -3916,17 +3262,7 @@ async function saveCrudRecord(e) {
 }
 
 function exportModuleJson() {
-    if (window.PiaDataEngine && window.PiaDataEngine.downloadModuleJson) {
-        window.PiaDataEngine.downloadModuleJson(currentModule);
-    } else {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentModuleData, null, 2));
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", `${currentModule}_pia_export.json`);
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-    }
+    window.PiaDataEngine.downloadModuleJson(currentModule);
 }
 
 // ========================================================
@@ -3991,9 +3327,6 @@ function renderPortalMetricsView() {
                 </button>
                 <button class="btn-secondary" id="btnExportPortalJson" style="padding: 0.75rem 1.25rem; background: #163250; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
                     <i class="fas fa-download"></i> Exportar JSON
-                </button>
-                <button class="btn-secondary" id="btnEditPortalRaw" style="padding: 0.75rem 1.25rem; background: #05111F; color: #fff; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
-                    <i class="fas fa-code"></i> Editar JSON Completo
                 </button>
             </div>
         </div>
@@ -4204,7 +3537,6 @@ function renderPortalMetricsView() {
 
     document.getElementById('btnNewPortalMetric')?.addEventListener('click', () => openPortalMetricModal(null));
     document.getElementById('btnExportPortalJson')?.addEventListener('click', exportPortalJsonDocument);
-    document.getElementById('btnEditPortalRaw')?.addEventListener('click', () => navigateTo('database'));
     document.getElementById('portalMetricsSearch')?.addEventListener('input', (e) => renderPortalMetricsTable(e.target.value));
     document.getElementById('portalMetricModalClose')?.addEventListener('click', closePortalMetricModal);
     document.getElementById('portalMetricModalCancel')?.addEventListener('click', closePortalMetricModal);
@@ -4434,33 +3766,17 @@ function closePortalMetricModal() {
 }
 
 async function fetchPortalAdminMutation(url, method, body = null) {
-    const buildHeaders = async () => {
-        const extra = portalMetricsEtag ? { 'If-Match': portalMetricsEtag } : {};
-        return await buildAppMutationHeaders(extra);
-    };
-
-    const opts = {
-        method,
-        headers: await buildHeaders(),
-        cache: 'no-store'
-    };
+    const headers = getHeaders();
+    if (portalMetricsEtag) headers['If-Match'] = portalMetricsEtag;
+    const opts = { method, headers, cache: 'no-store' };
     if (body !== null) opts.body = JSON.stringify(body);
 
-    let res = await fetch(url, opts);
+    const res = await fetch(url, opts);
 
     if (res.status === 409) {
-        const refreshRes = await fetch('/api/admin/portal/metricas', { headers: getHeaders(), cache: 'no-store' });
-        if (refreshRes.ok) {
-            const freshEtag = refreshRes.headers.get('ETag');
-            if (freshEtag) portalMetricsEtag = freshEtag;
-            const retryOpts = {
-                method,
-                headers: await buildHeaders(),
-                cache: 'no-store'
-            };
-            if (body !== null) retryOpts.body = JSON.stringify(body);
-            res = await fetch(url, retryOpts);
-        }
+        // Otro operador cambió las métricas: recargar y pedir que repita la acción (sin sobrescribir).
+        await loadPortalMetricsData();
+        throw new Error('Otro operador modificó las métricas. Se recargó la lista; repita la acción.');
     }
 
     if (res.status === 401) {
@@ -4523,7 +3839,6 @@ async function savePortalMetricForm(e) {
         closePortalMetricModal();
         updatePortalMetricsSummary();
         renderPortalMetricsTable(document.getElementById('portalMetricsSearch')?.value || '');
-        window.piaSyncModuleDataToCloud?.('portal');
         showToast(isEdit ? 'Métrica actualizada correctamente en el portal' : 'Nueva métrica agregada al portal', 'success');
     } catch (err) {
         showToast(err.message || 'Error al guardar la métrica', 'error');
@@ -4554,7 +3869,6 @@ window.togglePortalMetricActive = async function(id) {
         portalMetricsCache = Array.isArray(data.metricas) ? data.metricas : portalMetricsCache;
         updatePortalMetricsSummary();
         renderPortalMetricsTable(document.getElementById('portalMetricsSearch')?.value || '');
-        window.piaSyncModuleDataToCloud?.('portal');
         showToast('Visibilidad de la métrica actualizada', 'success');
     } catch (err) {
         showToast(err.message || 'Error al cambiar visibilidad', 'error');
@@ -4584,7 +3898,6 @@ window.movePortalMetric = async function(id, delta) {
         portalMetricsCache = Array.isArray(data.metricas) ? data.metricas : reordered;
         updatePortalMetricsSummary();
         renderPortalMetricsTable(document.getElementById('portalMetricsSearch')?.value || '');
-        window.piaSyncModuleDataToCloud?.('portal');
         showToast('Orden de métricas actualizado', 'success');
     } catch (err) {
         showToast(err.message || 'Error al reordenar', 'error');
@@ -4637,7 +3950,6 @@ async function confirmDeletePortalMetric() {
         closePortalMetricDeleteModal();
         updatePortalMetricsSummary();
         renderPortalMetricsTable(document.getElementById('portalMetricsSearch')?.value || '');
-        window.piaSyncModuleDataToCloud?.('portal');
         showToast('Métrica eliminada correctamente', 'success');
     } catch (err) {
         showToast(err.message || 'Error al eliminar la métrica', 'error');

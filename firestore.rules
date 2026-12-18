@@ -1,12 +1,35 @@
 rules_version = '2';
+
+// =============================================================================
+// Reglas de Firestore del PIA (rama Firebase: sitio estático + Firestore, sin servidor).
+//
+// Principios:
+// - Denegar por defecto.
+// - El público solo lee: (1) los paquetes `published_data/{clave}` con `get` y
+//   (2) un vehículo por placa con `get` sobre `pia_vehiculos/veh_{PLACA}`.
+//   Ninguna colección relacional `pia_*` se puede listar ni leer de forma anónima.
+// - La autorización sale del documento `pia_users_roles/{uid}` (rol, estado y módulos),
+//   NO de correos escritos aquí ni de `email_verified`. No hay correos en este archivo.
+// - Validación estricta de forma: hasAll/hasOnly, tipos y longitudes,
+//   `updatedAt == request.time`, docId y llaves foráneas inmutables.
+// - El modelo que produce estos documentos está en js/firebase/model.js.
+//
+// Nota sobre exists(): las reglas ven el estado ANTERIOR al lote/transacción.
+// Por eso los documentos padre (instituciones, ciclos, directorio) se escriben en un
+// lote previo al de sus hijos (criterios, documentos, instituciones de riesgo, enlaces, vehículos).
+// =============================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. Global Safety Net (Default Deny)
+
+    // 1. Denegación global por defecto
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // 2. Hardened Global Helpers
+    // -------------------------------------------------------------------------
+    // 2. Funciones generales
+    // -------------------------------------------------------------------------
     function incoming() {
       return request.resource.data;
     }
@@ -19,12 +42,39 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAuthorizedOperator() {
+    function rolePath() {
+      return /databases/$(database)/documents/pia_users_roles/$(request.auth.uid);
+    }
+
+    // Documento de roles del usuario autenticado (una lectura facturable por solicitud, se reutiliza).
+    function roleDoc() {
+      return get(rolePath()).data;
+    }
+
+    function isOperator() {
       return isSignedIn() &&
-        request.auth.token.email_verified == true &&
-        (request.auth.token.email == 'deteccionydenuncia@cnc.gob.gt' ||
-         request.auth.token.email == 'apoyogi@cnc.gob.gt' ||
-         request.auth.token.email == 'josueurrutia@gmail.com');
+        exists(rolePath()) &&
+        roleDoc().status == 'active' &&
+        roleDoc().role in ['admin', 'data_operator'];
+    }
+
+    function isAdmin() {
+      return isOperator() && roleDoc().role == 'admin';
+    }
+
+    // Lista vacía de módulos = todos los módulos (misma convención que el panel de administración).
+    function canManageAny(moduleKeys) {
+      return isAdmin() ||
+        (isOperator() &&
+          (roleDoc().modules.size() == 0 || roleDoc().modules.hasAny(moduleKeys)));
+    }
+
+    function canManage(moduleKey) {
+      return canManageAny([moduleKey]);
+    }
+
+    function validListLimit() {
+      return request.query.limit != null && request.query.limit <= 500;
     }
 
     function isValidId(id) {
@@ -47,147 +97,77 @@ service cloud.firestore {
         val in ['Ministerios', 'Secretarías', 'Gobernaciones Departamentales', 'Otras dependencias'];
     }
 
-    function isValidTextDocId(docId) {
-      return docId is string &&
-        docId.size() >= 5 &&
-        docId.size() <= 16 &&
-        docId in ['portal', 'directorio', 'tableros', 'canales', 'riesgo'];
+    // Dueño de un documento de UI: su module_key si es un módulo de datos; si no, 'portal'.
+    function uiOwner(moduleKey) {
+      return moduleKey in ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'] ? moduleKey : 'portal';
     }
 
-    function isValidMultilingualDocId(docId) {
-      return docId is string &&
-        docId.size() >= 4 &&
-        docId.size() <= 12 &&
-        docId in ['portal', 'canales', 'i18n'];
+    function isTextModule(val) {
+      return val is string && val in ['portal', 'directorio', 'tableros', 'canales', 'riesgo'];
     }
 
-    function isValidDataDocId(docId) {
-      return docId is string &&
-        docId.size() >= 4 &&
-        docId.size() <= 24 &&
-        docId in [
-          'canales',
-          'directorio',
-          'tableros',
-          'riesgo',
-          'portal',
-          'vehiculos',
-          'ui_config',
-          'canales_settings',
-          'pages_visibility',
-          'chatbot_knowledge',
-          'chatbot_settings'
-        ];
+    // Placa canónica: TIPO-123ABC (estándar) o TIPO-1234 (formato antiguo).
+    function isCanonicalPlate(val) {
+      return val is string &&
+        (val.matches('^[A-Z]{1,3}-[0-9]{3}[A-Z]{3}$') || val.matches('^[A-Z]{1,3}-[0-9]{3,6}$'));
     }
 
-    // 3. Existing Cloud Sync Entity Validators
-    function isValidPublishedTextsDoc(data, docId) {
-      return data.keys().hasAll(['docId', 'overrides', 'modifiedCount', 'schemaVersion', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'overrides', 'modifiedCount', 'schemaVersion', 'updatedAt', 'clientUpdatedAtIso']) &&
-        isValidTextDocId(data.docId) &&
-        data.docId == docId &&
-        data.overrides is map &&
-        data.overrides.size() <= 200 &&
-        data.modifiedCount is int &&
-        data.modifiedCount >= 0 &&
-        data.modifiedCount <= 200 &&
-        data.modifiedCount == data.overrides.size() &&
-        data.schemaVersion is int &&
-        data.schemaVersion == 1 &&
-        data.updatedAt is timestamp &&
-        (!('clientUpdatedAtIso' in data) ||
-          (data.clientUpdatedAtIso is string &&
-           data.clientUpdatedAtIso.size() >= 10 &&
-           data.clientUpdatedAtIso.size() <= 40));
+    // -------------------------------------------------------------------------
+    // 3. Paquetes públicos: published_data/{clave}
+    //    payload = JSON.stringify de lo que lee la página (texto a propósito).
+    // -------------------------------------------------------------------------
+    function isBundleKey(key) {
+      return key is string && key in [
+        'canales', 'directorio', 'tableros', 'riesgo', 'portal', 'vehiculos_instituciones',
+        'ui_config', 'canales_settings', 'pages_visibility',
+        'texts_portal', 'texts_directorio', 'texts_tableros', 'texts_canales', 'texts_riesgo',
+        'multilingual'
+      ];
     }
 
-    function isValidPublishedMultilingualDoc(data, docId) {
-      return data.keys().hasAll(['docId', 'data', 'langCount', 'schemaVersion', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'data', 'langCount', 'schemaVersion', 'updatedAt', 'clientUpdatedAtIso']) &&
-        isValidMultilingualDocId(data.docId) &&
-        data.docId == docId &&
-        data.data is map &&
-        data.data.size() <= 16 &&
-        data.langCount is int &&
-        data.langCount >= 0 &&
-        data.langCount <= 16 &&
-        data.schemaVersion is int &&
-        data.schemaVersion == 1 &&
-        data.updatedAt is timestamp &&
-        (!('clientUpdatedAtIso' in data) ||
-          (data.clientUpdatedAtIso is string &&
-           data.clientUpdatedAtIso.size() >= 10 &&
-           data.clientUpdatedAtIso.size() <= 40));
+    // Módulos que pueden regenerar cada paquete (igual que BUNDLE_MODULES en model.js).
+    function bundleModules(key) {
+      return {
+        'canales': ['canales'],
+        'directorio': ['directorio'],
+        'tableros': ['tableros'],
+        'riesgo': ['riesgo'],
+        'portal': ['portal'],
+        'vehiculos_instituciones': ['vehiculos'],
+        'ui_config': ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'],
+        'canales_settings': ['canales'],
+        'pages_visibility': ['portal', 'page-visibility'],
+        'texts_portal': ['portal'],
+        'texts_directorio': ['directorio'],
+        'texts_tableros': ['tableros'],
+        'texts_canales': ['canales'],
+        'texts_riesgo': ['riesgo'],
+        'multilingual': ['guide', 'multilingual-guide', 'portal', 'canales']
+      }[key];
     }
 
-    function isValidPublishedDataDoc(data, docId) {
-      return data.keys().hasAll(['docId', 'data', 'itemCount', 'schemaVersion', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'data', 'itemCount', 'schemaVersion', 'updatedAt', 'clientUpdatedAtIso']) &&
-        isValidDataDocId(data.docId) &&
-        data.docId == docId &&
-        data.data is map &&
-        data.data.size() >= 1 &&
-        data.data.size() <= 16 &&
-        data.itemCount is int &&
-        data.itemCount >= 0 &&
-        data.itemCount <= 5000 &&
-        data.schemaVersion is int &&
-        data.schemaVersion == 1 &&
-        data.updatedAt is timestamp &&
-        (!('clientUpdatedAtIso' in data) ||
-          (data.clientUpdatedAtIso is string &&
-           data.clientUpdatedAtIso.size() >= 10 &&
-           data.clientUpdatedAtIso.size() <= 40));
+    function isValidBundle(data, key) {
+      return data.keys().hasAll(['docId', 'payload', 'itemCount', 'schemaVersion', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'payload', 'itemCount', 'schemaVersion', 'updatedAt']) &&
+        data.docId == key &&
+        data.payload is string && data.payload.size() >= 2 && data.payload.size() <= 900000 &&
+        data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 100000 &&
+        data.schemaVersion is int && data.schemaVersion == 2 &&
+        data.updatedAt == request.time;
     }
 
-    function isValidAdminTextSnapshot(data, snapshotId) {
-      return data.keys().hasAll(['snapshotId', 'updatedBy', 'updatedByUid', 'updatedAt', 'sourceEnv', 'modules']) &&
-        data.keys().hasOnly(['snapshotId', 'updatedBy', 'updatedByUid', 'updatedAt', 'clientUpdatedAtIso', 'sourceEnv', 'modules']) &&
-        isValidId(data.snapshotId) &&
-        data.snapshotId == snapshotId &&
-        data.updatedBy is string &&
-        data.updatedBy.size() >= 5 &&
-        data.updatedBy.size() <= 120 &&
-        data.updatedBy == request.auth.token.email &&
-        data.updatedByUid is string &&
-        data.updatedByUid.size() >= 1 &&
-        data.updatedByUid.size() <= 128 &&
-        data.updatedByUid == request.auth.uid &&
-        data.updatedAt is timestamp &&
-        (!('clientUpdatedAtIso' in data) ||
-          (data.clientUpdatedAtIso is string &&
-           data.clientUpdatedAtIso.size() >= 10 &&
-           data.clientUpdatedAtIso.size() <= 40)) &&
-        data.sourceEnv is string &&
-        data.sourceEnv in ['preview', 'production', 'local', 'manual_import'] &&
-        data.modules is map &&
-        data.modules.size() >= 1 &&
-        data.modules.size() <= 10;
+    match /published_data/{key} {
+      allow get: if isBundleKey(key);
+      allow list: if false;
+      allow create, update: if isBundleKey(key) &&
+        canManageAny(bundleModules(key)) &&
+        isValidBundle(incoming(), key);
+      allow delete: if false;
     }
 
-    function isValidAdminAuditLog(data) {
-      return data.keys().hasAll(['user', 'uid', 'action', 'module', 'timestamp']) &&
-        data.keys().hasOnly(['user', 'uid', 'action', 'module', 'timestamp', 'ip', 'details']) &&
-        data.user is string &&
-        data.user.size() >= 5 &&
-        data.user.size() <= 120 &&
-        data.user == request.auth.token.email &&
-        data.uid is string &&
-        data.uid.size() >= 1 &&
-        data.uid.size() <= 128 &&
-        data.uid == request.auth.uid &&
-        data.action is string &&
-        data.action.size() >= 2 &&
-        data.action.size() <= 80 &&
-        data.module is string &&
-        data.module.size() >= 2 &&
-        data.module.size() <= 40 &&
-        data.timestamp is timestamp &&
-        (!('ip' in data) || (data.ip is string && data.ip.size() <= 64)) &&
-        (!('details' in data) || (data.details is string && data.details.size() <= 500));
-    }
-
-    // 4. Relational Schema Validators (28 PIA Relational Collections)
+    // -------------------------------------------------------------------------
+    // 4. Validadores de las colecciones relacionales pia_*
+    // -------------------------------------------------------------------------
     function isValidPiaCanalesIntegridad(data, docId) {
       return data.keys().hasAll(['docId', 'id', 'institucion', 'tipo', 'canales', 'correo', 'telefono', 'formulario', 'tipocom', 'otro', 'direccion', 'ubicacion', 'horario', 'protocolo_actuacion', 'updatedAt']) &&
         data.keys().hasOnly(['docId', 'id', 'institucion', 'tipo', 'canales', 'correo', 'telefono', 'formulario', 'tipocom', 'otro', 'direccion', 'ubicacion', 'horario', 'protocolo_actuacion', 'updatedAt']) &&
@@ -205,7 +185,7 @@ service cloud.firestore {
         isOptString(data.ubicacion, 600) &&
         isOptString(data.horario, 300) &&
         data.protocolo_actuacion is bool &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaDirectorioAcceso(data, docId) {
@@ -226,7 +206,7 @@ service cloud.firestore {
         data.latitud is number && data.latitud >= -90 && data.latitud <= 90 &&
         data.longitud is number && data.longitud >= -180 && data.longitud <= 180 &&
         isOptString(data.ultima_actualizacion, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaDirectorioEnlaces(data, docId) {
@@ -238,7 +218,7 @@ service cloud.firestore {
         data.tipo_enlace is string && data.tipo_enlace in ['solicitud', 'oficio'] &&
         isReqString(data.url, 800) &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaTablerosGobierno(data, docId) {
@@ -254,7 +234,7 @@ service cloud.firestore {
         isOptString(data.descripcion, 2000) &&
         isOptString(data.fecha_actualizacion, 50) &&
         isOptString(data.estado, 80) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaRiesgoCiclos(data, docId) {
@@ -265,7 +245,7 @@ service cloud.firestore {
         isReqString(data.estado_recoleccion, 80) &&
         isOptString(data.fecha_actualizacion, 50) &&
         data.ribbon_stats is list && data.ribbon_stats.size() <= 20 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaRiesgoInstituciones(data, docId) {
@@ -286,7 +266,7 @@ service cloud.firestore {
         data.buenas_practicas is bool &&
         isOptString(data.verificacion_cgc, 300) &&
         isOptString(data.fecha_actualizacion, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaRiesgoFrecuentes(data, docId) {
@@ -300,7 +280,7 @@ service cloud.firestore {
         isOptString(data.detalle_completo, 3000) &&
         isOptString(data.fuente, 250) &&
         isOptString(data.categoria, 160) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaVehiculosInstituciones(data, docId) {
@@ -311,21 +291,22 @@ service cloud.firestore {
         isReqString(data.nombre, 300) &&
         isOptString(data.siglas, 100) &&
         isOptString(data.sector, 160) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaVehiculosCriterios(data, docId) {
-      return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'doc_url', 'doc_nombre', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'doc_url', 'doc_nombre', 'updatedAt']) &&
+      return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'estado', 'doc_url', 'doc_nombre', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'institucion_id', 'clave_criterio', 'label', 'cumple', 'estado', 'doc_url', 'doc_nombre', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
         isValidId(data.fk_institucion_doc_id) &&
         isReqString(data.institucion_id, 191) &&
         isReqString(data.clave_criterio, 120) &&
         isReqString(data.label, 350) &&
         data.cumple is bool &&
+        data.estado is string && data.estado in ['', 'cumple', 'proceso', 'nocumple'] &&
         isOptString(data.doc_url, 700) &&
         isOptString(data.doc_nombre, 350) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaVehiculosDocumentos(data, docId) {
@@ -338,26 +319,31 @@ service cloud.firestore {
         isReqString(data.titulo, 350) &&
         isOptString(data.url, 700) &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
+    // Un documento por placa: ID = 'veh_' + placa canónica. Sin ISCV, multas, estado ni historial.
+    // vehicle_type y unidad_ejecutora son opcionales.
     function isValidPiaVehiculos(data, docId) {
       return data.keys().hasAll(['docId', 'fk_institucion_doc_id', 'plate', 'plate_type', 'department', 'tipo_inst', 'brand', 'model', 'color', 'year', 'authorized_use', 'last_update', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'plate', 'plate_type', 'department', 'tipo_inst', 'brand', 'model', 'color', 'year', 'authorized_use', 'last_update', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'fk_institucion_doc_id', 'plate', 'plate_type', 'department', 'tipo_inst', 'brand', 'model', 'color', 'year', 'authorized_use', 'vehicle_type', 'unidad_ejecutora', 'last_update', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
+        isCanonicalPlate(data.plate) &&
+        data.docId == 'veh_' + data.plate &&
         isOptString(data.fk_institucion_doc_id, 128) &&
         (data.fk_institucion_doc_id == '' || isValidId(data.fk_institucion_doc_id)) &&
-        isReqString(data.plate, 40) &&
         isOptString(data.plate_type, 40) &&
         isReqString(data.department, 300) &&
         isOptString(data.tipo_inst, 160) &&
         isOptString(data.brand, 120) &&
         isOptString(data.model, 120) &&
         isOptString(data.color, 80) &&
-        data.year is int && data.year >= 1950 && data.year <= 2100 &&
+        data.year is int && (data.year == 0 || (data.year >= 1900 && data.year <= 2100)) &&
         isOptString(data.authorized_use, 300) &&
+        (!('vehicle_type' in data) || isOptString(data.vehicle_type, 120)) &&
+        (!('unidad_ejecutora' in data) || isOptString(data.unidad_ejecutora, 300)) &&
         isOptString(data.last_update, 60) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaPortalMetricas(data, docId) {
@@ -370,7 +356,7 @@ service cloud.firestore {
         data.denuncias_penales is int && data.denuncias_penales >= 0 && data.denuncias_penales <= 100000 &&
         data.plataformas_activas is int && data.plataformas_activas >= 0 && data.plataformas_activas <= 1000 &&
         data.metricas is list && data.metricas.size() <= 30 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaPagesVisibility(data, docId) {
@@ -378,21 +364,23 @@ service cloud.firestore {
         data.keys().hasOnly(['docId', 'page_key', 'visible', 'updated_at_iso', 'updated_by', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
         data.page_key is string && data.page_key in ['directorio', 'vehiculos', 'tableros', 'riesgo', 'canales'] &&
+        data.docId == 'page_' + data.page_key &&
         data.visible is bool &&
         isOptString(data.updated_at_iso, 50) &&
         isOptString(data.updated_by, 150) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaCanalesConfig(data, docId) {
-      return data.keys().hasAll(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_by', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_by', 'updatedAt']) &&
+      return data.keys().hasAll(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_at_iso', 'updated_by', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'id', 'show_protocolos', 'show_dashboard_cnc', 'updated_at_iso', 'updated_by', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
         data.id is int && data.id == 1 &&
         data.show_protocolos is bool &&
         data.show_dashboard_cnc is bool &&
+        isOptString(data.updated_at_iso, 50) &&
         isOptString(data.updated_by, 150) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaModulesUiKpis(data, docId) {
@@ -412,7 +400,7 @@ service cloud.firestore {
         isOptString(data.requires_config_flag, 60) &&
         data.activo is bool &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaModulesUiBackgrounds(data, docId) {
@@ -425,7 +413,7 @@ service cloud.firestore {
         isOptString(data.titulo, 150) &&
         data.activo is bool &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaModulesUiSectionImages(data, docId) {
@@ -436,7 +424,7 @@ service cloud.firestore {
         isReqString(data.section_key, 80) &&
         isOptString(data.image_url, 600) &&
         isOptString(data.updated_by, 150) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaUiMediaAssets(data, docId) {
@@ -448,19 +436,19 @@ service cloud.firestore {
         data.size_bytes is int && data.size_bytes >= 0 && data.size_bytes <= 25000000 &&
         isReqString(data.public_url, 600) &&
         isOptString(data.uploaded_by, 150) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaSiteTexts(data, docId) {
       return data.keys().hasAll(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
         data.keys().hasOnly(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.module_key, 40) &&
+        isTextModule(data.module_key) &&
         isReqString(data.text_key, 150) &&
         isOptString(data.text_value, 4000) &&
         isOptString(data.updated_by, 150) &&
         isOptString(data.updated_at_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaMultilingualGuide(data, docId) {
@@ -472,7 +460,7 @@ service cloud.firestore {
         data.payload is map && data.payload.size() <= 80 &&
         isOptString(data.updated_by, 150) &&
         isOptString(data.updated_at_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaChatbotKnowledge(data, docId) {
@@ -485,7 +473,7 @@ service cloud.firestore {
         isReqString(data.content, 4000) &&
         data.keywords is list && data.keywords.size() <= 50 &&
         isOptString(data.link, 400) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaChatbotSettings(data, docId) {
@@ -500,7 +488,7 @@ service cloud.firestore {
         data.enabled is bool &&
         data.features is map && data.features.size() <= 20 &&
         isOptString(data.updated_at_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaChatbotConversations(data, docId) {
@@ -515,14 +503,14 @@ service cloud.firestore {
         data.matched_count is int && data.matched_count >= 0 && data.matched_count <= 200 &&
         isOptString(data.rating, 20) &&
         isOptString(data.created_at_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
+    // ID del documento = uid de Firebase Authentication. Sin hashes de contraseña.
     function isValidPiaUsersRoles(data, docId) {
-      return data.keys().hasAll(['docId', 'id', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'id', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
+      return data.keys().hasAll(['docId', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.id, 80) &&
         isReqString(data.email, 160) &&
         isReqString(data.display_name, 200) &&
         data.role is string && data.role in ['admin', 'data_operator'] &&
@@ -530,26 +518,25 @@ service cloud.firestore {
         data.status is string && data.status in ['active', 'inactive'] &&
         data.operator_index is int && data.operator_index >= 1 && data.operator_index <= 1000 &&
         isOptString(data.updated_at_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
+    // Bitácora: el autor declarado debe ser el usuario autenticado.
     function isValidPiaAuditLogs(data, docId) {
-      return data.keys().hasAll(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'backup_created', 'ip', 'timestamp_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'backup_created', 'ip', 'timestamp_iso', 'updatedAt']) &&
+      return data.keys().hasAll(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
         isReqString(data.log_id, 64) &&
-        isOptString(data.user_oid, 128) &&
-        isReqString(data.user_email, 160) &&
+        data.user_oid == request.auth.uid &&
+        data.user_email == request.auth.token.email &&
         isReqString(data.user_role, 60) &&
         isReqString(data.action, 150) &&
         isReqString(data.module, 80) &&
         isOptString(data.target, 250) &&
         isOptString(data.record_id, 150) &&
         isOptString(data.details, 1500) &&
-        isOptString(data.backup_created, 260) &&
-        isOptString(data.ip, 100) &&
         isOptString(data.timestamp_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaPageVisits(data, docId) {
@@ -560,7 +547,7 @@ service cloud.firestore {
         isReqString(data.page_name, 200) &&
         data.visits is int && data.visits >= 0 && data.visits <= 1000000000 &&
         isOptString(data.last_visit_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaPageVisitEvents(data, docId) {
@@ -574,7 +561,7 @@ service cloud.firestore {
         isOptString(data.masked_ip, 80) &&
         isOptString(data.user_agent, 250) &&
         isOptString(data.timestamp_iso, 50) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
     function isValidPiaStorageMigrations(data, docId) {
@@ -590,350 +577,278 @@ service cloud.firestore {
         data.error_count is int && data.error_count >= 0 && data.error_count <= 1000000 &&
         isReqString(data.executed_by, 160) &&
         isOptString(data.details, 1500) &&
-        data.updatedAt is timestamp;
+        data.updatedAt == request.time;
     }
 
-    // 5. Existing Sync Collections (Preserved Intact)
-    match /published_texts/{docId} {
-      allow get: if isValidTextDocId(docId);
-      allow list: if false;
-      allow create: if isAuthorizedOperator() &&
-        isValidTextDocId(docId) &&
-        isValidPublishedTextsDoc(incoming(), docId) &&
-        incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() &&
-        isValidTextDocId(docId) &&
-        isValidPublishedTextsDoc(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['overrides', 'modifiedCount', 'updatedAt', 'clientUpdatedAtIso', 'schemaVersion']);
-      allow delete: if false;
-    }
+    // -------------------------------------------------------------------------
+    // 5. Colecciones relacionales (fuente de verdad del panel de administración)
+    //    Sin lectura pública, salvo `get` de pia_vehiculos.
+    // -------------------------------------------------------------------------
 
-    match /published_multilingual/{docId} {
-      allow get: if isValidMultilingualDocId(docId);
-      allow list: if false;
-      allow create: if isAuthorizedOperator() &&
-        isValidMultilingualDocId(docId) &&
-        isValidPublishedMultilingualDoc(incoming(), docId) &&
-        incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() &&
-        isValidMultilingualDocId(docId) &&
-        isValidPublishedMultilingualDoc(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['data', 'langCount', 'updatedAt', 'clientUpdatedAtIso', 'schemaVersion']);
-      allow delete: if false;
-    }
-
-    match /published_data/{docId} {
-      allow get: if isValidDataDocId(docId);
-      allow list: if false;
-      allow create: if isAuthorizedOperator() &&
-        isValidDataDocId(docId) &&
-        isValidPublishedDataDoc(incoming(), docId) &&
-        incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() &&
-        isValidDataDocId(docId) &&
-        isValidPublishedDataDoc(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['data', 'itemCount', 'updatedAt', 'clientUpdatedAtIso', 'schemaVersion']);
-      allow delete: if false;
-    }
-
-    match /admin_text_snapshots/{snapshotId} {
-      allow get: if isValidId(snapshotId) && isAuthorizedOperator();
-      allow list: if false;
-      allow create: if isAuthorizedOperator() &&
-        isValidId(snapshotId) &&
-        isValidAdminTextSnapshot(incoming(), snapshotId) &&
-        incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() &&
-        isValidId(snapshotId) &&
-        isValidAdminTextSnapshot(incoming(), snapshotId) &&
-        incoming().snapshotId == existing().snapshotId &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['updatedBy', 'updatedByUid', 'updatedAt', 'clientUpdatedAtIso', 'sourceEnv', 'modules']);
-      allow delete: if false;
-    }
-
-    match /admin_audit_logs/{logId} {
-      allow get: if isValidId(logId) && isAuthorizedOperator();
-      allow list: if false;
-      allow create: if isAuthorizedOperator() &&
-        isValidId(logId) &&
-        isValidAdminAuditLog(incoming()) &&
-        incoming().timestamp == request.time;
-      allow update, delete: if false;
-    }
-
-    // 6. Relational Firestore Collections (12 Public Module Collections + 16 Operator-Only Collections)
     match /pia_canales_integridad/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('canales');
+      allow list: if canManage('canales') && validListLimit();
+      allow create: if isValidId(docId) && canManage('canales') && isValidPiaCanalesIntegridad(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('canales') && isValidPiaCanalesIntegridad(incoming(), docId) &&
+        incoming().id == existing().id;
+      allow delete: if isValidId(docId) && canManage('canales');
     }
 
     match /pia_directorio_acceso/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('directorio');
+      allow list: if canManage('directorio') && validListLimit();
+      allow create: if isValidId(docId) && canManage('directorio') && isValidPiaDirectorioAcceso(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('directorio') && isValidPiaDirectorioAcceso(incoming(), docId) &&
+        incoming().id == existing().id;
+      allow delete: if isValidId(docId) && canManage('directorio');
     }
 
     match /pia_directorio_enlaces/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow get: if isValidId(docId) && canManage('directorio');
+      allow list: if canManage('directorio') && validListLimit();
+      allow create: if isValidId(docId) && canManage('directorio') &&
         isValidPiaDirectorioEnlaces(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/pia_directorio_acceso/$(incoming().fk_directorio_doc_id));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+      allow update: if isValidId(docId) && canManage('directorio') &&
         isValidPiaDirectorioEnlaces(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().fk_directorio_doc_id == existing().fk_directorio_doc_id &&
-        incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+        incoming().fk_directorio_doc_id == existing().fk_directorio_doc_id;
+      allow delete: if isValidId(docId) && canManage('directorio');
     }
 
     match /pia_tableros_gobierno/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('tableros');
+      allow list: if canManage('tableros') && validListLimit();
+      allow create: if isValidId(docId) && canManage('tableros') && isValidPiaTablerosGobierno(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('tableros') && isValidPiaTablerosGobierno(incoming(), docId) &&
+        incoming().id == existing().id;
+      allow delete: if isValidId(docId) && canManage('tableros');
     }
 
     match /pia_riesgo_ciclos/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('riesgo');
+      allow list: if canManage('riesgo') && validListLimit();
+      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoCiclos(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoCiclos(incoming(), docId) &&
+        incoming().anio == existing().anio;
+      allow delete: if isValidId(docId) && canManage('riesgo');
     }
 
     match /pia_riesgo_instituciones/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow get: if isValidId(docId) && canManage('riesgo');
+      allow list: if canManage('riesgo') && validListLimit();
+      allow create: if isValidId(docId) && canManage('riesgo') &&
         isValidPiaRiesgoInstituciones(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/pia_riesgo_ciclos/$(incoming().fk_ciclo_doc_id));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+      allow update: if isValidId(docId) && canManage('riesgo') &&
         isValidPiaRiesgoInstituciones(incoming(), docId) &&
-        incoming().docId == existing().docId &&
         incoming().fk_ciclo_doc_id == existing().fk_ciclo_doc_id &&
-        incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+        incoming().anio == existing().anio;
+      allow delete: if isValidId(docId) && canManage('riesgo');
     }
 
     match /pia_riesgo_frecuentes/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('riesgo');
+      allow list: if canManage('riesgo') && validListLimit();
+      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('riesgo');
     }
 
     match /pia_vehiculos_instituciones/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('vehiculos');
+      allow list: if canManage('vehiculos') && validListLimit();
+      allow create: if isValidId(docId) && canManage('vehiculos') && isValidPiaVehiculosInstituciones(incoming(), docId);
+      allow update: if isValidId(docId) && canManage('vehiculos') && isValidPiaVehiculosInstituciones(incoming(), docId) &&
+        incoming().id == existing().id;
+      allow delete: if isValidId(docId) && canManage('vehiculos');
     }
 
     match /pia_vehiculos_institucion_criterios/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow get: if isValidId(docId) && canManage('vehiculos');
+      allow list: if canManage('vehiculos') && validListLimit();
+      allow create: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosCriterios(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+      allow update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosCriterios(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
-        incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id;
+      allow delete: if isValidId(docId) && canManage('vehiculos');
     }
 
     match /pia_vehiculos_institucion_documentos/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow get: if isValidId(docId) && canManage('vehiculos');
+      allow list: if canManage('vehiculos') && validListLimit();
+      allow create: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosDocumentos(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+      allow update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosDocumentos(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
-        incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id;
+      allow delete: if isValidId(docId) && canManage('vehiculos');
     }
 
+    // Consulta ciudadana: un `get` por placa exacta. El listado (descarga masiva) queda cerrado
+    // al público; solo operadores del módulo vehiculos, en páginas de máximo 500.
     match /pia_vehiculos/{docId} {
       allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow list: if canManage('vehiculos') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculos(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         (incoming().fk_institucion_doc_id == '' ||
          exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
-        isValidPiaVehiculos(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().updatedAt == request.time &&
-        (incoming().fk_institucion_doc_id == '' ||
-         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)));
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow delete: if isValidId(docId) && canManage('vehiculos');
     }
 
     match /pia_portal_metricas/{docId} {
-      allow get: if isValidId(docId);
-      allow list: if request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('portal');
+      allow list: if canManage('portal') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('portal') && isValidPiaPortalMetricas(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('portal');
     }
 
     match /pia_pages_visibility/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPagesVisibility(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPagesVisibility(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManageAny(['portal', 'page-visibility']);
+      allow list: if canManageAny(['portal', 'page-visibility']) && validListLimit();
+      allow create, update: if isValidId(docId) && canManageAny(['portal', 'page-visibility']) && isValidPiaPagesVisibility(incoming(), docId);
+      allow delete: if false;
     }
 
     match /pia_canales_config/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesConfig(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesConfig(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('canales');
+      allow list: if canManage('canales') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('canales') && isValidPiaCanalesConfig(incoming(), docId);
+      allow delete: if false;
     }
 
+    // KPIs, fondos e imágenes de sección: los gestiona el dueño de su module_key (o 'portal').
+    // module_key es inmutable para que nadie mueva un documento a otro módulo.
     match /pia_modules_ui_kpis/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && isOperator();
+      allow list: if isOperator() && validListLimit();
+      allow create: if isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) &&
+        canManage(uiOwner(incoming().module_key));
+      allow update: if isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) &&
+        incoming().module_key == existing().module_key &&
+        canManage(uiOwner(incoming().module_key));
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
     }
 
     match /pia_modules_ui_backgrounds/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && isOperator();
+      allow list: if isOperator() && validListLimit();
+      allow create: if isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) &&
+        canManage(uiOwner(incoming().module_key));
+      allow update: if isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) &&
+        incoming().module_key == existing().module_key &&
+        canManage(uiOwner(incoming().module_key));
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
     }
 
     match /pia_modules_ui_section_images/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && isOperator();
+      allow list: if isOperator() && validListLimit();
+      allow create: if isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) &&
+        canManage(uiOwner(incoming().module_key));
+      allow update: if isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) &&
+        incoming().module_key == existing().module_key &&
+        canManage(uiOwner(incoming().module_key));
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
     }
 
+    // Sin Cloud Storage en el plan gratuito: se conserva solo como referencia de operadores.
     match /pia_ui_media_assets/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUiMediaAssets(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUiMediaAssets(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('portal');
+      allow list: if canManage('portal') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('portal') && isValidPiaUiMediaAssets(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('portal');
     }
 
+    // Textos del sitio: cada módulo gestiona los suyos (los del portal, el módulo portal).
     match /pia_site_texts/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && isOperator();
+      allow list: if isOperator() && validListLimit();
+      allow create: if isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) &&
+        canManage(incoming().module_key);
+      allow update: if isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) &&
+        incoming().module_key == existing().module_key &&
+        incoming().text_key == existing().text_key &&
+        canManage(incoming().module_key);
+      allow delete: if isValidId(docId) && canManage(existing().module_key);
     }
 
     match /pia_multilingual_guide/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaMultilingualGuide(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaMultilingualGuide(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']);
+      allow list: if canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']) && validListLimit();
+      allow create, update: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']) &&
+        isValidPiaMultilingualGuide(incoming(), docId);
+      allow delete: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide']);
     }
 
     match /pia_chatbot_knowledge/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotKnowledge(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotKnowledge(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('chatbot');
+      allow list: if canManage('chatbot') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotKnowledge(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('chatbot');
     }
 
     match /pia_chatbot_settings/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotSettings(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotSettings(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('chatbot');
+      allow list: if canManage('chatbot') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotSettings(incoming(), docId);
+      allow delete: if false;
     }
 
     match /pia_chatbot_conversations/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotConversations(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaChatbotConversations(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('chatbot');
+      allow list: if canManage('chatbot') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotConversations(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('chatbot');
     }
 
-    match /pia_users_roles/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUsersRoles(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaUsersRoles(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+    // Roles: cada usuario autenticado lee SOLO su propio documento (para cargar su perfil al entrar).
+    // Listar, leer otros y escribir: solo administradores. Un administrador no puede borrarse,
+    // desactivarse ni quitarse el rol de admin a sí mismo (evita quedar sin acceso).
+    match /pia_users_roles/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() && validListLimit();
+      allow create: if isValidId(uid) && isAdmin() && isValidPiaUsersRoles(incoming(), uid);
+      allow update: if isValidId(uid) && isAdmin() && isValidPiaUsersRoles(incoming(), uid) &&
+        (uid != request.auth.uid || (incoming().role == 'admin' && incoming().status == 'active'));
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
     }
 
+    // Bitácora inmutable: crea cualquier operador activo con su propio uid y correo; nadie edita ni borra.
     match /pia_audit_logs/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaAuditLogs(incoming(), docId) && incoming().updatedAt == request.time;
+      allow get: if isValidId(docId) && canManage('audit');
+      allow list: if canManage('audit') && validListLimit();
+      allow create: if isValidId(docId) && isOperator() && isValidPiaAuditLogs(incoming(), docId);
       allow update, delete: if false;
     }
 
     match /pia_page_visits/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPageVisits(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPageVisits(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+      allow get: if isValidId(docId) && canManage('visits');
+      allow list: if canManage('visits') && validListLimit();
+      allow create, update: if isValidId(docId) && canManage('visits') && isValidPiaPageVisits(incoming(), docId);
+      allow delete: if isValidId(docId) && canManage('visits');
     }
 
     match /pia_page_visit_events/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) &&
+      allow get: if isValidId(docId) && canManage('visits');
+      allow list: if canManage('visits') && validListLimit();
+      allow create: if isValidId(docId) && canManage('visits') &&
         isValidPiaPageVisitEvents(incoming(), docId) &&
-        incoming().updatedAt == request.time &&
         exists(/databases/$(database)/documents/pia_page_visits/$(incoming().fk_visit_page_doc_id));
-      allow update: if isAuthorizedOperator() && isValidId(docId) &&
+      allow update: if isValidId(docId) && canManage('visits') &&
         isValidPiaPageVisitEvents(incoming(), docId) &&
-        incoming().docId == existing().docId &&
-        incoming().fk_visit_page_doc_id == existing().fk_visit_page_doc_id &&
-        incoming().updatedAt == request.time;
-      allow delete: if isAuthorizedOperator() && isValidId(docId);
+        incoming().fk_visit_page_doc_id == existing().fk_visit_page_doc_id;
+      allow delete: if isValidId(docId) && canManage('visits');
     }
 
     match /pia_storage_migrations/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
-      allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaStorageMigrations(incoming(), docId) && incoming().updatedAt == request.time;
-      allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaStorageMigrations(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
-      allow delete: if false;
+      allow get: if isValidId(docId) && canManage('database');
+      allow list: if canManage('database') && validListLimit();
+      allow create: if isValidId(docId) && canManage('database') && isValidPiaStorageMigrations(incoming(), docId);
+      allow update, delete: if false;
     }
   }
 }

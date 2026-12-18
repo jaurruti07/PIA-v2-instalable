@@ -1,34 +1,22 @@
-# Dependencias y artefactos de compilación / sistema
+# Dependencias y archivos del sistema
 node_modules/
 .DS_Store
 Thumbs.db
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.aistudio/
 
-# Variables de entorno y credenciales privadas (mantener .env.example en repositorio)
+# Sitio compilado (npm run build) y caché de la CLI de Firebase
+dist/
+.firebase/
+
+# Registros (incluye firebase-debug.log, firestore-debug.log, ui-debug.log de los emuladores)
+*.log
+*-debug.log
+
+# Credenciales: cuenta de la carga inicial y claves de cuentas de servicio
+scripts/firebase/seed.config.json
 .env
 .env.*
-!.env.example
+*-service-account*.json
+service-account*.json
 
-# Archivos temporales atómicos y respaldos locales
-.tmp_*
-data/.tmp_*
+# Respaldos locales
 *.bak
-
-# Datos operativos locales y sensibles (preservados en PIA_DATA_DIR en servidor)
-data/backups/
-data/migration_logs/
-data/uploads/
-data/audit_logs.json
-data/page_visits.json
-data/users_roles.json
-data/authorized_operators.json
-data/sync_state.json
-data/chatbot_conversations.json
-
-# Imágenes cargadas dinámicamente por operadores en producción (conservar carpeta vacía)
-uploads/backgrounds/*
-!uploads/backgrounds/.gitkeep

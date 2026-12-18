@@ -2,18 +2,8 @@
 // Módulo unificado de administración:
 // 1. Guía Multilingüe (Portal Inclusión Universal, Canales Guía Maya, Diccionario pia-i18n)
 // 2. Guía Técnica de Implementación (Desarrollo) integrada en el mismo módulo
-// 3. Sincronización global Producción <-> Preview (Firestore + Respaldo .json + Materialización en Código)
+// Versión Firebase: los cambios se guardan directamente en Firestore (colección pia_multilingual_guide).
 
-import {
-  getCloudSyncAuthState,
-  connectGoogleForCloudSync
-} from './firebase-firestore.js';
-import {
-  syncMultilingualSectionToCloud,
-  pushAllDataAndTextsToCloud,
-  materializeCodeOnServer,
-  smartReconcileAfterGoogleLink
-} from './texts-sync-ui.js';
 import { initTechnicalGuide } from './technical-guide.js';
 
 let depsRef = {
@@ -43,9 +33,6 @@ const state = {
   updatedAt: null,
   updatedBy: null,
   sectionUpdatedAt: {},
-  cloudSync: null,
-  cloudAuth: null,
-  syncStatus: null,
   isSaving: false,
   techGuideMounted: false,
   pendingReset: null
@@ -94,7 +81,7 @@ function speakPreview(text, langCode = 'es-GT') {
   }
 }
 
-function showInlineBanner(type, message, { showReload = false, cloudConnectRetry = false } = {}) {
+function showInlineBanner(type, message, { showReload = false } = {}) {
   const box = document.getElementById('mgAlertBanner');
   if (!box) return;
   if (!message) {
@@ -116,7 +103,6 @@ function showInlineBanner(type, message, { showReload = false, cloudConnectRetry
   box.innerHTML = `
     <i class="fas ${palette.icon}" style="margin-top:2px;"></i>
     <span style="flex:1; min-width:220px;">${esc(message)}</span>
-    ${cloudConnectRetry ? `<button type="button" id="mgBannerConnectGoogleBtn" style="padding:0.38rem 0.85rem; background:#1D4ED8; color:#fff; border:none; border-radius:7px; font-weight:700; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;"><i class="fab fa-google"></i> Vincular Google y subir a la nube</button>` : ''}
     ${showReload ? `<button type="button" id="mgConflictReloadBtn" style="padding:0.35rem 0.75rem; background:#05111F; color:#00C2E0; border:none; border-radius:7px; font-weight:700; font-size:0.78rem; cursor:pointer;"><i class="fas fa-sync-alt"></i> Recargar ahora</button>` : ''}
     <button type="button" id="mgCloseAlertBtn" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1.1rem;line-height:1;">&times;</button>
   `;
@@ -124,32 +110,8 @@ function showInlineBanner(type, message, { showReload = false, cloudConnectRetry
     box.style.display = 'none';
   });
   document.getElementById('mgConflictReloadBtn')?.addEventListener('click', () => {
-    reloadAllData({ forceSync: true });
+    reloadAllData();
   });
-  if (cloudConnectRetry) {
-    const btn = document.getElementById('mgBannerConnectGoogleBtn');
-    btn?.addEventListener('click', async () => {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
-      try {
-        const user = await connectGoogleForCloudSync();
-        const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
-        await reloadAllData({ forceSync: false });
-        if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-          await window.piaRefreshGlobalCloudBadge();
-        }
-        const okMsg = recRes
-          ? `Cuenta ${user.email} vinculada y guía respaldada en la nube compartida (descargados: ${recRes.pulledCount}, subidos: ${recRes.pushedTotal}).`
-          : `Cuenta ${user.email} vinculada correctamente.`;
-        showInlineBanner('success', okMsg);
-        depsRef.showToast(okMsg, 'success');
-      } catch (err) {
-        depsRef.showToast(err?.message || 'No se pudo vincular la cuenta Google.', 'error');
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fab fa-google"></i> Vincular Google y subir a la nube';
-      }
-    });
-  }
 }
 
 function applyAdminPayload(payload) {
@@ -167,18 +129,12 @@ function applyAdminPayload(payload) {
   state.updatedAt = payload.updatedAt || null;
   state.updatedBy = payload.updatedBy || null;
   state.sectionUpdatedAt = payload.sectionUpdatedAt || {};
-  if (payload.cloudSync !== undefined) state.cloudSync = payload.cloudSync;
 }
 
-async function fetchAllState({ forceSync = false } = {}) {
-  const mgUrl = forceSync ? '/api/admin/multilingual-guide?sync=1' : '/api/admin/multilingual-guide';
-  const [mgRes, statusRes, cloudAuth] = await Promise.all([
-    fetch(mgUrl, { headers: depsRef.getHeaders(), cache: 'no-store' }),
-    fetch('/api/admin/sync/status', { headers: depsRef.getHeaders(), cache: 'no-store' }),
-    getCloudSyncAuthState().catch(() => null)
-  ]);
+async function fetchAllState() {
+  const mgRes = await fetch('/api/admin/multilingual-guide', { headers: depsRef.getHeaders(), cache: 'no-store' });
 
-  if (mgRes.status === 401 || statusRes.status === 401) {
+  if (mgRes.status === 401) {
     await depsRef.authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
     return false;
   }
@@ -190,26 +146,7 @@ async function fetchAllState({ forceSync = false } = {}) {
   const etag = mgRes.headers.get('ETag') || mgData.etag || null;
   state.etag = etag;
   applyAdminPayload(mgData);
-
-  if (statusRes.ok) {
-    state.syncStatus = await statusRes.json().catch(() => null);
-  }
-  state.cloudAuth = cloudAuth;
   return true;
-}
-
-async function refreshSyncStatusOnly() {
-  try {
-    const [statusRes, cloudAuth] = await Promise.all([
-      fetch('/api/admin/sync/status', { headers: depsRef.getHeaders(), cache: 'no-store' }),
-      getCloudSyncAuthState().catch(() => null)
-    ]);
-    if (statusRes.ok) {
-      state.syncStatus = await statusRes.json().catch(() => null);
-    }
-    state.cloudAuth = cloudAuth;
-    renderSyncStrip();
-  } catch (_) {}
 }
 
 function getSectionDirtyLangs(section) {
@@ -284,286 +221,11 @@ function renderHeaderStats() {
       <div style="font-size:0.75rem; color:#0284C7;">Traducción dinámica de UI</div>
     </div>
     <div style="background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:0.95rem 1.15rem;">
-      <div style="font-size:0.74rem; font-weight:700; color:#5E7A8E; text-transform:uppercase;">Última materialización</div>
+      <div style="font-size:0.74rem; font-weight:700; color:#5E7A8E; text-transform:uppercase;">Última actualización</div>
       <div style="font-size:0.95rem; font-weight:800; color:#05111F; margin-top:4px;">${esc(fmtTs(state.updatedAt))}</div>
       <div style="font-size:0.75rem; color:#5E7A8E; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${state.updatedBy ? `Por ${esc(state.updatedBy)}` : 'Sin ediciones registradas'}</div>
     </div>
   `;
-}
-
-function renderSyncStrip() {
-  const wrap = document.getElementById('mgGlobalSyncWrap');
-  if (!wrap) return;
-
-  const auth = state.cloudAuth;
-  const isLinked = Boolean(auth?.isAuthorizedOperator);
-  const email = auth?.email || '';
-  const bakedList = Array.isArray(state.syncStatus?.bakedFiles) ? state.syncStatus.bakedFiles : [];
-  const textsSummary = state.syncStatus?.textsSummary || {};
-  const totalCustomTexts = Object.values(textsSummary).reduce((a, b) => a + Number(b || 0), 0);
-  const datasetsSummary = state.syncStatus?.datasetsSummary || {};
-  const datasetTotalItems = Object.values(datasetsSummary).reduce((a, d) => a + Number(d?.itemCount || 0), 0);
-
-  const renderBakedBadge = (relPath, label) => {
-    const info = bakedList.find(b => b.relativePath === relPath) || null;
-    const ok = Boolean(info?.exists);
-    const kb = info?.sizeBytes ? `${(info.sizeBytes / 1024).toFixed(1)} KB` : '0 KB';
-    return `
-      <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:0.74rem; font-weight:700; background:${ok ? '#ECFDF5' : '#FEF2F2'}; color:${ok ? '#047857' : '#B91C1C'}; border:1px solid ${ok ? '#A7F3D0' : '#FECACA'};" title="${info?.mtimeIso ? `Actualizado: ${fmtTs(info.mtimeIso)}` : 'Archivo no generado aún'}">
-        <i class="fas ${ok ? 'fa-file-code' : 'fa-exclamation-triangle'}"></i> ${esc(label)} · ${kb}
-      </span>
-    `;
-  };
-
-  wrap.innerHTML = `
-    <div style="background:${isLinked ? '#FFFFFF' : '#FFFBEB'}; border:1px solid ${isLinked ? 'rgba(0,194,224,0.32)' : '#FCD34D'}; border-radius:16px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; box-shadow:0 4px 16px rgba(5,17,31,0.04);">
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.9rem;">
-        <div style="display:flex; align-items:center; gap:0.85rem; flex:1; min-width:260px;">
-          <div style="width:42px; height:42px; border-radius:12px; background:${isLinked ? '#ECFDF5' : '#FEF3C7'}; color:${isLinked ? '#059669' : '#B45309'}; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
-            <i class="fas ${isLinked ? 'fa-cloud-upload-alt' : 'fa-exclamation-triangle'}"></i>
-          </div>
-          <div style="font-size:0.84rem; line-height:1.45;">
-            <div style="font-weight:800; color:${isLinked ? '#05111F' : '#92400E'};">
-              ${isLinked
-                ? `Sincronización Producción ↔ Preview activa (${esc(email)})`
-                : 'ATENCIÓN: Nube desvinculada (cambios solo en disco temporal del contenedor)'}
-            </div>
-            <div style="color:${isLinked ? '#5E7A8E' : '#B45309'}; font-size:0.78rem;">
-              ${isLinked
-                ? `Persistencia en JSON + código JS y replicación Firestore · ${totalCustomTexts} textos personalizados · ${datasetTotalItems} registros JSON monitoreados`
-                : 'Vincula tu cuenta Google autorizada (o conecta MySQL) para que tus cambios sobrevivan a una nueva publicación.'}
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-          ${isLinked
-            ? `<button type="button" id="mgPushAllCloudBtn" style="padding:0.52rem 0.9rem; background:#05111F; color:#00C2E0; border:none; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Publicar todos los textos, guía multilingüe y datasets JSON a Firestore">
-                <i class="fas fa-cloud-upload-alt"></i> Publicar Todo en Nube
-              </button>`
-            : `<button type="button" id="mgConnectGoogleBtn" style="padding:0.52rem 0.95rem; background:#1D4ED8; color:#fff; border:none; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                <i class="fab fa-google"></i> Vincular Cuenta Google
-              </button>`
-          }
-          <button type="button" id="mgPullAllCloudBtn" style="padding:0.52rem 0.88rem; background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Descargar textos, guía multilingüe y datos JSON desde Firestore hacia este servidor y regenerar código">
-            <i class="fas fa-cloud-download-alt"></i> Traer Todo de Nube
-          </button>
-          <button type="button" id="mgMaterializeBtn" style="padding:0.52rem 0.88rem; background:#ECFEFF; color:#0E7490; border:1px solid #A5F3FC; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Regenerar /js/pia-baked-texts.js, /js/pia-multilingual-data.js y /db/bakedTextOverrides.json desde disco">
-            <i class="fas fa-code"></i> Materializar en Código
-          </button>
-          <button type="button" id="mgExportAllBtn" style="padding:0.52rem 0.88rem; background:#F8FAFC; color:#0F172A; border:1px solid #CBD5E1; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-            <i class="fas fa-file-export"></i> Exportar Respaldo .json
-          </button>
-          <button type="button" id="mgImportAllBtn" style="padding:0.52rem 0.88rem; background:#F8FAFC; color:#0F172A; border:1px solid #CBD5E1; border-radius:9px; font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-            <i class="fas fa-file-import"></i> Importar Respaldo .json
-          </button>
-          <input type="file" id="mgImportAllFile" accept=".json,application/json" style="display:none;" />
-        </div>
-      </div>
-
-      <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid #F1F5F9; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;">
-        <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-          <span style="font-size:0.75rem; font-weight:700; color:#475569; margin-right:4px;">Código materializado en disco:</span>
-          ${renderBakedBadge('js/pia-baked-texts.js', 'js/pia-baked-texts.js')}
-          ${renderBakedBadge('js/pia-multilingual-data.js', 'js/pia-multilingual-data.js')}
-          ${renderBakedBadge('db/bakedTextOverrides.json', 'db/bakedTextOverrides.json')}
-        </div>
-        <div style="font-size:0.74rem; color:#64748B;">
-          <i class="fas fa-terminal" style="color:#00C2E0; margin-right:4px;"></i>Sincronización CLI para repositorio: <code>npm run sync:cloud</code>
-        </div>
-      </div>
-    </div>
-  `;
-
-  wireSyncStripEvents();
-}
-
-function wireSyncStripEvents() {
-  const connectBtn = document.getElementById('mgConnectGoogleBtn');
-  const pushAllBtn = document.getElementById('mgPushAllCloudBtn');
-  const pullAllBtn = document.getElementById('mgPullAllCloudBtn');
-  const materializeBtn = document.getElementById('mgMaterializeBtn');
-  const exportBtn = document.getElementById('mgExportAllBtn');
-  const importBtn = document.getElementById('mgImportAllBtn');
-  const fileInput = document.getElementById('mgImportAllFile');
-
-  connectBtn?.addEventListener('click', async () => {
-    connectBtn.disabled = true;
-    connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vinculando...';
-    try {
-      const user = await connectGoogleForCloudSync();
-      const recRes = await smartReconcileAfterGoogleLink(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
-      await reloadAllData({ forceSync: false });
-      if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-        await window.piaRefreshGlobalCloudBadge();
-      }
-      const msg = recRes
-        ? `Cuenta ${user.email} vinculada. Reconciliación inteligente completada (descargados de nube: ${recRes.pulledCount}, subidos a nube: ${recRes.pushedTotal}).`
-        : `Cuenta ${user.email} vinculada para sincronización en la nube.`;
-      showInlineBanner('success', msg);
-      depsRef.showToast(msg, 'success');
-    } catch (err) {
-      const msg = err?.message || 'No se pudo vincular la cuenta Google.';
-      showInlineBanner('error', msg);
-      depsRef.showToast(msg, 'error');
-    } finally {
-      connectBtn.disabled = false;
-    }
-  });
-
-  pushAllBtn?.addEventListener('click', async () => {
-    pushAllBtn.disabled = true;
-    pushAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publicando...';
-    try {
-      const res = await pushAllDataAndTextsToCloud(depsRef.getHeaders, depsRef.authLogout);
-      if (res) {
-        const msg = `Todo publicado en la nube compartida (${res.textsCount} catálogos de textos, ${res.mgCount} secciones multilingües, ${res.dsCount} conjuntos JSON).`;
-        showInlineBanner('success', msg);
-        depsRef.showToast(msg, 'success');
-        await refreshSyncStatusOnly();
-      }
-    } catch (err) {
-      const msg = err?.message || 'Error al publicar en la nube.';
-      showInlineBanner('error', msg);
-      depsRef.showToast(msg, 'error');
-    } finally {
-      pushAllBtn.disabled = false;
-      pushAllBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Publicar Todo en Nube';
-    }
-  });
-
-  pullAllBtn?.addEventListener('click', async () => {
-    pullAllBtn.disabled = true;
-    pullAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Trayendo...';
-    try {
-      const res = await fetch('/api/admin/sync/pull-all-cloud', {
-        method: 'POST',
-        headers: depsRef.getHeaders(),
-        cache: 'no-store'
-      });
-      if (res.status === 401) {
-        await depsRef.authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-        return;
-      }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'No se pudo traer la información desde la nube.');
-
-      await reloadAllData({ forceSync: false });
-      const syncedTexts = (data.summary?.texts || []).filter(t => t.status === 'synced').length;
-      const syncedDs = (data.summary?.datasets || []).filter(d => d.status === 'synced').length;
-      const syncedMg = (data.summary?.multilingual || []).length;
-      const msg = `Sincronización desde nube completada y materializada en código (textos: ${syncedTexts}, multilingüe: ${syncedMg}, JSON: ${syncedDs}).`;
-      showInlineBanner('success', msg);
-      depsRef.showToast(msg, 'success');
-    } catch (err) {
-      const msg = err?.message || 'Error al sincronizar desde la nube.';
-      showInlineBanner('error', msg);
-      depsRef.showToast(msg, 'error');
-    } finally {
-      pullAllBtn.disabled = false;
-      pullAllBtn.innerHTML = '<i class="fas fa-cloud-download-alt"></i> Traer Todo de Nube';
-    }
-  });
-
-  materializeBtn?.addEventListener('click', async () => {
-    materializeBtn.disabled = true;
-    materializeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
-    try {
-      const res = await materializeCodeOnServer(depsRef.getHeaders, depsRef.authLogout);
-      if (res) {
-        await refreshSyncStatusOnly();
-        const msg = 'Archivos de código (/js/pia-baked-texts.js, /js/pia-multilingual-data.js y /db/bakedTextOverrides.json) materializados en disco.';
-        showInlineBanner('success', msg);
-        depsRef.showToast('Código materializado correctamente.', 'success');
-      }
-    } catch (err) {
-      const msg = err?.message || 'Error al materializar el código.';
-      showInlineBanner('error', msg);
-      depsRef.showToast(msg, 'error');
-    } finally {
-      materializeBtn.disabled = false;
-      materializeBtn.innerHTML = '<i class="fas fa-code"></i> Materializar en Código';
-    }
-  });
-
-  exportBtn?.addEventListener('click', async () => {
-    exportBtn.disabled = true;
-    try {
-      const res = await fetch('/api/admin/sync/export-all', {
-        headers: depsRef.getHeaders(),
-        cache: 'no-store'
-      });
-      if (res.status === 401) {
-        await depsRef.authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-        return;
-      }
-      const bundle = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(bundle.error || 'No se pudo generar el respaldo unificado.');
-
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pia-respaldo-completo-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      depsRef.showToast('Respaldo completo .json descargado.', 'success');
-    } catch (err) {
-      showInlineBanner('error', err.message);
-      depsRef.showToast(err.message, 'error');
-    } finally {
-      exportBtn.disabled = false;
-    }
-  });
-
-  importBtn?.addEventListener('click', () => {
-    if (fileInput) {
-      fileInput.value = '';
-      fileInput.click();
-    }
-  });
-
-  fileInput?.addEventListener('change', async (e) => {
-    const file = e.target?.files?.[0];
-    if (!file) return;
-    try {
-      const raw = await file.text();
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || (!parsed.texts && !parsed.multilingual && !parsed.datasets)) {
-        throw new Error('El archivo .json no contiene bloques válidos ("texts", "multilingual" o "datasets").');
-      }
-
-      const res = await fetch('/api/admin/sync/import-all', {
-        method: 'POST',
-        headers: depsRef.getHeaders(),
-        body: JSON.stringify({
-          mode: 'replace',
-          texts: parsed.texts,
-          multilingual: parsed.multilingual,
-          datasets: parsed.datasets
-        }),
-        cache: 'no-store'
-      });
-      if (res.status === 401) {
-        await depsRef.authLogout('Tu sesión ha expirado. Inicia sesión nuevamente.');
-        return;
-      }
-      const result = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(result.error || 'No se pudo importar el respaldo completo.');
-
-      await pushAllDataAndTextsToCloud(depsRef.getHeaders, depsRef.authLogout).catch(() => null);
-      await reloadAllData({ forceSync: false });
-      const msg = 'Respaldo unificado aplicado en archivos JSON, materializado en código y replicado en nube.';
-      showInlineBanner('success', msg);
-      depsRef.showToast(msg, 'success');
-    } catch (err) {
-      const msg = err?.message || 'El archivo seleccionado no es válido.';
-      showInlineBanner('error', msg);
-      depsRef.showToast(msg, 'error');
-    }
-  });
 }
 
 function getLangDisplayLabel(section, lang) {
@@ -969,29 +631,12 @@ async function saveActiveSection(section) {
     if (newEtag) state.etag = newEtag;
     applyAdminPayload(result);
 
-    const ts = result.sectionUpdatedAt?.[section] || result.updatedAt;
-    const cloudRes = await syncMultilingualSectionToCloud(section, result.data?.[section], ts);
-    await refreshSyncStatusOnly();
-    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-      window.piaRefreshGlobalCloudBadge().catch(() => {});
-    }
-
     renderHeaderStats();
     renderMainBody();
 
-    const baseMsg = `Idioma "${lang}" (${section}) guardado en JSON y materializado en /js/pia-multilingual-data.js`;
-    if (cloudRes?.synced) {
-      const msg = `${baseMsg}, replicado en la nube compartida.`;
-      showInlineBanner('success', msg);
-      depsRef.showToast('Guía multilingüe guardada y replicada en la nube.', 'success');
-    } else if (state.syncStatus?.ephemeralContainerRisk !== false) {
-      const warnMsg = `${baseMsg}. ATENCIÓN: guardado solo en disco temporal del contenedor; vincula Google arriba para no perder este cambio en una nueva publicación.`;
-      showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
-      depsRef.showToast(warnMsg, 'warning', null, 6500);
-    } else {
-      showInlineBanner('success', `${baseMsg}.`);
-      depsRef.showToast('Guía multilingüe guardada y materializada en código.', 'success');
-    }
+    const baseMsg = `Idioma "${lang}" (${section}) guardado y publicado en el portal.`;
+    showInlineBanner('success', baseMsg);
+    depsRef.showToast('Guía multilingüe guardada.', 'success');
   } catch (err) {
     showInlineBanner('error', err.message || 'Error al guardar.');
     depsRef.showToast(err.message || 'Error al guardar.', 'error');
@@ -1008,7 +653,7 @@ function openResetModal(section, lang) {
   const descEl = document.getElementById('mgResetModalDesc');
   if (titleEl) titleEl.textContent = `Restaurar idioma "${lang}" (${section})`;
   if (descEl) {
-    descEl.textContent = `Se restaurarán los textos y locuciones originales del idioma "${lang}" en la sección "${section}", actualizando tanto el archivo JSON como /js/pia-multilingual-data.js.`;
+    descEl.textContent = `Se restaurarán los textos y locuciones originales del idioma "${lang}" en la sección "${section}", y el cambio se publica en el portal.`;
   }
   if (modal) modal.style.display = 'flex';
 }
@@ -1045,27 +690,11 @@ async function confirmResetModal() {
     if (newEtag) state.etag = newEtag;
     applyAdminPayload(result);
 
-    const ts = result.sectionUpdatedAt?.[pending.section] || result.updatedAt;
-    const cloudRes = await syncMultilingualSectionToCloud(pending.section, result.data?.[pending.section], ts);
-    await refreshSyncStatusOnly();
-    if (typeof window !== 'undefined' && typeof window.piaRefreshGlobalCloudBadge === 'function') {
-      window.piaRefreshGlobalCloudBadge().catch(() => {});
-    }
-
     renderHeaderStats();
     renderMainBody();
-    const baseResetMsg = `Idioma "${pending.lang}" restaurado a valores originales y materializado en código.`;
-    if (cloudRes?.synced) {
-      showInlineBanner('success', `${baseResetMsg} Replicado en la nube compartida.`);
-      depsRef.showToast('Idioma restaurado y replicado en nube.', 'success');
-    } else if (state.syncStatus?.ephemeralContainerRisk !== false) {
-      const warnMsg = `${baseResetMsg} ATENCIÓN: restaurado solo en disco temporal del contenedor; vincula Google para conservarlo en la nube.`;
-      showInlineBanner('warning', warnMsg, { cloudConnectRetry: true });
-      depsRef.showToast(warnMsg, 'warning', null, 6500);
-    } else {
-      showInlineBanner('success', baseResetMsg);
-      depsRef.showToast('Idioma restaurado.', 'success');
-    }
+    const baseResetMsg = `Idioma "${pending.lang}" restaurado a valores originales.`;
+    showInlineBanner('success', baseResetMsg);
+    depsRef.showToast('Idioma restaurado.', 'success');
   } catch (err) {
     showInlineBanner('error', err.message);
     depsRef.showToast(err.message, 'error');
@@ -1224,13 +853,13 @@ function renderShell() {
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
           <div>
             <div style="display:inline-flex; align-items:center; gap:7px; padding:0.32rem 0.85rem; border-radius:999px; background:rgba(0,194,224,0.12); color:#0284C7; font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:0.55rem;">
-              <i class="fas fa-language"></i> Inclusión Universal · Sincronización en Código y Nube
+              <i class="fas fa-language"></i> Inclusión Universal
             </div>
             <h1 style="font-family:var(--font-head); font-size:1.65rem; font-weight:800; color:#05111F; margin:0 0 0.35rem;">
               Guía Multilingüe y Guía Técnica de Implementación
             </h1>
             <p style="color:#5E7A8E; font-size:0.9rem; margin:0; max-width:820px; line-height:1.5;">
-              Administra los textos y locuciones de la Guía Multilingüe en el Portal Principal, Canales por la Integridad y diccionario i18n, consulta la documentación técnica de desarrollo y sincroniza todos los JSON y archivos de código entre Producción y Preview.
+              Administra los textos y locuciones de la Guía Multilingüe en el Portal Principal, Canales por la Integridad y diccionario i18n y consulta la documentación técnica de desarrollo.
             </p>
           </div>
           <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
@@ -1243,9 +872,6 @@ function renderShell() {
 
       <!-- Barra de estadísticas -->
       <div id="mgStatsRow" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:1.25rem;"></div>
-
-      <!-- Barra unificada Cloud + Código + Respaldo -->
-      <div id="mgGlobalSyncWrap"></div>
 
       <!-- Alerta inline -->
       <div id="mgAlertBanner" style="display:none; align-items:center; gap:0.75rem; padding:0.85rem 1.15rem; border-radius:12px; border:1px solid transparent; margin-bottom:1.15rem; font-size:0.88rem; font-weight:600;"></div>
@@ -1322,7 +948,7 @@ function renderShell() {
     });
   });
 
-  document.getElementById('mgReloadAllBtn')?.addEventListener('click', () => reloadAllData({ forceSync: true }));
+  document.getElementById('mgReloadAllBtn')?.addEventListener('click', () => reloadAllData());
   document.getElementById('mgDiscardDraftBtn')?.addEventListener('click', () => {
     state.draftData = cloneJson(state.serverData);
     renderMainBody();
@@ -1352,12 +978,11 @@ function styleActiveTabButtons() {
   });
 }
 
-async function reloadAllData({ forceSync = false } = {}) {
+async function reloadAllData() {
   try {
-    const ok = await fetchAllState({ forceSync });
+    const ok = await fetchAllState();
     if (!ok) return;
     renderHeaderStats();
-    renderSyncStrip();
     styleActiveTabButtons();
     renderMainBody();
   } catch (err) {
@@ -1371,5 +996,5 @@ export async function initMultilingualGuideManager(deps = {}) {
   state.activeTab = 'portal';
   state.searchI18n = '';
   renderShell();
-  await reloadAllData({ forceSync: true });
+  await reloadAllData();
 }

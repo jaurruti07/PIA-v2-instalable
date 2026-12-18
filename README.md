@@ -1,180 +1,256 @@
-# Portal de Integridad Activa (PIA)
-### Comisión Nacional contra la Corrupción (CNC) — Presidencia de la República de Guatemala
-**Documentación Técnica de Arquitectura, Instalación, Configuración Inicial y Despliegue (TI)**
+# Portal de Integridad Activa (PIA) — rama Firebase
 
----
+Portal público de la Comisión Nacional contra la Corrupción (CNC) de Guatemala y su panel de
+administración. Esta rama funciona **sin servidor propio**: es un sitio estático publicado en
+Firebase Hosting que lee y escribe en Cloud Firestore, con acceso al panel por Firebase
+Authentication (correo y contraseña).
 
-## 1. Resumen Ejecutivo y Arquitectura Vigente
+Existe otra rama, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas páginas
+públicas y el mismo modelo de datos; solo cambian la capa de acceso a datos, el inicio de sesión y el
+despliegue.
 
-El **Portal de Integridad Activa (PIA)** es la plataforma oficial del Organismo Ejecutivo de Guatemala orientada a centralizar y transparentar la información pública, canales de denuncia administrativa confidencial, directorio de acceso a la información pública, tableros de rendición de cuentas, gestión de riesgos de corrupción y transparencia vehicular.
+## Qué es y qué módulos tiene
 
-### Pila Tecnológica Actual (Tech Stack)
-- **Backend Institucional:** **Node.js LTS (18.x / 20.x / 22.x+) ESM** con **Express 4.19** (`server.js` en el puerto `3000`).
-- **Frontend:** HTML5 semántico, CSS3 modular con variables institucionales, JavaScript ES Modules nativo sin frameworks pesados de compilación.
-- **Capa de Persistencia Híbrida (`db/`):** Convivencia configurable sin cambios de código entre almacenamiento en **JSON** (escrituras atómicas + respaldos rotativos en `PIA_DATA_DIR`) y **MySQL 8.0+ / MariaDB 10.6+** (`mysql2`, transacciones ACID, consultas parametrizadas `?`, **21 tablas relacionales**: 18 núcleo + 3 de textos, guía multilingüe y recursos multimedia).
-- **Seguridad Criptográfica y Control de Acceso (100% Local sin dependencias externas):**
-  - Autenticación institucional exclusiva mediante backend local con contraseñas derivadas en **PBKDF2-HMAC-SHA512** (10,000 iteraciones y sal aleatoria de 16 bytes) en `PIA_DATA_DIR/users_roles.json`.
-  - Tokens de sesión firmados localmente con **HMAC-SHA256** (`pia_sess_*`), sin depender de Firebase Authentication para el ingreso a `/admin/`.
-  - Control de concurrencia optimista (**ETag SHA-256** / `If-Match` → HTTP `409 Conflict`).
-  - Bitácora de auditoría inmutable (`audit_logs.json`) y bloqueo HTTP `403` para scripts CLI (`/admin/scripts/*`).
-- **Configuración Visual Dinámica por Módulo (`/api/ui/:module`):**
-  - Métricas dinámicas del Portal principal con carrusel automático cuando hay más de 4 indicadores activos.
-  - KPIs configurables por módulo (`auto` o `manual`), galería/carrusel de fondos Hero e imagen de sección *«¿Por qué existe?»* (`/img/wallpaperdirectorio.jpg`), con carga binaria segura (`PNG`/`JPG`/`WEBP`, máx. 5 MB, validación por *magic bytes*) en `/uploads/backgrounds/`.
-- **Asistente Ciudadano Lupita:** Integración server-side con `@google/genai` (`GEMINI_API_KEY`) y motor heurístico local de contingencia.
+| Página | Ruta | Contenido |
+|---|---|---|
+| Portada | `/` | Presentación del PIA, métricas y accesos a los módulos |
+| Canales por la Integridad | `/canales-por-la-integridad/` | Canales de denuncia por institución |
+| Directorio: Acceso al Ejecutivo | `/directorio/` | Autoridades y enlaces de información pública |
+| Tu Gobierno en Números | `/gobierno_en_numeros/` | Tableros de datos de gobierno |
+| Riesgo en la Mira | `/riesgo/` | Evaluación de riesgos por ciclo e institución |
+| Transparencia Vehicular | `/vehiculos/` | Consulta de un vehículo del Organismo Ejecutivo por placa exacta |
+| Panel de administración | `/admin/` | Edición de los módulos, textos, visibilidad de páginas, usuarios y bitácora |
 
----
+Cada página puede ocultarse desde el panel (*Visibilidad de páginas*). En los datos iniciales,
+Transparencia Vehicular está **oculta** (`pages_visibility.json`): quien entra a `/vehiculos/` vuelve a
+la portada hasta que un administrador la active.
 
-## 2. Estructura Actual del Proyecto
+## Arquitectura de esta rama
 
-```text
-/
-├── server.js                         # Servidor Express ESM (API REST, Auth, DAL Híbrida, UI Dinámica, IA, Auditoría)
-├── package.json                      # Dependencias y comandos (setup:init, setup:check, lint, test, migrate:sql)
-├── .env.example                      # Plantilla segura de variables de entorno (Puerto, Sesión, MySQL, Gemini, Firebase)
-├── deploy-iis.ps1                    # Instalador automatizado Windows Server + IIS + NTFS ACLs + init_pia_config
-├── deploy-linux.sh                   # Instalador automatizado Linux (Ubuntu/Debian/RHEL + systemd + Nginx)
-├── web.config                        # Configuración IIS (URL Rewrite + ARR, límite 20 MB, bloqueo de archivos sensibles)
-├── test_security_suite.js            # Suite integral de pruebas de seguridad, RBAC, UI dinámica y SQL
-├── index.html & data_portal.json     # Portada del Portal PIA y métricas generales dinámicas
-│
-├── sql/                              # Scripts oficiales de Base de Datos (MySQL 8.0+ / MariaDB 10.6+)
-│   ├── 01_schema_mysql.sql           # DDL idempotente con 18 tablas núcleo, llaves foráneas e índices
-│   ├── 02_seed_initial_config.sql    # Semilla idempotente de métricas, KPIs, fondos Hero y banderas iniciales
-│   └── 03_texts_and_resources_mysql.sql # 3 tablas adicionales (textos estáticos, guía multilingüe y media BLOB)
-│
-├── db/                               # Capa de Acceso a Datos Híbrida (JSON + SQL)
-│   ├── sqlClient.js                  # Pool MySQL2 y manejo transaccional
-│   ├── schemaInit.js                 # Verificación e inicialización idempotente (21 tablas + semilla)
-│   ├── storageConfig.js              # Gestión de modalidad (json | sql | hybrid) por módulo
-│   ├── sqlRepository.js              # CRUD parametrizado y mappers SQL <-> JSON
-│   ├── hybridStorage.js              # Enrutador único por módulo
-│   └── migrationService.js           # Importación JSON -> SQL y Exportación SQL -> JSON con respaldos
-│
-├── data/                             # Directorio de datos operativos protegido (configurable con PIA_DATA_DIR)
-│   ├── users_roles.json              # Cuentas @cnc.gob.gt con hash PBKDF2/SHA-512 y permisos por módulo
-│   ├── storage_config.json           # Modalidad activa (json | sql | hybrid)
-│   ├── canales_settings.json         # Banderas públicas de Canales (showProtocolos, showDashboardCnc)
-│   ├── modules_ui_config.json        # KPIs, fondos Hero e imagen de sección por módulo
-│   ├── audit_logs.json               # Bitácora oficial de auditoría
-│   ├── page_visits.json              # Analítica de visitas
-│   ├── authorized_operators.example.json # Plantilla de operadores institucionales
-│   ├── backups/                      # Respaldos automáticos rotativos (hasta 30 versiones por archivo)
-│   └── migration_logs/               # Bitácoras detalladas (.log/.json) de migraciones CLI
-│
-├── uploads/backgrounds/              # Imágenes de fondo subidas desde /admin/ y validadas por magic bytes
-├── docs/                             # Manuales oficiales de instalación y arquitectura
-│   ├── GUIA_INSTALACION_WINDOWS_SQL.md
-│   └── ARQUITECTURA_V2_Y_MIGRACION_SQL.md
-│
-├── admin/                            # Panel Administrativo SPA (/admin/)
-│   ├── scripts/                      # CLIs administrativos bloqueados por HTTP (403)
-│   │   ├── init_pia_config.js        # Inicializador idempotente de directorios, .env, configs JSON y SQL
-│   │   └── migrate_json_to_sql.js    # Migración masiva CLI y validación estricta de JSON vs SQL
-│   └── js/                           # app.js, crud.js, module-ui-manager.js, user-manager.js, database-manager.js
-│
-└── Módulos Públicos                  # /canales-por-la-integridad/, /directorio/, /gobierno_en_numeros/, /riesgo/, /vehiculos/
+```mermaid
+flowchart LR
+  V[Visitante] -->|HTML, JS, imágenes| H[Firebase Hosting<br/>dist/]
+  V -->|get published_data/clave<br/>get pia_vehiculos/veh_PLACA| F[(Cloud Firestore<br/>default)]
+  O[Operador] -->|/admin/| H
+  O -->|correo y contraseña| A[Firebase Authentication]
+  O -->|lecturas y escrituras<br/>según pia_users_roles/uid| F
+  R[firestore.rules] -.protege.- F
 ```
 
----
+- **Sin servidor:** no hay Cloud Functions, Storage ni APIs de pago; todo cabe en el plan gratuito.
+- **Páginas públicas:** usan solo `js/pia-data.js` (`window.PIA_DATA`). Ese script carga bajo
+  demanda `js/firebase/app.js`, el único archivo que importa el SDK de Firebase (desde la CDN de
+  gstatic). Los paquetes leídos se guardan 5 minutos en memoria y en `sessionStorage`.
+- **Panel de administración:** conserva sus pantallas originales, que llaman a rutas `/api/...`. Esas
+  llamadas no salen a la red: las atiende un adaptador dentro del navegador
+  (`admin/js/api-local/`) que lee y escribe Firestore con la sesión del operador.
+- **Emuladores:** cuando la página se sirve desde `localhost`, `127.0.0.1` o `[::1]`, el SDK se
+  conecta a los emuladores locales en lugar del proyecto real.
 
-## 3. Cuentas Institucionales, Roles y Gestión de Usuarios
+## Estructura del repositorio
 
-### Cuentas Base Institucionales Protegidas
-El portal inicializa dos cuentas administrativas maestras protegidas contra eliminación no autorizada:
+```
+index.html, 404.html, favicon.ico     Portada y página de error
+canales-por-la-integridad/, directorio/, gobierno_en_numeros/, riesgo/, vehiculos/
+                                      Una página (index.html) por módulo
+admin/                                Panel de administración (index.html, css/, js/)
+  js/api-local/                       Adaptador que responde las llamadas /api/... contra Firestore
+  js/catalogs/                        Catálogos de textos originales de las páginas
+js/
+  pia-data.js                         Acceso a datos de las páginas públicas (script clásico)
+  firebase/config.js                  Configuración web de Firebase (la única que hay que cambiar)
+  firebase/app.js                     Inicialización del SDK, emuladores, lecturas públicas
+  firebase/model.js                   Colecciones, conversión JSON <-> documentos, paquetes públicos
+  pia-*.js                            Textos, idiomas y configuración visual de las páginas
+img/                                  Imágenes del sitio
+firestore.rules, firestore.indexes.json
+firebase.json, .firebaserc            Hosting (carpeta dist/), emuladores, proyecto por defecto demo-pia
+scripts/
+  firebase/build.mjs                  Copia a dist/ solo los archivos permitidos
+  firebase/seed.mjs                   Carga inicial de Firestore y primera cuenta de administración
+  firebase/seed.config.example.json   Ejemplo de la cuenta de administración (solo emuladores)
+  firebase/datos-iniciales/           JSON de la carga inicial (no se publican; ver su README)
+  lint.mjs                            Revisión de sintaxis de todo el JavaScript
+tests/
+  unit/                               Pruebas unitarias (node:test)
+  rules/                              Pruebas de firestore.rules contra el emulador
+.github/workflows/ci.yml              Verificación automática (sin despliegue)
+```
 
-| Usuario (Correo) | Rol Base | Contraseña Inicial | Mecanismo de Seguridad | Estado |
-|---|---|---|---|---|
-| `deteccionydenuncia@cnc.gob.gt` | Administrador Pleno (`admin`) | `12345` | PBKDF2-HMAC-SHA512 + Sal 16 bytes | Cuenta Base Protegida |
-| `apoyogi@cnc.gob.gt` | Administrador Pleno (`admin`) | `12345` | PBKDF2-HMAC-SHA512 + Sal 16 bytes | Cuenta Base Protegida |
+## Modelo de datos
 
-> **Recomendación obligatoria en producción:** Cambiar las contraseñas iniciales desde `/admin/` → **Gestión de Usuarios** inmediatamente después de finalizar la instalación.
+Hay dos capas en la misma base `(default)`:
 
-### Gestión Granular por Módulos
-Desde `/admin/` → **Gestión de Usuarios** se pueden crear cuentas `@cnc.gob.gt` con roles `admin` o `data_operator`, asignando acceso granular a:
-`canales`, `directorio`, `tableros`, `riesgo`, `vehiculos`, `portal`, `visits`, `chatbot`, `users`, `audit`, `database`, `guide`.
+1. **28 colecciones `pia_*`** (instituciones, enlaces, criterios, documentos, vehículos, métricas,
+   textos, KPIs, fondos, guía multilingüe, roles, bitácora, etc.; la lista está en
+   `COLLECTIONS` de `js/firebase/model.js`). Son la fuente de verdad y solo las usa el panel de
+   administración. Ninguna se puede leer de forma anónima.
+2. **Paquetes públicos `published_data/{clave}`** (15 documentos: `portal`, `canales`, `directorio`,
+   `tableros`, `riesgo`, `vehiculos_instituciones`, `ui_config`, `canales_settings`,
+   `pages_visibility`, `texts_*` y `multilingual`). Cada uno es el contenido completo que necesita
+   una página, ya armado. El panel lo regenera después de cada cambio; si falla, muestra
+   *Reintentar publicación*, y el Dashboard tiene *Republicar datos públicos*.
 
----
+Los vehículos son la excepción: **un documento por placa** en `pia_vehiculos/veh_{PLACA}` (placa
+canónica, p. ej. `veh_O-123ABC`), y el público solo puede pedir ese documento por su identificador
+exacto (`get`), nunca listar la colección.
 
-## 4. Inicialización Rápida y Comandos Oficiales
+Por qué así:
 
-1. **Instalar dependencias:**
+- **Costo:** Firestore cobra (y limita en el plan gratuito) por documento leído. Una página lee 1
+  documento por módulo en lugar de cientos de filas relacionales, y una búsqueda de placa es 1 lectura.
+- **Protección de la flota:** como no se puede listar `pia_vehiculos` sin permiso, nadie puede
+  descargar la flota completa ni agotar la cuota recorriéndola. Chasis y motor no forman parte de los
+  datos públicos.
+
+## Seguridad
+
+- `firestore.rules` es la barrera real; lo que el panel oculte es solo comodidad. Deniega todo por
+  defecto y valida forma, tipos y tamaño de cada documento.
+- **Roles:** el documento `pia_users_roles/{uid}` de cada cuenta define `role` (`admin` o
+  `data_operator`), `status` (`active`/`inactive`) y `modules` (lista vacía = todos). Una cuenta sin
+  ese documento, o desactivada, no tiene acceso aunque exista en Authentication. Las reglas no
+  contienen correos.
+- **Módulos:** un `data_operator` solo escribe en los módulos de su lista; usuarios y bitácora son de
+  administradores.
+- **Bitácora:** cada cambio del panel agrega una entrada en `pia_audit_logs` con el correo de quien lo
+  hizo. Las reglas solo permiten crear entradas: nadie puede editarlas ni borrarlas.
+- **Sesión:** dura mientras la pestaña esté abierta y se cierra tras 30 minutos de inactividad.
+- La configuración web de `js/firebase/config.js` es pública por diseño (viaja a todo visitante); la
+  seguridad no depende de ocultarla.
+- Las pruebas de `tests/rules/` comprueban estas reglas contra el emulador.
+
+## Desarrollo local
+
+Requisitos: **Node.js 20 o superior** y **Java 21** (los emuladores de `firebase-tools` 15 lo
+necesitan; la versión 16 exige Java 25, por eso está fijada la 15). No hace falta cuenta de Google:
+el proyecto `demo-pia` solo existe en los emuladores.
+
+```bash
+npm install
+npm run emulators            # compila dist/ y arranca Hosting, Firestore y Authentication locales
+# en otra terminal:
+npm run seed                 # carga datos-iniciales/ y crea la cuenta de administración de prueba
+npm run seed -- --reset      # igual, vaciando antes Firestore y Authentication del emulador
+```
+
+| Servicio | URL |
+|---|---|
+| Sitio | http://127.0.0.1:5050/ |
+| Panel | http://127.0.0.1:5050/admin/ |
+| Interfaz de los emuladores | http://127.0.0.1:4000/ |
+| Firestore / Authentication | 127.0.0.1:8085 / 127.0.0.1:9099 |
+
+**Cuenta de prueba:** la primera vez, `npm run seed` copia `scripts/firebase/seed.config.example.json`
+a `scripts/firebase/seed.config.json` (ignorado por git); el correo y la contraseña de la cuenta de
+administración de los emuladores están en ese archivo. Esos valores solo sirven en los emuladores.
+
+Los emuladores sirven `dist/`: después de cambiar una página hay que volver a correr
+`npm run build` (o reiniciar `npm run emulators`).
+
+Pruebas y revisión:
+
+```bash
+npm run lint         # sintaxis de todo el JavaScript + ESLint sobre firestore.rules
+npm run test:unit    # pruebas unitarias (normalización de placas)
+npm run test:rules   # pruebas de las reglas (arranca y detiene sus propios emuladores)
+npm test             # test:unit + test:rules
+npm run build        # genera dist/
+```
+
+`.github/workflows/ci.yml` corre lint, pruebas unitarias, build, una revisión de que `dist/` no
+contenga `.json`, `.md`, `.sql`, `.rules`, `.env*`, `.mjs` ni carpetas `scripts`/`tests`, y las
+pruebas de reglas. No despliega.
+
+## Despliegue a un proyecto real
+
+1. **Crear el proyecto** en https://console.firebase.google.com con una **cuenta institucional del
+   CNC** (no una cuenta personal). Desarrollo y producción son proyectos separados.
+2. **Authentication:** *Comenzar* → *Método de acceso* → habilitar **Correo electrónico/contraseña**
+   (sin el enlace por correo). **No** desactive la creación de cuentas (*Configuración* → *Acciones
+   del usuario*): el panel crea las cuentas de los operadores desde el navegador con esa misma
+   función. Una cuenta que alguien registre por su cuenta no obtiene ningún acceso, porque no tiene
+   documento en `pia_users_roles`.
+3. **Firestore:** crear la base `(default)` en edición **Standard**, en modo producción, en la región
+   elegida (p. ej. `us-east1`). La región no se puede cambiar después.
+4. **App web:** *Configuración del proyecto* → *Tus apps* → registrar una app web y copiar su
+   configuración (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`,
+   `appId`) en `js/firebase/config.js`, reemplazando los valores `demo-`.
+5. **Seleccionar el proyecto** en la CLI:
    ```bash
-   npm ci --omit=dev
+   npx firebase login
+   npx firebase use --add        # elegir el proyecto y darle un alias, p. ej. produccion
    ```
-2. **Inicializar directorios, `.env` y archivos de configuración operativos (idempotente, no sobrescribe datos existentes):**
+6. **Compilar y desplegar** reglas, índices y sitio:
    ```bash
-   node admin/scripts/init_pia_config.js --generate-secret
-   # o mediante npm:
-   npm run setup:init
+   npm run deploy -- --project <id>     # = npm run build && firebase deploy --only hosting,firestore
    ```
-3. **Verificar integridad inicial de configuración y datasets JSON:**
+7. **Carga inicial y primer administrador.** Escriba en `scripts/firebase/seed.config.json` el correo
+   institucional y una contraseña inicial de la primera cuenta de administración (el script rechaza la
+   cuenta de ejemplo y correos `.test`). La carga usa el SDK de administración, que necesita una
+   credencial de cuenta de servicio:
+   - Consola → *Configuración del proyecto* → *Cuentas de servicio* → *Generar nueva clave privada*.
+   - Guarde el archivo **fuera del repositorio**. Nunca lo suba a git ni lo comparta; bórrelo (y
+     revoque la clave en la consola de Google Cloud) cuando termine.
    ```bash
-   npm run setup:check
+   GOOGLE_APPLICATION_CREDENTIALS=/ruta/fuera/del/repo/clave.json \
+     node scripts/firebase/seed.mjs --project <id> --produccion
    ```
-4. **Inicializar MySQL/MariaDB (opcional, si usará modalidad `sql` o `hybrid`):**
-   ```bash
-   mysql -u pia_app_user -p < sql/01_schema_mysql.sql
-   mysql -u pia_app_user -p < sql/02_seed_initial_config.sql
-   mysql -u pia_app_user -p pia_db < sql/03_texts_and_resources_mysql.sql
-   # O en un solo paso junto con la carga masiva de datasets, textos, guía multilingüe y fondos:
-   node admin/scripts/migrate_json_to_sql.js --init-schema --include-all
-   ```
-5. **Iniciar el servidor y validar seguridad:**
-   ```bash
-   npm start
-   npm run lint
-   npm test
-   ```
+   (`npm run seed` no sirve aquí: apunta siempre a los emuladores.) El script carga
+   `scripts/firebase/datos-iniciales/`, crea la cuenta en Authentication y su documento de rol
+   `admin`. Volver a correrlo sobrescribe los mismos documentos, incluidos los cambios hechos desde
+   el panel.
+   **Antes de abrir el sitio al público, sustituya los vehículos de demostración** por la base
+   revisada (ver `scripts/firebase/datos-iniciales/README.md`).
+8. Entre a `https://<id>.web.app/admin/` con esa cuenta y **cambie la contraseña** desde la barra
+   superior. Después borre la contraseña de `seed.config.json`.
 
----
+## Administración de usuarios
 
-## 5. Despliegue en Servidores Institucionales
+Desde *Usuarios y Permisos* un administrador puede:
 
-### Opción A: Windows Server con IIS + ARR (Recomendado en entorno Microsoft)
-1. Ejecutar PowerShell **como Administrador** en la ruta del proyecto (`C:\inetpub\wwwroot\PIA`):
-   ```powershell
-   .\deploy-iis.ps1
-   # Si MySQL/MariaDB ya está configurado en .env y desea crear las 18 tablas automáticamente:
-   .\deploy-iis.ps1 -InitSql
-   ```
-2. El script valida Node.js >= 18, crea `C:\PIA_Data` (`backups`, `migration_logs`) y `uploads\backgrounds` con ACLs NTFS restringidas, genera `.env` y `PIA_SESSION_SECRET`, ejecuta `init_pia_config.js`, configura el AppPool `PiaAppPool` y valida los endpoints de salud.
-3. En IIS → nodo del servidor → *Application Request Routing Cache* → *Server Proxy Settings*: habilitar **Enable proxy**. El archivo `web.config` enruta `/api/*`, `/admin/*`, `/uploads/backgrounds/*` y los JSON híbridos hacia `http://127.0.0.1:3000`, permitiendo cargas de imágenes de hasta 20 MB y bloqueando `.env`, `.sql`, `.ps1`, `.sh`, `data/`, `db/`, `sql/`, `docs/` y `admin/scripts/`.
-4. Registrar el servicio permanente con **PM2** o **NSSM**.
+- **Crear** una cuenta: correo, nombre, contraseña inicial (6 caracteres o más), rol y módulos.
+- **Desactivar / activar**: impide entrar y escribir sin perder la configuración.
+- **Restablecer contraseña**: envía el correo de restablecimiento de Firebase (el administrador no
+  fija contraseñas ajenas). Cada persona también puede pedirlo en la pantalla de acceso o cambiar su
+  contraseña desde la barra superior.
+- **Quitar del panel**: borra el documento de rol; la cuenta pierde todo acceso.
 
-### Opción B: Linux Server (Ubuntu / Debian / RHEL) con Systemd + Nginx
-1. Ejecutar el instalador oficial:
-   ```bash
-   chmod +x deploy-linux.sh
-   sudo ./deploy-linux.sh --install-systemd
-   # Con inicialización SQL automática:
-   sudo ./deploy-linux.sh --install-systemd --init-sql
-   ```
-2. Configurar Nginx utilizando la plantilla impresa por el script (con `client_max_body_size 20M;` y bloqueo de rutas sensibles) y certificado TLS en el puerto `443`.
+**Eliminar la cuenta de acceso** (el usuario de Authentication) solo se puede hacer en la consola de
+Firebase: *Authentication* → *Usuarios*. Si se quita a alguien del panel y luego se quiere volver a
+crear con el mismo correo, primero hay que borrar su usuario en la consola.
 
-### Opción C: Modo Local / Portátil (Solo JSON)
-El sistema arranca 100% funcional con `PIA_STORAGE_MODE=json` sin requerir base de datos SQL instalada, sirviendo todos los módulos y configuraciones desde JSON con respaldos atómicos.
+## Límites de esta versión
 
-### Opción D: Actualizaciones por GitHub sin pérdida de datos
-Para actualizar código desde GitHub (`git pull`) sin perder textos editados, usuarios, fondos subidos ni registros de auditoría:
-1. Configure `PIA_DATA_DIR` apuntando a una carpeta **fuera del repositorio** (ej. `/var/lib/pia/data` en Linux o `C:\PIA_Data` en Windows Server) o habilite modalidad **`sql`** sobre las 21 tablas.
-2. Al ejecutar `git pull`, siga siempre:
-   ```bash
-   npm ci --omit=dev
-   npm run setup:init
-   npm run setup:check
-   ```
-   El inicializador (`init_pia_config.js`) nunca sobrescribe archivos existentes en `PIA_DATA_DIR`.
+- Sin contador de visitas.
+- Sin carga de imágenes: los fondos se eligen por ruta (`/img/...`) o URL `https://`.
+- Sin lectura de placas por IA (Gemini) ni asistente virtual Lupita. El lector de placas de
+  Transparencia Vehicular usa solo reconocimiento local en el navegador (Tesseract.js). Las
+  colecciones `pia_chatbot_*` se conservan con `enabled: false`.
+- Sin listado de la flota por institución: la consulta pública es solo por placa exacta.
+- La desactivación de un usuario que tiene la sesión abierta surte efecto en su siguiente escritura
+  (las reglas revisan el rol en cada operación), no al instante en su pantalla.
+- Sin editor de JSON crudo ni herramientas de migración: los datos se editan registro por registro;
+  el Dashboard permite exportar un respaldo `.json`.
 
----
+## Cuota gratuita
 
-## 6. Arquitectura Híbrida JSON + SQL (21 Tablas)
+El plan gratuito de Firestore permite **50,000 lecturas y 20,000 escrituras por día**. Lecturas
+aproximadas:
 
-El Portal PIA soporta tres modalidades configurables desde `/admin/` → **Almacenamiento y BD** o mediante `.env` (`PIA_STORAGE_MODE`):
+- Una página abierta en frío: **3 a 6 lecturas** (sus paquetes `published_data`); al navegar entre
+  páginas en los 5 minutos siguientes se reutiliza la caché.
+- Una búsqueda de placa: **1 lectura** (repetir la misma placa en la misma página no vuelve a leer).
+- El panel de administración lee bastante más (listados de hasta 500 documentos por página).
 
-1. **`json` (Predeterminada):** Opera con copias portables en `PIA_DATA_DIR/datasets/`, textos en `PIA_DATA_DIR/portal_texts.json` / `module_texts_*.json` / `multilingual_guide.json` y respaldos atómicos en `PIA_DATA_DIR/backups/`.
-2. **`sql`:** Persistencia completa en MySQL 8.0+ / MariaDB 10.6+ sobre las **21 tablas** definidas en `sql/01_schema_mysql.sql` (18 núcleo) y `sql/03_texts_and_resources_mysql.sql` (3 de textos, guía multilingüe y recursos multimedia).
-3. **`hybrid`:** Selección individual (`json` o `sql`) por cada uno de los 6 módulos de datos manteniendo una única fuente autoritativa.
+Si se agota la cuota, Firestore rechaza las operaciones y el sitio deja de mostrar datos hasta el
+reinicio diario de la cuota. En el plan gratuito no se cobra nada.
 
-Para el detalle completo de instalación paso a paso y arquitectura, consulte:
-- `docs/GUIA_INSTALACION_WINDOWS_SQL.md`
-- `docs/ARQUITECTURA_V2_Y_MIGRACION_SQL.md`
+## Pendientes conocidos
+
+- Definir con el CNC si los datos de gobierno pueden alojarse en Google, quién es dueño de la
+  facturación y si Firebase es la solución final o un puente hasta tener servidor.
+- Reemplazar los vehículos de demostración por la base revisada.
+- `npm run seed` define variables de entorno con sintaxis de shell Unix; en Windows hay que usar
+  WSL o Git Bash.
+- Las imágenes de `img/` pesan unos 40 MB en total (varias de 2–3 MB); conviene optimizarlas.

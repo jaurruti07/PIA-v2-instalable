@@ -1,0 +1,6 @@
+{
+  "_comentario": "Cuenta de administración SOLO para los emuladores locales. Copiar a seed.config.json (ignorado por git). Nunca usar estos valores en un proyecto real.",
+  "adminEmail": "admin@pia-dev.test",
+  "adminPassword": "solo-emulador-local-2026",
+  "adminDisplayName": "Administración PIA (desarrollo)"
+}

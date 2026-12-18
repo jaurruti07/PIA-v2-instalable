@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Canales por la Integridad | Directorio de Denuncias</title>
+    <!-- Acceso a datos del sitio público (Firestore en esta rama) -->
+    <script src="/js/pia-data.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
@@ -12,7 +14,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="/css/pia-chatbot.css">
 
     <style>
     /* ============================================================
@@ -5467,21 +5468,19 @@ function validarDirectorioCanales(rawData) {
 ============================================================ */
 async function cargarDatosYIniciar() {
     try {
+        // Paquetes públicos `canales` (antiguo data_directorio.json) y `canales_settings`.
+        const D = window.PIA_DATA;
         const [dirRes, cfgRes] = await Promise.allSettled([
-            fetch('data_directorio.json', { cache: 'no-store' }),
-            fetch('/api/canales/config', { cache: 'no-store' })
+            D ? D.getBundle('canales') : Promise.reject(new Error('El acceso a datos no está disponible.')),
+            D ? D.getBundle('canales_settings') : Promise.resolve(null)
         ]);
 
-        if (cfgRes.status === 'fulfilled' && cfgRes.value.ok) {
-            try {
-                const cfgJson = await cfgRes.value.json();
-                CANALES_CONFIG = {
-                    showProtocolos: Boolean(cfgJson.showProtocolos),
-                    showDashboardCnc: Boolean(cfgJson.showDashboardCnc)
-                };
-            } catch (_) {
-                CANALES_CONFIG = { showProtocolos: false, showDashboardCnc: false };
-            }
+        if (cfgRes.status === 'fulfilled' && cfgRes.value && typeof cfgRes.value === 'object') {
+            const cfgJson = cfgRes.value;
+            CANALES_CONFIG = {
+                showProtocolos: Boolean(cfgJson.showProtocolos),
+                showDashboardCnc: Boolean(cfgJson.showDashboardCnc)
+            };
         } else {
             CANALES_CONFIG = { showProtocolos: false, showDashboardCnc: false };
         }
@@ -5495,11 +5494,12 @@ async function cargarDatosYIniciar() {
             });
         }
 
-        if (dirRes.status !== 'fulfilled' || !dirRes.value.ok) {
-            const statusCode = dirRes.status === 'fulfilled' ? dirRes.value.status : 'red';
-            throw new Error(`HTTP ${statusCode}`);
+        if (dirRes.status !== 'fulfilled' || !Array.isArray(dirRes.value)) {
+            throw new Error(dirRes.status === 'rejected'
+                ? (dirRes.reason && dirRes.reason.message) || 'Sin conexión'
+                : 'No se encontró el directorio de canales publicado');
         }
-        const data = await dirRes.value.json();
+        const data = dirRes.value;
 
         // Auditoría de datos y detección de errores de registro
         validarDirectorioCanales(data);
@@ -6010,10 +6010,9 @@ if (window.PIA_BAKED_MULTILINGUAL && window.PIA_BAKED_MULTILINGUAL.canales) {
 }
 
 function initGuiaMultilingue() {
-    fetch('/api/multilingual-guide', { cache: 'no-store' })
-        .then(r => (r.ok ? r.json() : null))
+    (window.PIA_DATA ? window.PIA_DATA.getBundle('multilingual') : Promise.resolve(null))
         .then(payload => {
-            if (payload && payload.success && payload.canales && mergeCanalesMultilingualData(payload.canales)) {
+            if (payload && payload.canales && mergeCanalesMultilingualData(payload.canales)) {
                 renderMayaLangContent(currentMayaLangKey);
             }
         })
@@ -6222,7 +6221,6 @@ cargarDatosYIniciar();
 </script>
 
 <script src="/js/pia-i18n.js"></script>
-<script src="/js/pia-chatbot.js" defer></script>
 
 
 <script>
@@ -6587,6 +6585,5 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', hideKpiTooltip, { passive: true });
 });
 </script>
-<script src="/js/pia-chatbot.js" defer></script>
 </body>
 </html>

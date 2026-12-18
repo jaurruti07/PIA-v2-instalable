@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Tu Gobierno en Números · Tableros de Rendición de Cuentas</title>
+    <!-- Acceso a datos del sitio público (Firestore en esta rama) -->
+    <script src="/js/pia-data.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -12,7 +14,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="/css/pia-chatbot.css">
     <style>
         /* ============================================================
            DESIGN TOKENS
@@ -3769,20 +3770,12 @@ document.querySelectorAll('.faq-q').forEach(btn => {
 ============================================================ */
 async function cargarDatosYIniciar() {
     let loadedData = null;
-    const pathsToTry = ['/gobierno_en_numeros/data_tableros.json', 'data_tableros.json', './data_tableros.json'];
-    for (const p of pathsToTry) {
-        try {
-            const response = await fetch(p, { cache: 'no-store' });
-            if (response.ok) {
-                const data = await response.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    loadedData = data;
-                    break;
-                }
-            }
-        } catch (e) {
-            // continuar intentando
-        }
+    try {
+        // Paquete público `tableros` (misma forma que el antiguo data_tableros.json).
+        const data = window.PIA_DATA ? await window.PIA_DATA.getBundle('tableros') : null;
+        if (Array.isArray(data) && data.length > 0) loadedData = data;
+    } catch (e) {
+        // Sin conexión: se usan los datos de respaldo integrados.
     }
 
     if (loadedData) {
@@ -3790,9 +3783,9 @@ async function cargarDatosYIniciar() {
             ...item,
             tipo_dependencia: normalizeTableroTipo(item.tipo_dependencia)
         }));
-        console.log('Datos cargados desde JSON:', instituciones.length);
+        console.log('Tableros cargados:', instituciones.length);
     } else {
-        console.warn('No se pudo cargar data_tableros.json desde red, usando datos de respaldo.');
+        console.warn('No se pudieron cargar los tableros publicados, usando datos de respaldo.');
         instituciones = FALLBACK_DATA.map(item => ({
             ...item,
             tipo_dependencia: normalizeTableroTipo(item.tipo_dependencia)
@@ -3912,6 +3905,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
-<script src="/js/pia-chatbot.js" defer></script>
 </body>
 </html>

@@ -954,10 +954,10 @@
 
     async function refreshMultilingualFromApi() {
         try {
-            const res = await fetch('/api/multilingual-guide', { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json().catch(() => null);
-            if (data && data.success && mergeMultilingualPayload(data)) {
+            if (!window.PIA_DATA) return;
+            // Paquete `multilingual`: { portal, canales, i18n }.
+            const data = await window.PIA_DATA.getBundle('multilingual');
+            if (data && mergeMultilingualPayload(data)) {
                 updateDOM(currentLang);
             }
         } catch (_) {}

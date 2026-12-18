@@ -1,300 +1,199 @@
-// auth.js - Autenticación Institucional Local del Portal de Integridad Activa (PIA)
-// Opera exclusivamente mediante backend criptográfico local (PBKDF2-HMAC-SHA512 + Sesión HMAC-SHA256)
-// sin depender de Firebase Authentication para el acceso administrativo.
-// (La inicialización opcional de Firebase se carga bajo demanda únicamente si se utiliza Sync Nube Firestore).
+// auth.js - Autenticación del panel de administración del PIA (rama Firebase).
+//
+// - Inicio de sesión con Firebase Authentication (correo + contraseña). No hay servidor propio.
+// - La sesión dura lo que dure la pestaña (persistencia de sesión del navegador).
+// - La autorización sale del documento `pia_users_roles/{uid}`: sin documento o con estado
+//   distinto de 'active' la sesión se cierra con un mensaje claro. Las reglas de Firestore
+//   aplican la misma condición en cada lectura y escritura.
 
-const API_BASE = (typeof getApiBase === 'function')
-    ? getApiBase()
-    : ((typeof window !== 'undefined' && window.getApiBase) ? window.getApiBase() : '/api');
+import {
+    auth, db, doc, getDoc,
+    onAuthStateChanged, signInWithEmailAndPassword, signOut,
+    setPersistence, browserSessionPersistence,
+    sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider, updatePassword
+} from '../../js/firebase/app.js';
+import { COLLECTIONS, userRoleDocToJson } from '../../js/firebase/model.js';
 
-let firebaseAppInstance = null;
-let firebaseAuthInstance = null;
-let firebaseConfigCache = null;
+const LOGOUT_REASON_KEY = 'logout_reason';
 
-// Cuentas institucionales base del Portal PIA (las cuentas adicionales se gestionan dinámicamente en users_roles.json)
-export const ALLOWED_ADMIN_EMAILS = [
-    'deteccionydenuncia@cnc.gob.gt',
-    'apoyogi@cnc.gob.gt'
-];
-
-export const ALLOWED_CLOUD_SYNC_EMAILS = [
-    ...ALLOWED_ADMIN_EMAILS,
-    'josueurrutia@gmail.com'
-];
-
-export const INSTITUTIONAL_EMAIL_DOMAIN = '@cnc.gob.gt';
-export const INSTITUTIONAL_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@cnc\.gob\.gt$/i;
-
-/**
- * Valida en el cliente que el correo electrónico cumpla estrictamente con el formato institucional (@cnc.gob.gt).
- * @param {string} email
- * @returns {{ valid: boolean, cleanEmail: string, error: string }}
- */
-export function validateInstitutionalEmail(email) {
+/** Correo con formato válido (cualquier dominio). */
+export function validateEmailFormat(email) {
     const raw = String(email || '').trim();
-    if (!raw) {
-        return {
-            valid: false,
-            cleanEmail: '',
-            error: 'Debe ingresar su correo institucional (@cnc.gob.gt).'
-        };
-    }
-
-    if (/\s/.test(raw)) {
-        return {
-            valid: false,
-            cleanEmail: raw.toLowerCase(),
-            error: 'El correo institucional no debe contener espacios.'
-        };
-    }
-
+    if (!raw) return { valid: false, cleanEmail: '', error: 'Debe ingresar su correo electrónico.' };
+    if (/\s/.test(raw)) return { valid: false, cleanEmail: raw.toLowerCase(), error: 'El correo no debe contener espacios.' };
     const cleanEmail = raw.toLowerCase();
-    const atIndex = cleanEmail.indexOf('@');
-    if (atIndex <= 0 || cleanEmail.indexOf('@', atIndex + 1) !== -1) {
-        return {
-            valid: false,
-            cleanEmail,
-            error: 'Formato de correo inválido. Debe ingresar una cuenta institucional (ejemplo: usuario@cnc.gob.gt).'
-        };
+    if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(cleanEmail)) {
+        return { valid: false, cleanEmail, error: 'Formato de correo inválido (ejemplo: usuario@dominio.gob.gt).' };
     }
+    return { valid: true, cleanEmail, error: '' };
+}
 
-    const localPart = cleanEmail.slice(0, atIndex);
-    const domainPart = cleanEmail.slice(atIndex + 1);
+// ---------------------------------------------------------------------------
+// Estado de sesión
+// ---------------------------------------------------------------------------
 
-    if (
-        localPart.startsWith('.') ||
-        localPart.endsWith('.') ||
-        localPart.includes('..') ||
-        !/^[a-z0-9._%+-]+$/.test(localPart)
-    ) {
-        return {
-            valid: false,
-            cleanEmail,
-            error: 'El nombre de usuario del correo contiene caracteres o puntos inválidos. Ejemplo: usuario@cnc.gob.gt.'
-        };
+let sessionUser = null;      // perfil del operador autenticado (o null)
+let resolveReady;
+const ready = new Promise(r => { resolveReady = r; });
+let readyDone = false;
+const listeners = new Set();
+let loginInProgress = false;  // durante loginWithEmail el error se informa en el formulario
+
+const persistenceReady = setPersistence(auth, browserSessionPersistence).catch(() => {});
+
+function emit() {
+    listeners.forEach(fn => { try { fn(sessionUser); } catch (_) { /* sin efecto */ } });
+}
+
+/** Mensajes de Firebase Auth en español. */
+function authErrorMessage(err) {
+    const code = err?.code || '';
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials', 'auth/invalid-email'].includes(code)) {
+        return 'Correo o contraseña incorrectos.';
     }
+    if (code === 'auth/user-disabled') return 'Esta cuenta fue deshabilitada en Firebase Authentication.';
+    if (code === 'auth/too-many-requests') return 'Demasiados intentos fallidos. Espere unos minutos e intente de nuevo.';
+    if (code === 'auth/network-request-failed') return 'No hay conexión con el servicio de autenticación. Revise su conexión a internet.';
+    if (code === 'auth/weak-password') return 'La contraseña es demasiado débil (mínimo 6 caracteres).';
+    if (code === 'auth/requires-recent-login') return 'Por seguridad, vuelva a iniciar sesión antes de cambiar la contraseña.';
+    if (code === 'auth/email-already-in-use') return 'Ya existe una cuenta de acceso con ese correo.';
+    return err?.message || 'Error de autenticación.';
+}
+export { authErrorMessage };
 
-    if (domainPart !== 'cnc.gob.gt' || !INSTITUTIONAL_EMAIL_REGEX.test(cleanEmail)) {
-        return {
-            valid: false,
-            cleanEmail,
-            error: 'Dominio no permitido: debe utilizar un correo institucional terminado en @cnc.gob.gt.'
-        };
+class AccessDeniedError extends Error {}
+
+/** Carga el documento de roles del usuario; lanza AccessDeniedError si no tiene acceso. */
+async function loadProfile(fbUser) {
+    const snap = await getDoc(doc(db, COLLECTIONS.usersRoles, fbUser.uid));
+    if (!snap.exists()) {
+        throw new AccessDeniedError('Su cuenta no tiene un rol asignado en el panel. Solicite acceso a un administrador.');
     }
-
+    const roleJson = userRoleDocToJson(snap.data());
+    if (roleJson.status !== 'active') {
+        throw new AccessDeniedError('Su cuenta está desactivada. Solicite a un administrador que la reactive.');
+    }
+    const email = String(fbUser.email || roleJson.email || '').toLowerCase();
     return {
-        valid: true,
-        cleanEmail,
-        error: ''
+        id: fbUser.uid,
+        uid: fbUser.uid,
+        email,
+        upn: email,
+        displayName: roleJson.displayName || email,
+        role: roleJson.role,
+        modules: roleJson.modules,
+        operatorIndex: roleJson.operatorIndex,
+        status: roleJson.status
     };
 }
 
-export async function getFirebaseConfig() {
-    if (firebaseConfigCache) return firebaseConfigCache;
-    try {
-        const res = await fetch(`${API_BASE}/auth/firebase-config`);
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.projectId) {
-                firebaseConfigCache = data;
-                return firebaseConfigCache;
-            }
-        }
-    } catch (_) {}
-    return null;
-}
-
-// Carga diferida y opcional únicamente para sincronización Firestore (no usada en login administrativo)
-export async function initFirebaseAuth() {
-    if (firebaseAuthInstance) return firebaseAuthInstance;
-
-    const config = await getFirebaseConfig();
-    if (!config || !config.apiKey || !config.projectId) {
-        return null;
-    }
-
-    try {
-        const [{ initializeApp, getApps, getApp }, { getAuth, setPersistence, browserLocalPersistence }] = await Promise.all([
-            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
-        ]);
-
-        if (!firebaseAppInstance) {
-            if (getApps().length > 0) {
-                firebaseAppInstance = getApp();
-            } else {
-                firebaseAppInstance = initializeApp({
-                    projectId: config.projectId,
-                    apiKey: config.apiKey,
-                    authDomain: config.authDomain || `${config.projectId}.firebaseapp.com`,
-                    appId: config.appId || '',
-                    storageBucket: config.storageBucket || `${config.projectId}.firebasestorage.app`
-                });
-            }
-        }
-
-        firebaseAuthInstance = getAuth(firebaseAppInstance);
+onAuthStateChanged(auth, async (fbUser) => {
+    if (!fbUser) {
+        sessionUser = null;
+    } else {
         try {
-            await setPersistence(firebaseAuthInstance, browserLocalPersistence);
-        } catch (_) {}
-        return firebaseAuthInstance;
-    } catch (err) {
-        console.warn('Sincronización en la nube no disponible en este entorno:', err?.message || err);
-        return null;
-    }
-}
-
-// Iniciar sesión institucional exclusivamente mediante el backend local PIA (PBKDF2 + HMAC)
-export async function loginWithInstitutionalCredentials(email, password) {
-    const emailValidation = validateInstitutionalEmail(email);
-    if (!emailValidation.valid) {
-        throw new Error(emailValidation.error);
-    }
-
-    const cleanEmail = emailValidation.cleanEmail;
-    const cleanPassword = password || '';
-
-    if (!cleanPassword) {
-        throw new Error('Debe ingresar su contraseña de acceso.');
-    }
-
-    let localLoginRes;
-    try {
-        localLoginRes = await fetch(`${API_BASE}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: cleanEmail, password: cleanPassword })
-        });
-    } catch (_) {
-        throw new Error('No se pudo conectar con el servidor institucional PIA para verificar sus credenciales.');
-    }
-
-    const localData = await localLoginRes.json().catch(() => ({}));
-
-    if (!localLoginRes.ok) {
-        throw new Error(localData.error || 'Contraseña o correo institucional incorrecto.');
-    }
-
-    if (!localData || !localData.token || !localData.user) {
-        throw new Error('Respuesta de sesión inválida del servidor institucional PIA.');
-    }
-
-    localStorage.setItem('token', localData.token);
-    sessionStorage.setItem('token', localData.token);
-    localStorage.setItem('user', JSON.stringify(localData.user));
-    sessionStorage.setItem('user', JSON.stringify(localData.user));
-
-    return { token: localData.token, user: localData.user };
-}
-
-// Alias de compatibilidad para llamadas existentes en el panel administrativo
-export const loginWithFirebase = loginWithInstitutionalCredentials;
-
-// Gestión local de restablecimiento de contraseña (sin dependencia de Firebase Auth)
-export async function sendFirebasePasswordReset(email) {
-    const emailValidation = validateInstitutionalEmail(email);
-    if (!emailValidation.valid) {
-        throw new Error(emailValidation.error);
-    }
-
-    throw new Error(
-        'La autenticación opera localmente (PBKDF2 + HMAC) sin envío de correos externos. ' +
-        'Para restablecer o actualizar su contraseña, solicite el cambio a un administrador en el módulo "Gestión de Usuarios" (/admin/).'
-    );
-}
-
-// Verificar validez del token local HMAC-SHA256 en el servidor PIA
-export async function verifyToken(token) {
-    if (!token) {
-        throw new Error('Token no proporcionado.');
-    }
-
-    const res = await fetch(`${API_BASE}/auth/verify`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-    });
-
-    if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        const authErr = new Error(err.error || 'Token inválido o expirado.');
-        authErr.isAuthRejected = (res.status === 401 || res.status === 403);
-        if (authErr.isAuthRejected) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('user');
+            sessionUser = await loadProfile(fbUser);
+        } catch (err) {
+            sessionUser = null;
+            const msg = err instanceof AccessDeniedError ? err.message : 'No fue posible cargar su perfil de acceso.';
+            if (!loginInProgress) sessionStorage.setItem(LOGOUT_REASON_KEY, msg);
+            await signOut(auth).catch(() => {});
         }
-        throw authErr;
     }
+    if (!readyDone) { readyDone = true; resolveReady(); }
+    emit();
+});
 
-    const data = await res.json();
-    if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        sessionStorage.setItem('user', JSON.stringify(data.user));
-    }
-    return data;
+/** Espera el primer estado de autenticación y devuelve el perfil (o null). */
+export async function getSessionUser() {
+    await ready;
+    return sessionUser;
 }
 
-// Cierre de sesión y limpieza total de estado local
-export async function logout(reason) {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
+/** Suscripción a cambios de sesión. Devuelve la función para cancelar. */
+export function onSessionChange(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+}
 
-    if (reason) {
-        sessionStorage.setItem('logout_reason', reason);
+/**
+ * Inicia sesión con correo y contraseña. Devuelve { user } con el perfil del operador.
+ * Lanza Error con mensaje en español si las credenciales o el rol no son válidos.
+ */
+export async function loginWithEmail(email, password) {
+    const check = validateEmailFormat(email);
+    if (!check.valid) throw new Error(check.error);
+    await persistenceReady;
+    loginInProgress = true;
+    try {
+        let cred;
+        try {
+            cred = await signInWithEmailAndPassword(auth, check.cleanEmail, password);
+        } catch (err) {
+            throw new Error(authErrorMessage(err));
+        }
+        try {
+            sessionUser = await loadProfile(cred.user);
+        } catch (err) {
+            await signOut(auth).catch(() => {});
+            throw new Error(err instanceof AccessDeniedError ? err.message : 'No fue posible cargar su perfil de acceso.');
+        }
+    } finally {
+        loginInProgress = false;
     }
+    emit();
+    return { user: sessionUser };
+}
+
+/** Recarga el perfil (por ejemplo, después de cambiar los propios permisos). */
+export async function refreshSessionUser() {
+    if (!auth.currentUser) return null;
+    sessionUser = await loadProfile(auth.currentUser);
+    emit();
+    return sessionUser;
+}
+
+/** Envía el correo de restablecimiento de contraseña de Firebase. */
+export async function sendPasswordReset(email) {
+    const check = validateEmailFormat(email);
+    if (!check.valid) throw new Error(check.error);
+    try {
+        await sendPasswordResetEmail(auth, check.cleanEmail);
+    } catch (err) {
+        // No revelar si la cuenta existe.
+        if (err?.code !== 'auth/user-not-found') throw new Error(authErrorMessage(err));
+    }
+    return { message: 'Si el correo tiene una cuenta, recibirá un enlace para restablecer la contraseña.' };
+}
+
+/** Cambia la contraseña del usuario autenticado (pide la actual para reautenticar). */
+export async function changeOwnPassword(currentPassword, newPassword) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('No hay una sesión activa.');
+    if (String(newPassword || '').length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.');
+    try {
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
+    } catch (err) {
+        throw new Error(['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(err?.code)
+            ? 'La contraseña actual no es correcta.' : authErrorMessage(err));
+    }
+    try {
+        await updatePassword(user, newPassword);
+    } catch (err) {
+        throw new Error(authErrorMessage(err));
+    }
+}
+
+/** Cierra la sesión y recarga el panel. `reason` se muestra en la pantalla de acceso. */
+export async function logout(reason) {
+    if (reason) sessionStorage.setItem(LOGOUT_REASON_KEY, reason);
+    sessionUser = null;
+    try { await signOut(auth); } catch (_) { /* sin efecto */ }
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('user');
     window.location.reload();
 }
 
-// Vincular cuenta Google institucional únicamente si un operador usa manualmente Sync Nube Firestore
-export async function signInWithGooglePopup() {
-    const auth = await initFirebaseAuth();
-    if (!auth) {
-        throw new Error('La sincronización en la nube no está configurada en este servidor.');
-    }
-
-    const { signInWithPopup, GoogleAuthProvider, signOut } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-
-    const cred = await signInWithPopup(auth, provider);
-    const user = cred?.user;
-    const email = (user?.email || '').trim().toLowerCase();
-
-    if (!user || !email) {
-        await signOut(auth).catch(() => {});
-        throw new Error('No se recibió un correo electrónico válido desde Google.');
-    }
-
-    if (!user.emailVerified) {
-        await signOut(auth).catch(() => {});
-        throw new Error('La cuenta de Google debe tener el correo verificado para sincronizar en la nube.');
-    }
-
-    if (!ALLOWED_CLOUD_SYNC_EMAILS.includes(email)) {
-        await signOut(auth).catch(() => {});
-        throw new Error(`La cuenta ${email} no pertenece a los operadores autorizados para sincronización en la nube (${ALLOWED_CLOUD_SYNC_EMAILS.join(', ')}).`);
-    }
-
-    return {
-        uid: user.uid,
-        email,
-        displayName: user.displayName || email,
-        emailVerified: true
-    };
+if (typeof window !== 'undefined') {
+    window.logoutUser = logout;
 }
-
-// Exponer en el objeto window para interoperabilidad
-window.initFirebaseAuth = initFirebaseAuth;
-window.loginWithFirebase = loginWithFirebase;
-window.loginWithInstitutionalCredentials = loginWithInstitutionalCredentials;
-window.signInWithGooglePopup = signInWithGooglePopup;
-window.sendFirebasePasswordReset = sendFirebasePasswordReset;
-window.verifyToken = verifyToken;
-window.logout = logout;
-window.getFirebaseConfig = getFirebaseConfig;
-window.ALLOWED_ADMIN_EMAILS = ALLOWED_ADMIN_EMAILS;
-window.ALLOWED_CLOUD_SYNC_EMAILS = ALLOWED_CLOUD_SYNC_EMAILS;
-window.validateInstitutionalEmail = validateInstitutionalEmail;
-window.INSTITUTIONAL_EMAIL_REGEX = INSTITUTIONAL_EMAIL_REGEX;
