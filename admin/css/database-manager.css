@@ -740,6 +740,12 @@
   border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
+.pill-source-firebase {
+  background: rgba(249, 115, 22, 0.14);
+  color: #c2410c;
+  border: 1px solid rgba(249, 115, 22, 0.38);
+}
+
 .pill-source-warn {
   background: rgba(245, 158, 11, 0.15);
   color: #b45309;

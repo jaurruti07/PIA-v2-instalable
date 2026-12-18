@@ -138,9 +138,10 @@ function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-
   showToast(`Archivo '${filename}' descargado`, 'success');
 }
 
-async function fetchStorageStatus() {
+async function fetchStorageStatus(forceRefresh = false) {
   try {
-    const res = await fetch('/api/admin/storage/status', {
+    const statusUrl = forceRefresh ? '/api/admin/storage/status?refresh=1' : '/api/admin/storage/status';
+    const res = await fetch(statusUrl, {
       headers: getAuthHeaders(),
       cache: 'no-store'
     });
@@ -340,13 +341,18 @@ function renderHybridSqlTab() {
   const modules = storageStatus.modules || [];
   const tables = schema.tables || [];
   const activeMode = storageStatus.config?.mode || 'json';
+  const fbStatus = storageStatus.firebase || {};
+  const fbConnected = Boolean(fbStatus.connected);
+  const fbReady = Boolean(fbStatus.ready);
+  const fbReadyModules = modules.filter(m => Boolean(m.firebaseReady)).length;
 
   const totalJsonRows = modules.reduce((acc, m) => acc + (Number(m.jsonCount) || 0), 0);
   const totalSqlRows = modules.reduce((acc, m) => acc + (Number(m.sqlCount) || 0), 0);
+  const totalFirebaseRows = modules.reduce((acc, m) => acc + (Number(m.firebaseCount) || 0), 0);
 
   let connBadgeHtml = '<span class="pill-source pill-source-warn"><i class="fas fa-plug"></i> No Configurada</span>';
   let connTitle = 'SQL Opcional (No Configurado)';
-  let connSub = 'El sistema funciona 100% con JSON sin requerir servidor SQL.';
+  let connSub = 'El sistema funciona 100% con JSON o Firebase sin requerir servidor SQL.';
   if (conn.configured && conn.connected) {
     connBadgeHtml = '<span class="pill-source pill-source-sql"><i class="fas fa-check-circle"></i> Conectado</span>';
     connTitle = `${conn.engine || 'MySQL/MariaDB'} ${conn.serverVersion || ''}`;
@@ -357,10 +363,28 @@ function renderHybridSqlTab() {
     connSub = conn.error || 'Verifique servicio MySQL/MariaDB y variables de entorno.';
   }
 
+  let fbBadgeHtml = '<span class="pill-source pill-source-warn"><i class="fas fa-plug"></i> No Configurado</span>';
+  let fbTitle = 'Firebase no detectado';
+  let fbSub = 'Verifica firebase-applet-config.json.';
+  if (fbStatus.configured && fbConnected && fbReady) {
+    fbBadgeHtml = '<span class="pill-source pill-source-firebase"><i class="fas fa-check-circle"></i> 28 Colecciones Listas</span>';
+    fbTitle = `${fbStatus.projectId || 'pia-portal-integridad'}`;
+    fbSub = `${fbReadyModules}/${modules.length || 6} módulos listos · ${totalFirebaseRows} docs en Firestore.`;
+  } else if (fbStatus.configured && fbConnected) {
+    fbBadgeHtml = '<span class="pill-source pill-source-warn"><i class="fas fa-exclamation-circle"></i> Tablas Pendientes</span>';
+    fbTitle = `${fbStatus.projectId || 'pia-portal-integridad'}`;
+    fbSub = fbStatus.error || 'Algunas colecciones públicas aún no están pobladas en Firestore.';
+  } else if (fbStatus.configured) {
+    fbBadgeHtml = '<span class="pill-source pill-source-err"><i class="fas fa-times-circle"></i> Sin Conexión</span>';
+    fbTitle = `${fbStatus.projectId || 'pia-portal-integridad'}`;
+    fbSub = fbStatus.error || 'No se pudo consultar Cloud Firestore.';
+  }
+
   const modeLabels = {
     json: 'A. SOLO JSON (Archivo Local)',
     sql: 'B. SOLO SQL (MySQL / MariaDB)',
-    hybrid: 'C. HÍBRIDO (Selección por Módulo)'
+    firebase: 'C. SOLO FIREBASE (Firestore)',
+    hybrid: 'D. HÍBRIDO (Selección por Módulo)'
   };
 
   return `
@@ -376,9 +400,16 @@ function renderHybridSqlTab() {
       </div>
 
       <div class="storage-kpi-card">
+        <div class="storage-kpi-label"><i class="fas fa-fire" style="color:#f97316;"></i> Firebase Relacional</div>
+        <div class="storage-kpi-value" style="margin-bottom:0.35rem;">${fbBadgeHtml}</div>
+        <div style="font-weight:700; font-size:0.86rem; color:var(--navy);">${escapeHtml(fbTitle)}</div>
+        <div class="storage-kpi-sub">${escapeHtml(fbSub)}</div>
+      </div>
+
+      <div class="storage-kpi-card">
         <div class="storage-kpi-label"><i class="fas fa-table" style="color:var(--cyan);"></i> Tablas SQL Verificadas</div>
         <div class="storage-kpi-value">${Number(schema.tablesFound) || 0} / ${Number(schema.totalTables) || 21}</div>
-        <div class="storage-kpi-sub">${schema.ready ? 'Esquema relacional completo y verificado.' : 'Requiere ejecutar inicialización controlada de BD.'}</div>
+        <div class="storage-kpi-sub">${schema.ready ? 'Esquema relacional completo y verificado.' : 'Opcional: inicializa si usarás MySQL/MariaDB.'}</div>
       </div>
 
       <div class="storage-kpi-card">
@@ -389,8 +420,8 @@ function renderHybridSqlTab() {
 
       <div class="storage-kpi-card">
         <div class="storage-kpi-label"><i class="fas fa-layer-group" style="color:var(--cyan);"></i> Volumen de Registros</div>
-        <div class="storage-kpi-value">${totalJsonRows} JSON · ${totalSqlRows} SQL</div>
-        <div class="storage-kpi-sub">Conteo consolidado en los módulos del portal.</div>
+        <div class="storage-kpi-value" style="font-size:1.08rem;">${totalJsonRows} JSON · ${totalSqlRows} SQL · ${totalFirebaseRows} FB</div>
+        <div class="storage-kpi-sub">Conteo consolidado en los 6 módulos principales.</div>
       </div>
     </div>
 
@@ -473,8 +504,8 @@ function renderHybridSqlTab() {
     <div class="storage-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
         <div>
-          <h3 style="margin:0; color:var(--navy);"><i class="fas fa-sliders-h" style="color:var(--cyan);"></i> Modalidad de Convivencia (JSON / SQL / HÍBRIDO)</h3>
-          <p class="text-muted" style="margin:0.2rem 0 0;">Cada módulo mantiene una única fuente activa para evitar escrituras simultáneas inconsistentes.</p>
+          <h3 style="margin:0; color:var(--navy);"><i class="fas fa-sliders-h" style="color:var(--cyan);"></i> Modalidad de Almacenamiento (JSON / SQL / FIREBASE / HÍBRIDO)</h3>
+          <p class="text-muted" style="margin:0.2rem 0 0;">Elija qué motor utiliza cada módulo del portal. Cada módulo mantiene una única fuente activa para evitar escrituras inconsistentes.</p>
         </div>
         <button type="button" class="btn btn-primary" id="btnSaveStorageMode" ${isBusy ? 'disabled' : ''}>
           <i class="fas fa-save"></i> Aplicar Configuración
@@ -487,7 +518,7 @@ function renderHybridSqlTab() {
             <strong style="color:var(--navy);"><i class="fas fa-file-code" style="color:var(--blue-bright);"></i> Modalidad A: Solo JSON</strong>
             ${draftMode === 'json' ? '<i class="fas fa-check-circle" style="color:var(--cyan);"></i>' : ''}
           </div>
-          <span class="text-muted" style="font-size:0.8rem;">Todos los módulos operan con los archivos JSON originales en disco. Funcional sin servidor SQL.</span>
+          <span class="text-muted" style="font-size:0.8rem;">Todos los módulos operan con los archivos JSON originales en disco. Funcional sin servidor SQL ni Firebase.</span>
         </button>
 
         <button type="button" class="storage-mode-option ${draftMode === 'sql' ? 'selected' : ''}" data-mode="sql">
@@ -498,14 +529,38 @@ function renderHybridSqlTab() {
           <span class="text-muted" style="font-size:0.8rem;">Todos los módulos leen y escriben en tablas relacionales MySQL/MariaDB.</span>
         </button>
 
+        <button type="button" class="storage-mode-option ${draftMode === 'firebase' ? 'selected' : ''}" data-mode="firebase">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <strong style="color:var(--navy);"><i class="fas fa-fire" style="color:#f97316;"></i> Modalidad C: Solo Firebase</strong>
+            ${draftMode === 'firebase' ? '<i class="fas fa-check-circle" style="color:var(--cyan);"></i>' : ''}
+          </div>
+          <span class="text-muted" style="font-size:0.8rem;">Todos los módulos leen y escriben en las 28 colecciones relacionales de Firebase Firestore.</span>
+        </button>
+
         <button type="button" class="storage-mode-option ${draftMode === 'hybrid' ? 'selected' : ''}" data-mode="hybrid">
           <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-            <strong style="color:var(--navy);"><i class="fas fa-code-branch" style="color:#d97706;"></i> Modalidad C: Híbrido</strong>
+            <strong style="color:var(--navy);"><i class="fas fa-code-branch" style="color:#d97706;"></i> Modalidad D: Híbrido</strong>
             ${draftMode === 'hybrid' ? '<i class="fas fa-check-circle" style="color:var(--cyan);"></i>' : ''}
           </div>
-          <span class="text-muted" style="font-size:0.8rem;">Permite elegir individualmente qué módulos usan JSON y cuáles usan SQL.</span>
+          <span class="text-muted" style="font-size:0.8rem;">Permite elegir individualmente por cada módulo si usa JSON, SQL o Firebase Firestore.</span>
         </button>
       </div>
+
+      ${(draftMode === 'firebase' || activeMode === 'firebase' || (draftMode === 'hybrid' && Object.values(draftModules).includes('firebase'))) ? `
+        <div style="margin: 0 0 1rem; padding: 0.85rem 1rem; border-radius: 10px; background: ${cloudAuthState?.isAuthorizedOperator ? '#FFF7ED' : '#FEF3C7'}; border: 1px solid ${cloudAuthState?.isAuthorizedOperator ? '#FED7AA' : '#FCD34D'}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.84rem; color: #7C2D12;">
+          <div>
+            <i class="fas ${cloudAuthState?.isAuthorizedOperator ? 'fa-check-circle' : 'fa-key'}" style="color:#f97316;"></i>
+            ${cloudAuthState?.isAuthorizedOperator
+              ? `<strong>Sesión Google verificada (${escapeHtml(cloudAuthState.email || '')}):</strong> Las lecturas públicas y escrituras administrativas en las colecciones relacionales de Firebase están listas.`
+              : '<strong>Nota sobre Firebase:</strong> Las vistas públicas leen sin necesidad de inicio de sesión. Para <em>crear, editar o eliminar</em> registros en Firebase desde este panel, vincule su cuenta Google autorizada.'}
+          </div>
+          ${!cloudAuthState?.isAuthorizedOperator ? `
+            <button type="button" class="btn btn-warning-alt" id="btnLinkGoogleForFirebaseStorage" style="padding:0.45rem 0.85rem; font-size:0.82rem;">
+              <i class="fab fa-google"></i> Vincular Google Ahora
+            </button>
+          ` : ''}
+        </div>
+      ` : ''}
 
       <div class="storage-table-wrap">
         <table class="storage-table">
@@ -517,18 +572,28 @@ function renderHybridSqlTab() {
               <th>Registros JSON</th>
               <th>Registros SQL</th>
               <th>Tablas SQL</th>
+              <th>Docs Firebase</th>
               <th>Configuración por Módulo</th>
             </tr>
           </thead>
           <tbody>
             ${modules.map(m => {
-              const selectedSrc = draftMode === 'json' ? 'json' : (draftMode === 'sql' ? 'sql' : (draftModules[m.key] || 'json'));
+              const selectedSrc = draftMode === 'json'
+                ? 'json'
+                : (draftMode === 'sql'
+                  ? 'sql'
+                  : (draftMode === 'firebase' ? 'firebase' : (draftModules[m.key] || 'json')));
               const activeBadge = m.activeSource === 'sql'
                 ? '<span class="pill-source pill-source-sql"><i class="fas fa-database"></i> SQL</span>'
-                : '<span class="pill-source pill-source-json"><i class="fas fa-file-code"></i> JSON</span>';
+                : (m.activeSource === 'firebase'
+                  ? '<span class="pill-source pill-source-firebase"><i class="fas fa-fire"></i> Firebase</span>'
+                  : '<span class="pill-source pill-source-json"><i class="fas fa-file-code"></i> JSON</span>');
               const sqlReadyBadge = m.sqlReady
                 ? '<span class="pill-source pill-source-sql">Listas</span>'
                 : '<span class="pill-source pill-source-warn">Pendientes</span>';
+              const fbCellBadge = m.firebaseReady
+                ? `<span class="pill-source pill-source-firebase"><i class="fas fa-fire"></i> ${Number(m.firebaseCount) || 0}</span>`
+                : `<span class="pill-source pill-source-warn">${Number(m.firebaseCount) || 0} · Pendiente</span>`;
               return `
                 <tr>
                   <td><strong>${escapeHtml(m.label)}</strong><div style="font-size:0.75rem; color:var(--text-muted); font-family:monospace;">${escapeHtml(m.key)}</div></td>
@@ -537,10 +602,12 @@ function renderHybridSqlTab() {
                   <td><strong>${Number(m.jsonCount) || 0}</strong></td>
                   <td><strong>${Number(m.sqlCount) || 0}</strong></td>
                   <td>${sqlReadyBadge}</td>
+                  <td>${fbCellBadge}</td>
                   <td>
-                    <select class="form-control module-source-select" data-module-key="${escapeHtml(m.key)}" ${draftMode !== 'hybrid' ? 'disabled' : ''} style="padding:0.45rem 0.65rem; font-size:0.84rem; min-width:130px;">
+                    <select class="form-control module-source-select" data-module-key="${escapeHtml(m.key)}" ${draftMode !== 'hybrid' ? 'disabled' : ''} style="padding:0.45rem 0.65rem; font-size:0.84rem; min-width:155px;">
                       <option value="json" ${selectedSrc === 'json' ? 'selected' : ''}>JSON (Archivo)</option>
                       <option value="sql" ${selectedSrc === 'sql' ? 'selected' : ''} ${!m.sqlReady ? 'disabled' : ''}>SQL (MySQL/MariaDB)</option>
+                      <option value="firebase" ${selectedSrc === 'firebase' ? 'selected' : ''} ${!m.firebaseReady ? 'disabled' : ''}>Firebase (Firestore)</option>
                     </select>
                   </td>
                 </tr>
@@ -1306,6 +1373,9 @@ function renderSchemaDesignTab() {
   const fbLinked = Boolean(cloudAuthState?.isAuthorizedOperator);
   const fbProject = syncStatusSummary?.firebaseProjectId || 'pia-portal-integridad';
   const fbDbId = syncStatusSummary?.firestoreDatabaseId || 'ai-studio-piaoficialwindow-...';
+  const storageMods = storageStatus?.modules || [];
+  const firebaseActiveMods = storageMods.filter(m => m.activeSource === 'firebase');
+  const isFirebaseReadBound = firebaseActiveMods.length > 0;
 
   return `
     ${renderOperationReportBox()}
@@ -1333,7 +1403,9 @@ function renderSchemaDesignTab() {
       <div class="storage-kpi-card">
         <div class="storage-kpi-label"><i class="fas fa-project-diagram" style="color:var(--cyan);"></i> Firestore Relacional (28 Tablas)</div>
         <div class="storage-kpi-value">28 Colecciones</div>
-        <div class="storage-kpi-sub">Reglas desplegadas · Lectura de app <strong>NO vinculada</strong> (Solo preparación).</div>
+        <div class="storage-kpi-sub">${isFirebaseReadBound
+          ? `Lectura <strong>ACTIVA</strong> en Firebase (${firebaseActiveMods.length}/${storageMods.length || 6} módulos).`
+          : 'Reglas desplegadas · Lectura aún en <strong>JSON/SQL</strong> (actívala en Híbrido).'}</div>
       </div>
     </div>
 
@@ -1385,13 +1457,13 @@ function renderSchemaDesignTab() {
           <h3 style="margin:0; color:var(--navy);"><i class="fas fa-sitemap" style="color:#f97316;"></i> Base de Datos Relacional en Firebase Firestore (28 Colecciones)</h3>
           <p class="text-muted" style="margin:0.25rem 0 0;">
             Las reglas de seguridad con llaves foráneas (<code>exists()</code>) y el esquema <code>firebase-blueprint.json</code> ya están desplegados en <code>${escapeHtml(fbProject)}</code>.
-            Use esta herramienta para inicializar y poblar las 28 tablas relacionales en Firestore sin vincular la lectura pública del portal.
+            Puede crear la estructura una sola vez aquí y activar su uso desde la pestaña <strong>Almacenamiento Híbrido y SQL</strong>.
           </p>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.4rem;">
-          <span class="pill-source pill-source-warn">
-            <i class="fas fa-lock"></i> Lectura Pública NO Vinculada (Modo Preparación)
-          </span>
+          ${isFirebaseReadBound
+            ? `<span class="pill-source pill-source-firebase"><i class="fas fa-bolt"></i> Lectura Activa en Firebase (${firebaseActiveMods.length}/${storageMods.length || 6} módulos)</span>`
+            : `<span class="pill-source pill-source-warn"><i class="fas fa-lock"></i> Lectura Pública NO Vinculada (Modo Preparación)</span>`}
           ${isAlreadyCreated ? `
             <span class="pill-source pill-source-sql">
               <i class="fas fa-check-double"></i> 28 Colecciones Ya Creadas (Bloqueado en este entorno)
@@ -1415,6 +1487,9 @@ function renderSchemaDesignTab() {
         </button>
         <button type="button" class="btn btn-info-alt" id="btnInspectRelationalFirebase" ${isBusy ? 'disabled' : ''}>
           <i class="fas fa-search"></i> Verificar Conteo en Firebase (28 Tablas)
+        </button>
+        <button type="button" class="btn btn-warning-alt" id="btnGoToHybridFirebaseMode">
+          <i class="fas fa-exchange-alt"></i> ${isFirebaseReadBound ? 'Configurar Módulos Firebase / SQL / JSON' : 'Vincular Lectura en Almacenamiento Híbrido'}
         </button>
       </div>
 
@@ -1956,6 +2031,7 @@ function renderDatabaseManager() {
   const config = getDbConfig();
   const databases = getAllDatabases();
   const sqlConnected = Boolean(storageStatus?.schema?.connection?.connected);
+  const fbReady = Boolean(storageStatus?.firebase?.connected && storageStatus?.firebase?.ready);
   const activeMode = storageStatus?.config?.mode || 'json';
 
   const html = `
@@ -1966,7 +2042,7 @@ function renderDatabaseManager() {
             <i class="fas fa-database" style="color: var(--cyan);"></i> Gestión de almacenamiento y base de datos
           </h2>
           <p class="text-muted" style="font-size: 0.92rem;">
-            Administración híbrida JSON + SQL (MySQL/MariaDB), verificación de tablas, migración controlada y edición de ficheros JSON locales.
+            Administración híbrida JSON + SQL (MySQL/MariaDB) + Firebase Firestore, verificación de colecciones y edición de ficheros locales.
           </p>
         </div>
         <div class="db-actions" style="display: flex; gap: 0.5rem;">
@@ -1976,14 +2052,14 @@ function renderDatabaseManager() {
         </div>
       </div>
 
-      <!-- Banner informativo sobre convivencia JSON + SQL -->
+      <!-- Banner informativo sobre convivencia JSON + SQL + Firebase -->
       <div style="background: linear-gradient(135deg, rgba(0,194,224,0.08), rgba(43,130,201,0.08)); border: 1px solid rgba(0,194,224,0.25); padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; gap: 14px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(0,194,224,0.15); color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
           <i class="fas fa-shield-alt"></i>
         </div>
         <div style="font-size: 0.88rem; color: var(--navy); line-height: 1.4;">
           <strong>Arquitectura Híbrida Institucional (Modo actual: ${escapeHtml(activeMode.toUpperCase())}):</strong>
-          Los archivos JSON y sus rutas públicas se conservan intactos. ${sqlConnected ? 'El motor MySQL/MariaDB está en línea y disponible para migración u operación híbrida.' : 'Mientras SQL no sea activado, todos los módulos continúan operando al 100% sobre JSON sin requerir DBA ni servidor externo.'}
+          Los archivos JSON y sus rutas públicas se conservan intactos. ${fbReady ? 'Las 28 colecciones relacionales en Firebase Firestore están verificadas y listas.' : ''}${sqlConnected ? ' El motor MySQL/MariaDB también está en línea.' : (!fbReady ? ' Mientras no selecciones SQL ni Firebase, todos los módulos operan al 100% sobre JSON.' : '')}
         </div>
       </div>
 
@@ -2525,7 +2601,7 @@ async function handleSaveStorageMode() {
       lastOpReport = {
         success: false,
         title: 'No se pudo cambiar la modalidad',
-        message: data.error || 'Verifique que las tablas SQL existan antes de activar modo SQL.'
+        message: data.error || 'Verifique que las tablas SQL o las 28 colecciones de Firebase estén preparadas antes de activar esa modalidad.'
       };
       showToast(lastOpReport.message, 'error');
     }
@@ -2770,10 +2846,30 @@ function setupEventListeners() {
   document.getElementById('btnRefreshStorageStatus')?.addEventListener('click', async () => {
     isBusy = true;
     renderDatabaseManager();
-    await fetchStorageStatus();
+    await fetchStorageStatus(true);
     isBusy = false;
     renderDatabaseManager();
     showToast('Estado de almacenamiento actualizado', 'info');
+  });
+
+  document.getElementById('btnLinkGoogleForFirebaseStorage')?.addEventListener('click', async () => {
+    if (isBusy) return;
+    isBusy = true;
+    renderDatabaseManager();
+    try {
+      await connectGoogleForCloudSync();
+      cloudAuthState = await getCloudSyncAuthState().catch(() => null);
+      showToast('Sesión Google autorizada vinculada correctamente', 'success');
+    } catch (err) {
+      showToast(err?.message || 'No se pudo vincular la cuenta Google.', 'error');
+    } finally {
+      isBusy = false;
+      renderDatabaseManager();
+    }
+  });
+
+  document.getElementById('btnGoToHybridFirebaseMode')?.addEventListener('click', () => {
+    switchTab('hybrid');
   });
 
   document.getElementById('btnTestSqlConn')?.addEventListener('click', handleTestSqlConnection);

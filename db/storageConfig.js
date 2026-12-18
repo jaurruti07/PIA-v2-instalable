@@ -1,35 +1,39 @@
-// db/storageConfig.js - Configuración persistente de modalidad JSON / SQL / HÍBRIDO por módulo
+// db/storageConfig.js - Configuración persistente de modalidad JSON / SQL / FIREBASE / HÍBRIDO por módulo
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 
-export const VALID_STORAGE_MODES = ['json', 'sql', 'hybrid'];
-export const VALID_SOURCES = ['json', 'sql'];
+export const VALID_STORAGE_MODES = ['json', 'sql', 'firebase', 'hybrid'];
+export const VALID_SOURCES = ['json', 'sql', 'firebase'];
 
 export const CONFIGURABLE_MODULES = [
   {
     key: 'canales',
     label: 'Canales por la Integridad',
     jsonFile: 'canales-por-la-integridad/data_directorio.json',
-    sqlTables: ['pia_canales_integridad']
+    sqlTables: ['pia_canales_integridad'],
+    firebaseCollections: ['pia_canales_integridad']
   },
   {
     key: 'directorio',
     label: 'Directorio Acceso al Ejecutivo',
     jsonFile: 'directorio/data_acceso.json',
-    sqlTables: ['pia_directorio_acceso', 'pia_directorio_enlaces']
+    sqlTables: ['pia_directorio_acceso', 'pia_directorio_enlaces'],
+    firebaseCollections: ['pia_directorio_acceso', 'pia_directorio_enlaces']
   },
   {
     key: 'tableros',
     label: 'Tu Gobierno en Números',
     jsonFile: 'gobierno_en_numeros/data_tableros.json',
-    sqlTables: ['pia_tableros_gobierno']
+    sqlTables: ['pia_tableros_gobierno'],
+    firebaseCollections: ['pia_tableros_gobierno']
   },
   {
     key: 'riesgo',
     label: 'Riesgo en la Mira',
     jsonFile: 'riesgo/datos.json',
-    sqlTables: ['pia_riesgo_ciclos', 'pia_riesgo_instituciones', 'pia_riesgo_frecuentes']
+    sqlTables: ['pia_riesgo_ciclos', 'pia_riesgo_instituciones', 'pia_riesgo_frecuentes'],
+    firebaseCollections: ['pia_riesgo_ciclos', 'pia_riesgo_instituciones', 'pia_riesgo_frecuentes']
   },
   {
     key: 'vehiculos',
@@ -41,13 +45,20 @@ export const CONFIGURABLE_MODULES = [
       'pia_vehiculos_institucion_documentos',
       'pia_vehiculos',
       'pia_vehiculos_historial'
+    ],
+    firebaseCollections: [
+      'pia_vehiculos_instituciones',
+      'pia_vehiculos_institucion_criterios',
+      'pia_vehiculos_institucion_documentos',
+      'pia_vehiculos'
     ]
   },
   {
     key: 'portal',
     label: 'Métricas Generales del Portal',
     jsonFile: 'data_portal.json',
-    sqlTables: ['pia_portal_metricas']
+    sqlTables: ['pia_portal_metricas'],
+    firebaseCollections: ['pia_portal_metricas']
   }
 ];
 
@@ -76,13 +87,21 @@ export class StorageConfigManager {
       .split(',')
       .map(s => normalizeModuleKey(s))
       .filter(Boolean);
+    const envFirebaseModules = String(process.env.PIA_FIREBASE_MODULES || '')
+      .split(',')
+      .map(s => normalizeModuleKey(s))
+      .filter(Boolean);
 
     const modules = {};
     for (const mod of CONFIGURABLE_MODULES) {
       if (mode === 'sql') {
         modules[mod.key] = 'sql';
+      } else if (mode === 'firebase') {
+        modules[mod.key] = 'firebase';
       } else if (mode === 'hybrid') {
-        modules[mod.key] = envSqlModules.includes(mod.key) ? 'sql' : 'json';
+        if (envFirebaseModules.includes(mod.key)) modules[mod.key] = 'firebase';
+        else if (envSqlModules.includes(mod.key)) modules[mod.key] = 'sql';
+        else modules[mod.key] = 'json';
       } else {
         modules[mod.key] = 'json';
       }
@@ -136,6 +155,8 @@ export class StorageConfigManager {
         modules[mod.key] = 'json';
       } else if (mode === 'sql') {
         modules[mod.key] = 'sql';
+      } else if (mode === 'firebase') {
+        modules[mod.key] = 'firebase';
       } else {
         const candidate = nextConfig?.modules?.[mod.key] ?? current?.modules?.[mod.key] ?? 'json';
         modules[mod.key] = VALID_SOURCES.includes(candidate) ? candidate : 'json';
@@ -162,7 +183,9 @@ export class StorageConfigManager {
     const cfg = this.getConfig();
     if (cfg.mode === 'json') return 'json';
     if (cfg.mode === 'sql') return 'sql';
+    if (cfg.mode === 'firebase') return 'firebase';
     const canonical = normalizeModuleKey(moduleName);
-    return cfg.modules[canonical] === 'sql' ? 'sql' : 'json';
+    const resolved = cfg.modules[canonical];
+    return VALID_SOURCES.includes(resolved) ? resolved : 'json';
   }
 }

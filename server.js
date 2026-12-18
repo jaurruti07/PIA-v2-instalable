@@ -10,6 +10,12 @@ import { initializeDatabaseSchema, inspectSchemaStatus, isModuleSqlReady } from 
 import { StorageConfigManager, CONFIGURABLE_MODULES, VALID_STORAGE_MODES, VALID_SOURCES, normalizeModuleKey } from './db/storageConfig.js';
 import { createHybridStorage } from './db/hybridStorage.js';
 import { importJsonToSql, exportSqlToJson } from './db/migrationService.js';
+import {
+  inspectFirebaseStorageStatus,
+  isModuleFirebaseReady,
+  isFirebaseConfigured,
+  invalidateFirebaseCache
+} from './db/firebaseRepository.js';
 import { createDatabaseManager } from './admin/database-manager.js';
 import {
   PORTAL_TEXT_SECTIONS,
@@ -1674,9 +1680,27 @@ app.get('/api/modules', (req, res) => {
 // 5.B GESTIÓN DE ALMACENAMIENTO HÍBRIDO (JSON + SQL MYSQL/MARIADB)
 // ========================================================
 
-async function buildStorageStatusPayload() {
+const FIREBASE_MODULE_PRIMARY_COLLECTION = {
+  canales: 'pia_canales_integridad',
+  directorio: 'pia_directorio_acceso',
+  tableros: 'pia_tableros_gobierno',
+  riesgo: 'pia_riesgo_instituciones',
+  vehiculos: 'pia_vehiculos',
+  portal: 'pia_portal_metricas'
+};
+
+function cleanFirebaseTokenHeader(val) {
+  if (!val || typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  return trimmed.length > 20 ? trimmed : null;
+}
+
+async function buildStorageStatusPayload({ refreshFirebase = false } = {}) {
   const config = storageConfig.getConfig();
-  const schemaStatus = await inspectSchemaStatus();
+  const [schemaStatus, firebaseStatus] = await Promise.all([
+    inspectSchemaStatus(),
+    inspectFirebaseStorageStatus({ refresh: refreshFirebase })
+  ]);
   const sqlCountsByTable = {};
   for (const t of schemaStatus.tables || []) {
     sqlCountsByTable[t.table] = t;
@@ -1686,6 +1710,7 @@ async function buildStorageStatusPayload() {
     const activeSource = storageConfig.resolveModuleSource(mod.key);
     const jsonCount = hybridStorage.countJsonRecords(mod.key);
     const sqlReady = isModuleSqlReady(schemaStatus, mod.key);
+    const firebaseReady = isModuleFirebaseReady(firebaseStatus, mod.key);
 
     let sqlCount = 0;
     if (mod.key === 'riesgo') {
@@ -1697,22 +1722,32 @@ async function buildStorageStatusPayload() {
       sqlCount = sqlCountsByTable[primaryTable]?.rowCount || 0;
     }
 
+    const fbCol = FIREBASE_MODULE_PRIMARY_COLLECTION[mod.key];
+    const firebaseCount = fbCol && typeof firebaseStatus.counts?.[fbCol] === 'number'
+      ? firebaseStatus.counts[fbCol]
+      : 0;
+
     return {
       key: mod.key,
       label: mod.label,
       jsonFile: `/${mod.jsonFile}`,
       sqlTables: mod.sqlTables,
+      firebaseCollections: mod.firebaseCollections || [],
       activeSource,
       configuredSource: config.modules[mod.key] || 'json',
       jsonCount,
       sqlCount,
-      sqlReady
+      sqlReady,
+      firebaseCount,
+      firebaseReady
     };
   });
 
   return {
     config,
     sqlConfigured: isSqlConfigured(),
+    firebaseConfigured: isFirebaseConfigured(),
+    firebase: firebaseStatus,
     envConfig: dbManager.getSanitizedConfig(),
     schema: schemaStatus,
     modules
@@ -1721,7 +1756,8 @@ async function buildStorageStatusPayload() {
 
 app.get('/api/admin/storage/status', requireAuth, requireOperator, requireDatabaseAccess, async (req, res) => {
   try {
-    const payload = await buildStorageStatusPayload();
+    const refreshFirebase = req.query?.refresh === '1';
+    const payload = await buildStorageStatusPayload({ refreshFirebase });
     res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message || 'Error consultando el estado de almacenamiento.' });
@@ -1823,7 +1859,7 @@ app.put('/api/admin/storage/config', requireAuth, requireOperator, requireDataba
   try {
     const { mode, modules } = req.body || {};
     if (!VALID_STORAGE_MODES.includes(mode)) {
-      return res.status(400).json({ error: 'Modalidad inválida. Valores permitidos: json, sql, hybrid.' });
+      return res.status(400).json({ error: 'Modalidad inválida. Valores permitidos: json, sql, firebase, hybrid.' });
     }
 
     const currentConfig = storageConfig.getConfig();
@@ -1833,10 +1869,12 @@ app.put('/api/admin/storage/config', requireAuth, requireOperator, requireDataba
         targetModules[mod.key] = 'json';
       } else if (mode === 'sql') {
         targetModules[mod.key] = 'sql';
+      } else if (mode === 'firebase') {
+        targetModules[mod.key] = 'firebase';
       } else {
         const candidate = modules && modules[mod.key] ? String(modules[mod.key]).toLowerCase() : (currentConfig.modules[mod.key] || 'json');
         if (!VALID_SOURCES.includes(candidate)) {
-          return res.status(400).json({ error: `Fuente inválida para '${mod.key}'. Permitido: json o sql.` });
+          return res.status(400).json({ error: `Fuente inválida para '${mod.key}'. Permitido: json, sql o firebase.` });
         }
         targetModules[mod.key] = candidate;
       }
@@ -1844,6 +1882,9 @@ app.put('/api/admin/storage/config', requireAuth, requireOperator, requireDataba
 
     const sqlModulesRequested = Object.entries(targetModules)
       .filter(([, src]) => src === 'sql')
+      .map(([k]) => k);
+    const firebaseModulesRequested = Object.entries(targetModules)
+      .filter(([, src]) => src === 'firebase')
       .map(([k]) => k);
 
     if (sqlModulesRequested.length > 0) {
@@ -1861,7 +1902,23 @@ app.put('/api/admin/storage/config', requireAuth, requireOperator, requireDataba
       }
     }
 
+    if (firebaseModulesRequested.length > 0) {
+      const firebaseStatus = await inspectFirebaseStorageStatus({ refresh: true });
+      if (!firebaseStatus.configured || !firebaseStatus.connected) {
+        return res.status(400).json({
+          error: firebaseStatus.error || 'No se puede activar Firebase sin conexión verificada a Firestore.'
+        });
+      }
+      const missingFirebase = firebaseModulesRequested.filter(m => !isModuleFirebaseReady(firebaseStatus, m));
+      if (missingFirebase.length > 0) {
+        return res.status(400).json({
+          error: `Debe crear/poblar primero las 28 colecciones relacionales en Firebase antes de activar Firebase en: ${missingFirebase.join(', ')}.`
+        });
+      }
+    }
+
     const saved = storageConfig.saveConfig({ mode, modules: targetModules }, req.user.email);
+    invalidateFirebaseCache();
 
     logAudit({
       user: req.user.email,
@@ -1870,11 +1927,11 @@ app.put('/api/admin/storage/config', requireAuth, requireOperator, requireDataba
       action: 'CAMBIO MODALIDAD DE ALMACENAMIENTO',
       module: 'database',
       target: 'storage_config.json',
-      details: `Modalidad: ${saved.mode.toUpperCase()} | Módulos SQL: ${sqlModulesRequested.length > 0 ? sqlModulesRequested.join(', ') : 'ninguno'}`,
+      details: `Modalidad: ${saved.mode.toUpperCase()} | SQL: ${sqlModulesRequested.length > 0 ? sqlModulesRequested.join(', ') : 'ninguno'} | Firebase: ${firebaseModulesRequested.length > 0 ? firebaseModulesRequested.join(', ') : 'ninguno'}`,
       ip: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'
     });
 
-    const fullStatus = await buildStorageStatusPayload();
+    const fullStatus = await buildStorageStatusPayload({ refreshFirebase: true });
     res.json({
       success: true,
       message: `Modalidad de almacenamiento actualizada a '${saved.mode.toUpperCase()}'.`,
@@ -3275,17 +3332,17 @@ async function readPortalState() {
   };
 }
 
-async function writePortalState(nextPortalDoc, userUpn, expectedHash = null, { fromCloud = false } = {}) {
+async function writePortalState(nextPortalDoc, userUpn, expectedHash = null, { fromCloud = false, firebaseIdToken = null } = {}) {
   const normalized = normalizePortalDocument(nextPortalDoc);
   const source = hybridStorage.getModuleSource('portal');
-  if (source === 'sql') {
-    const result = await hybridStorage.updateRecord('portal', 1, normalized, userUpn, expectedHash);
-    if (!fromCloud) markLocalSyncWrite('datasets', 'portal');
+  if (source === 'sql' || source === 'firebase') {
+    const result = await hybridStorage.updateRecord('portal', 1, normalized, userUpn, expectedHash, { firebaseIdToken });
+    if (!fromCloud && source !== 'firebase') markLocalSyncWrite('datasets', 'portal');
     invalidateCloudDataCache('portal');
     return {
-      source: 'sql',
+      source,
       newHash: result?.newHash || null,
-      backupCreated: result?.backupCreated || 'Transacción SQL ACID',
+      backupCreated: result?.backupCreated || (source === 'firebase' ? 'Firebase Firestore (28 Colecciones)' : 'Transacción SQL ACID'),
       portal: normalized
     };
   }
@@ -3304,10 +3361,13 @@ async function writePortalState(nextPortalDoc, userUpn, expectedHash = null, { f
 // Endpoint público de métricas dinámicas del portal principal
 app.get('/api/portal/metricas', async (req, res) => {
   try {
-    await reconcileDatasetWithCloud('portal').catch(() => {});
-    const { portal, etag } = await readPortalState();
+    if (hybridStorage.getModuleSource('portal') !== 'firebase') {
+      await reconcileDatasetWithCloud('portal').catch(() => {});
+    }
+    const { source, portal, etag } = await readPortalState();
     if (etag) res.setHeader('ETag', `"${etag}"`);
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('X-PIA-Storage-Source', source);
     const activeMetrics = portal.metricas.filter(m => m.activo !== false);
     res.json({
       oficinasProbidad: portal.oficinasProbidad,
@@ -3326,7 +3386,9 @@ app.get('/api/portal/metricas', async (req, res) => {
 // Lectura administrativa completa de métricas del portal
 app.get('/api/admin/portal/metricas', requireAuth, requireOperator, requireModuleAccess('portal'), async (req, res) => {
   try {
-    await reconcileDatasetWithCloud('portal', { force: req.query?.sync === '1' }).catch(() => {});
+    if (hybridStorage.getModuleSource('portal') !== 'firebase') {
+      await reconcileDatasetWithCloud('portal', { force: req.query?.sync === '1' }).catch(() => {});
+    }
     const { source, etag, portal } = await readPortalState();
     if (etag) res.setHeader('ETag', `"${etag}"`);
     res.setHeader('X-PIA-Storage-Source', source);
@@ -3374,7 +3436,8 @@ app.post('/api/admin/portal/metricas', requireAuth, requireOperator, requireModu
     };
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = await writePortalState(nextPortal, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
+    const writeRes = await writePortalState(nextPortal, req.user.upn || req.user.email || 'sistema', ifMatch || null, { firebaseIdToken });
     const savedMetric = writeRes.portal.metricas.find(m => m.id === nextId) || newMetric;
 
     logAudit({
@@ -3403,7 +3466,7 @@ app.post('/api/admin/portal/metricas', requireAuth, requireOperator, requireModu
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message || 'Error al crear la métrica del portal.' });
+    res.status(err.statusCode || 400).json({ error: err.message || 'Error al crear la métrica del portal.', code: err.code });
   }
 });
 
@@ -3435,7 +3498,8 @@ app.put('/api/admin/portal/metricas/reorder', requireAuth, requireOperator, requ
     });
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = await writePortalState({ ...portal, metricas: reordered }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
+    const writeRes = await writePortalState({ ...portal, metricas: reordered }, req.user.upn || req.user.email || 'sistema', ifMatch || null, { firebaseIdToken });
 
     logAudit({
       user: req.user.upn,
@@ -3456,7 +3520,7 @@ app.put('/api/admin/portal/metricas/reorder', requireAuth, requireOperator, requ
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message || 'Error al reordenar las métricas.' });
+    res.status(err.statusCode || 400).json({ error: err.message || 'Error al reordenar las métricas.', code: err.code });
   }
 });
 
@@ -3498,7 +3562,8 @@ app.put('/api/admin/portal/metricas/:id', requireAuth, requireOperator, requireM
     nextMetricas[idx] = updatedMetric;
 
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = await writePortalState({ ...portal, metricas: nextMetricas }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
+    const writeRes = await writePortalState({ ...portal, metricas: nextMetricas }, req.user.upn || req.user.email || 'sistema', ifMatch || null, { firebaseIdToken });
     const savedMetric = writeRes.portal.metricas.find(m => Number(m.id) === metricId) || updatedMetric;
 
     logAudit({
@@ -3527,7 +3592,7 @@ app.put('/api/admin/portal/metricas/:id', requireAuth, requireOperator, requireM
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message || 'Error al actualizar la métrica del portal.' });
+    res.status(err.statusCode || 400).json({ error: err.message || 'Error al actualizar la métrica del portal.', code: err.code });
   }
 });
 
@@ -3550,7 +3615,8 @@ app.delete('/api/admin/portal/metricas/:id', requireAuth, requireOperator, requi
 
     const remaining = portal.metricas.filter(m => Number(m.id) !== metricId);
     const ifMatch = cleanEtag(req.headers['if-match']);
-    const writeRes = await writePortalState({ ...portal, metricas: remaining }, req.user.upn || req.user.email || 'sistema', ifMatch || null);
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
+    const writeRes = await writePortalState({ ...portal, metricas: remaining }, req.user.upn || req.user.email || 'sistema', ifMatch || null, { firebaseIdToken });
 
     logAudit({
       user: req.user.upn,
@@ -3577,7 +3643,7 @@ app.delete('/api/admin/portal/metricas/:id', requireAuth, requireOperator, requi
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message || 'Error al eliminar la métrica.' });
+    res.status(err.statusCode || 400).json({ error: err.message || 'Error al eliminar la métrica.', code: err.code });
   }
 });
 
@@ -7300,13 +7366,15 @@ app.post('/api/admin/sync/materialize', requireAuth, requireOperator, async (req
   }
 });
 
-// Lectura de módulos (Público y Operadores) con ETag y soporte híbrido JSON / SQL
+// Lectura de módulos (Público y Operadores) con ETag y soporte híbrido JSON / SQL / Firebase
 app.get('/api/:module', async (req, res, next) => {
   const { module } = req.params;
   if (RESERVED_MODULES.includes(module)) return next();
   try {
     const datasetId = normalizeDatasetDocId(module);
-    if (datasetId) await reconcileDatasetWithCloud(datasetId).catch(() => {});
+    if (datasetId && hybridStorage.getModuleSource(module) !== 'firebase') {
+      await reconcileDatasetWithCloud(datasetId).catch(() => {});
+    }
     const { source, records, etag } = await hybridStorage.readModule(module);
     if (etag) res.setHeader('ETag', `"${etag}"`);
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -7315,7 +7383,8 @@ app.get('/api/:module', async (req, res, next) => {
     res.setHeader('X-PIA-Storage-Source', source);
     res.json(records);
   } catch (err) {
-    res.status(err.code === 'SQL_NOT_CONFIGURED' ? 503 : 400).json({ error: err.message });
+    const status = err.statusCode || (err.code === 'SQL_NOT_CONFIGURED' || err.code === 'FIREBASE_NOT_CONFIGURED' ? 503 : 400);
+    res.status(status).json({ error: err.message });
   }
 });
 
@@ -7332,7 +7401,8 @@ app.get('/api/:module/:id', async (req, res, next) => {
     if (!item) return res.status(404).json({ error: 'Registro no encontrado' });
     res.json(item);
   } catch (err) {
-    res.status(err.code === 'SQL_NOT_CONFIGURED' ? 503 : 400).json({ error: err.message });
+    const status = err.statusCode || (err.code === 'SQL_NOT_CONFIGURED' || err.code === 'FIREBASE_NOT_CONFIGURED' ? 503 : 400);
+    res.status(status).json({ error: err.message });
   }
 });
 
@@ -7346,6 +7416,7 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
     const modKey = normalizeModuleKey(module);
     const createPayload = modKey === 'tableros'
       ? sanitizeTableroMutationPayload(req.body, { isCreate: true })
@@ -7355,10 +7426,10 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
           ? sanitizeVehiculoMutationPayload(req.body, { isCreate: true })
           : req.body;
 
-    const result = await hybridStorage.createRecord(module, createPayload, req.user.upn, expectedHash);
+    const result = await hybridStorage.createRecord(module, createPayload, req.user.upn, expectedHash, { firebaseIdToken });
     const createdId = result.record?.id;
     const datasetId = normalizeDatasetDocId(module);
-    if (datasetId) {
+    if (datasetId && result.source !== 'firebase') {
       markLocalSyncWrite('datasets', datasetId);
       invalidateCloudDataCache(datasetId);
     }
@@ -7383,7 +7454,7 @@ app.post('/api/:module', requireAuth, requireOperator, async (req, res, next) =>
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message });
+    res.status(err.statusCode || 400).json({ error: err.message, code: err.code });
   }
 });
 
@@ -7397,6 +7468,7 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
     const expectedHash = ifMatch || req.body?._expectedHash || null;
     if (req.body && req.body._expectedHash) delete req.body._expectedHash;
 
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
     const modKey = normalizeModuleKey(module);
     const updatePayload = modKey === 'tableros'
       ? sanitizeTableroMutationPayload(req.body, { isCreate: false })
@@ -7406,10 +7478,10 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
           ? sanitizeVehiculoMutationPayload(req.body, { isCreate: false })
           : req.body;
 
-    const result = await hybridStorage.updateRecord(module, id, updatePayload, req.user.upn, expectedHash);
+    const result = await hybridStorage.updateRecord(module, id, updatePayload, req.user.upn, expectedHash, { firebaseIdToken });
     if (!result) return res.status(404).json({ error: 'Registro no encontrado' });
     const datasetId = normalizeDatasetDocId(module);
-    if (datasetId) {
+    if (datasetId && result.source !== 'firebase') {
       markLocalSyncWrite('datasets', datasetId);
       invalidateCloudDataCache(datasetId);
     }
@@ -7434,7 +7506,7 @@ app.put('/api/:module/:id', requireAuth, requireOperator, async (req, res, next)
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message });
+    res.status(err.statusCode || 400).json({ error: err.message, code: err.code });
   }
 });
 
@@ -7446,11 +7518,12 @@ app.delete('/api/:module/:id', requireAuth, requireOperator, async (req, res, ne
   try {
     const ifMatch = cleanEtag(req.headers['if-match']);
     const expectedHash = ifMatch || null;
+    const firebaseIdToken = cleanFirebaseTokenHeader(req.headers['x-firebase-id-token']);
 
-    const result = await hybridStorage.deleteRecord(module, id, req.user.upn, expectedHash);
+    const result = await hybridStorage.deleteRecord(module, id, req.user.upn, expectedHash, { firebaseIdToken });
     if (!result) return res.status(404).json({ error: 'Registro no encontrado' });
     const datasetId = normalizeDatasetDocId(module);
-    if (datasetId) {
+    if (datasetId && result.source !== 'firebase') {
       markLocalSyncWrite('datasets', datasetId);
       invalidateCloudDataCache(datasetId);
     }
@@ -7475,7 +7548,7 @@ app.delete('/api/:module/:id', requireAuth, requireOperator, async (req, res, ne
     if (err.code === 'CONCURRENCY_CONFLICT') {
       return res.status(409).json({ error: err.message, code: 'CONCURRENCY_CONFLICT' });
     }
-    res.status(400).json({ error: err.message });
+    res.status(err.statusCode || 400).json({ error: err.message, code: err.code });
   }
 });
 
@@ -8212,14 +8285,16 @@ app.get(Object.keys(PUBLIC_JSON_ROUTE_MODULE_MAP), async (req, res, next) => {
   if (!moduleKey) return next();
   try {
     const datasetId = normalizeDatasetDocId(moduleKey);
-    if (datasetId) await reconcileDatasetWithCloud(datasetId).catch(() => {});
-    const sqlDoc = await hybridStorage.getPublicDocumentIfSql(moduleKey);
-    if (sqlDoc !== null) {
+    if (datasetId && hybridStorage.getModuleSource(moduleKey) !== 'firebase') {
+      await reconcileDatasetWithCloud(datasetId).catch(() => {});
+    }
+    const publicDoc = await hybridStorage.getPublicDocument(moduleKey);
+    if (publicDoc !== null) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
-      res.setHeader('X-PIA-Storage-Source', 'sql');
-      return res.json(sqlDoc);
+      res.setHeader('X-PIA-Storage-Source', publicDoc.source);
+      return res.json(publicDoc.data);
     }
     const portableJsonFile = WHITELIST_JSON_MAP[moduleKey];
     if (IS_EXTERNAL_DATA_DIR && portableJsonFile && fs.existsSync(portableJsonFile)) {
@@ -8231,8 +8306,8 @@ app.get(Object.keys(PUBLIC_JSON_ROUTE_MODULE_MAP), async (req, res, next) => {
     }
     return next();
   } catch (err) {
-    console.error(`[HybridStorage] Error sirviendo ${req.path} desde SQL:`, err.message);
-    return res.status(503).json({ error: 'Error consultando base de datos SQL para este módulo.' });
+    console.error(`[HybridStorage] Error sirviendo ${req.path} desde almacenamiento remoto:`, err.message);
+    return res.status(503).json({ error: 'Error consultando base de datos para este módulo.' });
   }
 });
 

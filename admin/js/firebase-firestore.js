@@ -179,6 +179,25 @@ export async function connectGoogleForCloudSync() {
   return result;
 }
 
+export async function getFirebaseIdToken(forceRefresh = false) {
+  try {
+    const { auth } = await ensureFirestore();
+    if (!auth) return null;
+    if (typeof auth.authStateReady === 'function') {
+      await auth.authStateReady().catch(() => {});
+    }
+    const user = auth.currentUser;
+    if (!user || typeof user.getIdToken !== 'function') return null;
+    return await user.getIdToken(Boolean(forceRefresh));
+  } catch (_) {
+    return null;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.__piaGetFirebaseIdToken = getFirebaseIdToken;
+}
+
 export function detectEnvironmentTag() {
   try {
     const host = (window.location?.hostname || '').toLowerCase();
@@ -491,8 +510,8 @@ export async function pushModuleDataToCloud(docId, wrappedData, itemCount = 0, c
 }
 
 // ============================================================================
-// BASE DE DATOS RELACIONAL EN FIRESTORE (28 COLECCIONES PREPARADAS)
-// Nota: Las vistas públicas de la aplicación aún NO leen de estas colecciones.
+// BASE DE DATOS RELACIONAL EN FIRESTORE (28 COLECCIONES)
+// Nota: Se activan desde Admin → Almacenamiento de BD (Solo Firebase o Híbrido).
 // ============================================================================
 
 export const RELATIONAL_TABLES_SPEC = [

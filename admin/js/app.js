@@ -9,12 +9,21 @@ import { mountModuleUiTabs } from './module-ui-manager.js';
 import { initPortalTextsManager } from './portal-texts-manager.js';
 import { initModuleTextsManager } from './module-texts-manager.js';
 import { initMultilingualGuideManager } from './multilingual-guide-manager.js';
-import { getCloudSyncAuthState, connectGoogleForCloudSync } from './firebase-firestore.js';
+import { getCloudSyncAuthState, connectGoogleForCloudSync, getFirebaseIdToken } from './firebase-firestore.js';
 import {
     syncModuleDataToCloud,
     fetchSyncStatusSummary,
     smartReconcileAfterGoogleLink
 } from './texts-sync-ui.js';
+
+async function buildAppMutationHeaders(extra = {}) {
+    const headers = { ...(typeof getHeaders === 'function' ? getHeaders() : { 'Content-Type': 'application/json' }), ...extra };
+    try {
+        const fbToken = await getFirebaseIdToken();
+        if (fbToken) headers['X-Firebase-Id-Token'] = fbToken;
+    } catch (_) {}
+    return headers;
+}
 
 function escBadgeHtml(str) {
     return String(str ?? '')
@@ -2765,12 +2774,14 @@ function openCrudDeleteConfirmModal(id, onConfirm) {
 window.deleteRecord = async function(id) {
     openCrudDeleteConfirmModal(id, async () => {
         try {
+            let skipCloudReplication = false;
             if (window.PiaDataEngine) {
                 await window.PiaDataEngine.deleteRecord(currentModule, id);
+                skipCloudReplication = true;
             } else {
                 const res = await fetch(`${getApiBase()}/${currentModule}/${encodeURIComponent(id)}`, {
                     method: 'DELETE',
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store'
                 });
                 if (res.status === 401) {
@@ -2781,8 +2792,13 @@ window.deleteRecord = async function(id) {
                     const err = await res.json().catch(() => ({}));
                     throw new Error(err.error || 'Error al eliminar');
                 }
+                if ((res.headers.get('X-PIA-Storage-Source') || '').toLowerCase() === 'firebase') {
+                    skipCloudReplication = true;
+                }
             }
-            window.piaSyncModuleDataToCloud?.(currentModule);
+            if (!skipCloudReplication) {
+                window.piaSyncModuleDataToCloud?.(currentModule);
+            }
             showToast('Registro eliminado y auditado correctamente', 'success');
             await fetchAndRenderTable(currentModule);
         } catch (err) {
@@ -3537,7 +3553,7 @@ async function saveCrudRecord(e) {
                 }
                 const res = await fetch(url, {
                     method,
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store',
                     body: JSON.stringify(recordObj)
                 });
@@ -3595,7 +3611,7 @@ async function saveCrudRecord(e) {
                 }
                 const res = await fetch(url, {
                     method,
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store',
                     body: JSON.stringify(recordObj)
                 });
@@ -3671,7 +3687,7 @@ async function saveCrudRecord(e) {
                 }
                 const res = await fetch(url, {
                     method,
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store',
                     body: JSON.stringify(recordObj)
                 });
@@ -3741,7 +3757,7 @@ async function saveCrudRecord(e) {
                 }
                 const res = await fetch(url, {
                     method,
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store',
                     body: JSON.stringify(recordObj)
                 });
@@ -3797,7 +3813,7 @@ async function saveCrudRecord(e) {
                 }
                 const res = await fetch(url, {
                     method,
-                    headers: getHeaders(),
+                    headers: await buildAppMutationHeaders(),
                     cache: 'no-store',
                     body: JSON.stringify(recordObj)
                 });
@@ -3877,7 +3893,7 @@ async function saveCrudRecord(e) {
             }
             const res = await fetch(url, {
                 method,
-                headers: getHeaders(),
+                headers: await buildAppMutationHeaders(),
                 cache: 'no-store',
                 body: JSON.stringify(bodyObj)
             });
@@ -4418,15 +4434,14 @@ function closePortalMetricModal() {
 }
 
 async function fetchPortalAdminMutation(url, method, body = null) {
-    const buildHeaders = () => {
-        const headers = getHeaders();
-        if (portalMetricsEtag) headers['If-Match'] = portalMetricsEtag;
-        return headers;
+    const buildHeaders = async () => {
+        const extra = portalMetricsEtag ? { 'If-Match': portalMetricsEtag } : {};
+        return await buildAppMutationHeaders(extra);
     };
 
     const opts = {
         method,
-        headers: buildHeaders(),
+        headers: await buildHeaders(),
         cache: 'no-store'
     };
     if (body !== null) opts.body = JSON.stringify(body);
@@ -4440,7 +4455,7 @@ async function fetchPortalAdminMutation(url, method, body = null) {
             if (freshEtag) portalMetricsEtag = freshEtag;
             const retryOpts = {
                 method,
-                headers: buildHeaders(),
+                headers: await buildHeaders(),
                 cache: 'no-store'
             };
             if (body !== null) retryOpts.body = JSON.stringify(body);

@@ -668,26 +668,26 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // 6. Relational Firestore Collections (28 Tables Prepared - Operator-Only, App Reads NOT Linked)
+    // 6. Relational Firestore Collections (12 Public Module Collections + 16 Operator-Only Collections)
     match /pia_canales_integridad/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaCanalesIntegridad(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_directorio_acceso/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaDirectorioAcceso(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_directorio_enlaces/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) &&
         isValidPiaDirectorioEnlaces(incoming(), docId) &&
         incoming().updatedAt == request.time &&
@@ -701,24 +701,24 @@ service cloud.firestore {
     }
 
     match /pia_tableros_gobierno/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaTablerosGobierno(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_riesgo_ciclos/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoCiclos(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_riesgo_instituciones/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) &&
         isValidPiaRiesgoInstituciones(incoming(), docId) &&
         incoming().updatedAt == request.time &&
@@ -732,24 +732,24 @@ service cloud.firestore {
     }
 
     match /pia_riesgo_frecuentes/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaRiesgoFrecuentes(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_vehiculos_instituciones/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaVehiculosInstituciones(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);
     }
 
     match /pia_vehiculos_institucion_criterios/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) &&
         isValidPiaVehiculosCriterios(incoming(), docId) &&
         incoming().updatedAt == request.time &&
@@ -763,8 +763,8 @@ service cloud.firestore {
     }
 
     match /pia_vehiculos_institucion_documentos/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) &&
         isValidPiaVehiculosDocumentos(incoming(), docId) &&
         incoming().updatedAt == request.time &&
@@ -778,8 +778,8 @@ service cloud.firestore {
     }
 
     match /pia_vehiculos/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) &&
         isValidPiaVehiculos(incoming(), docId) &&
         incoming().updatedAt == request.time &&
@@ -795,8 +795,8 @@ service cloud.firestore {
     }
 
     match /pia_portal_metricas/{docId} {
-      allow get: if isValidId(docId) && isAuthorizedOperator();
-      allow list: if isAuthorizedOperator() && request.query.limit != null && request.query.limit <= 500;
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().updatedAt == request.time;
       allow update: if isAuthorizedOperator() && isValidId(docId) && isValidPiaPortalMetricas(incoming(), docId) && incoming().docId == existing().docId && incoming().updatedAt == request.time;
       allow delete: if isAuthorizedOperator() && isValidId(docId);

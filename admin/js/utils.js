@@ -23,6 +23,19 @@ function getHeaders() {
     };
 }
 
+async function getMutationHeaders(extraHeaders = {}) {
+    const headers = { ...getHeaders(), ...extraHeaders };
+    try {
+        if (typeof window !== 'undefined' && typeof window.__piaGetFirebaseIdToken === 'function') {
+            const fbToken = await window.__piaGetFirebaseIdToken();
+            if (fbToken) headers['X-Firebase-Id-Token'] = fbToken;
+        }
+    } catch (_) {}
+    return headers;
+}
+
+window.getMutationHeaders = getMutationHeaders;
+
 // ========================================================
 // MOTOR UNIVERSAL DE DATOS PIA (Soporte Servidor CNC y Modo Local Descargado)
 // ========================================================
@@ -291,7 +304,7 @@ window.PiaDataEngine = {
             }
 
             const sendSave = async (etagOverride = null) => {
-                const headers = getHeaders();
+                const headers = await getMutationHeaders();
                 const etag = etagOverride || this.moduleETags[module];
                 if (etag) headers['If-Match'] = etag;
                 return fetch(url, {
@@ -308,7 +321,7 @@ window.PiaDataEngine = {
             } catch (e) {
                 this.isServerActive = false;
                 this.updateConnectionIndicator();
-                throw new Error('No se pudo conectar con el servidor para guardar el registro en el archivo JSON.');
+                throw new Error('No se pudo conectar con el servidor para guardar el registro en el almacenamiento activo.');
             }
 
             if (res.status === 409) {
@@ -336,16 +349,20 @@ window.PiaDataEngine = {
                 if (res.status === 409) {
                     throw new Error(err.error || 'Conflicto de concurrencia: Los datos fueron modificados. Por favor intente guardar de nuevo.');
                 }
-                throw new Error(err.error || `Error al guardar en el archivo JSON del servidor (HTTP ${res.status}).`);
+                if (err.code === 'FIREBASE_AUTH_REQUIRED' || err.code === 'FIRESTORE_PERMISSION_DENIED') {
+                    throw new Error(err.error || 'Para guardar en Firebase Firestore, vincula tu sesión de Google autorizada en la barra superior.');
+                }
+                throw new Error(err.error || `Error al guardar en el almacenamiento del servidor (HTTP ${res.status}).`);
             }
 
             this.isServerActive = true;
             this.updateConnectionIndicator();
             const newEtag = res.headers.get('ETag');
             if (newEtag) this.moduleETags[module] = newEtag;
+            const storageSource = (res.headers.get('X-PIA-Storage-Source') || '').toLowerCase();
             const saved = await res.json();
             localStorage.removeItem('pia_offline_records_' + module);
-            if (['canales', 'directorio', 'tableros', 'riesgo', 'portal'].includes(module)) {
+            if (storageSource !== 'firebase' && ['canales', 'directorio', 'tableros', 'riesgo', 'portal'].includes(module)) {
                 window.piaSyncModuleDataToCloud?.(module);
             }
             return saved;
@@ -387,7 +404,7 @@ window.PiaDataEngine = {
         if (!isStandaloneFileMode()) {
             const url = `${getApiBase()}/${encodeURIComponent(module)}/${encodeURIComponent(id)}`;
             const sendDelete = async (etagOverride = null) => {
-                const headers = getHeaders();
+                const headers = await getMutationHeaders();
                 const etag = etagOverride || this.moduleETags[module];
                 if (etag) headers['If-Match'] = etag;
                 return fetch(url, {
@@ -403,7 +420,7 @@ window.PiaDataEngine = {
             } catch (e) {
                 this.isServerActive = false;
                 this.updateConnectionIndicator();
-                throw new Error('No se pudo conectar con el servidor para eliminar el registro del archivo JSON.');
+                throw new Error('No se pudo conectar con el servidor para eliminar el registro.');
             }
 
             if (res.status === 409) {
@@ -431,6 +448,9 @@ window.PiaDataEngine = {
                 if (res.status === 409) {
                     throw new Error(err.error || 'Conflicto de concurrencia: Los datos fueron modificados. Intenta eliminar nuevamente.');
                 }
+                if (err.code === 'FIREBASE_AUTH_REQUIRED' || err.code === 'FIRESTORE_PERMISSION_DENIED') {
+                    throw new Error(err.error || 'Para eliminar en Firebase Firestore, vincula tu sesión de Google autorizada en la barra superior.');
+                }
                 throw new Error(err.error || `Error al eliminar en el servidor (HTTP ${res.status}).`);
             }
 
@@ -438,8 +458,9 @@ window.PiaDataEngine = {
             this.updateConnectionIndicator();
             const newEtag = res.headers.get('ETag');
             if (newEtag) this.moduleETags[module] = newEtag;
+            const storageSource = (res.headers.get('X-PIA-Storage-Source') || '').toLowerCase();
             localStorage.removeItem('pia_offline_records_' + module);
-            if (['canales', 'directorio', 'tableros', 'riesgo', 'portal'].includes(module)) {
+            if (storageSource !== 'firebase' && ['canales', 'directorio', 'tableros', 'riesgo', 'portal'].includes(module)) {
                 window.piaSyncModuleDataToCloud?.(module);
             }
             return true;
