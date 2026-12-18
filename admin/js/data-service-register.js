@@ -1,7 +1,11 @@
-// data-service-register.js - Desregistro de Service Worker y limpieza de caché
+// data-service-register.js - Desregistro de Service Workers legados (conserva /sw.js global de PIA PWA)
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {
-    registrations.forEach(r => r.unregister().catch(() => {}));
+    registrations.forEach(r => {
+      const scriptUrl = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+      if (scriptUrl.endsWith('/sw.js')) return;
+      r.unregister().catch(() => {});
+    });
   }).catch(() => {});
 }
 

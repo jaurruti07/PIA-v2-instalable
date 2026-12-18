@@ -1,8 +1,9 @@
-// Service Worker Cleanup & Cache Purge to ensure fresh content is displayed
+// Service Worker Cleanup & Cache Purge (conserva el Service Worker global /sw.js de PIA PWA)
 if ('serviceWorker' in navigator) {
-  // Unregister any active service worker to prevent stale cached HTML
   navigator.serviceWorker.getRegistrations().then((registrations) => {
     registrations.forEach(r => {
+      const scriptUrl = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+      if (scriptUrl.endsWith('/sw.js')) return;
       r.unregister().then(() => {
         console.log('Obsolete ServiceWorker unregistered:', r.scope);
       }).catch(() => {});
@@ -10,10 +11,11 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
 }
 
-// Clear legacy window caches that might be holding old versions of pages
+// Clear only legacy caches outside pia-pwa-*
 if (typeof caches !== 'undefined') {
   caches.keys().then((names) => {
     names.forEach(name => {
+      if (name.startsWith('pia-pwa-')) return;
       caches.delete(name);
     });
   }).catch(() => {});
