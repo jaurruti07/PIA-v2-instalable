@@ -402,6 +402,12 @@ export function validateModuleRecord(moduleName, recordObj) {
     if (recordObj.icono && !/^fa(?:s|r|b|l|d|ss|sr)?\s+fa-[a-z0-9-]+$/i.test(String(recordObj.icono).trim()) && !/^fa-[a-z0-9-]+$/i.test(String(recordObj.icono).trim())) {
       errors.push('El ícono debe tener formato FontAwesome válido (ej. "fas fa-shield-alt").');
     }
+  } else if (moduleName === 'riesgo') {
+    if (!isNonEmptyString(recordObj.nombre)) {
+      errors.push('El nombre de la institución es obligatorio.');
+    } else if (recordObj.nombre.trim().length < 3) {
+      errors.push('El nombre de la institución debe contener al menos 3 caracteres.');
+    }
   }
 
   return {

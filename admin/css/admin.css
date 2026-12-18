@@ -1198,3 +1198,610 @@ table tbody tr:hover {
     from { width: 100%; }
     to { width: 0%; }
 }
+
+/* ============================================================
+   SISTEMA UNIFICADO DE MODAL CRUD INSTITUCIONAL (PIA)
+   Paleta: Azul Marino Institucional (#0F2C59), Slate neutro y
+   verde reservado únicamente para estados de éxito/confirmación.
+   ============================================================ */
+.pia-crud-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    overflow: hidden;
+}
+
+.pia-crud-dialog {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 740px;
+    max-height: calc(100vh - 2.5rem);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(15, 44, 89, 0.24), 0 4px 16px rgba(15, 23, 42, 0.08);
+    animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pia-crud-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.35rem 1.75rem 1.15rem;
+    border-bottom: 1px solid #E2E8F0;
+    background: #FFFFFF;
+}
+
+.pia-crud-header-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.pia-crud-title {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #0F2C59;
+    letter-spacing: -0.015em;
+}
+
+.pia-crud-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: #64748B;
+    font-weight: 400;
+}
+
+.pia-crud-close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pia-crud-close:hover:not(:disabled) {
+    background: #F1F5F9;
+    color: #0F2C59;
+    border-color: #CBD5E1;
+    transform: none;
+    box-shadow: none;
+}
+
+.pia-crud-close:focus-visible {
+    outline: none;
+    border-color: #0F2C59;
+    box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.16);
+}
+
+.pia-crud-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+}
+
+.pia-crud-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1.25rem 1.75rem 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+}
+
+.pia-crud-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.pia-crud-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.pia-crud-body::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+
+.pia-crud-body::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+.pia-crud-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.75rem;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+}
+
+.pia-crud-btn-cancel,
+.pia-crud-btn-save,
+.pia-crud-btn-apply {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.2;
+    border-radius: 8px;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pia-crud-btn-cancel {
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    font-weight: 600;
+}
+
+.pia-crud-btn-cancel:hover:not(:disabled) {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: #0F172A;
+    transform: none;
+    box-shadow: none;
+}
+
+.pia-crud-btn-save {
+    background: #0F2C59;
+    color: #FFFFFF;
+    border: 1px solid #0F2C59;
+    font-weight: 600;
+    padding: 0.65rem 1.45rem;
+}
+
+.pia-crud-btn-save:hover:not(:disabled) {
+    background: #163B75;
+    border-color: #163B75;
+    transform: none;
+    box-shadow: 0 4px 12px rgba(15, 44, 89, 0.22);
+}
+
+.pia-crud-btn-apply {
+    background: #0F2C59;
+    color: #FFFFFF;
+    border: 1px solid #0F2C59;
+    font-weight: 600;
+    padding: 0.58rem 1rem;
+    font-size: 0.86rem;
+    flex-shrink: 0;
+}
+
+.pia-crud-btn-apply:hover:not(:disabled) {
+    background: #163B75;
+    border-color: #163B75;
+    transform: none;
+    box-shadow: none;
+}
+
+.pia-crud-btn-cancel:focus-visible,
+.pia-crud-btn-save:focus-visible,
+.pia-crud-btn-apply:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.2);
+}
+
+/* Aviso informativo compacto (sin borde neón verde) */
+.pia-crud-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: #F0F6FC;
+    border: 1px solid #DBEAFE;
+    border-radius: 10px;
+    padding: 0.7rem 0.95rem;
+    margin-bottom: 1.1rem;
+    color: #1E3A5F;
+    font-size: 0.84rem;
+    line-height: 1.4;
+}
+
+.pia-crud-notice i {
+    color: #0F2C59;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+/* Tarjeta suave de autocompletado (borde sólido delgado, sin desbordamiento) */
+.pia-crud-autocomplete {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.25rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.pia-crud-autocomplete-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0F2C59;
+    margin-bottom: 0.5rem;
+}
+
+.pia-crud-autocomplete-label i {
+    color: #0F2C59;
+    font-size: 0.85rem;
+}
+
+.pia-crud-autocomplete-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pia-crud-autocomplete-row select {
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pia-crud-autocomplete-hint {
+    font-size: 0.76rem;
+    color: #64748B;
+    margin-top: 0.4rem;
+    line-height: 1.35;
+}
+
+/* Encabezados de sección monocromáticos en azul institucional */
+.pia-crud-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.35rem 0 0.95rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #E2E8F0;
+    color: #0F2C59;
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pia-crud-section:first-child {
+    margin-top: 0;
+}
+
+.pia-crud-section i {
+    color: #0F2C59;
+    font-size: 0.9rem;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Cuadrículas responsivas y campos */
+.pia-crud-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    min-width: 0;
+}
+
+.pia-crud-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pia-crud-grid-2-1 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.pia-crud-field {
+    min-width: 0;
+    margin-bottom: 1rem;
+}
+
+.pia-crud-grid .pia-crud-field {
+    margin-bottom: 0;
+}
+
+.pia-crud-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1E293B;
+    margin-bottom: 0.375rem;
+    line-height: 1.3;
+}
+
+.pia-crud-req {
+    color: #DC2626;
+    margin-left: 2px;
+}
+
+.pia-crud-tag-auto {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 4px;
+}
+
+.pia-crud-input,
+.pia-crud-select,
+.pia-crud-textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.58rem 0.75rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-family: var(--font-body);
+    font-size: 0.89rem;
+    line-height: 1.4;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.pia-crud-select {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pia-crud-textarea {
+    resize: vertical;
+    min-height: 78px;
+}
+
+.pia-crud-input::placeholder,
+.pia-crud-textarea::placeholder {
+    color: #94A3B8;
+}
+
+.pia-crud-input:focus,
+.pia-crud-select:focus,
+.pia-crud-textarea:focus {
+    outline: none;
+    border-color: #0F2C59;
+    box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.12);
+}
+
+.pia-crud-input[readonly] {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.pia-crud-input[readonly]:focus {
+    border-color: #CBD5E1;
+    box-shadow: none;
+}
+
+.pia-crud-help {
+    font-size: 0.75rem;
+    color: #64748B;
+    margin-top: 0.3rem;
+    line-height: 1.35;
+}
+
+.pia-crud-help code {
+    font-size: 0.74rem;
+    background: #F1F5F9;
+    color: #0F2C59;
+    padding: 1px 4px;
+    border-radius: 4px;
+}
+
+/* Tarjetas de casillas y enlaces */
+.pia-crud-check-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    margin-bottom: 1rem;
+    min-width: 0;
+}
+
+.pia-crud-check-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: #0F2C59;
+    cursor: pointer;
+    line-height: 1.3;
+}
+
+.pia-crud-check-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #0F2C59;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pia-crud-check-desc {
+    font-size: 0.78rem;
+    color: #64748B;
+    margin-top: 0.35rem;
+    margin-left: 1.65rem;
+    line-height: 1.4;
+}
+
+.pia-crud-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+.pia-crud-links-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.7rem;
+}
+
+.pia-crud-links-grid .pia-crud-link-wide {
+    grid-column: 1 / -1;
+}
+
+.pia-crud-links-subtitle {
+    font-size: 0.78rem;
+    color: #475569;
+    font-weight: 600;
+    margin-top: 0.65rem;
+}
+
+/* Adaptación en tema oscuro */
+[data-theme="dark"] .pia-crud-dialog {
+    background: #132235;
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+[data-theme="dark"] .pia-crud-header,
+[data-theme="dark"] .pia-crud-footer {
+    background: #0F1C2C;
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .pia-crud-title,
+[data-theme="dark"] .pia-crud-section,
+[data-theme="dark"] .pia-crud-section i,
+[data-theme="dark"] .pia-crud-autocomplete-label,
+[data-theme="dark"] .pia-crud-autocomplete-label i,
+[data-theme="dark"] .pia-crud-check-label {
+    color: #E2E8F0;
+}
+
+[data-theme="dark"] .pia-crud-section {
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .pia-crud-subtitle,
+[data-theme="dark"] .pia-crud-help,
+[data-theme="dark"] .pia-crud-autocomplete-hint,
+[data-theme="dark"] .pia-crud-check-desc {
+    color: #94A3B8;
+}
+
+[data-theme="dark"] .pia-crud-label {
+    color: #CBD5E1;
+}
+
+[data-theme="dark"] .pia-crud-notice {
+    background: rgba(30, 58, 95, 0.45);
+    border-color: rgba(96, 165, 250, 0.28);
+    color: #DBEAFE;
+}
+
+[data-theme="dark"] .pia-crud-notice i {
+    color: #93C5FD;
+}
+
+[data-theme="dark"] .pia-crud-autocomplete,
+[data-theme="dark"] .pia-crud-check-card {
+    background: #0F1C2C;
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+[data-theme="dark"] .pia-crud-input,
+[data-theme="dark"] .pia-crud-select,
+[data-theme="dark"] .pia-crud-textarea {
+    background: #0B1522;
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #F1F5F9;
+}
+
+[data-theme="dark"] .pia-crud-input[readonly] {
+    background: #16263B;
+    color: #94A3B8;
+}
+
+[data-theme="dark"] .pia-crud-close {
+    background: #16263B;
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #CBD5E1;
+}
+
+[data-theme="dark"] .pia-crud-close:hover:not(:disabled) {
+    background: #1F344F;
+    color: #FFFFFF;
+}
+
+[data-theme="dark"] .pia-crud-btn-cancel {
+    background: #16263B;
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #E2E8F0;
+}
+
+[data-theme="dark"] .pia-crud-btn-save,
+[data-theme="dark"] .pia-crud-btn-apply {
+    background: #1D4E89;
+    border-color: #1D4E89;
+}
+
+@media (max-width: 640px) {
+    .pia-crud-overlay {
+        padding: 0.5rem;
+    }
+    .pia-crud-dialog {
+        max-height: calc(100vh - 1rem);
+        border-radius: 14px;
+    }
+    .pia-crud-header,
+    .pia-crud-body,
+    .pia-crud-footer {
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+    }
+    .pia-crud-grid-2,
+    .pia-crud-grid-2-1,
+    .pia-crud-check-grid,
+    .pia-crud-links-grid {
+        grid-template-columns: 1fr;
+    }
+    .pia-crud-autocomplete-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+

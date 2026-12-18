@@ -5,8 +5,8 @@
   'use strict';
   window.PIA_BAKED_MULTILINGUAL = {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-27T14:46:13.119Z",
-  "updatedBy": "deteccionydenuncia@cnc.gob.gt",
+  "updatedAt": "2026-12-02T16:44:58.204Z",
+  "updatedBy": "cloud-sync",
   "portal": {
     "es": {
       "langName": "Español (Oficial)",

@@ -1916,17 +1916,22 @@ function renderCrudView(module) {
         </div>
 
         <!-- Modal CRUD -->
-        <div id="crudModal" style="display:none; position:fixed; inset:0; background:rgba(5,17,31,0.7); backdrop-filter:blur(8px); z-index:1000; align-items:center; justify-content:center; padding:1rem;">
-            <div style="background:#fff; border-radius:20px; max-width:650px; width:100%; max-height:90vh; overflow-y:auto; padding:2rem; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-                    <h3 id="crudModalTitle" style="font-family:var(--font-head); font-size:1.4rem; color:#05111F;">Editar Registro</h3>
-                    <button id="crudModalClose" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <div id="crudModal" class="pia-crud-overlay">
+            <div class="pia-crud-dialog" role="dialog" aria-modal="true" aria-labelledby="crudModalTitle">
+                <div class="pia-crud-header">
+                    <div class="pia-crud-header-text">
+                        <h3 id="crudModalTitle" class="pia-crud-title">Editar Registro</h3>
+                        <p id="crudModalSubtitle" class="pia-crud-subtitle"></p>
+                    </div>
+                    <button type="button" id="crudModalClose" class="pia-crud-close" aria-label="Cerrar ventana">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
-                <form id="crudForm">
-                    <div id="crudFormFields"></div>
-                    <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem;">
-                        <button type="button" id="crudModalCancel" style="padding:0.75rem 1.5rem; background:#E8EEF7; color:#05111F; border-radius:10px; font-weight:600;">Cancelar</button>
-                        <button type="submit" style="padding:0.75rem 1.5rem; background:#00C2E0; color:#05111F; border-radius:10px; font-weight:700;">Guardar Cambios</button>
+                <form id="crudForm" class="pia-crud-form">
+                    <div id="crudFormFields" class="pia-crud-body"></div>
+                    <div class="pia-crud-footer">
+                        <button type="button" id="crudModalCancel" class="pia-crud-btn-cancel">Cancelar</button>
+                        <button type="submit" class="pia-crud-btn-save">Guardar Cambios</button>
                     </div>
                 </form>
             </div>
@@ -2811,11 +2816,26 @@ function openCrudModal(record = null) {
     editingRecordId = record ? record.id : null;
     const modal = document.getElementById('crudModal');
     const title = document.getElementById('crudModalTitle');
+    const subtitle = document.getElementById('crudModalSubtitle');
     const fieldsContainer = document.getElementById('crudFormFields');
 
     if (!modal || !fieldsContainer) return;
 
+    const modalSubtitles = {
+        tableros: 'Módulo Tu Gobierno en Números · Tableros de Rendición de Cuentas',
+        canales: 'Módulo Canales por la Integridad · Recepción de Denuncias y Probidad',
+        directorio: 'Módulo Directorio de Acceso al Ejecutivo · Unidades de Información Pública',
+        riesgo: 'Módulo Riesgo en la Mira · Vigilancia y Gestión de Riesgos',
+        vehiculos: 'Módulo Transparencia Vehicular · Registro de Flota Oficial',
+        vehiculos_instituciones: 'Módulo Transparencia Vehicular · Cumplimiento Institucional'
+    };
+
     title.textContent = record ? `Editar Registro #${record.id}` : 'Nuevo Registro';
+    if (subtitle) {
+        subtitle.textContent = modalSubtitles[currentModule] || 'Actualice la información del registro y guarde los cambios.';
+        subtitle.style.display = subtitle.textContent ? 'block' : 'none';
+    }
+    fieldsContainer.scrollTop = 0;
 
     if (currentModule === 'vehiculos') {
         const autoTimestampToday = new Date().toISOString().split('T')[0];
@@ -2979,18 +2999,20 @@ function openCrudModal(record = null) {
 
         let solInputsHtml = '';
         for (let i = 0; i < 5; i++) {
+            const wideClass = i === 4 ? ' pia-crud-link-wide' : '';
             solInputsHtml += `
-                <div style="margin-bottom: 0.5rem;">
-                    <input type="url" name="enlace_solicitud_${i+1}" value="${solLinks[i] || ''}" placeholder="Ej. https://institucion.gob.gt/solicitud-${i+1}" style="width: 100%; padding: 0.55rem; border: 1px solid #A8BFCC; border-radius: 6px; font-size: 0.88rem;" />
+                <div class="${wideClass.trim()}">
+                    <input type="url" class="pia-crud-input" name="enlace_solicitud_${i+1}" value="${escapeHtml(solLinks[i] || '')}" placeholder="Enlace ${i+1}: https://institucion.gob.gt/solicitud-${i+1}" />
                 </div>
             `;
         }
 
         let ofiInputsHtml = '';
         for (let i = 0; i < 5; i++) {
+            const wideClass = i === 4 ? ' pia-crud-link-wide' : '';
             ofiInputsHtml += `
-                <div style="margin-bottom: 0.5rem;">
-                    <input type="url" name="enlace_oficio_${i+1}" value="${ofiLinks[i] || ''}" placeholder="Ej. https://institucion.gob.gt/oficio-${i+1}" style="width: 100%; padding: 0.55rem; border: 1px solid #A8BFCC; border-radius: 6px; font-size: 0.88rem;" />
+                <div class="${wideClass.trim()}">
+                    <input type="url" class="pia-crud-input" name="enlace_oficio_${i+1}" value="${escapeHtml(ofiLinks[i] || '')}" placeholder="Enlace ${i+1}: https://institucion.gob.gt/oficio-${i+1}" />
                 </div>
             `;
         }
@@ -3013,88 +3035,93 @@ function openCrudModal(record = null) {
         const autoDateToday = new Date().toISOString().split('T')[0];
 
         fieldsContainer.innerHTML = `
-            <h4 style="margin: 0 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Datos Generales de la Institución</h4>
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Nombre de la Institución <span style="color:#EF4444;">*</span></label>
-                <input type="text" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Finanzas Públicas" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-notice">
+                <i class="fas fa-circle-info"></i>
+                <span>Actualice los datos de contacto UIP y enlaces directos; la fecha se actualiza automáticamente al guardar.</span>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Siglas <span style="color:#EF4444;">*</span></label>
-                    <input type="text" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MINFIN" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <h4 class="pia-crud-section">
+                <i class="fas fa-building"></i>
+                <span>Datos Generales de la Institución</span>
+            </h4>
+
+            <div class="pia-crud-grid pia-crud-grid-2-1">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Nombre de la Institución<span class="pia-crud-req">*</span></label>
+                    <input type="text" class="pia-crud-input" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Finanzas Públicas" required />
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Tipo de dependencia <span style="color:#EF4444;">*</span></label>
-                    <select name="sector" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px; background: #fff;">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Siglas<span class="pia-crud-req">*</span></label>
+                    <input type="text" class="pia-crud-input" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MINFIN" required />
+                </div>
+            </div>
+
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Tipo de Dependencia<span class="pia-crud-req">*</span></label>
+                    <select class="pia-crud-select" name="sector" required>
                         ${dirSectoresBase.map(s => `<option value="${escapeHtml(s)}" ${currentDirSector === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
                     </select>
                 </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Correo Electrónico (UIP)</label>
-                    <input type="email" name="correo" value="${escapeHtml(record?.correo || '')}" placeholder="Ej. uip@minfin.gob.gt" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Teléfono</label>
-                    <input type="text" name="telefono" value="${escapeHtml(record?.telefono || '')}" placeholder="Ej. 2374-3000 ext. 100" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Sitio Web Institucional</label>
+                    <input type="url" class="pia-crud-input" name="sitio_web" value="${escapeHtml(record?.sitio_web || '')}" placeholder="https://www.minfin.gob.gt" />
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Sitio Web Institucional</label>
-                    <input type="url" name="sitio_web" value="${escapeHtml(record?.sitio_web || '')}" placeholder="https://www.minfin.gob.gt" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Correo Electrónico (UIP)</label>
+                    <input type="email" class="pia-crud-input" name="correo" value="${escapeHtml(record?.correo || '')}" placeholder="Ej. uip@minfin.gob.gt" />
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">
-                        Fecha de Actualización <span style="font-size:0.72rem; color:#0284C7; font-weight:700;">(Automática)</span>
-                    </label>
-                    <input type="text" id="directorio_fecha" name="ultima_actualizacion" value="${escapeHtml(record?.ultima_actualizacion || autoDateToday)}" readonly style="width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; border-radius: 8px; cursor: not-allowed;" />
-                    <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 3px;"><i class="fas fa-clock" style="margin-right:3px;"></i> Se registrará automáticamente <strong>${autoDateToday}</strong> al guardar.</div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Teléfono</label>
+                    <input type="text" class="pia-crud-input" name="telefono" value="${escapeHtml(record?.telefono || '')}" placeholder="Ej. 2374-3000 ext. 100" />
                 </div>
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Dirección Física</label>
-                <input type="text" name="direccion" value="${escapeHtml(record?.direccion || '')}" placeholder="Ej. 8a Avenida 20-87 Zona 1, Ciudad de Guatemala" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Dirección Física</label>
+                <input type="text" class="pia-crud-input" name="direccion" value="${escapeHtml(record?.direccion || '')}" placeholder="Ej. 8a Avenida 20-87 Zona 1, Ciudad de Guatemala" />
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.4rem;">Horario de Atención</label>
-                <input type="text" name="horario_atencion" value="${escapeHtml(record?.horario_atencion || 'Lunes a viernes de 08:00 a 16:00 hrs.')}" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Horario de Atención</label>
+                    <input type="text" class="pia-crud-input" name="horario_atencion" value="${escapeHtml(record?.horario_atencion || 'Lunes a viernes de 08:00 a 16:00 hrs.')}" />
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Fecha de Actualización<span class="pia-crud-tag-auto">(Automática)</span></label>
+                    <input type="text" class="pia-crud-input" id="directorio_fecha" name="ultima_actualizacion" value="${escapeHtml(record?.ultima_actualizacion || autoDateToday)}" readonly />
+                    <div class="pia-crud-help">Se registrará <strong>${autoDateToday}</strong> al guardar.</div>
+                </div>
             </div>
 
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">Acceso a la Información (Hasta 5 enlaces directos)</h4>
+            <h4 class="pia-crud-section">
+                <i class="fas fa-link"></i>
+                <span>Acceso a la Información Pública</span>
+            </h4>
 
-            <!-- Solicitud en línea -->
-            <div style="background: #F4F8FA; border: 1px solid #D1E0E8; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-                    <label style="font-weight: 700; color: #0C1F30; display: flex; align-items: center; gap: 0.5rem;">
-                        <input type="checkbox" name="solicitud_en_linea" ${record?.solicitud_en_linea ? 'checked' : ''} style="width: 18px; height: 18px;" />
-                        ¿Posee Solicitud de Información en Línea?
-                    </label>
+            <div class="pia-crud-check-card">
+                <label class="pia-crud-check-label">
+                    <input type="checkbox" name="solicitud_en_linea" ${record?.solicitud_en_linea ? 'checked' : ''} />
+                    <span>¿Posee Solicitud de Información en Línea?</span>
+                </label>
+                <div class="pia-crud-links-subtitle">Enlaces directos a Solicitud de Información (máx. 5)</div>
+                <div class="pia-crud-links-grid">
+                    ${solInputsHtml}
                 </div>
-                <div style="font-size: 0.82rem; color: #5E7A8E; margin-bottom: 0.6rem;">
-                    <strong>Enlaces directos a Solicitud de Información (Máx. 5 enlaces):</strong>
-                </div>
-                ${solInputsHtml}
             </div>
 
-            <!-- Información pública de oficio -->
-            <div style="background: #F4F8FA; border: 1px solid #D1E0E8; border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-                    <label style="font-weight: 700; color: #0C1F30; display: flex; align-items: center; gap: 0.5rem;">
-                        <input type="checkbox" name="informacion_publica_oficio" ${record?.informacion_publica_oficio ? 'checked' : ''} style="width: 18px; height: 18px;" />
-                        ¿Posee Información Pública de Oficio?
-                    </label>
+            <div class="pia-crud-check-card">
+                <label class="pia-crud-check-label">
+                    <input type="checkbox" name="informacion_publica_oficio" ${record?.informacion_publica_oficio ? 'checked' : ''} />
+                    <span>¿Posee Información Pública de Oficio?</span>
+                </label>
+                <div class="pia-crud-links-subtitle">Enlaces directos a Información Pública de Oficio (máx. 5)</div>
+                <div class="pia-crud-links-grid">
+                    ${ofiInputsHtml}
                 </div>
-                <div style="font-size: 0.82rem; color: #5E7A8E; margin-bottom: 0.6rem;">
-                    <strong>Enlaces directos a Información Pública de Oficio (Máx. 5 enlaces):</strong>
-                </div>
-                ${ofiInputsHtml}
             </div>
         `;
         modal.style.display = 'flex';
@@ -3123,59 +3150,51 @@ function openCrudModal(record = null) {
         ];
 
         let catalogOptionsHtml = defaultInstList.map((inst, idx) => `
-            <option value="${idx}">${inst.name} (${inst.tipo})</option>
+            <option value="${idx}">${escapeHtml(inst.name)} (${escapeHtml(inst.tipo)})</option>
         `).join('');
 
         fieldsContainer.innerHTML = `
-            <div style="background: #F0F7FF; border-left: 4px solid #00C2E0; padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-info-circle" style="color: #00C2E0; font-size: 1.25rem; margin-top: 2px;"></i>
-                    <div style="font-size: 0.88rem; color: #0C1F30; line-height: 1.45;">
-                        <strong>Módulo de Canales por la Integridad:</strong><br>
-                        Registre y actualice los canales de recepción de denuncias y probidad de las instituciones del Ejecutivo.
-                        Utilice el selector de <em>Datos Sombra</em> para auto-completar la información base del catálogo institucional.
-                    </div>
-                </div>
+            <div class="pia-crud-notice">
+                <i class="fas fa-circle-info"></i>
+                <span>Registre los canales oficiales de denuncia y probidad de cada institución del Ejecutivo.</span>
             </div>
 
-            <div style="background: #FAFDFE; border: 1px dashed #A8BFCC; padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 1.25rem;">
-                <label style="display: block; font-weight: 700; color: #1A5C8F; margin-bottom: 0.4rem; font-size: 0.9rem;">
-                    <i class="fas fa-magic" style="color: #00C2E0; margin-right: 4px;"></i> Autocompletar con Datos Sombra del Catálogo
+            <div class="pia-crud-autocomplete">
+                <label class="pia-crud-autocomplete-label" for="canalesCatalogSelector">
+                    <i class="fas fa-magic"></i>
+                    <span>Autocompletar con Datos Sombra del Catálogo</span>
                 </label>
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <select id="canalesCatalogSelector" style="flex: 1; padding: 0.55rem; border: 1px solid #A8BFCC; border-radius: 8px; font-size: 0.88rem; background: #fff;">
-                        <option value="">-- Seleccionar institución del catálogo para auto-rellenar --</option>
+                <div class="pia-crud-autocomplete-row">
+                    <select id="canalesCatalogSelector" class="pia-crud-select">
+                        <option value="">-- Seleccionar institución sugerida --</option>
                         ${catalogOptionsHtml}
                     </select>
-                    <button type="button" id="btnApplyCanalesCatalog" style="padding: 0.55rem 1rem; background: #1A5C8F; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; whitespace: nowrap;">
-                        Aplicar
-                    </button>
+                    <button type="button" id="btnApplyCanalesCatalog" class="pia-crud-btn-apply">Aplicar</button>
                 </div>
-                <div style="font-size: 0.78rem; color: #5E7A8E; margin-top: 0.3rem;">
-                    * Al aplicar, se completarán los campos de correo oficial, teléfono, tipo, dirección y horario con datos oficiales sugeridos.
-                </div>
+                <div class="pia-crud-autocomplete-hint">Completa correo oficial, teléfono, tipo, dirección y enlace sugerido.</div>
             </div>
 
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
-                <i class="fas fa-building" style="margin-right: 6px;"></i> Identificación Institucional
+            <h4 class="pia-crud-section">
+                <i class="fas fa-building"></i>
+                <span>Identificación Institucional</span>
             </h4>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Nombre Oficial de la Institución <span style="color: #EF4444;">*</span>
-                </label>
-                <input type="text" id="canales_institucion" name="institucion" value="${escapeHtml(record?.institucion || '')}" placeholder="Ej. Ministerio de Finanzas Públicas - MINFIN" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                <div style="font-size: 0.78rem; color: #5E7A8E; margin-top: 3px;">
-                    <i class="fas fa-font"></i> Nombre oficial completo, pudiendo incluir siglas al final (ej. MINECO).
+            <div class="pia-crud-grid pia-crud-grid-2-1">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Nombre Oficial de la Institución<span class="pia-crud-req">*</span></label>
+                    <input type="text" class="pia-crud-input" id="canales_institucion" name="institucion" value="${escapeHtml(record?.institucion || '')}" placeholder="Ej. Ministerio de Finanzas Públicas - MINFIN" required />
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Canales Habilitados</label>
+                    <input type="number" class="pia-crud-input" id="canales_canales" name="canales" value="${record?.canales !== undefined ? record.canales : 4}" min="1" max="10" />
+                    <div class="pia-crud-help">Cantidad de vías activas (1–10).</div>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Tipo de Entidad / Clasificación
-                    </label>
-                    <select id="canales_tipo" name="tipo" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Tipo de Entidad / Clasificación</label>
+                    <select class="pia-crud-select" id="canales_tipo" name="tipo">
                         <option value="Ministerios" ${record?.tipo === 'Ministerios' ? 'selected' : ''}>Ministerios</option>
                         <option value="Secretarías" ${record?.tipo === 'Secretarías' ? 'selected' : ''}>Secretarías</option>
                         <option value="Gobernaciones Departamentales" ${(record?.tipo === 'Gobernaciones Departamentales' || record?.tipo === 'Gobernaciones') ? 'selected' : ''}>Gobernaciones Departamentales</option>
@@ -3183,50 +3202,9 @@ function openCrudModal(record = null) {
                         ${(record?.tipo && !['Ministerios','Secretarías','Gobernaciones Departamentales','Gobernaciones','Otras dependencias','Dependencias temporales','Presidencia','Entidades Descentralizadas','Entidades descentralizadas'].includes(record.tipo)) ? `<option value="${escapeHtml(record.tipo)}" selected>${escapeHtml(record.tipo)}</option>` : ''}
                     </select>
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Total de Canales Habilitados (Auto/Manual)
-                    </label>
-                    <input type="number" id="canales_canales" name="canales" value="${record?.canales !== undefined ? record.canales : 4}" min="1" max="10" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                    <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Calculado automáticamente según vías activas (correo, PBX, formulario web, presencial).</div>
-                </div>
-            </div>
-
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
-                <i class="fas fa-headset" style="margin-right: 6px;"></i> Canales Directos de Denuncia y Probidad
-            </h4>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Correo de Denuncias / Probidad
-                    </label>
-                    <input type="email" id="canales_correo" name="correo" value="${escapeHtml(record?.correo || '')}" placeholder="Ej. alerta.probidad@maga.gob.gt" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                    <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Se recomienda correo oficial con dominio <code>@gob.gt</code>.</div>
-                </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Teléfono / PBX de Atención
-                    </label>
-                    <input type="text" id="canales_telefono" name="telefono" value="${escapeHtml(record?.telefono || '')}" placeholder="Ej. 2354-4125 Ext. 104 o PBX 1514" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                    <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Número directo o PBX habilitado para denuncias.</div>
-                </div>
-            </div>
-
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Formulario Web de Denuncias en Línea (URL Directa)
-                </label>
-                <input type="url" id="canales_formulario" name="formulario" value="${escapeHtml(record?.formulario || '')}" placeholder="Ej. https://apps.maga.gob.gt/denuncias/Formularios/Index" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Enlace seguro comenzando con <code>https://</code>.</div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Modalidad / Tipo de Comunicación
-                    </label>
-                    <select id="canales_tipocom" name="tipocom" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Modalidad / Tipo de Comunicación</label>
+                    <select class="pia-crud-select" id="canales_tipocom" name="tipocom">
                         <option value="Verbal y escrita" ${record?.tipocom === 'Verbal y escrita' ? 'selected' : ''}>Verbal y escrita</option>
                         <option value="Escrita" ${record?.tipocom === 'Escrita' ? 'selected' : ''}>Escrita</option>
                         <option value="Digital y telefónica" ${record?.tipocom === 'Digital y telefónica' ? 'selected' : ''}>Digital y telefónica</option>
@@ -3234,47 +3212,62 @@ function openCrudModal(record = null) {
                         <option value="Electrónica" ${record?.tipocom === 'Electrónica' ? 'selected' : ''}>Electrónica</option>
                     </select>
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Otros Canales / Especificaciones
-                    </label>
-                    <input type="text" id="canales_otro" name="otro" value="${escapeHtml(record?.otro || '')}" placeholder="Ej. Buzón físico institucional, App móvil" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
             </div>
 
-            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem;">
-                <label style="display: flex; align-items: center; gap: 0.6rem; font-weight: 700; color: #0C1F30; cursor: pointer;">
-                    <input type="checkbox" id="canales_protocolo" name="Protocolo de actuación" ${record && record['Protocolo de actuación'] === false ? '' : 'checked'} style="width: 18px; height: 18px;" />
-                    ¿Cuenta con Protocolo de Actuación Institucionalizado?
-                </label>
-                <div style="font-size: 0.78rem; color: #5E7A8E; margin-top: 4px; margin-left: 28px;">
-                    Indica si la entidad dispone de un procedimiento formal aprobado para tramitar e investigar alertas de corrupción e infracciones administrativas.
-                </div>
-            </div>
-
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
-                <i class="fas fa-map-marker-alt" style="margin-right: 6px;"></i> Sede Física y Atención Presencial
+            <h4 class="pia-crud-section">
+                <i class="fas fa-headset"></i>
+                <span>Canales Directos de Denuncia y Probidad</span>
             </h4>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Dirección Física de la Unidad de Probidad / Sede Central
-                </label>
-                <input type="text" id="canales_direccion" name="direccion" value="${escapeHtml(record?.direccion || '')}" placeholder="Ej. 7a Avenida 12-90, edificio Monja Blanca, Zona 13, Ciudad de Guatemala" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Correo de Denuncias / Probidad</label>
+                    <input type="email" class="pia-crud-input" id="canales_correo" name="correo" value="${escapeHtml(record?.correo || '')}" placeholder="Ej. alerta.probidad@maga.gob.gt" />
+                    <div class="pia-crud-help">Dominio oficial recomendado <code>@gob.gt</code>.</div>
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Teléfono / PBX de Atención</label>
+                    <input type="text" class="pia-crud-input" id="canales_telefono" name="telefono" value="${escapeHtml(record?.telefono || '')}" placeholder="Ej. 2354-4125 Ext. 104 o PBX 1514" />
+                </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Ubicación Geográfica
-                    </label>
-                    <input type="text" id="canales_ubicacion" name="ubicacion" value="${escapeHtml(record?.ubicacion || '')}" placeholder="Ej. Ciudad de Guatemala, Guatemala" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Formulario Web de Denuncias en Línea (URL)</label>
+                <input type="url" class="pia-crud-input" id="canales_formulario" name="formulario" value="${escapeHtml(record?.formulario || '')}" placeholder="Ej. https://apps.maga.gob.gt/denuncias/Formularios/Index" />
+                <div class="pia-crud-help">Debe iniciar con <code>https://</code>.</div>
+            </div>
+
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Otros Canales / Especificaciones</label>
+                <input type="text" class="pia-crud-input" id="canales_otro" name="otro" value="${escapeHtml(record?.otro || '')}" placeholder="Ej. Buzón físico institucional, App móvil" />
+            </div>
+
+            <div class="pia-crud-check-card">
+                <label class="pia-crud-check-label">
+                    <input type="checkbox" id="canales_protocolo" name="Protocolo de actuación" ${record && record['Protocolo de actuación'] === false ? '' : 'checked'} />
+                    <span>¿Cuenta con Protocolo de Actuación Institucionalizado?</span>
+                </label>
+                <div class="pia-crud-check-desc">Procedimiento formal aprobado para tramitar e investigar alertas de corrupción e infracciones administrativas.</div>
+            </div>
+
+            <h4 class="pia-crud-section">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Sede Física y Atención Presencial</span>
+            </h4>
+
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Dirección Física de la Unidad de Probidad / Sede Central</label>
+                <input type="text" class="pia-crud-input" id="canales_direccion" name="direccion" value="${escapeHtml(record?.direccion || '')}" placeholder="Ej. 7a Avenida 12-90, edificio Monja Blanca, Zona 13, Ciudad de Guatemala" />
+            </div>
+
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Ubicación Geográfica</label>
+                    <input type="text" class="pia-crud-input" id="canales_ubicacion" name="ubicacion" value="${escapeHtml(record?.ubicacion || '')}" placeholder="Ej. Ciudad de Guatemala, Guatemala" />
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Horario de Atención Presencial
-                    </label>
-                    <input type="text" id="canales_horario" name="horario" value="${escapeHtml(record?.horario || 'Lunes a viernes, de 08:00 a 16:30 horas')}" placeholder="Ej. Lunes a viernes, de 08:00 a 16:30 horas" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Horario de Atención Presencial</label>
+                    <input type="text" class="pia-crud-input" id="canales_horario" name="horario" value="${escapeHtml(record?.horario || 'Lunes a viernes, de 08:00 a 16:30 horas')}" placeholder="Ej. Lunes a viernes, de 08:00 a 16:30 horas" />
                 </div>
             </div>
         `;
@@ -3333,97 +3326,78 @@ function openCrudModal(record = null) {
         `).join('');
 
         fieldsContainer.innerHTML = `
-            <div style="background: #F0F9FF; border-left: 4px solid #22C55E; padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-chart-bar" style="color: #22C55E; font-size: 1.25rem; margin-top: 2px;"></i>
-                    <div style="font-size: 0.88rem; color: #0C1F30; line-height: 1.45;">
-                        <strong>Módulo Tu Gobierno en Números (Tableros de Rendición de Cuentas):</strong><br>
-                        Registre los tableros de instituciones y sus unidades ejecutoras o dependencias adscritas (por ejemplo, unidades de MICIVI o MEM).
-                        La fecha de actualización se registra automáticamente al guardar.
-                    </div>
-                </div>
+            <div class="pia-crud-notice">
+                <i class="fas fa-circle-info"></i>
+                <span>Registre tableros institucionales o de unidades ejecutoras; la fecha se actualiza al guardar.</span>
             </div>
 
-            <div style="background: #FAFDFE; border: 1px dashed #A8BFCC; padding: 0.9rem 1rem; border-radius: 10px; margin-bottom: 1.25rem;">
-                <label style="display: block; font-weight: 700; color: #1A5C8F; margin-bottom: 0.4rem; font-size: 0.9rem;">
-                    <i class="fas fa-magic" style="color: #22C55E; margin-right: 4px;"></i> Autocompletar con Datos Sombra Institucionales
+            <div class="pia-crud-autocomplete">
+                <label class="pia-crud-autocomplete-label" for="tablerosCatalogSelector">
+                    <i class="fas fa-magic"></i>
+                    <span>Autocompletar con Datos Sombra Institucionales</span>
                 </label>
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <select id="tablerosCatalogSelector" style="flex: 1; padding: 0.55rem; border: 1px solid #A8BFCC; border-radius: 8px; font-size: 0.88rem; background: #fff;">
+                <div class="pia-crud-autocomplete-row">
+                    <select id="tablerosCatalogSelector" class="pia-crud-select">
                         <option value="">-- Seleccionar institución sugerida --</option>
                         ${catalogOptionsHtml}
                     </select>
-                    <button type="button" id="btnApplyTablerosCatalog" style="padding: 0.55rem 1rem; background: #1A5C8F; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; white-space: nowrap;">
-                        Aplicar
-                    </button>
+                    <button type="button" id="btnApplyTablerosCatalog" class="pia-crud-btn-apply">Aplicar</button>
                 </div>
             </div>
 
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
-                <i class="fas fa-building" style="margin-right: 6px;"></i> Datos de la Institución
+            <h4 class="pia-crud-section">
+                <i class="fas fa-building"></i>
+                <span>Datos de la Institución</span>
             </h4>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Nombre Completo de la Institución <span style="color: #EF4444;">*</span>
-                </label>
-                <input type="text" id="tableros_nombre" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Comunicaciones, Infraestructura y Vivienda" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
+            <div class="pia-crud-grid pia-crud-grid-2-1">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Nombre Completo de la Institución<span class="pia-crud-req">*</span></label>
+                    <input type="text" class="pia-crud-input" id="tableros_nombre" name="nombre_institucion" value="${escapeHtml(record?.nombre_institucion || '')}" placeholder="Ej. Ministerio de Comunicaciones, Infraestructura y Vivienda" required />
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Siglas Institucionales</label>
+                    <input type="text" class="pia-crud-input" id="tableros_siglas" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MICIVI, MAGA" />
+                </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Siglas Institucionales
-                    </label>
-                    <input type="text" id="tableros_siglas" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MICIVI, MAGA, MINFIN" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Tipo de Institución
-                    </label>
-                    <select id="tableros_tipo" name="tipo_dependencia" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Tipo de Institución</label>
+                    <select class="pia-crud-select" id="tableros_tipo" name="tipo_dependencia">
                         <option value="Ministerios" ${(record?.tipo_dependencia === 'Ministerios' || record?.tipo_dependencia === 'Ministerio') ? 'selected' : ''}>Ministerios</option>
                         <option value="Secretarías" ${(record?.tipo_dependencia === 'Secretarías' || record?.tipo_dependencia === 'Secretaría') ? 'selected' : ''}>Secretarías</option>
                         <option value="Gobernaciones Departamentales" ${(record?.tipo_dependencia === 'Gobernaciones Departamentales' || record?.tipo_dependencia === 'Gobernación Departamental' || record?.tipo_dependencia === 'Gobernación' || record?.tipo_dependencia === 'Gobernaciones') ? 'selected' : ''}>Gobernaciones Departamentales</option>
                         <option value="Otras dependencias" ${(!record?.tipo_dependencia || record?.tipo_dependencia === 'Otras dependencias' || record?.tipo_dependencia === 'Vicepresidencia' || record?.tipo_dependencia === 'Autoridad' || record?.tipo_dependencia === 'Consejo' || record?.tipo_dependencia === 'Comisión' || record?.tipo_dependencia === 'Presidencia' || record?.tipo_dependencia === 'Entidad Descentralizada' || record?.tipo_dependencia === 'Empresa Pública' || record?.tipo_dependencia === 'Dependencias temporales') ? 'selected' : ''}>Otras dependencias</option>
                     </select>
                 </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Dependencia / Unidad Ejecutora (Opcional)</label>
+                    <input type="text" class="pia-crud-input" id="tableros_dependencia" name="dependencia" value="${escapeHtml(record?.dependencia || '')}" placeholder="Ej. Dirección General de Aeronáutica Civil -DGAC-" />
+                    <div class="pia-crud-help">Especifique la unidad si la institución tiene múltiples tableros.</div>
+                </div>
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Dependencia / Unidad Ejecutora
-                </label>
-                <input type="text" id="tableros_dependencia" name="dependencia" value="${escapeHtml(record?.dependencia || '')}" placeholder="Ej. Dirección General de Aeronáutica Civil -DGAC- (opcional)" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Opcional. Especifique la unidad o dependencia si la institución cuenta con múltiples tableros (ej. MICIVI, MEM).</div>
-            </div>
-
-            <h4 style="margin: 1.2rem 0 0.8rem; color: #1A5C8F; border-bottom: 1px solid #E8EEF7; padding-bottom: 0.3rem;">
-                <i class="fas fa-link" style="margin-right: 6px;"></i> Enlace del Tablero y Descripción Informativa
+            <h4 class="pia-crud-section">
+                <i class="fas fa-link"></i>
+                <span>Enlace del Tablero y Descripción Informativa</span>
             </h4>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    URL del Tablero Interactivo / Portal Numérico <span style="color: #EF4444;">*</span>
-                </label>
-                <input type="url" id="tableros_link" name="link_tablero" value="${escapeHtml(record?.link_tablero || '')}" placeholder="Ej. https://www.minfin.gob.gt/transparencia-fiscal" required style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;" />
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Debe iniciar obligatoriamente con <code>https://</code>.</div>
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">URL del Tablero Interactivo / Portal Numérico<span class="pia-crud-req">*</span></label>
+                <input type="url" class="pia-crud-input" id="tableros_link" name="link_tablero" value="${escapeHtml(record?.link_tablero || '')}" placeholder="https://www.minfin.gob.gt/transparencia-fiscal" required />
+                <div class="pia-crud-help">Debe iniciar obligatoriamente con <code>https://</code>.</div>
             </div>
 
-            <div style="margin-bottom: 1rem;">
-                <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                    Descripción Breve del Contenido del Tablero <span style="color: #EF4444;">*</span>
-                </label>
-                <textarea id="tableros_desc" name="descripcion" rows="3" required placeholder="Ej. Tablero interactivo de rendición de cuentas, ejecución presupuestaria general, prioridades presidenciales e indicadores clave..." style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px; font-family: inherit;">${escapeHtml(record?.descripcion || '')}</textarea>
-                <div style="font-size: 0.75rem; color: #5E7A8E; margin-top: 3px;">Explique brevemente a la ciudadanía qué información podrá visualizar en este tablero.</div>
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Descripción Breve del Contenido del Tablero<span class="pia-crud-req">*</span></label>
+                <textarea class="pia-crud-textarea" id="tableros_desc" name="descripcion" rows="3" required placeholder="Ingrese una descripción concisa del contenido y alcance del tablero...">${escapeHtml(record?.descripcion || '')}</textarea>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Estado de Disponibilidad del Tablero <span style="color: #EF4444;">*</span>
-                    </label>
-                    <select id="tableros_estado" name="estado" style="width: 100%; padding: 0.65rem; border: 1px solid #A8BFCC; border-radius: 8px;">
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Estado de Disponibilidad<span class="pia-crud-req">*</span></label>
+                    <select class="pia-crud-select" id="tableros_estado" name="estado">
                         <option value="Disponible" ${record?.estado === 'Disponible' || !record?.estado ? 'selected' : ''}>Disponible (En línea)</option>
                         <option value="En proceso" ${record?.estado === 'En proceso' ? 'selected' : ''}>En Proceso de Integración</option>
                         <option value="En actualización" ${record?.estado === 'En actualización' ? 'selected' : ''}>En Actualización Periódica</option>
@@ -3431,12 +3405,10 @@ function openCrudModal(record = null) {
                         <option value="No disponible" ${record?.estado === 'No disponible' ? 'selected' : ''}>No Disponible Temporariamente</option>
                     </select>
                 </div>
-                <div>
-                    <label style="display: block; font-weight: 600; color: #0C1F30; margin-bottom: 0.3rem;">
-                        Fecha de Última Actualización <span style="font-size:0.72rem; color:#0284C7; font-weight:700;">(Automática)</span>
-                    </label>
-                    <input type="text" id="tableros_fecha" name="fecha_actualizacion" value="${escapeHtml(record?.fecha_actualizacion || autoDateToday)}" readonly style="width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; border-radius: 8px; cursor: not-allowed;" />
-                    <div style="font-size: 0.72rem; color: #5E7A8E; margin-top: 3px;"><i class="fas fa-clock" style="margin-right:3px;"></i> Se actualizará automáticamente a <strong>${autoDateToday}</strong> al guardar.</div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Fecha de Última Actualización<span class="pia-crud-tag-auto">(Automática)</span></label>
+                    <input type="text" class="pia-crud-input" id="tableros_fecha" name="fecha_actualizacion" value="${escapeHtml(record?.fecha_actualizacion || autoDateToday)}" readonly />
+                    <div class="pia-crud-help">Se actualizará a <strong>${autoDateToday}</strong> al guardar.</div>
                 </div>
             </div>
         `;
@@ -3461,6 +3433,111 @@ function openCrudModal(record = null) {
             }
         });
 
+        return;
+    }
+
+    if (currentModule === 'riesgo') {
+        const autoDateToday = new Date().toISOString().split('T')[0];
+        const checks = (record && typeof record.checks === 'object' && record.checks) ? record.checks : {};
+        const sectoresBase = ['Ministerios', 'Secretarías', 'Gobernaciones', 'Otras dependencias'];
+        const currentSector = String(record?.sector || 'Ministerios').trim();
+        const extraSectorOpt = currentSector && !sectoresBase.includes(currentSector)
+            ? `<option value="${escapeHtml(currentSector)}" selected>${escapeHtml(currentSector)}</option>`
+            : '';
+        const nivelesBase = ['Básico', 'Intermedio', 'Avanzado'];
+        const currentNivel = String(record?.nivel || 'Básico').trim();
+        const extraNivelOpt = currentNivel && !nivelesBase.includes(currentNivel)
+            ? `<option value="${escapeHtml(currentNivel)}" selected>${escapeHtml(currentNivel)}</option>`
+            : '';
+        const currentEstado = String(record?.estado || 'no_cumple').trim();
+
+        fieldsContainer.innerHTML = `
+            <div class="pia-crud-notice">
+                <i class="fas fa-circle-info"></i>
+                <span>Registre el estado de cumplimiento y etapas evaluadas; la fecha se actualiza al guardar.</span>
+            </div>
+
+            <h4 class="pia-crud-section">
+                <i class="fas fa-building"></i>
+                <span>Datos de la Institución</span>
+            </h4>
+
+            <div class="pia-crud-grid pia-crud-grid-2-1">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Nombre de la Institución<span class="pia-crud-req">*</span></label>
+                    <input type="text" class="pia-crud-input" id="riesgo_nombre" name="nombre" value="${escapeHtml(record?.nombre || '')}" placeholder="Ej. Ministerio de Agricultura, Ganadería y Alimentación" required />
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Siglas</label>
+                    <input type="text" class="pia-crud-input" id="riesgo_siglas" name="siglas" value="${escapeHtml(record?.siglas || '')}" placeholder="Ej. MAGA" />
+                </div>
+            </div>
+
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Sector Institucional</label>
+                    <select class="pia-crud-select" id="riesgo_sector" name="sector">
+                        ${sectoresBase.map(s => `<option value="${escapeHtml(s)}" ${currentSector === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                        ${extraSectorOpt}
+                    </select>
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Nivel de Madurez</label>
+                    <select class="pia-crud-select" id="riesgo_nivel" name="nivel">
+                        ${nivelesBase.map(n => `<option value="${escapeHtml(n)}" ${currentNivel === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+                        ${extraNivelOpt}
+                    </select>
+                </div>
+            </div>
+
+            <div class="pia-crud-grid pia-crud-grid-2">
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Estado de Cumplimiento</label>
+                    <select class="pia-crud-select" id="riesgo_estado" name="estado">
+                        <option value="cumple" ${currentEstado === 'cumple' ? 'selected' : ''}>Cumple</option>
+                        <option value="parcial" ${currentEstado === 'parcial' ? 'selected' : ''}>Parcial / En proceso</option>
+                        <option value="no_cumple" ${currentEstado === 'no_cumple' ? 'selected' : ''}>No cumple</option>
+                    </select>
+                </div>
+                <div class="pia-crud-field">
+                    <label class="pia-crud-label">Fecha de Actualización<span class="pia-crud-tag-auto">(Automática)</span></label>
+                    <input type="text" class="pia-crud-input" id="riesgo_fecha" name="fechaActualizacion" value="${escapeHtml(record?.fechaActualizacion || autoDateToday)}" readonly />
+                    <div class="pia-crud-help">Se actualizará a <strong>${autoDateToday}</strong> al guardar.</div>
+                </div>
+            </div>
+
+            <h4 class="pia-crud-section">
+                <i class="fas fa-list-check"></i>
+                <span>Etapas Evaluadas y Verificación</span>
+            </h4>
+
+            <div class="pia-crud-check-card">
+                <div class="pia-crud-check-grid">
+                    <label class="pia-crud-check-label">
+                        <input type="checkbox" name="check_identificacion" ${checks.identificacion ? 'checked' : ''} />
+                        <span>Identificación de Riesgos</span>
+                    </label>
+                    <label class="pia-crud-check-label">
+                        <input type="checkbox" name="check_analisis" ${checks.analisis ? 'checked' : ''} />
+                        <span>Análisis de Riesgos</span>
+                    </label>
+                    <label class="pia-crud-check-label">
+                        <input type="checkbox" name="check_presentacion" ${checks.presentacion ? 'checked' : ''} />
+                        <span>Presentación / Reporte</span>
+                    </label>
+                    <label class="pia-crud-check-label">
+                        <input type="checkbox" name="buenasPracticas" ${record?.buenasPracticas ? 'checked' : ''} />
+                        <span>Buenas Prácticas GRC</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pia-crud-field">
+                <label class="pia-crud-label">Verificación CGC / Observaciones</label>
+                <textarea class="pia-crud-textarea" id="riesgo_cgc" name="verificacionCGC" rows="2" placeholder="Detalle o referencia de verificación de la Contraloría General de Cuentas (opcional)...">${escapeHtml(record?.verificacionCGC || '')}</textarea>
+            </div>
+        `;
+        modal.style.display = 'flex';
         return;
     }
 
@@ -3830,6 +3907,68 @@ async function saveCrudRecord(e) {
             showToast(editingRecordId ? 'Tablero de gobierno actualizado y auditado' : 'Tablero de gobierno registrado y auditado', 'success');
             closeCrudModal();
             await fetchAndRenderTable('tableros');
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+        return;
+    }
+
+    if (currentModule === 'riesgo') {
+        const getVal = (name) => form.querySelector(`[name="${name}"]`)?.value?.trim() || '';
+        const getCheck = (name) => form.querySelector(`[name="${name}"]`)?.checked || false;
+
+        const recordObj = {
+            nombre: getVal('nombre'),
+            siglas: getVal('siglas'),
+            sector: getVal('sector') || 'Ministerios',
+            estado: getVal('estado') || 'no_cumple',
+            nivel: getVal('nivel') || 'Básico',
+            checks: {
+                identificacion: getCheck('check_identificacion'),
+                analisis: getCheck('check_analisis'),
+                presentacion: getCheck('check_presentacion')
+            },
+            buenasPracticas: getCheck('buenasPracticas'),
+            verificacionCGC: getVal('verificacionCGC'),
+            fechaActualizacion: new Date().toISOString().split('T')[0]
+        };
+
+        const validation = validateModuleRecord('riesgo', recordObj);
+        if (!validation.isValid) {
+            showToast(`Error de Validación: ${validation.errors.join(' | ')}`, 'error');
+            return;
+        }
+
+        try {
+            if (window.PiaDataEngine) {
+                await window.PiaDataEngine.saveRecord('riesgo', recordObj, editingRecordId);
+            } else {
+                let url = `${getApiBase()}/riesgo`;
+                let method = 'POST';
+                if (editingRecordId) {
+                    url += `/${editingRecordId}`;
+                    method = 'PUT';
+                    recordObj.id = Number(editingRecordId);
+                }
+                const res = await fetch(url, {
+                    method,
+                    headers: await buildAppMutationHeaders(),
+                    cache: 'no-store',
+                    body: JSON.stringify(recordObj)
+                });
+                if (res.status === 401) {
+                    await authLogout('Tu sesión ha expirado o es inválida. Inicia sesión nuevamente.');
+                    return;
+                }
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Error al guardar');
+                }
+            }
+
+            showToast(editingRecordId ? 'Registro de riesgo actualizado y auditado' : 'Registro de riesgo creado y auditado', 'success');
+            closeCrudModal();
+            await fetchAndRenderTable('riesgo');
         } catch (err) {
             showToast(err.message, 'error');
         }
