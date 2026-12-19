@@ -1,0 +1,359 @@
+/* ============================================================
+   PIA — Recorrido Guiado Interactivo (Estilos institucionales)
+   Botón flotante discreto (esquina inferior izquierda),
+   resaltado spotlight suave y tarjeta explicativa adaptable.
+   ============================================================ */
+
+/* Botón discreto flotante para activar el recorrido en cualquier momento */
+.pia-tour-fab {
+    position: fixed;
+    left: 22px;
+    bottom: 24px;
+    z-index: 99970;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    background: rgba(5, 17, 31, 0.86);
+    border: 1px solid rgba(0, 194, 224, 0.42);
+    color: #E8F6FA;
+    box-shadow: 0 8px 24px rgba(5, 17, 31, 0.32);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, padding 0.22s ease;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.pia-tour-fab i {
+    font-size: 1rem;
+    color: var(--cyan, #00C2E0);
+    flex-shrink: 0;
+    width: 18px;
+    text-align: center;
+}
+
+.pia-tour-fab-label {
+    max-width: 0;
+    opacity: 0;
+    margin-left: 0;
+    overflow: hidden;
+    transition: max-width 0.24s ease, opacity 0.2s ease, margin-left 0.2s ease;
+}
+
+.pia-tour-fab:hover,
+.pia-tour-fab:focus-visible {
+    background: #05111F;
+    border-color: var(--cyan, #00C2E0);
+    box-shadow: 0 10px 28px rgba(5, 17, 31, 0.45), 0 0 16px rgba(0, 194, 224, 0.24);
+    transform: translateY(-2px);
+    outline: none;
+    padding: 0 16px 0 13px;
+}
+
+.pia-tour-fab:hover .pia-tour-fab-label,
+.pia-tour-fab:focus-visible .pia-tour-fab-label {
+    max-width: 150px;
+    opacity: 1;
+    margin-left: 8px;
+}
+
+.pia-tour-fab.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9);
+}
+
+/* Capa base del recorrido guiado */
+.pia-tour-root {
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    pointer-events: none;
+}
+
+.pia-tour-root.is-active {
+    pointer-events: auto;
+}
+
+/* Fondo atenuado clicable para salir fácilmente */
+.pia-tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Recorte spotlight animado alrededor del elemento activo */
+.pia-tour-spotlight {
+    position: fixed;
+    border-radius: 14px;
+    box-shadow: 0 0 0 9999px rgba(5, 17, 31, 0.72), 0 0 0 2.5px #00C2E0, 0 0 28px rgba(0, 194, 224, 0.35);
+    pointer-events: none;
+    transition: top 0.28s cubic-bezier(0.16, 1, 0.3, 1), left 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.pia-tour-spotlight.is-centered {
+    box-shadow: 0 0 0 9999px rgba(5, 17, 31, 0.74);
+    opacity: 1;
+}
+
+/* Tarjeta explicativa institucional */
+.pia-tour-popover {
+    position: fixed;
+    width: 356px;
+    max-width: calc(100vw - 24px);
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 16px;
+    box-shadow: 0 20px 56px rgba(5, 17, 31, 0.38), 0 4px 14px rgba(15, 44, 89, 0.14);
+    overflow: hidden;
+    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    transition: top 0.26s cubic-bezier(0.16, 1, 0.3, 1), left 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    animation: piaTourIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes piaTourIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pia-tour-progress-bar {
+    height: 3px;
+    width: 100%;
+    background: #E2E8F0;
+    overflow: hidden;
+}
+
+.pia-tour-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0F2C59, #00C2E0);
+    transition: width 0.28s ease;
+}
+
+.pia-tour-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem 0.45rem;
+}
+
+.pia-tour-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #0F2C59;
+    text-transform: uppercase;
+}
+
+.pia-tour-meta-sep {
+    color: #94A3B8;
+}
+
+.pia-tour-meta-step {
+    color: #64748B;
+    font-weight: 600;
+}
+
+.pia-tour-close {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pia-tour-close:hover {
+    background: #F1F5F9;
+    color: #0F2C59;
+    border-color: #CBD5E1;
+}
+
+.pia-tour-body {
+    padding: 0.35rem 1.1rem 1rem;
+    text-align: left;
+}
+
+.pia-tour-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.45rem;
+}
+
+.pia-tour-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #F0F6FC;
+    border: 1px solid #DBEAFE;
+    color: #0F2C59;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+
+.pia-tour-title {
+    margin: 0;
+    font-family: var(--font-head, 'Sora', sans-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0F2C59;
+    line-height: 1.25;
+}
+
+.pia-tour-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #334155;
+}
+
+.pia-tour-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.78rem 1.1rem;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+}
+
+.pia-tour-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.pia-tour-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #CBD5E1;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.pia-tour-dot.is-active {
+    width: 16px;
+    background: #0F2C59;
+}
+
+.pia-tour-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+}
+
+.pia-tour-btn {
+    font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 0.44rem 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.pia-tour-btn-skip {
+    background: transparent;
+    color: #64748B;
+    border-color: transparent;
+    padding-left: 0.4rem;
+    padding-right: 0.5rem;
+}
+
+.pia-tour-btn-skip:hover {
+    color: #0F2C59;
+    background: #E2E8F0;
+}
+
+.pia-tour-btn-prev {
+    background: #FFFFFF;
+    color: #334155;
+    border-color: #CBD5E1;
+}
+
+.pia-tour-btn-prev:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+.pia-tour-btn-next {
+    background: #0F2C59;
+    color: #FFFFFF;
+    border-color: #0F2C59;
+}
+
+.pia-tour-btn-next:hover {
+    background: #163B75;
+    border-color: #163B75;
+}
+
+.pia-tour-btn:focus-visible,
+.pia-tour-close:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.22);
+}
+
+/* Ajuste móvil: barra inferior cómoda y botón flotante compacto */
+@media (max-width: 640px) {
+    .pia-tour-fab {
+        left: 14px;
+        bottom: 18px;
+        height: 40px;
+        min-width: 40px;
+        padding: 0 11px;
+    }
+    .pia-tour-fab:hover .pia-tour-fab-label,
+    .pia-tour-fab:focus-visible .pia-tour-fab-label {
+        max-width: 0;
+        opacity: 0;
+        margin-left: 0;
+    }
+    .pia-tour-popover {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 14px !important;
+        top: auto !important;
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* Evitar que el toast de PWA se superponga al ícono flotante del recorrido */
+.pia-pwa-toast {
+    bottom: 78px;
+}
+
+@media (max-width: 640px) {
+    .pia-pwa-toast {
+        bottom: 68px;
+    }
+}

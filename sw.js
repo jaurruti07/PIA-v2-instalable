@@ -3,7 +3,7 @@
 // Política de seguridad: NO almacena denuncias, credenciales, datos personales,
 // respuestas privadas del backend, ni módulos administrativos.
 
-const SW_VERSION = 'pia-pwa-v1.0.0';
+const SW_VERSION = 'pia-pwa-v1.1.0';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const FONT_CACHE = `${SW_VERSION}-fonts`;
 
@@ -19,6 +19,8 @@ const PRECACHE_ASSETS = [
   '/icons/pia-icon.svg',
   '/css/pia-pwa.css',
   '/js/pia-pwa.js',
+  '/css/pia-tour.css',
+  '/js/pia-tour.js',
   '/img/logoPIA.png',
   '/img/L1.png'
 ];
