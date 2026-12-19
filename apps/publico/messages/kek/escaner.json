@@ -1,0 +1,88 @@
+{
+  "titulo": "Xnawb'al ru jun Placa re Guatemala",
+  "descripcion": "Taak'e li placa sa' xyi li marco re naq tixtz'il xjunes li xtiklajik ut li letras.",
+  "cerrar": "Xtz'apb'al li escáner",
+  "modo": {
+    "grupo": "Chan ru xk'ulb'al li jalam u",
+    "camara": "Xlesinkil jalam u",
+    "subir": "Xtaqsinkil jalam u"
+  },
+  "forma": {
+    "grupo": "Xnimal li placa",
+    "vehiculo": "B'eleb'aal ch'iich' (2:1)",
+    "vehiculoTitulo": "Placa re b'eleb'aal ch'iich' 12x6 pulgadas (2:1)",
+    "moto": "Moto (7:4)",
+    "motoTitulo": "Ch'ina placa malaj re motocicleta (7:4)"
+  },
+  "visor": {
+    "etiqueta": "Rilb'al re li cámara rik'in xmarco re li placa",
+    "video": "Rilb'al re li cámara",
+    "vistaPrevia": "Xjalam u li placa xtaqsiman (taaxik'ob' re xk'eeb'al sa' xyi)",
+    "bandaSuperior": "GUATEMALA",
+    "bandaInferior": "CENTRO AMÉRICA",
+    "ejemploVehiculo": "O · 123ABC",
+    "ejemploMoto": "M · 789GHI"
+  },
+  "camara": {
+    "sinSoporte": "Li navegador a'in ink'a' naxk'e roksinkil li cámara. Naru taataqsi jun jalam u chalen sa' laa k'anjelob'aal.",
+    "bloqueada": "Kik'ojob'aman li cámara. Taak'e xwankil sa' laa navegador malaj taataqsi xjalam u li placa.",
+    "noDisponible": "Maak'a' cámara xtawman. Naru taataqsi xjalam u li placa chalen sa' laa k'anjelob'aal.",
+    "iniciando": "Toj yoo chi tiklaak li cámara. Taayal wi' chik chi ch'inaq chik.",
+    "subirImagen": "Xtaqsinkil xjalam u li placa",
+    "seleccionarArchivo": "Xsik'b'al ru xjalam u li placa"
+  },
+  "ajuste": {
+    "zoom": "Zoom ut taaxik'ob' re xk'eeb'al sa' xyi:",
+    "centrar": "Xk'eeb'al sa' xyi",
+    "otraFoto": "Xsik'b'al jalan jalam u"
+  },
+  "acciones": {
+    "capturar": "Xlesinkil ut ilok re li placa",
+    "identificar": "Xnawb'al ru li placa wan sa' li marco",
+    "cambiarCamara": "Xjalb'al li cámara",
+    "consejo": "Moko taak'e li lemtz'unk ut taak'e li letras sa' xyi"
+  },
+  "estado": {
+    "miniatura": "Xraqal li placa ilb'il",
+    "analizando": "Yoo chi ilok re li placa…",
+    "analizandoDetalle": "Yoo chi ilok re li xtiklajik, 3 ajl ut 3 letras jo' naxye li formato SAT re Guatemala.",
+    "detectada": "Xtawman li placa: {placa} ({tipo})",
+    "consultando": "Yoo chi sik'ok sa' li xtz'iib'il li b'eleb'aal ch'iich'...",
+    "posible": "Naru a'an li placa: {placa} ({tipo})",
+    "posibleDetalle": "Taawil ma juntaq'eet li letras malaj taak'e chi us li placa ut taayal wi' chik.",
+    "noIdentificada": "Ink'a' xnawman ru li placa",
+    "noIdentificadaDetalle": "Taak'e li placa chi tz'aqal sa' xyi li marco (chi maak'a' lemtz'unk ut moko kaw ta xb'alanal) ut taayal wi' chik.",
+    "error": "Ink'a' xru rilb'al li jalam u",
+    "errorDetalle": "Ink'a' xru xk'anjelankil li jalam u. Taayal rik'in jalan jalam u li saqen.",
+    "tipoGenerico": "Re Guatemala",
+    "identificada": "Xnawman ru li placa: {placa}"
+  },
+  "confirmar": {
+    "etiqueta": "Placa xtawman li naru taajal",
+    "consultar": "Xsik'b'al li placa",
+    "vacia": "Taatz'iib'a malaj taalesi xjalam u jun placa li chaab'il.",
+    "candidatos": "Jalan chik li naru a'an",
+    "usarCandidato": "Xsik'b'al li placa {placa}"
+  },
+  "tipos": {
+    "O": "Re awab'ejil",
+    "P": "Re jun poyanam",
+    "C": "Comercial",
+    "A": "Re xk'ayinkil",
+    "M": "Motocicleta",
+    "U": "Urbano",
+    "T": "Turismo / Tráiler",
+    "E": "Re li Estado",
+    "D": "Especial",
+    "G": "Re li awab'ejil",
+    "S": "Servicio",
+    "TC": "Transporte Comercial",
+    "CD": "Cuerpo Diplomático",
+    "CC": "Cuerpo Consular",
+    "MI": "Misión Internacional",
+    "OI": "Organismo Internacional",
+    "TE": "Temporal",
+    "MT": "Mototaxi",
+    "DIS": "Distribuidor"
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "titulo": "Tu Gobierno en Números · Tableros de Rendición de Cuentas",
+    "descripcion": "Tableros de rendición de cuentas de las instituciones del Organismo Ejecutivo de Guatemala: búsqueda, filtros y enlaces a las fuentes oficiales."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparencia y Rendición de Cuentas",
+      "title_prefix": "Ju Tnam",
+      "title_highlight": "sa' Ajlab'il",
+      "lema": "Tableros de Rendición de cuentas",
+      "sub": "Son herramientas de prevención que buscan favorecer la rendición de cuentas. Centralizan y publican de manera proactiva, información importante sobre la gestión de recursos en las instituciones que conforman el Organismo Ejecutivo.",
+      "cta_primary": "Q'ol Tzij toj tablero",
+      "cta_secondary": "Ka'yin tqanil"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores del módulo"
+    },
+    "sobre": {
+      "tag": "Tqanil ti'j plataforma",
+      "title_prefix": "Tu",
+      "title_highlight": "Gobierno en Números",
+      "p1": "Facilita el acceso a información gubernamental mediante tableros claros, accesibles y de fácil comprensión, fortaleciendo la transparencia y la rendición de cuentas.",
+      "p2": "Dirigido a ciudadanía, periodistas, organizaciones, academia y autoridades que requieran información clara y consolidada para conocer, analizar y dar seguimiento a la gestión y uso de los recursos públicos del Organismo Ejecutivo.",
+      "feat1": "Datos actualizados",
+      "feat2": "Comparte información",
+      "feat3": "Exporta resultados",
+      "feat4": "Transparencia activa"
+    },
+    "tableros": {
+      "tag": "Datos y transparencia",
+      "title": "Tableros de Rendición de Cuentas",
+      "disclaimer": "La información que se presenta ha sido proporcionada bajo responsabilidad de las dependencias encargadas del acceso a la información pública del Organismo Ejecutivo. La actualización de los enlaces y contenidos es responsabilidad de cada institución.",
+      "filters_title": "Chayb'il Kanub'il"
+    },
+    "glosario": {
+      "tag": "Conceptos clave",
+      "title": "Glosario de Transparencia y Rendición de Cuentas"
+    },
+    "faq": {
+      "tag": "Preguntas frecuentes",
+      "title": "Resolvemos tus dudas",
+      "sub": "Respuestas a las consultas más comunes sobre la plataforma y los tableros de rendición de cuentas.",
+      "q1": "¿Ti' tqanil at?",
+      "a1": "En algunos tableros podrás consultar las autoridades de cada institución, el presupuesto vigente, el presupuesto ejecutado, información de pago de salarios, avance en proyectos prioritarios, resultados o logros, espacios para sugerencias y mucho más.",
+      "q2": "¿Quién actualiza los tableros?",
+      "a2": "Cada institución es responsable de la actualización y calidad de la información publicada en su tablero. La plataforma solo enlaza a las fuentes oficiales.",
+      "q3": "¿Puedo descargar información?",
+      "a3": "Sí, puede exportar los resultados filtrados en formato PDF o Excel utilizando los botones de exportación disponibles en la sección del directorio.",
+      "q4": "¿Cómo comparto un tablero?",
+      "a4": "Cada tarjeta tiene un botón de compartir que genera un mensaje con el nombre de la institución y el enlace al tablero, listo para enviar por WhatsApp o copiar al portapapeles.",
+      "q5": "¿La plataforma genera información propia?",
+      "a5": "No. La plataforma es un directorio que enlaza a las fuentes oficiales de cada institución. No genera ni modifica la información publicada."
+    }
+  },
+  "imagenes": {
+    "logo": "Ju Tnam sa' Ajlab'il",
+    "tablero": "Datos y gráficos"
+  },
+  "indicadores": {
+    "totalInstituciones": "Ja te Kavil tz'ib'in",
+    "totalTableros": "Tablero at",
+    "totalMinisterios": "Ministerios",
+    "totalSecretarias": "Secretarías",
+    "totalOtras": "Txqantl dependencias"
+  },
+  "vista": {
+    "etiqueta": "Vista de resultados",
+    "tarjetas": "Wuj",
+    "lista": "Tx'olil"
+  },
+  "tema": {
+    "cambiar": "Cambiar tema",
+    "aviso": "Tema cambiado a modo {modo, select, oscuro {oscuro} other {claro}}"
+  },
+  "tipos": {
+    "Ministerios": "Ministerios",
+    "Secretarías": "Secretarías",
+    "Gobernaciones Departamentales": "Gobernaciones Departamentales",
+    "Otras dependencias": "Txqantl dependencias"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# chayb'il} other {# chayb'il}}",
+    "tipo": "T-xilen Ak'unal",
+    "tipoTodos": "Kykyaqil t-xilen ak'unal",
+    "institucion": "Ja te Kavil",
+    "institucionTodas": "Kykyaqil ja te Kavil",
+    "unidad": "Unidad ejecutora",
+    "unidadTodas": "Kykyaqil unidades ejecutoras",
+    "busqueda": "Kanb'il",
+    "busquedaPlaceholder": "Ja te Kavil, siglas, descripción…",
+    "limpiarTexto": "Limpiar texto",
+    "voz": "Jyol tuk'il yol",
+    "vozDetener": "Detener la búsqueda por voz",
+    "vozEscuchando": "Escuchando… habla ahora",
+    "vozResultado": "Buscando por voz: «{texto}»",
+    "vozError": "No se detectó audio de voz. Intenta de nuevo.",
+    "quitar": "Quitar filtro: {valor}",
+    "chips": "Filtros activos",
+    "restablecer": "Najsb'il Chayb'il"
+  },
+  "contadores": {
+    "etiqueta": "Resumen de los resultados",
+    "instituciones": "Ja te Kavil tz'ib'in",
+    "tableros": "Tablero at",
+    "ministerios": "Ministerios",
+    "secretarias": "Secretarías",
+    "otras": "Txqantl dependencias",
+    "filtrados": "Resultados filtrados"
+  },
+  "resultados": {
+    "cargando": "Cargando tableros…",
+    "error": "No se pudieron cargar los tableros. Intente de nuevo más tarde.",
+    "vacio": "Nti' tablero tuk'il chayb'il lu'.",
+    "anuncio": "{total, plural, =0 {Ningún tablero coincide con los filtros} one {# tablero coincide con los filtros} other {# tableros coinciden con los filtros}}",
+    "paginacion": "Paginación de los tableros",
+    "pagina": "U'j {numero}"
+  },
+  "tarjeta": {
+    "actualizacion": "Actualización: {fecha}",
+    "sinFecha": "Nti' tqanil",
+    "consultar": "Q'ol Tzij toj tablero",
+    "sinEnlace": "Nti' enlace",
+    "detalles": "T-tz'etb'il",
+    "detallesDe": "T-tz'etb'il te {nombre}",
+    "compartir": "Compartir",
+    "compartirDe": "Compartir el tablero de {nombre}",
+    "nuevaVentana": "(se abre en otra ventana)",
+    "estadoNoDisponible": "Nti'"
+  },
+  "detalle": {
+    "cerrar": "Cerrar",
+    "institucion": "Ja te Kavil",
+    "siglas": "Siglas",
+    "tipo": "T-xilen Ak'unal",
+    "unidad": "Unidad ejecutora",
+    "descripcion": "Descripción",
+    "fecha": "Fecha actualización",
+    "estado": "Estado",
+    "url": "URL del tablero",
+    "noDisponible": "Nti'",
+    "abrir": "Abrir Tablero",
+    "exportarPdf": "Exportar Ficha a PDF",
+    "copiar": "Copiar Enlace",
+    "compartir": "Compartir"
+  },
+  "compartir": {
+    "titulo": "Tablero - {nombre}",
+    "mensaje": "Tu Gobierno en Números\n{institucion}",
+    "sinEnlace": "Nti' enlace",
+    "copiado": "Información copiada al portapapeles",
+    "enlaceCopiado": "Enlace copiado correctamente.",
+    "sinEnlaceCopiar": "No hay enlace disponible para copiar.",
+    "error": "No se pudo copiar al portapapeles.",
+    "lineaUnidad": "Unidad ejecutora: {unidad}",
+    "consulte": "Consulte el tablero institucional:"
+  },
+  "exportar": {
+    "pdf": "Xb'ant sa' PDF",
+    "excel": "Xb'ant sa' Excel",
+    "sinDatos": "Nti' tqanil.",
+    "error": "No se pudo generar el archivo. Intente de nuevo.",
+    "excelListo": "Archivo Excel descargado",
+    "archivo": "Tu_Gobierno_Numeros",
+    "archivoFicha": "Ficha_Gobierno_Numeros",
+    "hoja": "Tableros",
+    "tituloPdf": "Tu Gobierno en Números - Tableros de Rendición de Cuentas",
+    "generado": "Generado: {fecha}",
+    "pagina": "Página {pagina} de {total}",
+    "columnas": {
+      "institucion": "Ja te Kavil",
+      "siglas": "Siglas",
+      "tipo": "T-xilen Ak'unal",
+      "unidad": "Unidad ejecutora",
+      "estado": "Estado",
+      "actualizacion": "Actualización",
+      "fechaActualizacion": "Fecha Actualización",
+      "descripcion": "Descripción",
+      "enlace": "Enlace",
+      "enlaceTablero": "Enlace Tablero"
+    },
+    "ficha": {
+      "gobierno": "GOBIERNO DE GUATEMALA",
+      "subtitulo": "Tu Gobierno en Números — Ficha Técnica de Rendición de Cuentas",
+      "resumen": "RESUMEN DE ESTADO Y CLASIFICACIÓN",
+      "tipo": "Tipo de institución: {valor}",
+      "unidad": "Unidad ejecutora: {valor}",
+      "estado": "Estado del tablero: {valor}",
+      "fecha": "Última actualización: {valor}",
+      "noEspecificado": "Nti' tqanil",
+      "noEspecificada": "Nti' tqanil",
+      "detalles": "DETALLES DEL TABLERO DE RENDICIÓN DE CUENTAS",
+      "unidadEtiqueta": "Unidad ejecutora",
+      "descripcion": "Descripción del Tablero",
+      "enlace": "Enlace Directo al Tablero",
+      "disponibilidad": "Estado de Disponibilidad",
+      "noDisponible": "Nti'",
+      "pie": "Ficha oficial generada desde Tu Gobierno en Números — Gobierno de Guatemala",
+      "impresion": "Fecha y hora de impresión: {fecha}"
+    }
+  },
+  "glosario": {
+    "rendicion": {
+      "titulo": "Rendición de cuentas",
+      "descripcion": "la rendición de cuentas es el deber de las instituciones y servidores públicos de informar, explicar y justificar sus decisiones y resultados, asumiendo la responsabilidad por su actuación y estando sujetos al escrutinio y las consecuencias que correspondan."
+    },
+    "gobiernoAbierto": {
+      "titulo": "Gobierno Abierto",
+      "descripcion": "modelo de gestión pública basado en la transparencia, la participación ciudadana, la colaboración y la innovación para fortalecer la confianza y mejorar la toma de decisiones públicas."
+    },
+    "datosAbiertos": {
+      "titulo": "Datos abiertos",
+      "descripcion": "información pública disponible en formatos abiertos, accesibles y reutilizables, que puede ser utilizada, compartida y redistribuida libremente para generar valor público."
+    },
+    "indicador": {
+      "titulo": "Indicador",
+      "descripcion": "medida cuantitativa o cualitativa que permite evaluar, monitorear y comunicar el desempeño, avance o resultados de una política, programa o proceso."
+    }
+  }
+}

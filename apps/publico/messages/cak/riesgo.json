@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "titulo": "Tz'etoj Ruyonal Elaq' · Ruq'atexik ri k'ayewal richin itzelal",
+    "descripcion": "Ruchajixik chi kiwäch ronojel ri ruq'atexik ri k'ayewal richin itzelal pa ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala: rutz'aqatisaxik pa chikijununal rochoch samaj, juna' chuqa' sector."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Ruq'atexik ri k'ayewal - Gobierno de Guatemala · Organismo Ejecutivo",
+      "lema": "Rilik ri k'ayewal, runik'oxik chuqa' ruk'utik chuwäch ri nïm q'atöy tzij",
+      "sub": "Ruchajixik chi kiwäch ronojel ri ütz ruq'atexik ri k'ayewal richin itzelal (GRC) pa ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala, ri nitikïr nikiyüj ri jikomal, ri saqilal chuqa' ri ütz rokisaxik ri rupwaq ri amaq'.",
+      "pill1": "Rilik",
+      "pill2": "Runik'oxik",
+      "pill3": "Ruq'atexik",
+      "pill4": "Ruchajixik",
+      "cta_primary": "Titz'et ri cholajil",
+      "cta_secondary": "Titz'et ri rutzijol",
+      "panel_title": "Rub'anik ri rutz'aqatisaxik",
+      "sem_cumple": "Nikitz'aqatisaj",
+      "sem_parcial": "Nik'aj",
+      "sem_proceso": "Nb'an na",
+      "sem_total": "Ronojel ri taq rochoch samaj",
+      "bar_buenas": "Rokisaxik ütz taq b'anob'äl GRC",
+      "bar_avanzado": "Näj k'o wi",
+      "update_note": "Rutzijol nik'on ruma ri CNC"
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal richin re k'ojlib'äl re'"
+    },
+    "que_mide": {
+      "tag": "Ri samajib'äl",
+      "title": "¿Achike nuchüp re samajib'äl re'?",
+      "sub": "Tawetamaj achike nunik'oj chuqa' achike man nunik'oj ta ri plataforma, richin jikïl ri rub'eyal.",
+      "si_title": "✅ Ri NUNIK'OJ",
+      "si_prefix": "Chikijununal ri rochoch samaj richin ri Organismo Ejecutivo k'atzinel nutz'aqatisaj ri rub'eyal chupam, ri are ri",
+      "si_emphasis": "rilik, runik'oxik chuqa' ruk'utik",
+      "si_suffix": "chuwäch ri nïm q'atöy tzij; re ruk'isib'äl re' are nunik'oj ri Comisión Nacional contra la Corrupción.",
+      "no_title": "🚫 Ri MAN NUNIK'OJ TA",
+      "no_desc": "Rub'anik ri taq chajinïk chupam ri rochoch samaj. Ri taq wuj richin runik'oxik ri k'ayewal xa richin ri rochoch samaj nokisäx wi, richin nichajïx ri jikomal richin ri samaj chuqa' man xa ta nb'an richin nib'ix chi xtz'aqatisäx."
+    },
+    "cumplir": {
+      "tag": "Rub'eyal",
+      "title": "¿Achike nub'ij rutz'aqatisaxik?",
+      "sub": "Oxi' retal nik'on ri nikib'ij we nutz'aqatisaj ri lineamiento richin ruq'atexik ri k'ayewal richin itzelal.",
+      "step1_title": "Rilik ri k'ayewal",
+      "step1_desc": "Rub'anik jun cholajil richin ri taq itzelal ri nitikïr nib'anatäj pa ri rochoch samaj, pa chikijununal samaj chuqa' pa ri taq k'ojlib'äl k'o k'ayewal.",
+      "step1_badge": "Nïm retal",
+      "step2_title": "Runik'oxik ri k'ayewal",
+      "step2_desc": "Runik'oxik we nitikïr nub'än chikijununal ri k'ayewal chuqa' jarupe' ri ruk'ayewal, richin nicha' achike nab'ey nb'an richin niq'atëx.",
+      "step2_badge": "Ri nab'ey",
+      "step3_title": "Ruk'utik chuwäch ri nïm q'atöy tzij",
+      "step3_desc": "Ruk'amik chuwäch ri nïm q'atöy tzij richin ri rochoch samaj, nik'on ruma ri CNC rik'in jun acta.",
+      "step3_badge": "Nik'on ruma ri CNC",
+      "note": "Ri taq wuj richin runik'oxik ri k'ayewal xa richin ri rochoch samaj nokisäx wi, richin nichajïx ri jikomal richin ri samaj chuqa' man xa ta nb'an richin nib'ix chi xtz'aqatisäx."
+    },
+    "riesgos": {
+      "tag": "Ri k'o chi rij",
+      "title": "Ri taq k'ayewal richin itzelal ri nb'anatäj jantape'",
+      "sub": "Taq rub'eyal itzelal xe'ilitäj ruma ri CNC pa ri Organismo Ejecutivo. Tapitz'a' \"Ch'aqa' chik\" richin natamaj ronojel.",
+      "note": "Re taq rub'eyal re' nek'ak'a'risäx jantape' ruma ri taq itzelal xjikorisäx chuqa' ri kib'ey ri taq jikorisaxik."
+    },
+    "datos": {
+      "tag": "Taq retal",
+      "title": "📊 Ri rutzijol",
+      "sub": "Ruch'utinik ri rutz'aqatisaxik richin ri juna' nb'an wakami, nik'on achi'el ri lineamiento k'o wakami."
+    },
+    "catalogo": {
+      "tag": "Directorio",
+      "title": "Rucholajil taq rochoch samaj",
+      "sub": "Rutz'aqatisaxik ri ruq'atexik ri k'ayewal richin itzelal pa chikijununal rochoch samaj, sector chuqa' rupaj.",
+      "note": "\"Rokisaxik ütz taq b'anob'äl richin Gestión de Riesgos de Corrupción GRC\" chuqa' \"Runik'oxik ri xril ri CGC\" ch'aqa' chik taq retal ri man k'atzinel ta."
+    },
+    "comparador": {
+      "tag": "Rutz'etik",
+      "title": "📋 Rupaj ri rutz'aqatisaxik pa chikijununal rochoch samaj",
+      "sub": "Tajunamaj ri rutz'aqatisaxik chi kikojol ri taq juna'. Tacha' ruwäch ri wachib'äl: barras, líneas, áreas o pastel.",
+      "note": "Richin barras/líneas/áreas: tacha' k'a 3 juna' chuqa' tawokisaj ri taq ruxaq. Richin pastel: nk'ut rujachik ri nab'ey juna' xacha'."
+    },
+    "abordaje": {
+      "tag": "Rub'eyal",
+      "title": "Rub'eyal ri samaj",
+      "sub": "Ri CNC nunik'oj ruk'utik chuwäch ri nïm q'atöy tzij man nuq'alajisaj ta ri rutzijol k'o ruk'ayewal, richin jikïl chuqa' ko ri rub'eyal.",
+      "card1_title": "Lineamiento k'o wakami",
+      "card1_desc": "Taq pixa' k'ak'a'risan richin ruq'atexik ri k'ayewal richin itzelal pa ri Organismo Ejecutivo.",
+      "card2_title": "Wuj richin rub'eyal",
+      "card2_desc": "Wuj richin nilitäj, ninik'öx chuqa' nicha' ri nab'ey taq k'ayewal rik'in criterios ri nitikïr ninik'öx.",
+      "card3_title": "Runik'oxik ruma ri CNC",
+      "card3_desc": "Ri CNC nunik'oj rik'in taq acta ruk'utik chuwäch ri nïm q'atöy tzij richin ri rochoch samaj.",
+      "card4_title": "Taq rub'eyal itzelal",
+      "card4_desc": "Runik'oxik ri ojer taq jikorisaxik richin yel nab'ey taq retal chuqa' nitz'et ri kib'ey.",
+      "quote": "\"Niqaq'alajisaj rutz'aqatisaxik ri ruq'atexik ri k'ayewal richin itzelal chuqa' niqab'ij ri rub'eyal.\""
+    }
+  },
+  "heroe": {
+    "logo": "Tz'etoj Ruyonal Elaq'",
+    "instituciones": "{total, plural, one {# rochoch samaj} other {# taq rochoch samaj}}",
+    "anios": "Rujuna' ri rutzijol",
+    "verAnio": "Titz'et ri rutzijol richin ri juna' {anio} ({estado})"
+  },
+  "indicadores": {
+    "totalInstituciones": "Taq rochoch samaj",
+    "pctCumplen": "Nikitz'aqatisaj",
+    "pctEnProceso": "Nb'an na",
+    "pctBuenasPracticas": "Ütz taq b'anob'äl GRC",
+    "cicloActivo": "Juna' nb'an wakami"
+  },
+  "recoleccion": {
+    "etiqueta": "📌 Rumolik ri rutzijol:",
+    "completado": "Tz'aqatisan",
+    "en_proceso": "Nmol na",
+    "no_iniciado": "Man tikirisan ta",
+    "alerta": {
+      "completado": {
+        "titulo": "K'o ri rutzijol",
+        "texto": "Ri rutzijol richin re juna' re' k'o chik chuqa' nitikïr nikanöx."
+      },
+      "en_proceso": {
+        "titulo": "Ri rutzijol nmol na",
+        "texto": "Wakami niqamol chuqa' niqanik'oj ri rutzijol. Ri rutzijol xtk'oje' pe."
+      },
+      "no_iniciado": {
+        "titulo": "Man tikirisan ta rumolik",
+        "texto": "Man tikirisan ta rumolik ri rutzijol richin re juna' re'. Tikanöx chik jun q'ij chik."
+      },
+      "entendido": "Ütz"
+    }
+  },
+  "estados": {
+    "cumple": "Nutz'aqatisaj",
+    "parcial": "Nik'aj",
+    "no_cumple": "Nb'an na",
+    "parcialLargo": "Nik'aj rutz'aqatisaxik"
+  },
+  "niveles": {
+    "Avanzado": "Näj k'o wi",
+    "Intermedio": "Pa runik'ajal",
+    "Básico": "Pa ruxe'",
+    "notaAvanzado": "(ruq'atexik + runik'oxik)",
+    "notaIntermedio": "(nik'aj rutz'aqatisaxik)",
+    "notaBásico": "(ri ch'utin lineamiento)"
+  },
+  "cgc": {
+    "completado": "Tz'aqatisan",
+    "proceso": "Nb'an na",
+    "pendiente": "Noyob'ëx na",
+    "sin_dato": "--"
+  },
+  "riesgosFrecuentes": {
+    "verMas": "Ch'aqa' chik",
+    "verMasDe": "Titz'et ch'aqa' chik chi rij {riesgo}",
+    "ninguno": "Majun k'ayewal tz'ib'an",
+    "categoria": "Ruwäch: {valor}",
+    "fuente": "Ruxe'el: {valor}",
+    "sinCategoria": "Man b'in ta",
+    "sinFuente": "Majun",
+    "cerrar": "Titz'apïx"
+  },
+  "datos": {
+    "subAnio": "Ruch'utinik ri rutz'aqatisaxik richin ri juna' <anio></anio>, nik'on achi'el ri lineamiento k'o wakami.",
+    "cumplen": "✅ Nikitz'aqatisaj",
+    "parcial": "🟡 Nik'aj",
+    "enProceso": "🔴 Nb'an na",
+    "buenas": "✅ Rokisaxik ütz taq b'anob'äl GRC",
+    "ayudaCumplen": "Porcentaje richin ri taq rochoch samaj ri nikitz'aqatisaj ronojel ri lineamiento",
+    "ayudaParcial": "Porcentaje richin ri taq rochoch samaj ri xa nik'aj kitz'aqatisan",
+    "ayudaEnProceso": "Porcentaje richin ri taq rochoch samaj ri man nikitz'aqatisaj ta na",
+    "ayudaBuenas": "Porcentaje richin ri taq rochoch samaj ri xkik'äm ütz taq b'anob'äl GRC pa kiyonil",
+    "actualizados": "K'ak'a' rutzijol: {fecha}"
+  },
+  "catalogo": {
+    "anio": "Rujuna' ri cholajil",
+    "buscar": "Tikanöx rik'in ri b'i'aj o rusigla...",
+    "buscarEtiqueta": "Tikanöx rochoch samaj rik'in rub'i' o rusigla",
+    "sector": "Filtro rik'in ruwäch rochoch samaj",
+    "sectorTodos": "📌 Ruwäch rochoch samaj: Ronojel",
+    "institucion": "Filtro rik'in rochoch samaj",
+    "institucionTodas": "🏢 Ronojel ri taq rochoch samaj",
+    "estado": "Filtro rik'in rub'anik",
+    "estadoTodos": "🎯 Ronojel",
+    "favoritas": "Filtro richin ri ütz awäch",
+    "favoritasTodas": "⭐ Ri ütz awäch: Ronojel",
+    "favoritasSolo": "⭐ Xa ri ütz awäch",
+    "limpiar": "Tiyuj",
+    "exportarExcel": "Tiqasäx pa Excel",
+    "exportarPdf": "Tiqasäx pa PDF",
+    "tabla": "Taq rochoch samaj richin ri juna' {anio}",
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "estado": "Rub'anik",
+      "nivel": "Rupaj",
+      "sector": "Sector",
+      "buenas": "Ütz taq b'anob'äl GRC",
+      "cgc": "Runik'oxik CGC",
+      "acciones": "Taq b'anob'äl"
+    },
+    "ayudaColumnas": {
+      "institucion": "Rub'i' chuqa' rusiglas ri rochoch samaj",
+      "estado": "Nutz'aqatisaj, Nik'aj o Nb'an na (man nutz'aqatisaj ta)",
+      "nivel": "Näj k'o wi, Pa runik'ajal o Pa ruxe', achi'el rub'anik",
+      "sector": "Ministerios, Secretarías, Gobernaciones o ch'aqa' chik taq rochoch samaj",
+      "buenas": "Nub'ij we ri rochoch samaj xuk'äm ütz taq b'anob'äl richin ruq'atexik ri k'ayewal pa ruyonil",
+      "cgc": "Rub'anik runik'oxik ri xril ri Contraloría General de Cuentas"
+    },
+    "adoptada": "K'amon",
+    "noAdoptada": "Man k'amon ta",
+    "favorita": "Rochoch samaj ütz awäch richin rukanoxik",
+    "verDetalles": "Titz'et ronojel rutzijol {nombre}",
+    "vacio": "⚠️ Majun rochoch samaj rik'in ri taq filtro.",
+    "cargando": "Tawoyob'ej, yepe ri taq rochoch samaj…",
+    "error": "Man xpe ta ri rutzijol chi rij ri k'ayewal. Titojtob'ëx chik jun mul.",
+    "contador": "{visibles, plural, one {# rochoch samaj} other {# taq rochoch samaj}} richin {total}",
+    "paginacion": "Taq ruxaq richin ri cholajil",
+    "anterior": "← Ri nab'ey",
+    "siguiente": "Jun chik →",
+    "anteriorEtiqueta": "Ri nab'ey ruxaq",
+    "siguienteEtiqueta": "Jun chik ruxaq",
+    "pagina": "Ruxaq {numero}"
+  },
+  "detalle": {
+    "titulo": "{nombre} (Juna': {anio})",
+    "cerrar": "Titz'apïx",
+    "estado": "Rub'anik:",
+    "nivel": "Rupaj:",
+    "actualizacion": "Ruk'isib'äl k'ak'a'risaxïk:",
+    "pasos": "Runik'oxik ri taq retal",
+    "paso1": "Rilik ri k'ayewal",
+    "paso2": "Runik'oxik ri k'ayewal",
+    "paso3": "Ruk'utik chuwäch ri nïm q'atöy tzij 🔒",
+    "cumplido": "Tz'aqatisan",
+    "noCumplido": "Man tz'aqatisan ta",
+    "buenas": "Rokisaxik ütz taq b'anob'äl GRC:",
+    "adoptadas": "✅ K'amon",
+    "noAdoptadas": "Man k'amon ta",
+    "cgc": "Runik'oxik ri xril ri CGC:",
+    "seguir": "Tatz'aqatisaj pa ri ütz awäch richin rukanoxik",
+    "siguiendo": "K'o pa ri ütz awäch richin rukanoxik",
+    "exportarPdf": "Tiqasäx ri ficha pa PDF",
+    "nota": "Ri taq wuj richin runik'oxik ri k'ayewal xa richin ri rochoch samaj nokisäx wi.",
+    "favoritaAgregada": "{nombre} xok pa ri ütz awäch richin rukanoxik.",
+    "favoritaQuitada": "{nombre} xelesäx pa ri ütz awäch."
+  },
+  "grafica": {
+    "buscar": "Rochoch samaj o rusigla...",
+    "buscarEtiqueta": "Tikanöx rochoch samaj pa ri wachib'äl",
+    "sector": "Filtro richin ri wachib'äl rik'in ruwäch rochoch samaj",
+    "sectorTodos": "Ruwäch rochoch samaj: Ronojel",
+    "institucion": "Filtro richin ri wachib'äl rik'in rochoch samaj",
+    "institucionTodas": "Ronojel ri taq rochoch samaj",
+    "estado": "Filtro richin ri wachib'äl rik'in rub'anik",
+    "estadoTodos": "Ronojel",
+    "tipo": "Ruwäch:",
+    "tipos": {
+      "horizontalBar": "📊 Barras horiz.",
+      "verticalBar": "📊 Barras vert.",
+      "line": "📈 Líneas",
+      "area": "📊 Áreas",
+      "pie": "🥧 Pastel"
+    },
+    "comparar": "Tajunamaj taq juna':",
+    "actualizar": "Tik'ak'a'risäx",
+    "anio": "Juna' {anio}",
+    "porcentaje": "Porcentaje",
+    "titulo": "Rupaj ri rutz'aqatisaxik pa chikijununal rochoch samaj: {anios}",
+    "tituloPastel": "Rujachik achi'el rub'anik pa ri juna' {anio}",
+    "valor": "{serie}: {valor}% ({estado}, Rupaj: {nivel})",
+    "sinDato": "{serie}: majun rutzijol",
+    "porcion": "{estado}: {valor, plural, one {# rochoch samaj} other {# taq rochoch samaj}} ({pct}%)",
+    "vacia": "Majun rochoch samaj rik'in ri taq filtro.",
+    "paginacion": "Taq ruxaq richin ri wachib'äl"
+  },
+  "exportar": {
+    "sinDatos": "Majun rutzijol richin niqasäx rik'in ri taq filtro.",
+    "error": "Man xb'an ta ri archivo. Titojtob'ëx chik.",
+    "generando": "Nb'an ri ficha richin rutz'aqatisaxik {nombre}...",
+    "listo": "Xb'an chuqa' xqasäx ri archivo.",
+    "hoja": "Riesgo_{anio}",
+    "archivoExcel": "riesgo_{anio}_instituciones",
+    "archivoPdf": "riesgo_en_la_mira_{anio}",
+    "archivoFicha": "Ficha_Riesgo_{siglas}_{anio}",
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "siglas": "Siglas",
+      "estado": "Rub'anik",
+      "nivel": "Rupaj",
+      "sector": "Sector",
+      "buenas": "Rokisaxik ütz taq b'anob'äl GRC",
+      "cgc": "Runik'oxik ri xril ri CGC",
+      "fecha": "Q'ij xk'ak'a'risäx"
+    },
+    "pdf": {
+      "titulo": "Tz'etoj Ruyonal Elaq' - Wuj richin rutz'aqatisaxik pa ri taq rochoch samaj",
+      "filtros": "Juna': {anio}  |  Sector: {sector}  |  Rub'anik: {estado}  |  Kanoj: {busqueda}  |  Ronojel: {total} rochoch samaj",
+      "todosSectores": "Ronojel ri taq sector",
+      "todosEstados": "Ronojel",
+      "sinFiltro": "Majun filtro",
+      "emitido": "Xel: {fecha}",
+      "pie": "Gobierno de Guatemala · Organismo Ejecutivo | Comisión Nacional contra la Corrupción",
+      "pagina": "Ruxaq {pagina} richin {total}",
+      "columnas": {
+        "institucion": "Rochoch samaj",
+        "sector": "Sector",
+        "estado": "Rub'anik",
+        "nivel": "Rupaj",
+        "pasos": "Taq retal nik'on (Rutz'aqatisaxik)",
+        "buenas": "Ütz taq b'anob'äl",
+        "cgc": "Runik'oxik CGC",
+        "actualizacion": "K'ak'a'risaxïk"
+      },
+      "paso": "{paso} ({valor, select, si {Ja''} other {Manäq}})",
+      "identificacion": "Rilik",
+      "analisis": "Runik'oxik",
+      "presentacion": "Ruk'utik",
+      "adoptadas": "K'amon",
+      "noAdoptadas": "Man k'amon ta"
+    },
+    "ficha": {
+      "titulo": "Ficha richin rutz'aqatisaxik pa ruq'atexik ri k'ayewal",
+      "subtitulo": "Tz'etoj Ruyonal Elaq' · Gobierno de Guatemala",
+      "periodo": "Juna' nik'on: {anio}",
+      "general": "RONOJEL RUTZIJOL RI RUTZ'AQATISAXIK",
+      "estado": "• Rub'anik: {valor}",
+      "nivel": "• Rupaj ruk'amik: {valor}",
+      "sector": "• Sector: {valor}",
+      "buenas": "• Ütz taq b'anob'äl GRC: {valor}",
+      "cgc": "• Runik'oxik CGC: {valor}",
+      "actualizacion": "• Ruk'isib'äl k'ak'a'risaxïk: {valor}",
+      "noEspecificado": "Man b'in ta",
+      "estadoCumple": "Nutz'aqatisaj",
+      "estadoParcial": "Nik'aj rutz'aqatisaxik",
+      "estadoProceso": "Nb'an na",
+      "pasos": "TAQ RETAL RICHIN RI LINEAMIENTO RICHIN RUQ'ATEXIK K'AYEWAL",
+      "columnas": {
+        "paso": "Ruretal ri lineamiento",
+        "verificacion": "Runik'oxik",
+        "descripcion": "Rutzijoxik"
+      },
+      "paso1": "1. Rilik ri k'ayewal",
+      "paso1Desc": "Rub'anik ri cholajil richin ri taq itzelal pa chikijununal k'ojlib'äl k'o k'ayewal.",
+      "paso2": "2. Runik'oxik chuqa' ruch'ob'ik",
+      "paso2Desc": "Rutab'äl richin rupajik ri k'ayewal pa ri rochoch samaj.",
+      "paso3": "3. Ruk'utik chuwäch ri nïm q'atöy tzij",
+      "paso3Desc": "Ruya'ik chuqa' ruk'amik chuwäch ri nïm q'atöy tzij.",
+      "cumplido": "TZ'AQATISAN",
+      "noCumplido": "MAN TZ'AQATISAN TA",
+      "nota": "Ch'ob'onïk: Ri taq wuj richin runik'oxik ri k'ayewal richin itzelal xa richin ri rochoch samaj nokisäx wi, achi'el nub'ij ri normativa k'o wakami.",
+      "generado": "Wuj b'anon pa {fecha} pa ri {hora}"
+    }
+  }
+}

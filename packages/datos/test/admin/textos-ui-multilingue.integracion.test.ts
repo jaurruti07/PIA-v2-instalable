@@ -158,7 +158,8 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
     const portal = await entrar('portal', correos.portal!);
     const e = await portal.leerTextos('portal');
     const t = e.textos.find((x) => x.clave === 'hero.eyebrow')!;
-    expect(t.traducciones.kiche).toBeUndefined(); // el catálogo k'iche' no la traduce: sin diccionario se ve en español
+    // (No depende de si el catálogo k'iche' la traduce: los catálogos mayas son borradores que cambian;
+    // abajo se pasa el español como «traducido» para probar solo el diccionario.)
     const es = `Transparencia de prueba ${sufijo}`;
     const quc = `Q'alajinik ${sufijo}`;
     await portal.guardarTextos('portal', [{ clave: 'hero.eyebrow', valor: es, version: t.version }]);

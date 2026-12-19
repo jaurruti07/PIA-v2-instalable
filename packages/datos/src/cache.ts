@@ -1,19 +1,28 @@
 // Caché y reglas comunes de acceso a datos, independientes del motor (Firebase o REST).
 //
-// - Paquetes: memoria + sessionStorage por TTL (5 min). Navegar entre páginas no repite lecturas.
-//   Prefijo de sessionStorage compartido con js/pia-data.js, así las páginas heredadas y las nuevas
-//   reutilizan la misma copia durante la migración.
+// - Paquetes: memoria + sessionStorage con «stale-while-revalidate». La copia en caché se entrega de
+//   inmediato; si tiene más de la ventana de frescura (60 s) se vuelve a leer EN SEGUNDO PLANO y, si el
+//   contenido cambió, se avisa a los suscriptores (useBundle vuelve a pintar). Así una edición del panel
+//   se ve en una pestaña abierta en ~1 minuto (al navegar o al volver a la pestaña) sin recargar.
+//   Prefijo de sessionStorage compartido con js/pia-data.js.
+// - Lecturas: como máximo una lectura en curso por clave y una revalidación por clave por ventana de
+//   frescura. La revalidación solo ocurre cuando la página usa el paquete (getBundle) o al volver a la
+//   pestaña (revalidate, solo claves con suscriptores): no hay temporizadores.
+// - Copias de más de 24 h se descartan (sessionStorage dura lo que la pestaña, pero por si acaso).
 // - Vehículos: solo en memoria (nunca en sessionStorage); repetir una placa no vuelve a leer.
 // - Placas inválidas: no generan ninguna consulta.
 // - Tiempo máximo de espera por consulta: 12 s.
 
 import { normalizePlate } from './placa';
 import type { GetBundleOptions, GetVehicleOptions, PortalBackend, PortalData } from './portal-data';
-import type { BundleKey, BundleMap, Vehiculo } from './tipos';
-import { isBundleKey } from './tipos';
+import type { ClavePublica, MapaPublico, Vehiculo } from './tipos';
+import { esClavePublica } from './tipos';
 import { coerceBundle, coerceVehiculo } from './validacion';
 
-export const DEFAULT_TTL_MS = 5 * 60 * 1000;
+/** Ventana de frescura: pasada, la copia se sigue usando pero se revalida en segundo plano. */
+export const DEFAULT_FRESH_MS = 60 * 1000;
+/** Edad máxima de una copia antes de descartarla. */
+export const DEFAULT_MAX_STALE_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_TIMEOUT_MS = 12_000;
 export const STORAGE_PREFIX = 'pia_data_v1:';
 
@@ -22,17 +31,24 @@ export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+  /** Opcional: para invalidate() (sessionStorage lo tiene). */
+  readonly length?: number;
+  key?(index: number): string | null;
 }
 
 export interface CacheOptions {
-  ttlMs?: number;
+  /** Ventana de frescura (ms). */
+  freshMs?: number;
+  /** Edad máxima de una copia (ms). */
+  maxStaleMs?: number;
   timeoutMs?: number;
   /** sessionStorage del navegador; null para no persistir (pruebas, render del servidor). */
   storage?: StorageLike | null;
   now?: () => number;
 }
 
-interface Entry { t: number; v: unknown }
+/** t = momento de la lectura; h = huella del contenido crudo (para saber si cambió). */
+interface Entry { t: number; v: unknown; h: string }
 
 export class TimeoutError extends Error {
   constructor() {
@@ -64,77 +80,143 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
+function huellaCruda(raw: unknown): string {
+  try {
+    return JSON.stringify(raw ?? null);
+  } catch {
+    return String(Math.random());
+  }
+}
+
 /** Envuelve un motor con caché, validación y tiempos de espera: el PortalData que usan las páginas. */
 export function createPortalData(backend: PortalBackend, options: CacheOptions = {}): PortalData {
-  const ttl = options.ttlMs ?? DEFAULT_TTL_MS;
+  const freshMs = options.freshMs ?? DEFAULT_FRESH_MS;
+  const maxStale = options.maxStaleMs ?? DEFAULT_MAX_STALE_MS;
   const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const now = options.now ?? Date.now;
+  // Se lee Date.now en cada llamada (no se guarda la función): así un reloj simulado en pruebas e2e también vale.
+  const now = options.now ?? (() => Date.now());
   const storage = options.storage === undefined ? defaultStorage() : options.storage;
 
-  const memBundles = new Map<BundleKey, Entry>();
-  const inflight = new Map<BundleKey, Promise<unknown>>();
+  const memBundles = new Map<ClavePublica, Entry>();
+  const inflight = new Map<ClavePublica, Promise<unknown>>();
+  const listeners = new Map<ClavePublica, Set<(v: unknown) => void>>();
   const memVehicles = new Map<string, Vehiculo | null>();
 
-  function readSession(key: BundleKey): Entry | undefined {
+  function readSession(key: ClavePublica): Entry | undefined {
     if (!storage) return undefined;
     try {
       const raw = storage.getItem(STORAGE_PREFIX + key);
       if (!raw) return undefined;
       const entry = JSON.parse(raw) as Partial<Entry> | null;
-      if (!entry || typeof entry.t !== 'number' || now() - entry.t > ttl) {
+      if (!entry || typeof entry.t !== 'number' || entry.t > now() + 60_000 || now() - entry.t > maxStale) {
         storage.removeItem(STORAGE_PREFIX + key);
         return undefined;
       }
       // Lo guardado en sessionStorage se vuelve a validar: no se confía en el almacenamiento.
-      return { t: entry.t, v: coerceBundle(key, entry.v) };
+      return { t: entry.t, v: coerceBundle(key, entry.v), h: huellaCruda(entry.v ?? null) };
     } catch {
       return undefined;
     }
   }
 
-  function writeSession(key: BundleKey, entry: Entry): void {
+  function writeSession(key: ClavePublica, t: number, raw: unknown): void {
     if (!storage) return;
     try {
-      storage.setItem(STORAGE_PREFIX + key, JSON.stringify(entry));
+      // Va el payload crudo (la misma forma que guarda js/pia-data.js con este prefijo) y se valida al
+      // leerlo: las coerciones no tienen que ser idempotentes.
+      storage.setItem(STORAGE_PREFIX + key, JSON.stringify({ t, v: raw ?? null }));
     } catch {
       // Cuota llena o almacenamiento deshabilitado: basta la memoria.
     }
   }
 
-  function peekBundle<K extends BundleKey>(key: K): BundleMap[K] | null | undefined {
-    if (!isBundleKey(key)) return undefined;
+  function cached(key: ClavePublica): Entry | undefined {
     const m = memBundles.get(key);
-    if (m && now() - m.t <= ttl) return clone(m.v) as BundleMap[K] | null;
+    if (m && now() - m.t <= maxStale) return m;
     const s = readSession(key);
-    if (s) {
-      memBundles.set(key, s);
-      return clone(s.v) as BundleMap[K] | null;
-    }
-    return undefined;
+    if (s) memBundles.set(key, s);
+    else memBundles.delete(key);
+    return s;
   }
 
-  async function getBundle<K extends BundleKey>(key: K, opts: GetBundleOptions = {}): Promise<BundleMap[K] | null> {
-    if (!isBundleKey(key)) return null;
-    if (!opts.fresh) {
-      const cached = peekBundle(key);
-      if (cached !== undefined) return cached;
-      const pending = inflight.get(key);
-      if (pending) return clone(await pending) as BundleMap[K] | null;
-    }
-    const p = withTimeout(backend.fetchBundle(key), timeout).then((raw) => {
-      const value = coerceBundle(key, raw);
-      const t = now();
-      memBundles.set(key, { t, v: value });
-      // En sessionStorage va el payload crudo (la misma forma que guarda js/pia-data.js con este
-      // prefijo) y se valida al leerlo: las coerciones no tienen que ser idempotentes.
-      writeSession(key, { t, v: raw ?? null });
-      return value;
-    });
+  function peekBundle<K extends ClavePublica>(key: K): MapaPublico[K] | null | undefined {
+    if (!esClavePublica(key)) return undefined;
+    const e = cached(key);
+    return e ? (clone(e.v) as MapaPublico[K] | null) : undefined;
+  }
+
+  /** Lee de la red (una sola lectura en curso por clave), guarda y avisa si cambió. */
+  function fetchAndStore(key: ClavePublica): Promise<unknown> {
+    const pending = inflight.get(key);
+    if (pending) return pending;
+    const previous = memBundles.get(key);
+    const p = withTimeout(backend.fetchBundle(key), timeout)
+      .then((raw) => {
+        const value = coerceBundle(key, raw);
+        const t = now();
+        const h = huellaCruda(raw ?? null);
+        memBundles.set(key, { t, v: value, h });
+        writeSession(key, t, raw);
+        if (previous && previous.h !== h) {
+          for (const f of listeners.get(key) ?? []) {
+            try { f(clone(value)); } catch { /* un suscriptor no debe romper a los demás */ }
+          }
+        }
+        return value;
+      })
+      .finally(() => { inflight.delete(key); });
     inflight.set(key, p);
+    return p;
+  }
+
+  function revalidateIfStale(key: ClavePublica, e: Entry): void {
+    if (now() - e.t <= freshMs || inflight.has(key)) return;
+    // En segundo plano: si falla (sin conexión), se sigue usando la copia.
+    fetchAndStore(key).catch(() => undefined);
+  }
+
+  async function getBundle<K extends ClavePublica>(key: K, opts: GetBundleOptions = {}): Promise<MapaPublico[K] | null> {
+    if (!esClavePublica(key)) return null;
+    if (!opts.fresh) {
+      const e = cached(key);
+      if (e) {
+        revalidateIfStale(key, e);
+        return clone(e.v) as MapaPublico[K] | null;
+      }
+    }
+    return clone(await fetchAndStore(key)) as MapaPublico[K] | null;
+  }
+
+  function subscribe<K extends ClavePublica>(key: K, listener: (value: MapaPublico[K] | null) => void): () => void {
+    if (!esClavePublica(key)) return () => undefined;
+    let set = listeners.get(key);
+    if (!set) { set = new Set(); listeners.set(key, set); }
+    const f = listener as (v: unknown) => void;
+    set.add(f);
+    return () => { set.delete(f); };
+  }
+
+  function revalidate(): void {
+    for (const [key, set] of listeners) {
+      if (!set.size) continue;
+      const e = cached(key);
+      if (e) revalidateIfStale(key, e);
+    }
+  }
+
+  function invalidate(): void {
+    memBundles.clear();
+    if (!storage) return;
     try {
-      return clone(await p);
-    } finally {
-      inflight.delete(key);
+      const keys: string[] = [];
+      const n = storage.length ?? 0;
+      for (let i = 0; i < n; i++) {
+        const k = storage.key?.(i);
+        if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+      }
+      for (const k of keys) storage.removeItem(k);
+    } catch {
+      // Almacenamiento deshabilitado: la memoria ya se vació.
     }
   }
 
@@ -150,5 +232,5 @@ export function createPortalData(backend: PortalBackend, options: CacheOptions =
     return clone(value);
   }
 
-  return { backend: backend.name, getBundle, peekBundle, getVehicleByPlate };
+  return { backend: backend.name, getBundle, peekBundle, subscribe, revalidate, invalidate, getVehicleByPlate };
 }

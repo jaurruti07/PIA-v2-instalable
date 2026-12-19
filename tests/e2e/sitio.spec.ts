@@ -48,14 +48,17 @@ test('el alto contraste del panel se aplica y se recuerda en otra página', asyn
   await expect(page.locator('html')).toHaveClass(/alto-contraste/);
 });
 
-test('encabezado y pie aplican los textos de texts_portal', async ({ page }) => {
-  // El payload publicado de texts_* es un mapa plano clave -> texto.
-  const deshacer = await fijarPaquete('texts_portal', (previo) => ({
-    ...previo,
-    'header.pia_name': 'Portal de prueba e2e',
-    'header.nav_explora': 'Explora e2e',
-    'footer.brand_phrase': 'Frase de marca de prueba e2e.',
-    'footer.copyright': '© Prueba e2e'
+test('encabezado y pie aplican las ediciones en español de i18n_es_portal', async ({ page }) => {
+  // Paquete de «Textos e idiomas»: { textos: { <espacio>: { <clave con puntos>: <ICU> } } }.
+  const deshacer = await fijarPaquete('i18n_es_portal', () => ({
+    textos: {
+      comun: {
+        'editables.header.pia_name': 'Portal de prueba e2e',
+        'editables.header.nav_explora': 'Explora e2e',
+        'editables.footer.brand_phrase': 'Frase de marca de prueba e2e.',
+        'editables.footer.copyright': '© Prueba e2e'
+      }
+    }
   }));
   try {
     for (const ruta of ['/es/', '/es/vehiculos/']) {
@@ -74,7 +77,7 @@ test('encabezado y pie aplican los textos de texts_portal', async ({ page }) => 
 
 test('sin ediciones, el pie muestra la frase de marca del catálogo', async ({ page }) => {
   await page.goto('/es/');
-  await expect(page.getByRole('contentinfo').getByText(/Dónde hay vigilancia, hay menos corrupción/)).toBeVisible();
+  await expect(page.getByRole('contentinfo').getByText(/Donde hay vigilancia, hay menos corrupción/)).toBeVisible();
 });
 
 test('CSP de la compilación de pruebas: solo el emulador en connect-src', async ({ page }) => {

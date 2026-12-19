@@ -1,0 +1,88 @@
+{
+  "titulo": "Retal ch'ich' rech Guatemala: uch'ob'ik",
+  "descripcion": "Chak'olo' ri retal ch'ich' chupam ri kajtz'uk rech kasik'ix ri unab'e retal xuquje' ri taq tz'ib' pa ujunal.",
+  "cerrar": "Chatz'apij ri escáner",
+  "modo": {
+    "grupo": "Ub'eyal uk'amik",
+    "camara": "Chawesaj jun wachib'al",
+    "subir": "Chataq jun wachib'al"
+  },
+  "forma": {
+    "grupo": "Unimal ri retal ch'ich'",
+    "vehiculo": "Ch'ich' (2:1)",
+    "vehiculoTitulo": "Retal ch'ich' 12x6 pulgadas (2:1)",
+    "moto": "Moto (7:4)",
+    "motoTitulo": "Ch'uti retal o rech moto (7:4)"
+  },
+  "visor": {
+    "etiqueta": "Rilib'al ri cámara ruk' kajtz'uk rech ri retal ch'ich'",
+    "video": "Rilik ri cámara",
+    "vistaPrevia": "Rilik ri retal xtaqtaj (chasilab'isaj rech kak'olotaj)",
+    "bandaSuperior": "GUATEMALA",
+    "bandaInferior": "CENTRO AMÉRICA",
+    "ejemploVehiculo": "O · 123ABC",
+    "ejemploMoto": "M · 789GHI"
+  },
+  "camara": {
+    "sinSoporte": "We navegador ri' man kuya' ta b'e chi re ri cámara. Kakwinik kataq jun wachib'al pa ri adispositivo.",
+    "bloqueada": "Xq'at ri b'e rech ri cámara. Chaya' b'e pa ri anavegador o chataq jun uwachib'al ri retal ch'ich'.",
+    "noDisponible": "Majun cámara xriqitaj. Kakwinik kataq jun uwachib'al ri retal ch'ich' pa ri adispositivo.",
+    "iniciando": "Ri cámara kamajib'ej na. Chatojtob'ej pa jun ch'uti ramaj.",
+    "subirImagen": "Chataq uwachib'al ri retal ch'ich'",
+    "seleccionarArchivo": "Chacha' uwachib'al ri retal ch'ich'"
+  },
+  "ajuste": {
+    "zoom": "Chanimarisaj xuquje' chasilab'isaj rech kak'olotaj:",
+    "centrar": "Pa unik'ajal",
+    "otraFoto": "Chacha' jun chik wachib'al"
+  },
+  "acciones": {
+    "capturar": "Chasik'ij ri retal ch'ich'",
+    "identificar": "Chasik'ij ri retal k'o pa ri kajtz'uk",
+    "cambiarCamara": "Chak'exa' ri cámara",
+    "consejo": "Chawesaj ri ujuluwem xuquje' chak'olo' ri taq tz'ib' pa unik'ajal"
+  },
+  "estado": {
+    "miniatura": "Ri retal xnik'ox",
+    "analizando": "Kanik'oxik ri retal ch'ich'...",
+    "analizandoDetalle": "Kasik'ix ri unab'e retal, 3 ajilab'al xuquje' 3 tz'ib' jas ri formato SAT rech Guatemala.",
+    "detectada": "Retal ch'ich' xriqitaj: {placa} ({tipo})",
+    "consultando": "Katzukux ri ch'ich'...",
+    "posible": "Are lo ri retal: {placa} ({tipo})",
+    "posibleDetalle": "Chatz'eta' we junam ri taq tz'ib' o chak'exa' ri kajtz'uk xuquje' chasik'ij chik.",
+    "noIdentificada": "Man xriqitaj ta ri retal ch'ich'",
+    "noIdentificadaDetalle": "Chak'olo' ri retal ch'ich' pa chojmilal chupam ri kajtz'uk (man k'o ta juluwem, man ch'uqulik taj) xuquje' chatojtob'ej jumul chik.",
+    "error": "Sachoj pa unik'oxik ri wachib'al",
+    "errorDetalle": "Man xkwinitaj ta ri wachib'al. Chatojtob'ej ruk' jun chik wachib'al ri q'alaj na.",
+    "tipoGenerico": "Rech Guatemala",
+    "identificada": "Retal ch'ich' xriqitaj: {placa}"
+  },
+  "confirmar": {
+    "etiqueta": "Retal xriqitaj (kakwinik kak'ex)",
+    "consultar": "Chatzukuj ri retal ch'ich'",
+    "vacia": "Chatz'ib'aj o chawesaj uwachib'al jun utzilaj retal ch'ich'.",
+    "candidatos": "Nik'aj chik usik'ixik",
+    "usarCandidato": "Chatzukuj ri retal {placa}"
+  },
+  "tipos": {
+    "O": "Oficial",
+    "P": "Rech jun winaq",
+    "C": "Rech k'ayij",
+    "A": "Rech toq'ob'",
+    "M": "Moto",
+    "U": "Rech tinamit",
+    "T": "Turismo / Tráiler",
+    "E": "Rech ri Estado",
+    "D": "Especial",
+    "G": "Gobierno",
+    "S": "Rech patanijik",
+    "TC": "Transporte Comercial",
+    "CD": "Cuerpo Diplomático",
+    "CC": "Cuerpo Consular",
+    "MI": "Misión Internacional",
+    "OI": "Organismo Internacional",
+    "TE": "Rech jun ch'uti ramaj",
+    "MT": "Mototaxi",
+    "DIS": "Distribuidor"
+  }
+}

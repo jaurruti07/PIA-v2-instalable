@@ -38,7 +38,8 @@ después. Los cambios de encabezados de `firebase.json` se aplican al desplegar.
 | A01-01 | A01 | Un operador podía firmar entradas de la bitácora con `user_role: 'admin'` | Media | **Corregido** (`firestore.rules` + prueba) |
 | A01-02 | A01 / A09 | `timestamp_iso` de la bitácora era texto libre: se podía antedatar o posdatar (y ordenar la bitácora a conveniencia) | Media | **Corregido** (`firestore.rules` + prueba) |
 | A01-03 | A01 | Un operador con `modules: []` administra todos los módulos, incluida la lectura de la bitácora | Info | Por diseño; documentado |
-| A01-04 | A01 / A06 | Los paquetes compartidos `ui_config` y `multilingual` los puede sobrescribir cualquier operador de uno de sus módulos (p. ej. uno de `directorio` reescribe la configuración de `vehiculos`); el payload del paquete es opaco para las reglas | Media | Abierto (riesgo residual) |
+| A01-04 | A01 / A06 | Los paquetes compartidos `ui_config` y `multilingual` los puede sobrescribir cualquier operador de uno de sus módulos (p. ej. uno de `directorio` reescribe la configuración de `vehiculos`); el payload del paquete es opaco para las reglas | Media | Abierto (riesgo residual) para esos dos. **No aplica** a los paquetes nuevos de textos (`i18n_*`): un módulo escritor por paquete |
+| A01-05 | A01 / A05 | Textos e idiomas (`pia_textos_i18n`, paquetes `i18n_*`): edición de todos los textos del sitio en 8 idiomas e importación de Excel | — | **Diseñado con controles** (reglas por módulo, forma exacta, texto plano, autor amarrado; Excel validado antes de escribir; pruebas de ataque) |
 | A02-01 | A02 | El HTML de URL de carpeta (`/es/vehiculos/`) se cacheaba 1 h: un despliegue urgente (p. ej. ocultar datos) tardaba hasta una hora en verse | Baja | **Corregido** (`firebase.json`) |
 | A02-02 | A02 | El worker de Tesseract (`/vendor/tesseract/**`) no tenía CSP propia (un worker no hereda la de la página) | Baja | **Corregido** (`firebase.json` + prueba e2e con mutación) |
 | A02-03 | A02 | Faltaba `Cross-Origin-Resource-Policy` | Baja | **Corregido** (`firebase.json`) |
@@ -99,6 +100,17 @@ Verificado (todo con pruebas contra el emulador):
   ≤ 900 000 caracteres (también por REST: 403).
 - Bitácora: inmutable (sin `update`/`delete`), autor amarrado a la sesión, rol y fecha corregidos
   (A01-01, A01-02).
+- **Textos e idiomas (A01-05).** `pia_textos_i18n/<idioma>.<espacio>.<clave>`: lectura solo de
+  operadores activos (listas ≤ 500); escritura y borrado solo del módulo dueño (`multilingual-guide`
+  para idiomas distintos del español; el módulo de la página para el español). Forma exacta (`docId` =
+  id, idioma de la lista, clave con caracteres seguros y sin `__proto__`/`constructor`/`..`, estado de
+  la lista, huella `hash_es`, texto ≤ 4000 sin `<`/`>` salvo `<b>…</b>` y etiquetas simples, sin
+  caracteres de control), `updated_by` = correo de la sesión, `updated_at_iso` reciente y `updatedAt`
+  del servidor. Paquetes `i18n_<idioma>` e `i18n_es_<grupo>`: lectura pública, escritura solo del
+  módulo dueño de **ese** paquete (sin paquetes compartidos: A01-04 no se repite), campos exactos,
+  payload ≤ 900 000, sin borrado; las claves `i18n_*` fuera de la lista se niegan. 11 pruebas de ataque
+  en `tests/rules/textos-i18n.test.mjs`. El sitio valida además cada sobrescritura (ICU válido, mismos
+  marcadores que el español, sin HTML) y descarta las que no cumplen.
 
 Residual:
 
@@ -198,6 +210,15 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
   todo como texto. **A05-01:** una celda que empieza con espacios y luego `=` no se protege. Si una hoja
   de cálculo la evalúa depende del programa y su configuración (no se verificó). Corrección sugerida:
   aplicar la regex al texto sin espacios iniciales.
+- **Importación de Excel (textos):** solo `.xlsx` (firma ZIP), ≤ 5 MB y ≤ 60 MB descomprimido (bomba
+  zip), sin `vbaProject.bin` (macros), ≤ 20 hojas, 10 000 filas y 40 columnas; `read-excel-file` no
+  evalúa fórmulas y además se rechaza todo texto que empieza con `= + - @`, tabulador o retorno (salvo
+  que el español empiece así); celdas que no son texto, claves desconocidas o de prototipo, duplicados,
+  HTML, controles, > 4000 caracteres y marcadores ICU distintos del español se rechazan con un informe
+  CSV. Todo se valida antes de escribir y se muestra una vista previa; mapas sin prototipo. La
+  exportación escribe todas las celdas como texto. Pruebas: `packages/datos/test/admin/traducciones.test.ts`
+  y `tests/e2e/admin/textos.spec.ts`. Las bibliotecas (`read-excel-file`, `write-excel-file`, `fflate`)
+  no tienen avisos en `npm audit --omit=dev`.
 - Redirección de idioma (`redireccion-idioma.js`): ruta de lista blanca, siempre `/<idioma>/…`; no hay
   redirección abierta.
 
@@ -293,6 +314,8 @@ aparte y sin bloquear (`.fluidattacks/sast-heredado.yaml`).
 - `tests/rules/firestore.rules.test.mjs`: acepta `PIA_REGLAS_PROYECTO`.
 - `npm run test:rules:local`: las dos suites contra los emuladores ya abiertos, en un proyecto aparte.
 - `tests/e2e/seguridad.spec.ts` (5 pruebas): XSS, URL maliciosas y prototipos en los paquetes
-  públicos; OCR con la CSP real del worker (`tests/e2e/recursos/placa-prueba.png`).
+  públicos (incluidos `i18n_es_portal` e `i18n_en` con HTML y `__proto__`); OCR con la CSP real del
+  worker (`tests/e2e/recursos/placa-prueba.png`).
+- `tests/rules/textos-i18n.test.mjs` (11 pruebas de ataque de Textos e idiomas).
 - `tests/e2e/servidor-estatico.mjs` y `tests/e2e/admin/servidor-admin.mjs` leen los encabezados de
   `firebase.json`, así las pruebas e2e corren con la CSP de encabezado real.

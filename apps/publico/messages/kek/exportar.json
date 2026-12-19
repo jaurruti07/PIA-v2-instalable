@@ -1,0 +1,64 @@
+{
+  "sinDatos": "Maak'a' esil re xk'eeb'al.",
+  "error": "Ink'a' xru xyiib'ankil li archivo. Taayal wi' chik.",
+  "archivos": {
+    "catalogo": "catalogo_instituciones",
+    "ficha": "ficha_cumplimiento"
+  },
+  "hojas": {
+    "catalogo": "Rochoch k'anjel",
+    "ficha": "Xtz'aqob'resinkil"
+  },
+  "columnas": {
+    "institucion": "Rochoch k'anjel",
+    "siglas": "Siglas",
+    "sector": "Xpaayil li rochoch k'anjel",
+    "cumplidos": "Criterios tz'aqob'resinb'ileb'",
+    "pendientes": "Criterios toj ink'a'",
+    "vehiculos": "B'eleb'aal ch'iich'",
+    "porcentaje": "Xtz'aqob'resinkil %"
+  },
+  "estados": {
+    "cumple": "Naxtz'aqob'resi",
+    "proceso": "Yoo chi b'aanunk",
+    "nocumple": "Ink'a' naxtz'aqob'resi"
+  },
+  "ficha": {
+    "titulo": "XFICHA XTZ'AQOB'RESINKIL LI ROCHOCH K'ANJEL",
+    "subtitulo": "Saqenil re li B'eleb'aal Ch'iich' · Lineamiento de Gestión y Control 2024 · Organismo Ejecutivo",
+    "fechaEmision": "Xkutankil naq kiyiib'aman: {fecha}",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "siglas": "Siglas: {siglas}",
+    "tipo": "Xpaayil: {tipo}",
+    "vehiculos": "B'eleb'aal ch'iich' tz'iib'anb'il: {total}",
+    "vehiculosRegistrados": "B'eleb'aal ch'iich' tz'iib'anb'il",
+    "cumplidos": "Criterios tz'aqob'resinb'ileb': {cumplidos} sa' xyanqeb' 7",
+    "cumplimientoGlobal": "Chixjunil xtz'aqob'resinkil: ",
+    "nivel": {
+      "cumple": "NAXTZ'AQOB'RESI 100%",
+      "proceso": "YOO CHI B'AANUNK",
+      "nocumple": "INK'A' NAXTZ'AQOB'RESI"
+    },
+    "evaluacion": "Rilb'al xb'aan li awab'ejil jo' naxye li 7 criterios re li Lineamiento Vehicular 2024.",
+    "seccionCriterios": "1. RILB'AL CHI TZ'AQAL LI CRITERIOS",
+    "seccionDocumentos": "2. HU Q'AXB'IL CHIRU TENAMIT",
+    "criterio": "Criterio ilb'il",
+    "descripcion": "Xch'olob'ankil",
+    "estado": "Chan ru wan",
+    "tipoDocumento": "Xpaayil li hu",
+    "tituloDocumento": "Xk'ab'a' / Xch'olob'ankil",
+    "disponibilidad": "Ma wank",
+    "enlace": "Enlace",
+    "disponible": "Wank",
+    "sinEnlace": "Maak'a' enlace",
+    "documentoTipoPorDefecto": "Normativo",
+    "documentoTituloPorDefecto": "Hu re xk'utb'al li yaal",
+    "sinDocumentos": "Maak'a' hu q'axb'il chiru tenamit tz'iib'anb'il.",
+    "sinDocumentosPdf": "Maak'a' chik enlace malaj hu tz'iib'anb'il sa' li expediente chiru tenamit.",
+    "notaVehiculos": "B'eleb'aal ch'iich' tz'iib'anb'il: {total}. Li junjunq chi b'eleb'aal ch'iich' naru nasik'man xjunes rik'in xajlal li placa sa' li portal."
+  },
+  "pie": {
+    "plataforma": "Plataforma re Saqenil re li B'eleb'aal Ch'iich' · Gobierno de Guatemala",
+    "pagina": "Página {pagina} sa' xyanqeb' {total}"
+  }
+}

@@ -1,12 +1,15 @@
+'use client';
 // Secciones informativas de la página (contenido fijo, se generan en el HTML estático):
 // marco legal, auditoría social en cuatro pasos, plataforma de denuncias y preguntas frecuentes.
-import { getTranslations } from 'next-intl/server';
-import type { Idioma } from '@/i18n/idiomas';
+// Componente de cliente: los textos salen del NextIntlClientProvider para que reflejen los textos
+// editados desde el panel (si se leyeran en el servidor quedarían fijos en el HTML compilado).
+import { useLocale, useTranslations } from 'next-intl';
 import { ENLACES_EXTERNOS, hrefPagina } from '@/lib/rutas';
 
-export async function SeccionesInformativas({ idioma }: { idioma: Idioma }) {
-  const t = await getTranslations({ locale: idioma, namespace: 'vehiculos' });
-  const tm = await getTranslations({ locale: idioma, namespace: 'comun.menu' });
+export function SeccionesInformativas() {
+  const idioma = useLocale();
+  const t = useTranslations('vehiculos');
+  const tm = useTranslations('comun.menu');
   const nuevaVentana = <span className="sr-only"> {tm('abreNuevaVentana')}</span>;
   const canales = hrefPagina('canales', idioma);
 

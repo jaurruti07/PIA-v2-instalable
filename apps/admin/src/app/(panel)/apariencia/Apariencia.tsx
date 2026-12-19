@@ -14,11 +14,17 @@ import { Dialogo } from '@/components/Dialogo';
 import { useSesion } from '@/components/Sesion';
 import { datos } from '@/lib/datos';
 import { camposError, esConflicto, mensajeError } from '@/lib/errores';
+import { EnlaceSitioPublico } from '@/components/EnlaceSitioPublico';
 import { avisoResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
 import { FormularioFondo, FormularioKpi } from './Formularios';
 import { InsigniaImagen } from './InsigniaImagen';
 import { SelectorImagen } from './SelectorImagen';
+
+/** Página pública de cada módulo (para «Ver en el sitio público»). */
+const RUTA_MODULO_UI: Readonly<Record<ModuloUi, string>> = {
+  portal: '', canales: 'canales-por-la-integridad/', directorio: 'directorio/', tableros: 'gobierno_en_numeros/', riesgo: 'riesgo/', vehiculos: 'vehiculos/'
+};
 
 type Dialogo =
   | { tipo: 'kpi'; registro: KpiAdmin | null; clave: number }
@@ -121,7 +127,10 @@ export function Apariencia() {
 
   return (
     <section className="seccion">
-      <div className="titulo-seccion"><h1>KPIs e imágenes de fondo</h1></div>
+      <div className="titulo-seccion">
+        <h1>KPIs e imágenes de fondo</h1>
+        <EnlaceSitioPublico ruta={activo ? RUTA_MODULO_UI[activo] : ''} />
+      </div>
       <p className="tenue">
         Indicadores de la cinta y carrusel de imágenes de cabecera de cada página pública. No se suben archivos: elija una imagen que
         el sitio ya publica o una dirección https. El panel no muestra las imágenes (su política de seguridad solo admite imágenes

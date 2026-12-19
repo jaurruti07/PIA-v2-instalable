@@ -1,23 +1,21 @@
 'use client';
-// Textos del catálogo con las ediciones del panel encima (API compartida para todas las páginas).
+// Textos del catálogo con las ediciones del panel (API compartida para todas las páginas).
 //
 //   const t = useTranslations('inicio.editables');
-//   const te = useTextosEditables(t, { espacio: 'inicio', prefijo: 'editables', paquete: 'texts_portal' });
-//   te('hero.title_prefix')            // texto del catálogo + edición de texts_portal['hero.title_prefix']
+//   const te = useTextosEditables(t, { espacio: 'inicio', prefijo: 'editables' });
+//   te('hero.title_prefix')            // texto del catálogo con la edición del panel, si la hay
 //   te.dato(metrica.titulo, 'x.y')     // dato en español de un paquete, traducido si es el valor por defecto
 //
-// - La clave del texto en `texts_*` es la misma clave del catálogo (sin el prefijo). Por eso los
-//   catálogos de las páginas con textos editables guardan esos textos bajo un objeto propio
-//   (`editables`) con las claves que usa el panel (`hero.title_prefix`, `porque.tag`…).
-// - Fuera del español, el diccionario del panel (`multilingual.i18n`) traduce el texto en español;
-//   las reglas exactas están en resolverTexto (@pia/datos, textos-editables.ts).
-// - En el HTML estático y en la hidratación se ve el catálogo; las ediciones llegan después con
-//   los paquetes. Fuera del español se carga además el catálogo español del espacio (un archivo
-//   JSON estático, una vez por sesión) para saber qué texto falta traducir; mientras no llega, no
-//   se aplica nada.
+// Las ediciones de textos («Textos e idiomas» del panel, paquetes i18n_*) ya vienen aplicadas en los
+// mensajes de next-intl (ProveedorTextosCliente): `te(clave)` es `t(clave)`. Lo que queda aquí es
+// `dato`: los DATOS en español de los paquetes (títulos de métricas, nombres…) no son textos del
+// catálogo; fuera del español se muestran traducidos si coinciden con el texto por defecto del
+// catálogo, o con el diccionario del panel (`multilingual.i18n`, Guía multilingüe) si lo tiene.
+// Los paquetes `texts_*` del sitio heredado ya no se leen (ver docs/traducciones.md, migración).
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { diccionarioMultilingue, resolverTexto, valorEnRuta, type BundleKey } from '@pia/datos';
+import { catalogoEspanol } from '@/i18n/ProveedorTextosCliente';
 import { INFO_IDIOMAS, idiomaDe } from '@/i18n/idiomas';
 import type { Espacio, Mensajes } from '@/i18n/catalogos';
 import { useBundle } from './useBundle';
@@ -30,7 +28,7 @@ export type ClavesDe<T> = {
   [K in keyof T & string]: T[K] extends string ? K : `${K}.${ClavesDe<T[K]>}`
 }[keyof T & string];
 
-/** Paquetes `texts_*` (textos en español editados desde el panel). */
+/** Paquetes `texts_*` del sitio heredado (ya no se leen; se acepta el parámetro por compatibilidad). */
 export type PaqueteTextos = Extract<BundleKey, `texts_${string}`>;
 
 export interface OpcionesTextosEditables {
@@ -38,7 +36,7 @@ export interface OpcionesTextosEditables {
   espacio: Espacio;
   /** Ruta dentro del espacio donde están los textos editables (la del useTranslations, sin el espacio). */
   prefijo?: string;
-  /** Paquete `texts_*` con las ediciones en español; sin él solo se aplica el diccionario multilingüe. */
+  /** Obsoleto: las ediciones llegan por los paquetes i18n_* (ProveedorTextosCliente). Se ignora. */
   paquete?: PaqueteTextos;
 }
 
@@ -53,33 +51,18 @@ export interface TextosEditables<C extends string> {
   dato(valorEs: string, clavePorDefecto?: C): string;
 }
 
-const catalogosEs = new Map<string, Promise<Mensajes | null>>();
-
-function catalogoEspanol(espacio: Espacio): Promise<Mensajes | null> {
-  let p = catalogosEs.get(espacio);
-  if (!p) {
-    p = import(`../../messages/es/${espacio}.json`)
-      .then((m: { default: Mensajes }) => m.default)
-      .catch(() => null);
-    catalogosEs.set(espacio, p);
-  }
-  return p;
-}
-
 export function useTextosEditables<C extends string>(t: (clave: C) => string, opciones: OpcionesTextosEditables): TextosEditables<C> {
-  const { espacio, prefijo, paquete } = opciones;
+  const { espacio, prefijo } = opciones;
   const idioma = idiomaDe(useLocale());
   const otroIdioma = idioma !== 'es';
-  const textos = useBundle(paquete ?? 'texts_portal', paquete !== undefined);
   const multilingue = useBundle('multilingual', otroIdioma);
   const [espanol, setEspanol] = useState<{ espacio: string; mensajes: Mensajes } | null>(null);
 
-  const ediciones = textos.estado === 'listo' ? textos.datos : null;
   const diccionario = useMemo(
     () => (otroIdioma && multilingue.estado === 'listo' ? diccionarioMultilingue(multilingue.datos, INFO_IDIOMAS[idioma].claveHeredada) : null),
     [otroIdioma, multilingue, idioma]
   );
-  // Fuera del español hace falta el catálogo español para comparar (ediciones, diccionario, datos).
+  // Fuera del español hace falta el catálogo español para comparar los datos con el texto por defecto.
   const necesitaEspanol = otroIdioma;
 
   useEffect(() => {
@@ -94,16 +77,7 @@ export function useTextosEditables<C extends string>(t: (clave: C) => string, op
   return useMemo(() => {
     const ruta = (clave: string) => (prefijo ? `${prefijo}.${clave}` : clave);
     const catEs = espanol && espanol.espacio === espacio ? espanol.mensajes : null;
-    // Fuera del español, sin el catálogo español no se sabe qué falta traducir: no se toca nada.
-    const listo = !otroIdioma || catEs !== null;
-
-    const texto = (clave: C) => {
-      const traducido = t(clave);
-      if (!listo) return traducido;
-      const es = otroIdioma ? valorEnRuta(catEs, ruta(clave)) ?? traducido : traducido;
-      const editado = ediciones && Object.prototype.hasOwnProperty.call(ediciones, clave) ? ediciones[clave] : null;
-      return resolverTexto({ idioma, es, traducido, editadoEs: editado, diccionario });
-    };
+    const texto = (clave: C) => t(clave);
 
     const dato = (valorEs: string, clavePorDefecto?: C) => {
       if (!otroIdioma) return valorEs || (clavePorDefecto !== undefined ? t(clavePorDefecto) : '');
@@ -112,10 +86,10 @@ export function useTextosEditables<C extends string>(t: (clave: C) => string, op
         // Sin dato, o sin el catálogo español todavía: el texto del catálogo.
         if (!valorEs || !catEs) return traducido;
         const es = valorEnRuta(catEs, ruta(clavePorDefecto));
-        if (es !== undefined && valorEs.trim() === es.trim()) return resolverTexto({ idioma, es, traducido, diccionario });
+        if (es !== undefined && valorEs.trim() === es.trim()) return traducido;
       }
       return resolverTexto({ idioma, es: valorEs, traducido: valorEs, diccionario });
     };
     return Object.assign(texto, { dato }) as TextosEditables<C>;
-  }, [t, prefijo, espanol, espacio, otroIdioma, ediciones, idioma, diccionario]);
+  }, [t, prefijo, espanol, espacio, otroIdioma, idioma, diccionario]);
 }

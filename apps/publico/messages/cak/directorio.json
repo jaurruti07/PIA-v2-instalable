@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "titulo": "Directorio: Okib'äl pa ri Ejecutivo | Portal de Integridad Activa",
+    "descripcion": "Directorio ri numol ri Unidades de Acceso a la Información Pública richin ri Organismo Ejecutivo richin Guatemala: ch'ab'ej, k'utunïk pa k'amaya'l chuqa' saqil rutzijol ri niq'alajisäx pa ruyonil."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Saqilal chuqa' okib'äl pa ri rutzijol",
+      "title_prefix": "Directorio:",
+      "title_highlight": "Okib'äl pa ri Ejecutivo",
+      "lema": "Okib'äl pa ri saqil rutzijol",
+      "sub": "Re samajib'äl re' nuya' chi ke ri winaqi' jun directorio ri numol ri taq rochoch samaj ri k'o pa kiq'a' ri okib'äl pa ri saqil rutzijol pa ri Organismo Ejecutivo. Rurayib'al are nuya' b'ey richin nilitäj ri taq enlace, ri taq b'ey richin k'utunïk rutzijol chuqa' ri rutzijol ch'ab'ej richin ri taq unidad.",
+      "cta_primary": "Titz'et ri Directorio",
+      "cta_secondary": "Tawetamaj"
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal richin re k'ojlib'äl re'"
+    },
+    "servicios": {
+      "tag": "Taq samaj e k'o",
+      "title": "Taq b'ey richin okib'äl pa ri rutzijol",
+      "sub": "Chikijununal ri rochoch samaj nuya' jalajöj taq b'ey richin nak'utuj ri rutzijol k'o ab'ey natamaj.",
+      "pill1": "Correo electrónico",
+      "pill2": "Teléfono",
+      "pill3": "K'utunïk pa k'amaya'l",
+      "pill4": "Rutzijol niq'alajisäx pa ruyonil",
+      "pill5": "Pa rochoch samaj"
+    },
+    "directorio": {
+      "tag": "Directorio",
+      "title": "Directorio richin okib'äl pa ri Ejecutivo",
+      "disclaimer": "Ri rutzijol nk'ut wawe' xkiya' ri Unidades de Acceso a la Información Pública richin ri Organismo Ejecutivo. Are ri taq Unidades nikib'ij ruk'ak'a'risaxik chuqa' nb'an jantape'.",
+      "filters_title": "Taq filtro richin kanoj"
+    },
+    "sobre": {
+      "tag": "Chi rij ri plataforma",
+      "lead_prefix": "Ri",
+      "lead_highlight": "Directorio richin okib'äl pa ri Ejecutivo",
+      "lead_suffix": "numol ri nïm rutzijol richin ri taq rochoch samaj ri k'o pa kiq'a' ri saqil rutzijol pa ri Organismo Ejecutivo, richin nichuq'ab'ïx ri saqilal chuqa' niya' b'ey chi ke ri winaqi', ri taq tz'ib'anela', ri taq molaj, ri taq samajela' richin ri amaq' chuqa' ri taq kanonela' richin nikik'utuj ri rutzijol.",
+      "acc1_q": "¿Achike ri plataforma?",
+      "acc1_a": "Jun samajib'äl pa kematz'ib' richin ronojel ri numol ri rutzijol ch'ab'ej, ri k'ojlib'äl chuqa' ri taq b'ey richin nik'utüx ri saqil rutzijol pa ronojel ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala.",
+      "acc2_q": "¿Achike nitikïr nok chuqa' nrokisaj?",
+      "acc2_a": "Ronojel ri winaqi', ri taq tijoxela', ri taq kanonela', ri taq tz'ib'anela', ri taq samajela' richin ri amaq' chuqa' xab'achike nrajo' nukanoj rutzijol o yerutzijoj ri taq rochoch samaj richin ri Estado. Ri okib'äl jaqäl, richin ronojel chuqa' man nik'ayij ta, man k'atzinel ta nitz'ib'äx ab'i'.",
+      "acc3_q": "¿Achike nawïl wawe'?",
+      "acc3_a": "Pa chikijununal ri rochoch samaj nawïl ri rucorreo, rajilab'al teléfono, ruk'ojlib'äl ri Unidad, ri enlace richin nb'an k'utunïk pa k'amaya'l chuqa' ri enlace richin ri saqil rutzijol ri niq'alajisäx pa ruyonil.",
+      "acc4_q": "¿Achike rub'eyal nokisäx chuqa' nb'iyin pa ri directorio?",
+      "acc4_a": "Yatikïr nakanoj taq rochoch samaj rik'in rub'i' o rik'in taq tzij, nawokisaj filtro achi'el ruwäch o achike samaj k'o (k'utunïk pa k'amaya'l o rutzijol pa ruyonil), najäl rutz'etik chi kikojol taq tarjeta o cholaj, yakanon rik'in ach'ab'äl chuqa' naqasaj ri rutzijol pa PDF o Excel."
+    },
+    "glosario": {
+      "tag": "Nima'q taq tzij",
+      "title": "Soltzij",
+      "card1_title": "Okib'äl pa ri saqil rutzijol",
+      "card1_desc": "Ri b'ey k'o chi re chikijununal winäq richin nuk'utuj chuqa' nuk'ül ri rutzijol b'anon ruma ri Estado, xa we man are ta ri nub'ij ri ley.",
+      "card2_title": "Saqilal",
+      "card2_desc": "Nab'ey tzij ri nub'ij chi ri taq rochoch samaj nikiq'alajisaj chuqa' nikiya' b'ey chi re ri rutzijol chi rij ri kisamaj, richin niya' ruchuq'a' ruq'alajisaxik ri samaj.",
+      "card3_title": "Saqil rutzijol niq'alajisäx pa ruyonil",
+      "card3_desc": "Rutzijol ri k'atzinel nikiq'alajisaj ri taq rochoch samaj pa kiyonil, man k'atzinel ta nik'utüx nab'ey, richin nichajïx ri saqilal.",
+      "card4_title": "K'utunïk rutzijol",
+      "card4_desc": "K'utunïk ri nub'än jun winäq chi re jun rochoch samaj richin nuk'äm saqil rutzijol, pa ri taq b'ey ya'on.",
+      "card5_title": "Organismo Ejecutivo",
+      "card5_desc": "Rujach ri Estado ri k'o pa ruq'a' ri samaj richin ri amaq', kimolon ri ministerios, secretarías chuqa' ch'aqa' chik taq rochoch samaj."
+    },
+    "faq": {
+      "tag": "Taq k'utuj",
+      "title": "Niqatzolij ri ak'utuj",
+      "sub": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri directorio chuqa' ri okib'äl pa ri saqil rutzijol.",
+      "q1": "¿Achike ri k'utunïk richin okïk pa ri saqil rutzijol?",
+      "a1": "Are ri b'ey k'o chi re chikijununal winäq, man k'atzinel ta nub'ij achike ruma, richin nuk'utuj chuqa' nuk'äm ri rutzijol k'o pa kiq'a' ri taq rochoch samaj richin ri amaq', achi'el nub'ij ri Ley de Acceso a la Información Pública (Decreto 57-2008). Ri taq rochoch samaj k'atzinel nikiya' ri rutzijol xk'utüx, xa we man are ta ri nub'ij ri ley.",
+      "q2": "¿Achike ri saqil rutzijol ri niq'alajisäx pa ruyonil?",
+      "a2": "Are ri rutzijol ri k'atzinel nikiq'alajisaj chuqa' nikik'ak'a'risaj junelïk ri taq rochoch samaj, man k'atzinel ta nik'utüx nab'ey. Re rutzijol re' nuk'üt rucholajil ri rochoch samaj, ri kib'i' ri taq samajela', ri pwaq, ri taq loq'oj, ri taq programa, ri taq wuj richin ri samaj chuqa' ch'aqa' chik ri nub'ij ri artículo 10 richin ri Ley de Acceso a la Información Pública.",
+      "q3": "¿Achike ninb'än richin ninwïl ri rochoch samaj ninwajo'?",
+      "a3": "Yatikïr nawokisaj ri kanob'äl chuqa' ri taq filtro e k'o pa ri directorio richin nawïl ri rochoch samaj nawajo'. Yatikïr chuqa' yatb'iyin pa ri ruwäch, rub'i' o rujach ri Q'atb'al Tzij k'a nawïl ri rochoch samaj chuqa' nakanoj ri rutzijol ch'ab'ej chuqa' ri okib'äl pa ri saqil rutzijol.",
+      "q4": "¿La k'ak'a' ri rutzijol pa ri directorio?",
+      "a4": "Ri rutzijol nel pa ri qitzij taq ruxe'el rutzijol richin chikijununal ri rochoch samaj chuqa' nk'ak'a'risäx jantape'. Xa k'u, ruma taq jaloj pa ri samaj, pa rucholajil o pa ri kematz'ib' richin ri taq rochoch samaj, ütz natz'ët rik'in ri rochoch samaj xab'achike rutzijol k'atzinel ninik'öx anin.",
+      "q5": "¿Yitikïr ninb'än k'utunïk pa re plataforma re'?",
+      "a5": "Manäq. Re plataforma re' xa richin nuya' rutzijol chuqa' richin kanoj. Rurayib'al are nuya' b'ey chi re ri rutzijol ch'ab'ej, ri taq enlace chuqa' ri kib'ey ri taq rochoch samaj. Ri k'utunïk richin saqil rutzijol nb'an chuwäch ri Unidad de Información Pública richin ri rochoch samaj, rik'in ri taq b'ey e k'o chi re (portal web, formulario, correo electrónico, pa rochoch samaj o ch'aqa' chik b'ey)."
+    }
+  },
+  "cinta": {
+    "kpi": {
+      "totalInstituciones": {
+        "titulo": "Taq rochoch samaj tz'ib'an",
+        "descripcion": "Taq rochoch samaj richin ri Organismo Ejecutivo e k'o pa ri directorio"
+      },
+      "totalCorreo": {
+        "titulo": "K'o kicorreo",
+        "descripcion": "Taq unidad ri k'o kicorreo richin ch'ab'ej"
+      },
+      "totalTelefono": {
+        "titulo": "K'o kiteléfono",
+        "descripcion": "Taq rochoch samaj ri k'o kiteléfono richin yekik'ül ri winaqi'"
+      },
+      "totalSolicitud": {
+        "titulo": "K'o k'utunïk pa k'amaya'l",
+        "descripcion": "K'o kiportal o kiformulario pa kematz'ib'"
+      },
+      "totalOficio": {
+        "titulo": "K'o rutzijol niq'alajisäx pa ruyonil",
+        "descripcion": "K'o jun enlace k'a pa ri kisaqil rutzijol"
+      }
+    }
+  },
+  "listado": {
+    "vista": {
+      "grupo": "Rub'eyal rutz'etik",
+      "lista": "Cholaj",
+      "tarjetas": "Taq tarjeta",
+      "cambioLista": "Xjal rutz'etik: Cholaj",
+      "cambioTarjetas": "Xjal rutz'etik: Taq tarjeta"
+    },
+    "tema": {
+      "boton": "Tijal ri b'onil",
+      "oscuro": "Xjal ri b'onil: q'equ'm",
+      "claro": "Xjal ri b'onil: saq"
+    },
+    "cargando": "Tawoyob'ej, npe ri directorio…",
+    "errorCarga": "Man xpe ta ri rutzijol ri directorio.",
+    "errorCargaDetalle": "Titz'et ri k'amaya'l chuqa' titojtob'ëx chik pa jun ch'utin ramaj.",
+    "vacio": "Majun rochoch samaj xilitäj.",
+    "resultados": "{total, plural, =0 {Majun rochoch samaj nuk'äm ruwäch ri taq filtro} one {# rochoch samaj xilitäj} other {# taq rochoch samaj xe'ilitäj}}"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro nsamäj} other {# taq filtro yesamäj}}",
+    "tipo": "Ruwäch rochoch samaj",
+    "tipoEtiqueta": "Filtro rik'in ruwäch rochoch samaj",
+    "todasDependencias": "Ronojel ri taq rochoch samaj",
+    "nombre": "B'i'aj",
+    "nombreEtiqueta": "Filtro rik'in ri b'i'aj",
+    "todasInstituciones": "Ronojel ri taq b'i'aj",
+    "busqueda": "Kanoj",
+    "busquedaEtiqueta": "Tikanöx pa ri directorio",
+    "busquedaMarcador": "B'i'aj, correo, k'ojlib'äl…",
+    "limpiarTexto": "Tiyuj ri tz'ib'",
+    "disponibilidad": "Ri e k'o",
+    "solicitud": "K'utunïk pa k'amaya'l",
+    "oficio": "Saqil rutzijol niq'alajisäx pa ruyonil",
+    "oficioCorto": "Rutzijol niq'alajisäx pa ruyonil",
+    "restablecer": "Keyuj ri taq filtro",
+    "quitar": "Tiyuj ri filtro: {filtro}",
+    "chipsEtiqueta": "Taq filtro yesamäj"
+  },
+  "voz": {
+    "buscar": "Tikanöx rik'in ach'ab'äl",
+    "detener": "Tiq'at ri kanoj rik'in ch'ab'äl",
+    "escuchando": "Nink'axaj… tach'o wakami",
+    "buscando": "Nkanöx rik'in ch'ab'äl: «{texto}»",
+    "error": "Man xinwak'axaj ta ri ach'ab'äl. Titojtob'ëx chik.",
+    "sinPermiso": "Ri navegador man xuya' ta b'ey richin nokisäx ri micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Ruch'utinik ri xilitäj",
+    "instituciones": "Taq rochoch samaj tz'ib'an",
+    "solicitud": "K'o k'utunïk pa k'amaya'l",
+    "oficio": "K'o rutzijol niq'alajisäx pa ruyonil",
+    "resultados": "Ri xilitäj rik'in filtro"
+  },
+  "comun": {
+    "activo": "Nsamäj",
+    "noDisponible": "Majun",
+    "siDisponible": "Ja' (K'o)",
+    "noEspecificada": "Man b'in ta",
+    "correo": "Correo electrónico",
+    "telefono": "Teléfono",
+    "horario": "Ramaj",
+    "horarioAtencion": "Ramaj",
+    "direccion": "K'ojlib'äl",
+    "sitioWeb": "Rusitio web ri rochoch samaj",
+    "solicitudLinea": "K'utunïk rutzijol pa k'amaya'l",
+    "infoOficio": "Saqil rutzijol niq'alajisäx pa ruyonil",
+    "solicitudCorta": "K'utunïk pa k'amaya'l",
+    "oficioCorta": "Rutzijol niq'alajisäx pa ruyonil",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Tijaq pa Waze",
+    "abrirGoogleMaps": "Google Maps",
+    "compartir": "Tikomonïx",
+    "compartirDe": "Tikomonïx rutzijol {nombre}",
+    "nuevaVentana": "(nijaq pa jun k'ak'a' ventana)"
+  },
+  "tarjeta": {
+    "carrusel": "Taq rochoch samaj pa ri directorio",
+    "anterior": "Ri nab'ey taq rochoch samaj",
+    "siguiente": "Ch'aqa' chik taq rochoch samaj",
+    "verDetalles": "Ronojel rutzijol",
+    "verDetallesDe": "Titz'et ronojel rutzijol {nombre}",
+    "ampliar": "Tinimirisäx",
+    "ampliarDe": "Titz'et ronojel ri ficha richin {nombre}",
+    "regresar": "Katzolin",
+    "abrirSolicitud": "Tijaq ri k'utunïk pa k'amaya'l",
+    "abrirOficio": "Tijaq ri rutzijol niq'alajisäx pa ruyonil",
+    "solicitudN": "K'utunïk pa k'amaya'l #{numero}",
+    "oficioN": "Rutzijol niq'alajisäx pa ruyonil #{numero}"
+  },
+  "lista": {
+    "sinCorreo": "Majun correo",
+    "sinTelefono": "Majun teléfono",
+    "horarioNoEspecificado": "Man b'in ta ri ramaj",
+    "detalles": "Ronojel rutzijol",
+    "detallesDe": "Titz'et ronojel rutzijol {nombre}",
+    "contacto": "Ch'ab'ej",
+    "disponibilidad": "Ri e k'o"
+  },
+  "paginacion": {
+    "etiqueta": "Taq ruxaq richin ri directorio",
+    "resumen": "Nk'ut <b>{desde}–{hasta}</b> chi kij ri <b>{total}</b> taq rochoch samaj · Ruxaq <b>{pagina}</b> richin <b>{paginas}</b>",
+    "anterior": "Ri nab'ey",
+    "siguiente": "Jun chik",
+    "pagina": "Ruxaq {numero}"
+  },
+  "exportar": {
+    "pdf": "Tiqasäx PDF",
+    "excel": "Tiqasäx Excel",
+    "generando": "Nb'an…",
+    "sinDatos": "Majun rutzijol richin niqasäx.",
+    "excelListo": "Xqasäx ri archivo Excel",
+    "error": "Man xb'an ta ri archivo. Titojtob'ëx chik.",
+    "archivo": "Directorio_Acceso",
+    "hoja": "Directorio",
+    "tituloPdf": "Directorio richin okib'äl pa ri Ejecutivo - Gobierno de Guatemala",
+    "generado": "B'anon: {fecha}",
+    "pagina": "Ruxaq {pagina} richin {total}",
+    "si": "Ja'",
+    "no": "Manäq",
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "siglas": "Siglas",
+      "tipo": "Ruwäch rochoch samaj",
+      "correo": "Correo",
+      "telefono": "Teléfono",
+      "horario": "Ramaj",
+      "solicitud": "K'utunïk pa k'amaya'l",
+      "oficio": "Rutzijol niq'alajisäx pa ruyonil",
+      "direccion": "K'ojlib'äl",
+      "actualizacion": "Ruk'isib'äl k'ak'a'risaxïk"
+    }
+  },
+  "ficha": {
+    "cerrar": "Titz'apïx",
+    "pestanas": "Taq rujach ri ficha",
+    "general": "Ronojel rutzijol",
+    "acceso": "Okib'äl pa ri rutzijol",
+    "ubicacion": "K'ojlib'äl",
+    "nombre": "Rub'i' ri rochoch samaj",
+    "siglas": "Siglas",
+    "tipo": "Ruwäch rochoch samaj",
+    "mecanismos": "Taq b'ey richin okib'äl pa ri rutzijol",
+    "sinEnlaces": "Majun enlace tz'ib'an",
+    "enlaceN": "{tipo} #{numero}",
+    "fechaActualizacion": "Q'ij xk'ak'a'risäx",
+    "exportarPdf": "Tiqasäx ri ficha pa PDF",
+    "direccionCompleta": "Ronojel ri k'ojlib'äl",
+    "mapaNoDisponible": "Majun mapa richin re rochoch samaj re'.",
+    "mapaNota": "Tijaq ri k'ojlib'äl pa Waze o Google Maps (nijaq pa jun chik ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Directorio richin okib'äl pa ri Ejecutivo — Ficha richin ri rochoch samaj",
+    "tipo": "Ruwäch rochoch samaj: {valor}",
+    "actualizacion": "Ruk'isib'äl k'ak'a'risaxïk: {valor}",
+    "telefono": "Teléfono / PBX: {valor}",
+    "correo": "Correo richin ri rochoch samaj: {valor}",
+    "horario": "Ramaj: {valor}",
+    "resumen": "RUCH'UTINIK RI ROCHOCH SAMAJ CHUQA' RUTZIJOL CH'AB'EJ",
+    "contacto": "RUTZIJOL CH'AB'EJ CHUQA' K'ULANEM",
+    "telefonoDirecto": "Teléfono / PBX Directo",
+    "correoOficial": "Correo electrónico richin ri rochoch samaj",
+    "sitioWeb": "Rusitio web ri rochoch samaj",
+    "horarioPresencial": "Ramaj pa rochoch samaj",
+    "direccion": "K'ojlib'äl richin ri rochoch samaj",
+    "uaip": "UNIDAD DE ACCESO A LA INFORMACIÓN PÚBLICA (UAIP)",
+    "solicitud": "K'utunïk rutzijol pa k'amaya'l",
+    "oficio": "Saqil rutzijol niq'alajisäx pa ruyonil",
+    "ultimaActualizacion": "Q'ij richin ruk'isib'äl k'ak'a'risaxïk",
+    "registroActualizado": "Cholajil k'ak'a'risan",
+    "siPortal": "Ja' (K'o pa ri ruportal ri rochoch samaj)",
+    "noRegistrado": "Man tz'ib'an ta",
+    "noEspecificado": "Man b'in ta",
+    "pie": "Ficha xel pa ri Directorio richin okib'äl pa ri Ejecutivo — Gobierno de Guatemala",
+    "paginaDe": "Ruxaq {pagina} richin {total} | ",
+    "impresion": "Q'ij chuqa' ramaj xel: {fecha}",
+    "archivo": "Ficha_Directorio"
+  },
+  "compartir": {
+    "titulo": "Okib'äl pa ri rutzijol — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "sitioWeb": "Sitio web",
+    "solicitud": "K'utunïk pa k'amaya'l",
+    "oficio": "Rutzijol niq'alajisäx pa ruyonil",
+    "horario": "Ramaj",
+    "direccion": "K'ojlib'äl",
+    "si": "Ja'",
+    "no": "Manäq",
+    "pie": "Directorio richin okib'äl pa ri Ejecutivo · pia.gob.gt",
+    "copiado": "Xwachib'ëx ri rutzijol",
+    "error": "Man xtikïr ta xkomonïx ri rutzijol."
+  },
+  "sobre": {
+    "imagenAlt": "Directorio richin okib'äl pa ri Ejecutivo"
+  }
+}

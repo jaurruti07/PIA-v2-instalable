@@ -1,251 +1,225 @@
 'use client';
-// Textos del sitio público (pia_site_texts -> paquetes texts_<módulo>): portal (portada, encabezado y
-// pie) y las páginas de Directorio, Tableros, Canales y Riesgo. El catálogo de claves sale de los
-// mensajes del sitio nuevo (apps/publico/messages/es/*.json, objeto `editables`), generado en
-// @pia/datos. Solo se editan textos en español y como texto plano. Las traducciones a otros idiomas se
-// manejan en «Guía multilingüe» (diccionario).
+// «Textos e idiomas»: TODOS los textos del sitio público, en español y en los 7 idiomas de traducción
+// (pia_textos_i18n → paquetes i18n_*). Ver docs/traducciones.md.
 //
-// Concurrencia por texto: si otro operador cambió uno de los textos que usted editó, no se guarda
-// nada, se marcan esos textos con el valor vigente y sus cambios se conservan para volver a guardar.
+// - Español: lo edita el módulo de cada página (portal: encabezado, pie y portada).
+// - Traducciones: el módulo «Guía multilingüe» (multilingual-guide). El administrador, todo.
+// - Cada texto se guarda solo (control de concurrencia por texto: si otro operador lo cambió, se
+//   avisa y se recarga). Lo guardado o importado por una persona queda «Revisado».
+// - Textos sin marcadores: se escriben tal como se ven (los saltillos con un solo apóstrofo; el panel
+//   los convierte). Con marcadores ({total}, <b>…</b>, plurales): se validan con el mismo analizador
+//   ICU del sitio y se explica el error.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  limpiarTextoEditable, problemaTexto,
-  type AlcanceRestaurar, type EstadoTextos, type ModuloTextos, type ResumenTextos, type TextoAdmin
+  ETIQUETAS_ESTADO, NOMBRES_ESPACIO, NOMBRES_IDIOMA_TEXTOS, RUTA_DE_ESPACIO,
+  espanolVisible, filtrarFilas, prepararValor, textoEditable,
+  type CambioTraduccion, type EstadoTexto, type FilaTexto, type FiltroFilas, type VistaIdioma
 } from '@pia/datos/admin';
+import { ESPACIOS_TEXTOS, IDIOMAS_TEXTOS, type EspacioTextos, type IdiomaTextos } from '@pia/datos';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
+import { EnlaceSitioPublico } from '@/components/EnlaceSitioPublico';
 import { datos } from '@/lib/datos';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
-import { avisoResultado } from '@/lib/resultado';
+import { esConflicto, mensajeError } from '@/lib/errores';
+import { CUANDO_SE_VE } from '@/lib/sitioPublico';
 import { useCarga } from '@/lib/useCarga';
+import { ExcelTextos } from './ExcelTextos';
 
-type Borradores = Record<string, string>;
-
-function normalizar(t: string): string {
-  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
+const POR_PAGINA = 40;
+const CLASE_ESTADO: Record<EstadoTexto, string> = {
+  revisado: 'insignia verde', desactualizado: 'insignia ambar', borrador: 'insignia azul', faltante: 'insignia', no_traducir: 'insignia'
+};
 
 export function Textos() {
   const avisar = useAvisos();
   const confirmar = useConfirmar();
-  const { valor: resumen, error: errorResumen, recargar: recargarResumen } = useCarga<ResumenTextos[]>(useCallback(() => datos().resumenTextos(), []));
-  const [modulo, setModulo] = useState<ModuloTextos | null>(null);
-  const moduloActivo = modulo ?? resumen?.[0]?.modulo ?? null;
-  const cargar = useCallback(() => (moduloActivo ? datos().leerTextos(moduloActivo) : Promise.resolve(null)), [moduloActivo]);
-  const { valor: estado, error, recargar, fijar } = useCarga<EstadoTextos | null>(cargar);
-  const [borradores, setBorradores] = useState<Borradores>({});
-  const [errores, setErrores] = useState<Record<string, string>>({});
-  const [enConflicto, setEnConflicto] = useState<string[]>([]);
-  const [busqueda, setBusqueda] = useState('');
-  const [seccion, setSeccion] = useState('');
-  const [soloPersonalizados, setSoloPersonalizados] = useState(false);
+  const [idioma, setIdioma] = useState<IdiomaTextos>('es');
+  const cargar = useCallback(() => datos().leerTextosIdioma(idioma), [idioma]);
+  const { valor: vista, error, recargar, fijar } = useCarga<VistaIdioma>(cargar);
+  const [filtro, fijarFiltro] = useState<FiltroFilas>({ estado: '', espacio: '', buscar: '' });
+  const [pagina, setPagina] = useState(0);
+  const setFiltro = (f: (x: FiltroFilas) => FiltroFilas) => { fijarFiltro(f); setPagina(0); };
   const [ocupado, setOcupado] = useState(false);
+  const [sinGuardar, setSinGuardar] = useState(0);
 
-  const pendientes = useMemo(() => {
-    if (!estado) return [];
-    return estado.textos.filter((t) => borradores[t.clave] !== undefined && borradores[t.clave] !== t.actual);
-  }, [estado, borradores]);
+  const actual = vista && vista.idioma === idioma ? vista : null;
+  const filas = useMemo(() => (actual ? filtrarFilas(actual.filas, filtro) : []), [actual, filtro]);
+  const paginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
+  const visibles = filas.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+  const esEs = idioma === 'es';
 
   // Aviso del navegador al salir con cambios sin guardar.
   useEffect(() => {
-    if (!pendientes.length) return;
+    if (!sinGuardar) return;
     const aviso = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener('beforeunload', aviso);
     return () => window.removeEventListener('beforeunload', aviso);
-  }, [pendientes.length]);
+  }, [sinGuardar]);
 
-  const cambiarModulo = async (m: ModuloTextos) => {
-    if (pendientes.length && !(await confirmar({
-      titulo: 'Descartar cambios', mensaje: `Tiene ${pendientes.length} texto(s) sin guardar. ¿Descartarlos y cambiar de módulo?`, accion: 'Descartar', peligro: true
-    }))) return;
-    setBorradores({});
-    setErrores({});
-    setSeccion('');
-    setModulo(m);
+  const cambiarIdioma = async (nuevo: IdiomaTextos) => {
+    if (sinGuardar && !(await confirmar({ titulo: 'Descartar cambios', mensaje: `Hay ${sinGuardar} texto(s) sin guardar. ¿Descartarlos?`, accion: 'Descartar', peligro: true }))) return;
+    setSinGuardar(0);
+    setPagina(0);
+    setIdioma(nuevo);
   };
 
-  const editar = (t: TextoAdmin, valor: string) => {
-    setBorradores((b) => ({ ...b, [t.clave]: valor }));
-    setErrores((e) => {
-      if (!(t.clave in e)) return e;
-      return Object.fromEntries(Object.entries(e).filter(([k]) => k !== t.clave));
-    });
-  };
-
-  const problemaLocal = (t: TextoAdmin): string => {
-    const b = borradores[t.clave];
-    if (b === undefined || b === t.actual) return '';
-    return problemaTexto(t, limpiarTextoEditable(b, t.multilinea));
-  };
-
-  const guardar = async () => {
-    if (!estado || !pendientes.length) return;
-    const locales = Object.fromEntries(pendientes.map((t) => [t.clave, problemaLocal(t)]).filter(([, p]) => p));
-    if (Object.keys(locales).length) {
-      setErrores(locales);
-      avisar(`Revise ${Object.keys(locales).length} texto(s) marcados antes de guardar.`, 'error');
-      return;
-    }
+  const guardar = async (cambio: CambioTraduccion, exito: string): Promise<boolean> => {
     setOcupado(true);
     try {
-      const r = await datos().guardarTextos(estado.modulo, pendientes.map((t) => ({ clave: t.clave, valor: borradores[t.clave] ?? '', version: t.version })));
-      fijar(r.valor);
-      setBorradores({});
-      setErrores({});
-      setEnConflicto([]);
-      recargarResumen();
-      const [texto, tipo] = avisoResultado(r, `Se guardaron ${pendientes.length} texto(s). El sitio público ya los muestra.`);
-      avisar(texto, tipo);
-    } catch (e) {
-      setErrores(camposError(e));
-      if (esConflicto(e)) {
-        // Se recarga para tener los valores y versiones vigentes; los borradores se conservan y basta
-        // con volver a guardar para aplicar los suyos sobre lo vigente.
-        setEnConflicto(Object.keys(camposError(e)));
-        recargar();
-      }
-      avisar(mensajeError(e), 'error');
-    } finally {
-      setOcupado(false);
-    }
-  };
-
-  const descartar = async () => {
-    if (await confirmar({ titulo: 'Descartar cambios', mensaje: `¿Descartar ${pendientes.length} cambio(s) sin guardar?`, accion: 'Descartar', peligro: true })) {
-      setBorradores({});
-      setErrores({});
-    }
-  };
-
-  const restaurar = async (alcance: AlcanceRestaurar, descripcion: string, claves: string[]) => {
-    if (!estado || !claves.length) return;
-    if (!(await confirmar({
-      titulo: 'Restaurar textos originales',
-      mensaje: `${descripcion}: ${claves.length} texto(s) volverán al texto original del sitio. Se actualizará el sitio público y quedará en la bitácora.`,
-      accion: 'Restaurar', peligro: true
-    }))) return;
-    const versiones = Object.fromEntries([...estado.textos, ...estado.huerfanos].filter((t) => claves.includes(t.clave)).map((t) => [t.clave, t.version]));
-    setOcupado(true);
-    try {
-      const r = await datos().restaurarTextos(estado.modulo, alcance, versiones);
-      fijar(r.valor);
-      setBorradores((b) => Object.fromEntries(Object.entries(b).filter(([k]) => !claves.includes(k))));
-      recargarResumen();
-      const [texto, tipo] = avisoResultado(r, `${claves.length} texto(s) restaurados al original.`);
-      avisar(texto, tipo);
+      const r = await datos().guardarTexto(cambio);
+      fijar(r.vista);
+      avisar(`${exito} ${CUANDO_SE_VE}${r.bitacoraFallida ? ' Aviso: no se pudo registrar en la bitácora.' : ''}`, r.bitacoraFallida ? 'error' : 'exito');
+      return true;
     } catch (e) {
       if (esConflicto(e)) recargar();
       avisar(mensajeError(e), 'error');
+      return false;
     } finally {
       setOcupado(false);
     }
   };
 
-  const q = normalizar(busqueda.trim());
-  const visibles = (estado?.textos ?? []).filter((t) =>
-    (!seccion || t.seccion === seccion)
-    && (!soloPersonalizados || t.modificado || borradores[t.clave] !== undefined)
-    && (!q || normalizar([t.clave, t.etiqueta, t.descripcion, t.actual, t.porDefecto, borradores[t.clave] ?? ''].join(' ')).includes(q)));
-  const personalizados = estado?.textos.filter((t) => t.modificado) ?? [];
+  const marcarRevisados = async () => {
+    if (!actual) return;
+    const candidatas = filas.filter((f) => f.estado === 'borrador' || f.estado === 'desactualizado');
+    if (!candidatas.length) return;
+    if (!(await confirmar({
+      titulo: 'Marcar como revisado',
+      mensaje: `${candidatas.length} texto(s) de la lista filtrada (borradores y desactualizados) quedarán como «Revisado» con su texto actual. Hágalo solo si un hablante del idioma los revisó.`,
+      accion: 'Marcar como revisado'
+    }))) return;
+    const cambios: CambioTraduccion[] = candidatas.filter((f) => actual.editables.includes(f.espacio)).map((f) => ({
+      idioma, espacio: f.espacio, clave: f.clave, valor: f.propio, estado: 'revisado', esReferencia: f.esVigente, version: f.version
+    }));
+    await aplicarLote(cambios, 'Textos marcados como revisados');
+  };
 
-  if (errorResumen) return <section className="seccion"><h1>Textos del sitio</h1><p className="error-formulario" role="alert">{errorResumen}</p></section>;
+  const aplicarLote = async (cambios: CambioTraduccion[], descripcion: string) => {
+    setOcupado(true);
+    try {
+      const r = await datos().aplicarCambiosTextos(cambios, descripcion);
+      const partes = [`${r.aplicados} texto(s) aplicados.`];
+      if (r.conflictos.length) partes.push(`${r.conflictos.length} no se aplicaron porque otro operador los cambió.`);
+      if (r.fallidos.length) partes.push(`${r.fallidos.length} fallaron: ${r.fallidos[0]?.motivo ?? ''}`);
+      if (r.paquetesPendientes.length) partes.push('No se pudo actualizar el sitio público: use «Republicar».');
+      else if (r.aplicados) partes.push(CUANDO_SE_VE);
+      avisar(partes.join(' '), r.fallidos.length || r.paquetesPendientes.length ? 'error' : 'exito');
+      recargar();
+      return r;
+    } catch (e) {
+      avisar(mensajeError(e), 'error');
+      return null;
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const republicar = async () => {
+    setOcupado(true);
+    try {
+      const fallidas = await datos().republicarTextos(idioma);
+      avisar(fallidas.length ? `No se pudieron publicar: ${fallidas.join(', ')}.` : `Textos de ${NOMBRES_IDIOMA_TEXTOS[idioma]} publicados de nuevo. ${CUANDO_SE_VE}`, fallidas.length ? 'error' : 'exito');
+    } catch (e) {
+      avisar(mensajeError(e), 'error');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const ruta = filtro.espacio ? RUTA_DE_ESPACIO[filtro.espacio] : '';
+  const t = actual?.totales;
 
   return (
     <section className="seccion">
       <div className="titulo-seccion">
-        <h1>Textos del sitio</h1>
+        <h1>Textos e idiomas</h1>
+        <EnlaceSitioPublico idioma={idioma} ruta={ruta} />
       </div>
       <p className="tenue">
-        Textos en español de la portada y de las páginas públicas. Se guardan como texto plano (sin HTML) y se publican al
-        guardar. Las traducciones a otros idiomas se manejan en «Guía multilingüe».
+        Todos los textos del sitio público, en español y en cada idioma. El español de cada página lo edita su módulo; las traducciones,
+        el módulo «Guía multilingüe». Cada texto se guarda y se publica por separado. Las traducciones a idiomas mayas del catálogo son
+        borradores automáticos: al guardarlas o importarlas quedan como «Revisado».
       </p>
-      {!resumen ? <p role="status">Cargando…</p> : !resumen.length ? (
-        <p className="aviso-fijo aviso-info">Su cuenta no tiene módulos con textos editables.</p>
-      ) : (
+
+      <div className="filtros">
+        <div className="campo">
+          <label htmlFor="textos-idioma">Idioma</label>
+          <select id="textos-idioma" value={idioma} onChange={(e) => { void cambiarIdioma(e.target.value as IdiomaTextos); }} disabled={ocupado}>
+            {IDIOMAS_TEXTOS.map((i) => <option key={i} value={i}>{NOMBRES_IDIOMA_TEXTOS[i]} ({i})</option>)}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="textos-espacio">Página o parte</label>
+          <select id="textos-espacio" value={filtro.espacio ?? ''} onChange={(e) => setFiltro((f) => ({ ...f, espacio: e.target.value as EspacioTextos | '' }))}>
+            <option value="">Todas</option>
+            {ESPACIOS_TEXTOS.map((e) => <option key={e} value={e}>{NOMBRES_ESPACIO[e]}</option>)}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="textos-estado">Estado</label>
+          <select id="textos-estado" value={filtro.estado ?? ''} onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value as FiltroFilas['estado'] }))}>
+            <option value="">Todos</option>
+            <option value="personalizado">{esEs ? 'Editados en el panel' : 'Con traducción guardada en el panel'}</option>
+            {esEs ? null : (['faltante', 'borrador', 'desactualizado', 'revisado', 'no_traducir'] as const).map((s) => <option key={s} value={s}>{ETIQUETAS_ESTADO[s]}</option>)}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="textos-buscar">Buscar (texto, español o clave)</label>
+          <input id="textos-buscar" type="search" value={filtro.buscar ?? ''} maxLength={100} onChange={(e) => setFiltro((f) => ({ ...f, buscar: e.target.value }))} />
+        </div>
+      </div>
+
+      {error ? <p className="error-formulario" role="alert">{error}</p> : null}
+      {!actual ? (error ? null : <p role="status">Cargando…</p>) : (
         <>
-          <div className="filtros">
-            <div className="campo">
-              <label htmlFor="textos-modulo">Página</label>
-              <select id="textos-modulo" value={moduloActivo ?? ''} onChange={(e) => { void cambiarModulo(e.target.value as ModuloTextos); }} disabled={ocupado}>
-                {resumen.map((r) => <option key={r.modulo} value={r.modulo}>{r.titulo} ({r.modificados} personalizados de {r.total})</option>)}
-              </select>
-            </div>
-            <div className="campo">
-              <label htmlFor="textos-buscar">Buscar texto, etiqueta o clave</label>
-              <input id="textos-buscar" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} maxLength={100} />
-            </div>
-            <div className="campo">
-              <label htmlFor="textos-seccion">Sección</label>
-              <select id="textos-seccion" value={seccion} onChange={(e) => setSeccion(e.target.value)}>
-                <option value="">Todas</option>
-                {estado?.secciones.map((s) => <option key={s.id} value={s.id}>{s.etiqueta}</option>)}
-              </select>
-            </div>
-            <label className="casilla">
-              <input type="checkbox" checked={soloPersonalizados} onChange={(e) => setSoloPersonalizados(e.target.checked)} />
-              <span>Solo personalizados o con cambios</span>
-            </label>
-          </div>
-          {error ? <p className="error-formulario" role="alert">{error}</p> : null}
-          {!estado ? (error ? null : <p role="status">Cargando…</p>) : (
-            <>
-              <div className="acciones">
-                <span className="tenue">
-                  Página pública: <code>{estado.ruta}</code> · {personalizados.length} de {estado.textos.length} personalizados
-                  {estado.actualizado ? ` · última edición ${estado.actualizado.slice(0, 16).replace('T', ' ')}` : ''}
-                </span>
-                <button type="button" className="boton secundario" disabled={ocupado || !personalizados.length}
-                  onClick={() => { void restaurar({ tipo: 'todo' }, `Toda la página «${estado.titulo}»`, personalizados.map((t) => t.clave)); }}>
-                  Restaurar toda la página
-                </button>
-              </div>
-              {estado.huerfanos.length ? (
-                <div className="aviso-fijo aviso-info" role="status">
-                  <p>Hay {estado.huerfanos.length} texto(s) guardados que el sitio público nuevo ya no usa ({estado.huerfanos.map((h) => h.clave).join(', ')}).</p>
-                  <button type="button" className="boton secundario pequeno" disabled={ocupado}
-                    onClick={() => { void restaurar({ tipo: 'huerfanos' }, 'Ediciones sin uso', estado.huerfanos.map((h) => h.clave)); }}>
-                    Quitarlos
+          {esEs ? (
+            <p className="tenue" role="status" data-prueba="totales">
+              {actual.filas.length} textos · {actual.filas.filter((f) => f.esSobrescrito).length} editados en el panel
+            </p>
+          ) : t ? (
+            <ul className="totales-idioma" aria-label={`Estado de ${NOMBRES_IDIOMA_TEXTOS[idioma]}`} data-prueba="totales">
+              <li><strong>{t.total}</strong> textos</li>
+              <li><strong>{t.traducidos}</strong> traducidos ({Math.floor((t.traducidos / Math.max(1, t.total)) * 100)} %)</li>
+              {(['revisado', 'borrador', 'faltante', 'desactualizado', 'no_traducir'] as const).map((s) => (
+                <li key={s}>
+                  <button type="button" className="enlace" onClick={() => setFiltro((f) => ({ ...f, estado: s }))}>
+                    <strong>{t[s]}</strong> {ETIQUETAS_ESTADO[s].toLowerCase()}
                   </button>
-                </div>
-              ) : null}
-              <p className="tenue" role="status">{visibles.length} de {estado.textos.length} textos.</p>
-              {estado.secciones.filter((s) => visibles.some((t) => t.seccion === s.id)).map((s) => {
-                const deSeccion = visibles.filter((t) => t.seccion === s.id);
-                const editadosSeccion = estado.textos.filter((t) => t.seccion === s.id && t.modificado);
-                return (
-                  <section key={s.id} aria-labelledby={`sec-${s.id}`}>
-                    <div className="titulo-seccion">
-                      <h2 id={`sec-${s.id}`}>{s.etiqueta}</h2>
-                      <button type="button" className="boton secundario pequeno" disabled={ocupado || !editadosSeccion.length}
-                        onClick={() => { void restaurar({ tipo: 'seccion', seccion: s.id }, `Sección «${s.etiqueta}»`, editadosSeccion.map((t) => t.clave)); }}>
-                        Restaurar sección
-                      </button>
-                    </div>
-                    {s.descripcion ? <p className="tenue">{s.descripcion}</p> : null}
-                    <ul className="lista-textos">
-                      {deSeccion.map((t) => (
-                        <FilaTexto key={t.clave} texto={t} borrador={borradores[t.clave]} error={errores[t.clave] || problemaLocal(t)}
-                          ocupado={ocupado} conflicto={enConflicto.includes(t.clave)} onEditar={(v) => editar(t, v)}
-                          onDeshacer={() => setBorradores((b) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== t.clave)))}
-                          onRestaurar={() => { void restaurar({ tipo: 'clave', clave: t.clave }, `«${t.etiqueta}»`, [t.clave]); }} />
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
-              {pendientes.length ? (
-                <div className="barra-cambios" role="region" aria-label="Cambios sin guardar">
-                  <p>{pendientes.length} texto(s) con cambios sin guardar.</p>
-                  <div className="acciones">
-                    <button type="button" className="boton secundario" onClick={() => { void descartar(); }} disabled={ocupado}>Descartar</button>
-                    <button type="button" className="boton primario" onClick={() => { void guardar(); }} disabled={ocupado}>
-                      {ocupado ? 'Guardando…' : `Guardar ${pendientes.length} cambio(s)`}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </>
-          )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {!actual.editables.length ? (
+            <p className="aviso-fijo aviso-info">Su cuenta puede ver estos textos pero no editarlos en este idioma.</p>
+          ) : null}
+
+          <div className="acciones">
+            <ExcelTextos idioma={idioma} ocupado={ocupado} aplicarLote={aplicarLote} />
+            {!esEs && actual.editables.length ? (
+              <button type="button" className="boton secundario" disabled={ocupado} onClick={() => { void marcarRevisados(); }}>
+                Marcar como revisado (lista filtrada)
+              </button>
+            ) : null}
+            {actual.editables.length ? (
+              <button type="button" className="boton secundario" disabled={ocupado} onClick={() => { void republicar(); }}>Republicar</button>
+            ) : null}
+          </div>
+
+          <p className="tenue" role="status">{filas.length} de {actual.filas.length} textos{paginas > 1 ? ` · página ${pagina + 1} de ${paginas}` : ''}.</p>
+          <ul className="lista-textos">
+            {visibles.map((f) => (
+              <FilaEditable key={`${idioma}|${f.espacio}|${f.clave}|${f.version}|${f.esVigente}`} idioma={idioma} fila={f}
+                editable={actual.editables.includes(f.espacio)} ocupado={ocupado} onGuardar={guardar}
+                onCambio={(d) => setSinGuardar((n) => Math.max(0, n + d))} />
+            ))}
+          </ul>
+          {paginas > 1 ? (
+            <nav className="paginacion" aria-label="Páginas de textos">
+              <button type="button" className="boton secundario pequeno" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)}>Anterior</button>
+              <span>{pagina + 1} / {paginas}</span>
+              <button type="button" className="boton secundario pequeno" disabled={pagina + 1 >= paginas} onClick={() => setPagina((p) => p + 1)}>Siguiente</button>
+            </nav>
+          ) : null}
         </>
       )}
     </section>
@@ -253,51 +227,93 @@ export function Textos() {
 }
 
 interface PropsFila {
-  texto: TextoAdmin;
-  borrador: string | undefined;
-  error: string;
+  idioma: IdiomaTextos;
+  fila: FilaTexto;
+  editable: boolean;
   ocupado: boolean;
-  conflicto: boolean;
-  onEditar: (v: string) => void;
-  onDeshacer: () => void;
-  onRestaurar: () => void;
+  onGuardar: (c: CambioTraduccion, exito: string) => Promise<boolean>;
+  onCambio: (delta: number) => void;
 }
 
-function FilaTexto({ texto: t, borrador, error, ocupado, conflicto, onEditar, onDeshacer, onRestaurar }: PropsFila) {
-  const id = `texto-${t.clave.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-  const valor = borrador ?? t.actual;
-  const conCambio = borrador !== undefined && borrador !== t.actual;
-  const largo = limpiarTextoEditable(valor, t.multilinea).length;
-  const clases = ['texto-editable', t.modificado ? 'modificado' : '', conCambio ? 'con-cambio' : '', error ? 'con-error' : ''].filter(Boolean).join(' ');
-  const describe = [`${id}-original`, `${id}-contador`, error ? `${id}-error` : '', t.descripcion ? `${id}-ayuda` : ''].filter(Boolean).join(' ');
+function FilaEditable({ idioma, fila: f, editable, ocupado, onGuardar, onCambio }: PropsFila) {
+  const esEs = idioma === 'es';
+  const inicial = esEs ? espanolVisible(f) : (f.estado === 'faltante' || f.estado === 'no_traducir' ? '' : textoEditable(f));
+  const [valor, setValor] = useState(inicial);
+  const conCambio = valor !== inicial;
+  useEffect(() => {
+    if (!conCambio) return;
+    onCambio(1);
+    return () => onCambio(-1);
+  }, [conCambio, onCambio]);
+
+  const preparado = conCambio && valor.trim() ? prepararValor(f, valor) : null;
+  const error = preparado?.error ?? '';
+  const id = `t-${f.espacio}-${f.clave}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const tieneOverride = Boolean(f.sobrescritura);
+  const multilinea = f.esCatalogo.length > 80 || f.esCatalogo.includes('\n');
+  const describe = [`${id}-es`, `${id}-ctx`, error ? `${id}-err` : '', f.plano ? '' : `${id}-icu`].filter(Boolean).join(' ');
+  const cambio = (valorIcu: string | null, estado: CambioTraduccion['estado'] = 'revisado'): CambioTraduccion => ({
+    idioma, espacio: f.espacio, clave: f.clave, valor: valorIcu, estado, esReferencia: f.esVigente, version: f.version
+  });
+
+  const guardar = () => {
+    if (!preparado || preparado.error) return;
+    void onGuardar(cambio(preparado.valor ?? null), 'Texto guardado.');
+  };
+
   return (
-    <li className={clases}>
+    <li className={`texto-editable${tieneOverride ? ' modificado' : ''}${conCambio ? ' con-cambio' : ''}${error ? ' con-error' : ''}`} data-clave={`${f.espacio}:${f.clave}`}>
       <div className="texto-cabecera">
-        <h3><label htmlFor={id}>{t.etiqueta}</label></h3>
+        <h3><label htmlFor={id}><code>{f.espacio}:{f.clave}</code></label></h3>
         <span>
-          {t.modificado ? <span className="insignia azul">Personalizado</span> : <span className="insignia">Original</span>}
+          {esEs
+            ? (f.esSobrescrito ? <span className="insignia azul">Editado</span> : <span className="insignia">Original</span>)
+            : <span className={CLASE_ESTADO[f.estado]} data-prueba="estado">{ETIQUETAS_ESTADO[f.estado]}</span>}
           {conCambio ? <> <span className="insignia ambar">Sin guardar</span></> : null}
         </span>
       </div>
-      <div className="texto-clave"><code>{t.clave}</code></div>
-      {t.descripcion ? <p className="ayuda" id={`${id}-ayuda`}>{t.descripcion}</p> : null}
-      <p className="texto-original" id={`${id}-original`}><span className="etiqueta">Texto original: </span>{t.porDefecto}</p>
-      {t.multilinea ? (
-        <textarea id={id} value={valor} onChange={(e) => onEditar(e.target.value)} disabled={ocupado}
-          aria-invalid={error ? true : undefined} aria-describedby={describe} />
-      ) : (
-        <input id={id} type="text" value={valor} onChange={(e) => onEditar(e.target.value)} disabled={ocupado}
-          aria-invalid={error ? true : undefined} aria-describedby={describe} />
+      <p className="ayuda" id={`${id}-ctx`}>{f.contexto}</p>
+      <p className="texto-original" id={`${id}-es`} lang="es">
+        <span className="etiqueta">{esEs ? 'Texto original: ' : 'Español: '}</span>{esEs ? espanolVisible({ esCatalogo: f.esCatalogo, esVigente: f.esCatalogo }) : espanolVisible(f)}
+      </p>
+      {f.plano ? null : (
+        <p className="ayuda" id={`${id}-icu`}>
+          Tiene marcadores: copie tal cual lo que va entre llaves (<code>{'{…}'}</code>) y las etiquetas (<code>{'<b>…</b>'}</code>); no los
+          traduzca. Un apóstrofo pegado a una llave se escribe doble (<code>{"Je''{total}"}</code>).
+        </p>
       )}
-      <p id={`${id}-contador`} className={`contador${largo > t.maximo ? ' excedido' : ''}`}>{largo} / {t.maximo} caracteres</p>
-      {error ? <p className="error-campo" id={`${id}-error`}>{error}{conflicto ? ` Texto vigente ahora: «${t.actual}». Para aplicar el suyo, vuelva a guardar.` : ''}</p> : null}
-      <div className="texto-pie">
-        <span />
-        <span className="acciones">
-          {conCambio ? <button type="button" className="boton secundario pequeno" onClick={onDeshacer} disabled={ocupado}>Deshacer</button> : null}
-          {t.modificado ? <button type="button" className="boton secundario pequeno" onClick={onRestaurar} disabled={ocupado}>Restaurar original</button> : null}
-        </span>
-      </div>
+      {multilinea ? (
+        <textarea id={id} value={valor} onChange={(e) => setValor(e.target.value)} disabled={ocupado || !editable} lang={idioma}
+          placeholder={esEs ? '' : 'Sin traducir: se muestra el español'} aria-invalid={error ? true : undefined} aria-describedby={describe} maxLength={4000} />
+      ) : (
+        <input id={id} type="text" value={valor} onChange={(e) => setValor(e.target.value)} disabled={ocupado || !editable} lang={idioma}
+          placeholder={esEs ? '' : 'Sin traducir: se muestra el español'} aria-invalid={error ? true : undefined} aria-describedby={describe} maxLength={4000} />
+      )}
+      {error ? <p className="error-campo" id={`${id}-err`} role="alert">{error}</p> : null}
+      {editable ? (
+        <div className="texto-pie">
+          <span />
+          <span className="acciones">
+            {conCambio ? <button type="button" className="boton secundario pequeno" onClick={() => setValor(inicial)} disabled={ocupado}>Deshacer</button> : null}
+            {conCambio ? (
+              <button type="button" className="boton primario pequeno" onClick={guardar} disabled={ocupado || !preparado || !!error}>Guardar</button>
+            ) : null}
+            {!esEs && !conCambio && (f.estado === 'borrador' || f.estado === 'desactualizado') && f.propio ? (
+              <button type="button" className="boton secundario pequeno" disabled={ocupado}
+                onClick={() => { void onGuardar(cambio(f.propio), 'Texto marcado como revisado.'); }}>Marcar como revisado</button>
+            ) : null}
+            {!esEs && !conCambio && f.estado !== 'no_traducir' ? (
+              <button type="button" className="boton secundario pequeno" disabled={ocupado}
+                title="Nombres propios, siglas o cifras que se quedan igual que en español"
+                onClick={() => { void onGuardar(cambio(f.esVigente, 'no_traducir'), 'Marcado: no requiere traducción.'); }}>No requiere traducción</button>
+            ) : null}
+            {tieneOverride && !conCambio ? (
+              <button type="button" className="boton secundario pequeno" disabled={ocupado}
+                onClick={() => { void onGuardar(cambio(null), 'Texto restaurado al del catálogo.'); }}>Restaurar</button>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
     </li>
   );
 }

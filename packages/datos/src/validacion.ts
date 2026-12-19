@@ -4,10 +4,12 @@
 
 import { normalizePlate } from './placa';
 import type {
-  BundleKey, BundleMap, CriterioInstitucion, DocumentoPublico, InstitucionVehicular,
+  BundleMap, CriterioInstitucion, DocumentoPublico, InstitucionVehicular,
   PagesVisibilityBundle, UiBackground, UiConfigBundle, UiKpi, Vehiculo, VehiculosInstitucionesBundle
 } from './tipos';
 import { PAGE_KEYS } from './tipos';
+import type { ClavePublica, MapaPublico } from './tipos';
+import { coercePaqueteI18n, esClaveI18n } from './textos-i18n';
 // Coerciones de los paquetes de cada página (esos módulos importan isPlainObject de aquí: la
 // referencia circular es segura porque solo se usan funciones, nunca al cargar el módulo).
 import { coerceCanales, coerceCanalesSettings } from './canales';
@@ -218,8 +220,9 @@ function coerceMultilingual(raw: unknown): BundleMap['multilingual'] {
  * createPortalData lo aplica a lo leído de la red y a lo guardado en sessionStorage. `portal` se
  * devuelve tal cual (tipo `unknown`) y se valida por secciones en portal.ts.
  */
-export function coerceBundle<K extends BundleKey>(key: K, raw: unknown): BundleMap[K] | null {
+export function coerceBundle<K extends ClavePublica>(key: K, raw: unknown): MapaPublico[K] | null {
   if (raw === null || raw === undefined) return null;
+  if (esClaveI18n(key)) return coercePaqueteI18n(raw) as MapaPublico[K];
   let out: unknown;
   switch (key) {
     case 'vehiculos_instituciones': out = coerceVehiculosInstituciones(raw); break;
@@ -234,5 +237,5 @@ export function coerceBundle<K extends BundleKey>(key: K, raw: unknown): BundleM
     default:
       out = key.startsWith('texts_') ? coerceStringMap(raw) : raw;
   }
-  return out as BundleMap[K];
+  return out as MapaPublico[K];
 }

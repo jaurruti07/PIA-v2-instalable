@@ -18,12 +18,16 @@
     "test:emulador": "PIA_PRUEBAS_EMULADOR=1 vitest run integracion"
   },
   "dependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "fflate": "^0.8.4",
+    "read-excel-file": "^9.3.29",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "write-excel-file": "^4.1.20"
   }
 }

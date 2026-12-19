@@ -1,6 +1,7 @@
 'use client';
 // Guía multilingüe (pia_multilingual_guide -> paquete público `multilingual`): diccionario de
 // traducciones de los textos editables, guía por voz de la portada y guía de Canales.
+import { EnlaceSitioPublico } from '@/components/EnlaceSitioPublico';
 import { useCallback, useState } from 'react';
 import {
   MODULOS_TEXTOS, catalogoTextos, type EstadoMultilingue, type ModuloTextos
@@ -43,7 +44,10 @@ export function GuiaMultilingue() {
 
   return (
     <section className="seccion">
-      <div className="titulo-seccion"><h1>Guía multilingüe</h1></div>
+      <div className="titulo-seccion">
+        <h1>Guía multilingüe</h1>
+        <EnlaceSitioPublico />
+      </div>
       <p className="tenue">
         Traducciones del sitio público a los idiomas mayas e inglés. El sitio usa primero el diccionario, luego la traducción propia
         de su catálogo y, si no hay ninguna, muestra el texto en español.

@@ -169,8 +169,8 @@ test('otro idioma: /en/vehiculos/ en inglés con respaldo en español', async ({
   await expect(page.getByRole('textbox', { name: 'Plate number' })).toBeVisible();
   await page.goto('/quc/vehiculos/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'quc');
-  // Sin traducción en K'iche': se muestra el español.
-  await expect(page.getByRole('textbox', { name: 'Número de placa' })).toBeVisible();
+  // Sin depender del texto del borrador en K'iche': el buscador de placa está.
+  await expect(page.locator('.search-hero').getByRole('textbox').first()).toBeVisible();
 });
 
 test.describe('página oculta en pages_visibility', () => {

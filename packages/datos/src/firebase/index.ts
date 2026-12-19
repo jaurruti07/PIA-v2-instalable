@@ -11,7 +11,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore, type Firestore } f
 import { createPortalData, type CacheOptions } from '../cache';
 import { plateCandidates, vehicleDocId } from '../placa';
 import type { GetVehicleOptions, PortalBackend, PortalData } from '../portal-data';
-import { isBundleKey, type BundleKey } from '../tipos';
+import { esClavePublica, type ClavePublica } from '../tipos';
 import { parseBundleDoc, sectorMapFromInstitutions, vehicleDocToJson } from './modelo';
 
 export { parseBundleDoc, vehicleDocToJson, sectorMapFromInstitutions, normalizeSector, toSafeDocId, vehiculoInstitucionDocId } from './modelo';
@@ -63,8 +63,8 @@ export function createFirebaseBackend(cfg: FirebaseDataConfig): PortalBackend {
   const getDb = () => (db ??= firestoreFor(cfg));
   return {
     name: 'firebase',
-    async fetchBundle(key: BundleKey) {
-      if (!isBundleKey(key)) return null;
+    async fetchBundle(key: ClavePublica) {
+      if (!esClavePublica(key)) return null;
       const snap = await getDoc(doc(getDb(), 'published_data', key));
       return snap.exists() ? parseBundleDoc(snap.data()) : null;
     },

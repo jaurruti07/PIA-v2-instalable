@@ -55,15 +55,36 @@ function validarConfig(cfg, origen) {
   return limpio;
 }
 
-/** @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean }>} */
+/** Sitio público de los emuladores (`firebase emulators:start` sirve dist/publico en el 5050). */
+export const URL_PUBLICA_EMULADOR = 'http://127.0.0.1:5050';
+
+/**
+ * Origen del sitio público del entorno (enlace «Ver en el sitio público» del panel). Solo el origen
+ * (sin ruta): https, o http únicamente en la máquina local.
+ */
+export function validarUrlPublica(v, origen) {
+  if (v === undefined || v === '') return '';
+  let u;
+  try { u = new URL(String(v)); } catch { throw new Error(`${origen}: urlSitioPublico no es una URL válida.`); }
+  const local = u.hostname === '127.0.0.1' || u.hostname === 'localhost';
+  if (!(u.protocol === 'https:' || (u.protocol === 'http:' && local)) || u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) {
+    throw new Error(`${origen}: urlSitioPublico debe ser solo un origen https (p. ej. https://pia-dev-6ffaa.web.app).`);
+  }
+  return u.origin;
+}
+
+/** @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean, urlSitioPublico: string }>} */
 export async function resolverEntorno(nombre) {
-  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false };
-  if (nombre === 'emulador') return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true };
+  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false, urlSitioPublico: '' };
+  if (nombre === 'emulador') {
+    return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true, urlSitioPublico: validarUrlPublica(process.env.PIA_URL_PUBLICA || URL_PUBLICA_EMULADOR, 'PIA_URL_PUBLICA') };
+  }
   if (!/^[a-z0-9-]+$/.test(nombre)) throw new Error(`Nombre de entorno no válido: "${nombre}".`);
   const archivo = path.join(DIR_ENTORNOS, `${nombre}.config.js`);
   if (!existsSync(archivo)) throw new Error(`No existe la configuración del entorno "${nombre}" (${path.relative(raiz, archivo)}).`);
   const mod = await import(pathToFileURL(archivo).href);
-  return { nombre, firebaseConfig: validarConfig(mod.firebaseConfig, path.relative(raiz, archivo)), emulador: false };
+  const rel = path.relative(raiz, archivo);
+  return { nombre, firebaseConfig: validarConfig(mod.firebaseConfig, rel), emulador: false, urlSitioPublico: validarUrlPublica(mod.urlSitioPublico, rel) };
 }
 
 /** Orígenes de connect-src: los emuladores SOLO en compilaciones `--entorno emulador`. */

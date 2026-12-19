@@ -84,7 +84,8 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
     case 'guia-tecnica':
       return puedeGestionar(perfil, 'guide');
     case 'textos':
-      return puedeGestionar(perfil, ['portal', 'directorio', 'tableros', 'canales', 'riesgo']);
+      // «Textos e idiomas»: el español de cada página lo edita su módulo; las traducciones, el de idiomas.
+      return puedeGestionar(perfil, ['portal', 'directorio', 'tableros', 'canales', 'riesgo', 'vehiculos', 'multilingual-guide']);
     case 'apariencia':
       return puedeGestionar(perfil, ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos']);
     case 'guia-multilingue':

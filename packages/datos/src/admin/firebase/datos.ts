@@ -363,6 +363,7 @@ export function createFirebaseAdminData(cfg: ConfigAdminFirebase, sesion: Sesion
   const textosFb = perezoso(() => import('./textos').then((m) => m.crearTextosFirebase(ctxEscritura)));
   const uiFb = perezoso(() => import('./ui-config').then((m) => m.crearUiConfigFirebase(ctxEscritura)));
   const multiFb = perezoso(() => import('./multilingue').then((m) => m.crearMultilingueFirebase(ctxEscritura)));
+  const tradFb = perezoso(() => import('./traducciones').then((m) => m.crearTraduccionesFirebase(ctxEscritura)));
 
   // ===========================================================================
 
@@ -835,6 +836,10 @@ export function createFirebaseAdminData(cfg: ConfigAdminFirebase, sesion: Sesion
     guardarGuiaCanales: async (...a: Parameters<AdminData['guardarGuiaCanales']>) => (await multiFb()).guardarGuiaCanales(...a),
     guardarDiccionario: async (...a: Parameters<AdminData['guardarDiccionario']>) => (await multiFb()).guardarDiccionario(...a),
     restaurarMultilingue: async (...a: Parameters<AdminData['restaurarMultilingue']>) => (await multiFb()).restaurarMultilingue(...a),
+    leerTextosIdioma: async (...a: Parameters<AdminData['leerTextosIdioma']>) => (await tradFb()).leerTextosIdioma(...a),
+    guardarTexto: async (...a: Parameters<AdminData['guardarTexto']>) => (await tradFb()).guardarTexto(...a),
+    aplicarCambiosTextos: async (...a: Parameters<AdminData['aplicarCambiosTextos']>) => (await tradFb()).aplicarCambiosTextos(...a),
+    republicarTextos: async (...a: Parameters<AdminData['republicarTextos']>) => (await tradFb()).republicarTextos(...a),
 
     pendientes: () => [...pendientes],
     alCambiarPendientes(oyente) {

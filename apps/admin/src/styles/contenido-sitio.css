@@ -79,3 +79,9 @@
 .bloque-guia { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--blanco); padding: 0.75rem 1rem; margin: 0 0 1rem; }
 .bloque-guia h3 { margin-top: 0; }
 .bloque-guia textarea { min-height: 6rem; }
+
+/* «Textos e idiomas» */
+.totales-idioma { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.75rem 0; }
+.totales-idioma .enlace { padding: 0; }
+.dialogo-ancho { width: min(1000px, 96vw); }
+.boton.deshabilitado { opacity: 0.6; pointer-events: none; }

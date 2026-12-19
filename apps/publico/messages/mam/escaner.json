@@ -1,0 +1,88 @@
+{
+  "titulo": "Reconocimiento de Placa Guatemalteca",
+  "descripcion": "Encuadra la placa dentro del rectángulo guía para leer su prefijo y caracteres automáticamente.",
+  "cerrar": "Cerrar escáner",
+  "modo": {
+    "grupo": "Modo de captura",
+    "camara": "Tomar fotografía",
+    "subir": "Subir imagen"
+  },
+  "forma": {
+    "grupo": "Proporción de placa",
+    "vehiculo": "Vehículo (2:1)",
+    "vehiculoTitulo": "Placa estándar 12x6 pulgadas (2:1)",
+    "moto": "Moto (7:4)",
+    "motoTitulo": "Placa compacta o motocicleta (7:4)"
+  },
+  "visor": {
+    "etiqueta": "Visor de la cámara con marco guía para la placa",
+    "video": "Vista de la cámara",
+    "vistaPrevia": "Vista previa de placa cargada (arrastre para encuadrar)",
+    "bandaSuperior": "GUATEMALA",
+    "bandaInferior": "CENTRO AMÉRICA",
+    "ejemploVehiculo": "O · 123ABC",
+    "ejemploMoto": "M · 789GHI"
+  },
+  "camara": {
+    "sinSoporte": "Este navegador no permite acceso directo a la cámara. Puedes subir una fotografía desde tu dispositivo.",
+    "bloqueada": "El permiso de cámara fue bloqueado. Habilítalo en tu navegador o sube una imagen de la placa.",
+    "noDisponible": "No se detectó cámara disponible. Puedes subir una fotografía de la placa desde tu dispositivo.",
+    "iniciando": "La cámara aún está iniciando. Intenta en un momento.",
+    "subirImagen": "Subir imagen de placa",
+    "seleccionarArchivo": "Seleccionar imagen de placa"
+  },
+  "ajuste": {
+    "zoom": "Zoom y arrastre para encuadrar:",
+    "centrar": "Centrar",
+    "otraFoto": "Elegir otra foto"
+  },
+  "acciones": {
+    "capturar": "Capturar y leer placa",
+    "identificar": "Identificar placa encuadrada",
+    "cambiarCamara": "Tx'ixpin cámara",
+    "consejo": "Evite reflejos y alinee las letras al centro"
+  },
+  "estado": {
+    "miniatura": "Recorte de placa analizado",
+    "analizando": "Analizando placa guatemalteca...",
+    "analizandoDetalle": "Aplicando lectura de prefijo, 3 dígitos y 3 letras conforme al formato SAT de Guatemala.",
+    "detectada": "Placa detectada: {placa} ({tipo})",
+    "consultando": "Consultando registro vehicular...",
+    "posible": "Posible placa detectada: {placa} ({tipo})",
+    "posibleDetalle": "Verifica si los caracteres coinciden o ajusta el encuadre y vuelve a escanear.",
+    "noIdentificada": "No se identificó la placa",
+    "noIdentificadaDetalle": "Asegúrate de encuadrar la placa horizontalmente dentro del marco punteado (evitando reflejos o inclinación excesiva) y vuelve a intentar.",
+    "error": "Error al analizar imagen",
+    "errorDetalle": "No se pudo procesar la imagen. Intenta con otra fotografía más nítida.",
+    "tipoGenerico": "Guatemalteca",
+    "identificada": "Placa identificada: {placa}"
+  },
+  "confirmar": {
+    "etiqueta": "Placa detectada editable",
+    "consultar": "Q'ol Tzij ti'j placa",
+    "vacia": "Ingresa o captura un número de placa válido.",
+    "candidatos": "Otras lecturas posibles",
+    "usarCandidato": "Q'ol Tzij ti'j placa {placa}"
+  },
+  "tipos": {
+    "O": "Oficial",
+    "P": "Particular",
+    "C": "Comercial",
+    "A": "Alquiler",
+    "M": "Motocicleta",
+    "U": "Urbano",
+    "T": "Turismo / Tráiler",
+    "E": "Estado",
+    "D": "Especial",
+    "G": "Gobierno",
+    "S": "Servicio",
+    "TC": "Transporte Comercial",
+    "CD": "Cuerpo Diplomático",
+    "CC": "Cuerpo Consular",
+    "MI": "Misión Internacional",
+    "OI": "Organismo Internacional",
+    "TE": "Temporal",
+    "MT": "Mototaxi",
+    "DIS": "Distribuidor"
+  }
+}

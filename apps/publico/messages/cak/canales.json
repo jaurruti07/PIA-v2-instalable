@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "titulo": "B'ey richin Jikomal | Portal de Integridad Activa",
+    "descripcion": "Rucholajil ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo richin Guatemala, k'ak'a' chuqa' richin ronojel: teléfono, correo, formulario web, pa rochoch samaj chuqa' ch'aqa' chik b'ey."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "B'ey richin",
+      "title_highlight": "Jikomal",
+      "lema": "Ri ach'ab'äl nuchuq'ab'isaj ri jikomal",
+      "sub": "Rucholajil ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo, k'ak'a' chuqa' richin ronojel. Tawila' akuchi' chuqa' achike rub'eyal najikorisaj jun sachoj.",
+      "cta_primary": "Ketz'et ri taq b'ey",
+      "cta_secondary": "¿Achike ri B'ey richin Jikomal?",
+      "security_label": "Chajinïk chuqa' ewäl:",
+      "security_text": "Nichajïx ri ab'i' chuqa' pa ewäl nisamajïx chikijununal ri jikorisaxik."
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal richin re k'ojlib'äl re'"
+    },
+    "listado": {
+      "tag": "B'ey richin Jikorisaxik",
+      "title": "Rucholajil ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo",
+      "sub_prefix": "Chikijununal ri rochoch samaj nitikïr k'o jun o k'iy chi ke re taq b'ey re' richin nuk'ül xa",
+      "sub_emphasis": "jikorisaxik pa ri Organismo Ejecutivo",
+      "sub_suffix": "(man richin ta denuncias penales, man richin ta taq rochoch samaj ri majun pa ri Organismo Ejecutivo).",
+      "filters_title": "Taq filtro richin kanoj",
+      "pill1": "Teléfono",
+      "pill2": "Correo electrónico",
+      "pill3": "Formulario web",
+      "pill4": "Pa rochoch samaj",
+      "pill5": "Jun chik b'ey"
+    },
+    "sobre": {
+      "tag": "Chi rij ri plataforma",
+      "lead_prefix": "Pa Guatemala, ri jikomal are kisamaj",
+      "lead_emphasis": "ronojel",
+      "lead_suffix": ". Ruma ri' xpe ri B'ey richin Jikomal.",
+      "acc1_q": "¿Achike ri B'ey richin Jikomal?",
+      "acc1_a": "Rucholajil ri numol ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo.",
+      "acc2_q": "¿Achike ruma k'o rejqalem?",
+      "acc2_a": "Nuchuq'ab'isaj ri saqilal chuqa' ri kik'oje'ik ri winaqi' pa ruq'alajisaxik ri samaj.",
+      "acc3_q": "¿Richin achike?",
+      "acc3_a": "Richin ronojel ri winaqi' chuqa' ri nikajo' nikijikorisaj jun sachoj pa ri Organismo Ejecutivo."
+    },
+    "definiciones": {
+      "tag": "Soltzij",
+      "title": "Nima'q taq tzij",
+      "sub": "Tawetamaj ri nima'q taq tzij richin ri jikorisaxik chuqa' ri jikomal.",
+      "def1_title": "Jikorisaxik (denuncia administrativa)",
+      "def1_desc": "Tzij ya'on chi rij jun sachoj b'anon pa jun rochoch samaj richin ri Estado, ri nutikirisaj rukanoxik pa ri rochoch samaj.",
+      "def2_title": "Sachoj",
+      "def2_desc": "B'anob'äl o man b'anob'äl ta ri nel chi rij ri taq pixa', ri taq rub'eyal o ri nab'ey taq tzij richin ri ley.",
+      "def3_title": "Itzel b'anob'äl pa samaj",
+      "def3_desc": "B'anob'äl ri man junam ta rik'in ri jikomal, ri qitzij chuqa' ri saqilal ri nokisäx pa ri samaj richin ri amaq'.",
+      "def4_title": "Itzelal",
+      "def4_desc": "Itzel rokisaxik ri k'ojlib'äl, ri rupwaq ri amaq' o ri ruchuq'a' richin nuk'äm utzil chi re o chi ke ch'aqa' chik.",
+      "def5_title": "B'ey richin jikorisaxik",
+      "def5_desc": "B'ey ya'on kuma ri taq rochoch samaj richin ri Organismo Ejecutivo richin nikik'ül ri rutzijol chi rij ri taq sachoj, richin niya' ruchuq'a' ri saqilal chuqa' ruq'alajisaxik ri samaj."
+    },
+    "dashboard": {
+      "tag": "Saqilal chuqa' taq retal",
+      "title": "Tablero richin rutz'aqatisaxik ri Protocolo CNC",
+      "sub": "Ruchajixik pa ri ramaj k'o wi achike ruk'amik ri protocolo richin ri Comisión Nacional contra la Corrupción (CNC) pa ri Organismo Ejecutivo.",
+      "toggle_hint": "Tapitz'a' richin nk'ut o niwäx ri taq ajilab'äl richin rutz'aqatisaxik",
+      "table_title": "Ruk'amik ri protocolo pa chikijununal ri rochoch samaj",
+      "table_sub": "Rub'anik chikijununal ri rochoch samaj nik'on achi'el nub'ij ri Comisión Nacional contra la Corrupción"
+    },
+    "vigilando": {
+      "eyebrow": "Plataforma richin jikorisaxik",
+      "title_line1": "¿La xawilo'",
+      "title_line2": "jun sachoj?",
+      "title_em1": "Tajikorisaj",
+      "title_em2": "pa k'amaya'l",
+      "desc_brand": "Vigilando la Integridad",
+      "desc_body": "are ri rub'ey ri Gobierno de Guatemala richin nuk'ül chuqa' nusamajij ri taq jikorisaxik ronojel q'ij (24 ramaj). Tawetamaj achike yatikïr najikorisaj, achike rub'eyal nsamäj ri plataforma chuqa' ri taq samajib'äl e k'o chawe.",
+      "cta_primary": "Tajikorisaj",
+      "cta_secondary": "Tawetamaj",
+      "badge": "100% pa ewäl",
+      "feat1_title": "K'o ronojel q'ij (24/7)",
+      "feat1_desc": "Tab'ana' ri ajikorisaxik pa xab'achike ramaj, pa xab'achike dispositivo.",
+      "feat2_title": "Ruchajixik ri nijikorisan",
+      "feat2_desc": "Ri ab'i' chuqa' ri atzijol chajin achi'el nub'ij ri pixa'.",
+      "feat3_title": "Rukanoxik pa k'amaya'l",
+      "feat3_desc": "Titz'et achike rub'anik ri ajikorisaxik pa ri plataforma.",
+      "feat4_title": "Rusamaj ri rochoch samaj",
+      "feat4_desc": "Chikijununal ri jikorisaxik nuk'ül ri Instancia de Probidad ri k'o pa ruq'a'."
+    },
+    "faq": {
+      "tag": "Taq k'utuj",
+      "title": "Niqatzolij ri ak'utuj",
+      "sub": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri plataforma.",
+      "q1": "¿Yitikïr ninkanoj ri taq b'ey we man ninb'än ta jun jikorisaxik?",
+      "a1": "Ja'. Ri plataforma nuya' b'ey nawïl ronojel ri taq b'ey, man k'atzinel ta naya' ri atzijol.",
+      "q2": "¿Achike yitikïr ninjikorisaj?",
+      "a2": "Itzel b'anob'äl pa samaj, itzelal, itzel rokisaxik ruchuq'a' ri q'atöy tzij o taq sachoj pa ri Organismo Ejecutivo.",
+      "q3": "¿Achike nuk'ül ri jikorisaxik?",
+      "a3": "Ri Instancia de Asuntos de Probidad richin chikijununal ri rochoch samaj are nuk'ül chuqa' nusamajij ri taq jikorisaxik.",
+      "q4": "¿La ronojel ri taq rochoch samaj k'o kib'ey?",
+      "a4": "Man konojel ta, xa k'u ri plataforma junelïk nk'ak'a'risäx achi'el nikiya' ri kib'ey ri taq rochoch samaj.",
+      "q5": "¿Achike ninb'än we ri nurochoch samaj majun wawe'?",
+      "a5_prefix": "Tatz'ib'aj chi qe pa",
+      "a5_suffix": "chuqa' niqab'än richin nok wawe'."
+    }
+  },
+  "cinta": {
+    "ayuda": "Rutzijol chi rij {titulo}",
+    "kpi": {
+      "totalCanales": {
+        "titulo": "Taq b'ey e k'o",
+        "descripcion": "Ronojel ri taq b'ey ya'on kuma ri taq rochoch samaj richin ri Organismo Ejecutivo richin nikik'ül ri taq jikorisaxik."
+      },
+      "totalInstituciones": {
+        "titulo": "Taq rochoch samaj",
+        "descripcion": "Rajilab'al ronojel ri taq rochoch samaj richin ri Organismo Ejecutivo tz'ib'an pa re directorio re'."
+      },
+      "totalProtocolos": {
+        "titulo": "Taq rochoch samaj rik'in Protocolo de actuación",
+        "descripcion": "Taq rochoch samaj richin ri Organismo Ejecutivo ri k'o jun kipixa' richin nikisamajij ri taq jikorisaxik."
+      },
+      "accesoContinuo": {
+        "titulo": "Junelïk jaqäl",
+        "descripcion": "Ri portal k'o pa k'amaya'l ri 24 ramaj, ri 7 q'ij richin ri wuqq'ij, richin nikanöx ri taq b'ey richin jikorisaxik."
+      },
+      "segura": {
+        "titulo": "Chajin",
+        "descripcion": "Kanoj man k'atzinel ta nitz'ib'äx ab'i', chuqa' okib'äl pa ri kib'ey ri taq rochoch samaj pa ewäl."
+      },
+      "actualizada": {
+        "titulo": "K'ak'a'risan",
+        "descripcion": "Directorio ri junelïk ninik'öx achi'el nikib'ij ri taq rochoch samaj ri taq jaloj pa ri kib'ey."
+      },
+      "validada": {
+        "titulo": "Rutzijol nik'on ruma ri CNC",
+        "descripcion": "Rutzijol nik'on ruma ri Comisión Nacional contra la Corrupción rik'in ri Instancias de Asuntos de Probidad."
+      }
+    }
+  },
+  "listado": {
+    "cargando": "Tawoyob'ej, yepe ri taq b'ey…",
+    "errorCarga": "Man xepe ta ri taq b'ey richin jikorisaxik.",
+    "errorCargaDetalle": "Titz'et ri k'amaya'l chuqa' titojtob'ëx chik pa jun ch'utin ramaj.",
+    "vacio": "Majun rochoch samaj xilitäj.",
+    "vacioLista": "Majun rochoch samaj rik'in taq b'ey xilitäj.",
+    "resultados": "{total, plural, =0 {Majun rochoch samaj nuk'äm ruwäch ri taq filtro} one {# rochoch samaj xilitäj} other {# taq rochoch samaj xe'ilitäj}}",
+    "vista": {
+      "grupo": "Rub'eyal rutz'etik",
+      "tarjetas": "Taq tarjeta",
+      "lista": "Cholaj",
+      "ayuda": "Rutzijol chi rij rucha'ik rutz'etik",
+      "ayudaTexto": "Tajala' chi kikojol ri Taq tarjeta (carrusel rik'in ch'utin ficha) chuqa' ri Cholaj (tabla rik'in 10 rochoch samaj pa chikijununal ruxaq)."
+    },
+    "tema": {
+      "boton": "Tijal ri b'onil",
+      "oscuro": "Xjal ri b'onil: q'equ'm",
+      "claro": "Xjal ri b'onil: saq",
+      "ayuda": "Rutzijol chi rij rujalik ri b'onil",
+      "ayudaTexto": "Tajala' rub'onil ri directorio chi kikojol saq chuqa' q'equ'm richin man k'ayew ta nisik'ïx achi'el nawajo'."
+    }
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro nsamäj} other {# taq filtro yesamäj}}",
+    "ayuda": "Rutzijol chi rij ri filtro",
+    "tipo": "Ruwäch rochoch samaj",
+    "tipoAyuda": "Tacha' ri taq rochoch samaj achi'el ri kiwäch: Ministerios, Secretarías, Gobernaciones Departamentales o ch'aqa' chik.",
+    "todosTipos": "Ronojel ruwäch rochoch samaj",
+    "nombre": "B'i'aj",
+    "nombreAyuda": "Tacha' jun rochoch samaj pa ri cholaj richin xa nitz'et ri rub'ey richin ch'ab'ej chuqa' jikorisaxik.",
+    "todasInstituciones": "Ronojel ri taq rochoch samaj",
+    "busqueda": "Kanoj",
+    "busquedaAyuda": "Tatz'ib'aj taq tzij richin nilitäj ri taq rochoch samaj rik'in rub'i', ruk'ojlib'äl, ruteléfono o rucorreo.",
+    "busquedaMarcador": "B'i'aj, correo, k'ojlib'äl…",
+    "limpiarTexto": "Tiyuj ri tz'ib'",
+    "restablecer": "Keyuj ri taq filtro",
+    "buscar": "Tikanöx",
+    "pendientes": "Tapitz'a' «Tikanöx» o Enter richin yesamäj ri taq filtro.",
+    "quitar": "Tiyuj ri filtro: {filtro}",
+    "chipsEtiqueta": "Taq filtro yesamäj"
+  },
+  "voz": {
+    "buscar": "Tikanöx rik'in ach'ab'äl",
+    "detener": "Tiq'at ri kanoj rik'in ch'ab'äl",
+    "escuchando": "Nink'axaj… tach'o wakami",
+    "buscando": "Nkanöx rik'in ch'ab'äl: «{texto}»",
+    "error": "Man xinwak'axaj ta ri ach'ab'äl. Titojtob'ëx chik.",
+    "sinPermiso": "Ri navegador man xuya' ta b'ey richin nokisäx ri micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Taq retal richin ri xilitäj",
+    "instituciones": "Taq rochoch samaj",
+    "institucionesAyuda": "Rajilab'al ri taq rochoch samaj richin ri Organismo Ejecutivo ri nikik'äm ruwäch ri taq filtro xacha'.",
+    "canales": "Taq b'ey yesamäj",
+    "canalesAyuda": "Ronojel ri taq b'ey ya'on kuma ri taq rochoch samaj nk'ut wawe' richin nikik'ül ri taq jikorisaxik (teléfono, correo, formulario web, pa rochoch samaj o jun chik).",
+    "protocolos": "Rik'in Protocolo de actuación",
+    "protocolosAyuda": "Rajilab'al ri taq rochoch samaj ri k'o jun Protocolo de actuación richin nikisamajij ri taq jikorisaxik.",
+    "ayuda": "Rutzijol chi rij {titulo}",
+    "ocultar": "Kewäx ri taq retal",
+    "mostrar": "Kek'ut ri taq retal"
+  },
+  "comun": {
+    "activo": "Nsamäj",
+    "nd": "N/D",
+    "noDisponible": "Majun",
+    "noEspecificada": "Man b'in ta",
+    "canalesN": "{total, plural, one {# b'ey} other {# taq b'ey}}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "correoCorto": "Correo",
+    "formulario": "Formulario web",
+    "presencial": "Pa rochoch samaj",
+    "atencionPresencial": "Pa rochoch samaj",
+    "otro": "Jun chik b'ey",
+    "direccion": "K'ojlib'äl",
+    "horario": "Ramaj",
+    "horarioAtencion": "Ramaj",
+    "abrirFormulario": "Tijaq ri formulario ↗",
+    "abrirFormularioOficial": "Tijaq ri formulario",
+    "abrirEnlace": "Tijaq ri enlace ↗",
+    "protocolo": "Protocolo de actuación",
+    "protocoloEmitido": "Protocolo de actuación - Ya'on",
+    "protocoloProceso": "Protocolo de actuación - Nb'an na",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Tijaq pa Waze",
+    "compartir": "Tikomonïx",
+    "compartirDe": "Tikomonïx ri kib'ey {nombre}",
+    "pdf": "PDF",
+    "pdfDe": "Tiqasäx ri ficha PDF richin {nombre}",
+    "favorito": "Tatz'aqatisaj pa ri ütz awäch",
+    "favoritoQuitar": "Tawelesaj pa ri ütz awäch",
+    "favoritoDe": "Tatz'aqatisaj {nombre} pa ri ütz awäch",
+    "favoritoAgregado": "⭐ Xok pa ri ütz awäch",
+    "favoritoQuitado": "Xelesäx pa ri ütz awäch",
+    "nuevaVentana": "(nijaq pa jun k'ak'a' ventana)",
+    "si": "Ja'",
+    "no": "Manäq"
+  },
+  "tarjeta": {
+    "carrusel": "Taq rochoch samaj chuqa' ri kib'ey richin jikorisaxik",
+    "anterior": "Ri nab'ey taq rochoch samaj",
+    "siguiente": "Ch'aqa' chik taq rochoch samaj",
+    "ampliar": "Tinimirisäx",
+    "ampliarDe": "Titz'et ronojel ri ficha richin {nombre}"
+  },
+  "lista": {
+    "canalesDisponibles": "Taq b'ey e k'o",
+    "enActualizacion": "Taq b'ey nek'ak'a'risäx na",
+    "detalles": "Ronojel rutzijol",
+    "detallesDe": "Titz'et ronojel rutzijol {nombre}"
+  },
+  "paginacion": {
+    "etiqueta": "Taq ruxaq richin ri cholaj b'ey",
+    "resumen": "Nk'ut <b>{desde}</b> - <b>{hasta}</b> chi kij ri <b>{total}</b> taq rochoch samaj <span>(10 pa chikijununal ruxaq · Ruxaq {pagina} richin {paginas})</span>",
+    "anterior": "Ri nab'ey ruxaq",
+    "siguiente": "Jun chik ruxaq",
+    "pagina": "Jät pa ri ruxaq {numero}"
+  },
+  "leyenda": {
+    "titulo": "Rub'ixik ri taq retal: taq b'ey richin jikorisaxik e k'o pa ri directorio",
+    "telefono": "Rajilab'al teléfono o extensión richin ri rochoch samaj",
+    "correo": "Correo richin ri rochoch samaj richin nuk'ül ri taq jikorisaxik",
+    "formulario": "Enlace richin plataforma o portal richin nitz'ib'äx pa k'amaya'l",
+    "presencial": "K'ulanem pa rochoch samaj o pa ri oficina richin probidad",
+    "otro": "Buzón, WhatsApp o jun chik b'ey"
+  },
+  "exportar": {
+    "pdf": "Tiqasäx PDF",
+    "excel": "Tiqasäx Excel",
+    "generando": "Nb'an…",
+    "sinDatos": "Majun rutzijol richin niqasäx.",
+    "excelListo": "Xqasäx ri archivo Excel",
+    "error": "Man xb'an ta ri archivo. Titojtob'ëx chik.",
+    "archivo": "Directorio_Canales",
+    "hoja": "Directorio",
+    "tituloPdf": "B'ey richin Jikomal - Gobierno de Guatemala",
+    "generado": "B'anon: {fecha}",
+    "pagina": "Ruxaq {pagina} richin {total}",
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "tipo": "Ruwäch rochoch samaj",
+      "canales": "Taq b'ey",
+      "protocolo": "Protocolo de actuación",
+      "protocoloCorto": "Protocolo",
+      "telefono": "Teléfono",
+      "correo": "Correo",
+      "formulario": "Formulario Web",
+      "otro": "Jun chik b'ey",
+      "tipocom": "Ruwäch ch'ab'ej",
+      "direccion": "K'ojlib'äl",
+      "horario": "Ramaj"
+    }
+  },
+  "ficha": {
+    "cerrar": "Titz'apïx",
+    "pestanas": "Taq rujach ri ficha",
+    "canales": "Taq b'ey",
+    "detalles": "Ronojel rutzijol",
+    "ubicacion": "K'ojlib'äl",
+    "datosGenerales": "Ronojel rutzijol",
+    "datosContacto": "Rutzijol richin ch'ab'ej",
+    "tipo": "Ruwäch rochoch samaj",
+    "canalesHabilitados": "Taq b'ey yesamäj",
+    "tipoComunicacion": "Ruwäch ch'ab'ej",
+    "compartirWhatsapp": "Tikomonïx pa WhatsApp",
+    "exportarPdf": "Tiqasäx ri ficha pa PDF",
+    "direccionCompleta": "Ronojel ri k'ojlib'äl",
+    "mapaNoDisponible": "Majun mapa richin re rochoch samaj re'.",
+    "mapaNota": "Tijaq ri k'ojlib'äl pa Waze o Google Maps (nijaq pa jun chik ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Portal richin B'ey richin Jikomal — Ficha richin ri rochoch samaj",
+    "tipo": "Ruwäch rochoch samaj: {valor}",
+    "canales": "Taq b'ey yesamäj: {valor}",
+    "protocolo": "Protocolo de actuación: {valor}",
+    "protocoloSi": "Ja' (K'o protocolo)",
+    "protocoloNo": "Man tz'ib'an ta",
+    "horario": "Ramaj: {valor}",
+    "resumenProtocolo": "RUCH'UTINIK RI JIKOMAL CHUQA' RI PROTOCOLO DE ACTUACIÓN",
+    "resumen": "RUCH'UTINIK RI JIKOMAL PA RI ROCHOCH SAMAJ",
+    "canalesTitulo": "TAQ B'EY RICHIN JIKORISAXIK CHUQA' K'ULANEM",
+    "telefono": "Teléfono richin jikorisaxik",
+    "correo": "Correo Electrónico",
+    "formulario": "Formulario Web",
+    "presencial": "Pa rochoch samaj",
+    "presencialPorDefecto": "Unidad de Acceso a la Información Pública",
+    "otros": "Ch'aqa' chik taq b'ey",
+    "noEspecificado": "Man b'in ta",
+    "ubicacion": "K'OJLIB'ÄL CHUQA' DIRECCIÓN",
+    "pie": "Comisión Nacional contra la Corrupción — Wuj b'anon pa {fecha}",
+    "pagina": "Ruxaq {pagina} richin {total}",
+    "archivo": "Ficha_Integridad"
+  },
+  "compartir": {
+    "titulo": "B'ey richin jikorisaxik — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "formulario": "Formulario web",
+    "presencial": "Pa rochoch samaj",
+    "otro": "Jun chik b'ey",
+    "horario": "Ramaj",
+    "direccion": "K'ojlib'äl",
+    "protocolo": "Protocolo actuación",
+    "pie": "B'ey richin Jikomal · pia.gob.gt",
+    "copiado": "Xwachib'ëx ri rutzijol",
+    "error": "Man xtikïr ta xkomonïx ri rutzijol."
+  },
+  "definiciones": {
+    "carrusel": "Nima'q taq tzij",
+    "anterior": "Ri nab'ey taq tzij",
+    "siguiente": "Ch'aqa' chik taq tzij"
+  },
+  "tablero": {
+    "mostrar": "Tik'ut ri tablero richin rutz'aqatisaxik CNC",
+    "ocultar": "Tewäx ri tablero richin rutz'aqatisaxik CNC",
+    "adopcion": "Ruk'amik ri protocolo",
+    "adopcionTexto": "{con} chi kij ri {total} taq rochoch samaj xkik'äm ri protocolo",
+    "registradas": "Taq rochoch samaj tz'ib'an",
+    "organismo": "Organismo Ejecutivo de Guatemala",
+    "canalesHabilitados": "Taq b'ey yesamäj",
+    "canalesTipos": "Teléfono, web, correo chuqa' pa rochoch samaj",
+    "cobertura": "Pa kematz'ib' 24/7",
+    "coberturaTexto": "Ruk'ulik jikorisaxik pa k'amaya'l",
+    "donutTitulo": "Ruk'amik ri Protocolo CNC",
+    "donutSub": "Jarupe' ri taq rochoch samaj richin ri Ejecutivo k'o kiprotocolo nik'on",
+    "donutDescripcion": "{emitido}: {con} ({porcentaje} %). {proceso}: {sin}.",
+    "barrasTitulo": "Rutz'aqatisaxik achi'el ruwäch ri rochoch samaj",
+    "barrasSub": "Rujachik ri porcentaje richin ruk'amik pa Ministerios, Secretarías chuqa' OND",
+    "barraSector": "{sector}: {porcentaje} % ({con} richin {total})",
+    "catalogo": "Filtro rik'in ri cholajil rochoch samaj",
+    "todasCatalogo": "Ronojel ri taq rochoch samaj (Ronojel ri cholajil: {total})",
+    "filtroEstado": "Filtro rik'in rub'anik ri protocolo",
+    "todas": "Ronojel",
+    "emitido": "Protocolo ya'on",
+    "proceso": "Nb'an na",
+    "colInstitucion": "Rochoch samaj",
+    "colTipo": "Ruwäch rochoch samaj",
+    "colCanales": "Taq b'ey yesamäj",
+    "colEstado": "Rub'anik ri Protocolo CNC",
+    "sinResultados": "Majun rochoch samaj xilitäj rik'in ri filtro.",
+    "otrasDependencias": "Ch'aqa' chik taq rochoch samaj"
+  },
+  "vigilando": {
+    "nuevaVentana": "(nijaq pa jun k'ak'a' ventana)"
+  },
+  "sobre": {
+    "imagenAlt": "B'ey richin Jikomal"
+  },
+  "faq": {
+    "correo": "info@pia.gob.gt"
+  }
+}

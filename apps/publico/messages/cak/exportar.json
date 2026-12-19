@@ -1,0 +1,64 @@
+{
+  "sinDatos": "Majun rutzijol richin niqasäx.",
+  "error": "Man xb'an ta ri archivo. Titojtob'ëx chik.",
+  "archivos": {
+    "catalogo": "catalogo_instituciones",
+    "ficha": "ficha_cumplimiento"
+  },
+  "hojas": {
+    "catalogo": "Taq rochoch samaj",
+    "ficha": "Rutz'aqatisaxik"
+  },
+  "columnas": {
+    "institucion": "Rochoch samaj",
+    "siglas": "Siglas",
+    "sector": "Ruwäch rochoch samaj",
+    "cumplidos": "Criterios tz'aqatisan",
+    "pendientes": "Criterios man tz'aqatisan ta",
+    "vehiculos": "Taq ch'ich'",
+    "porcentaje": "Rutz'aqatisaxik %"
+  },
+  "estados": {
+    "cumple": "Nutz'aqatisaj",
+    "proceso": "Nb'an na",
+    "nocumple": "Man nutz'aqatisaj ta"
+  },
+  "ficha": {
+    "titulo": "FICHA RICHIN RUTZ'AQATISAXIK PA RI ROCHOCH SAMAJ",
+    "subtitulo": "Saqilal rech Ch'ich' · Lineamiento de Gestión y Control 2024 · Organismo Ejecutivo",
+    "fechaEmision": "Q'ij xel: {fecha}",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "siglas": "Siglas: {siglas}",
+    "tipo": "Ruwäch: {tipo}",
+    "vehiculos": "Taq ch'ich' tz'ib'an: {total}",
+    "vehiculosRegistrados": "Taq ch'ich' tz'ib'an",
+    "cumplidos": "Criterios tz'aqatisan: {cumplidos} chi kij ri 7",
+    "cumplimientoGlobal": "Ronojel rutz'aqatisaxik: ",
+    "nivel": {
+      "cumple": "NUTZ'AQATISAJ 100%",
+      "proceso": "NB'AN NA",
+      "nocumple": "MAN NUTZ'AQATISAJ TA"
+    },
+    "evaluacion": "Runik'oxik b'anon pa ri 7 criterios richin ri Lineamiento Vehicular 2024.",
+    "seccionCriterios": "1. RUNIK'OXIK RI TAQ CRITERIOS",
+    "seccionDocumentos": "2. TAQ WUJ TZ'IB'AN RICHIN RI WINAQI'",
+    "criterio": "Criterio nik'on",
+    "descripcion": "Rutzijoxik / Ruxe'",
+    "estado": "Rub'anik",
+    "tipoDocumento": "Ruwäch ri wuj",
+    "tituloDocumento": "Rub'i' / Rutzijoxik",
+    "disponibilidad": "K'o o majun",
+    "enlace": "Enlace",
+    "disponible": "K'o",
+    "sinEnlace": "Majun enlace",
+    "documentoTipoPorDefecto": "Pixa'",
+    "documentoTituloPorDefecto": "Wuj richin ruk'utik",
+    "sinDocumentos": "Majun wuj tz'ib'an richin ri winaqi'.",
+    "sinDocumentosPdf": "Majun chik enlace o wuj tz'ib'an pa ri expediente richin ri winaqi'.",
+    "notaVehiculos": "Taq ch'ich' tz'ib'an: {total}. Chikijununal ri ch'ich' nikanöx rik'in ri retal ch'ich' pa ri portal."
+  },
+  "pie": {
+    "plataforma": "Plataforma richin Saqilal rech Ch'ich' · Gobierno de Guatemala",
+    "pagina": "Ruxaq {pagina} richin {total}"
+  }
+}

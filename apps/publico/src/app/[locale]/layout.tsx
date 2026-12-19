@@ -17,9 +17,13 @@ import '@/styles/base.css';
 import { ProveedorAvisos } from '@/components/Avisos';
 import { EncabezadoSitio } from '@/components/EncabezadoSitio';
 import { PieSitio } from '@/components/PieSitio';
+import { SaltarContenido } from '@/components/SaltarContenido';
 import { AplicarPreferenciasAccesibilidad } from '@/components/HerramientasAccesibilidad';
 import { IDIOMAS, INFO_IDIOMAS, esIdioma, idiomaDe } from '@/i18n/idiomas';
 import { ProveedorTextos } from '@/i18n/ProveedorTextos';
+import { ProveedorInfoTraduccion } from '@/i18n/InfoTraduccion';
+import { coberturaIdiomas } from '@/i18n/cobertura';
+import { AvisoTraduccion } from '@/components/AvisoTraduccion';
 
 export const dynamicParams = false;
 
@@ -49,19 +53,24 @@ export default async function DisenoIdioma({ children, params }: { children: Rea
   const { locale } = await params;
   if (!esIdioma(locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'comun.sitio' });
+  // Solo la cobertura del idioma de la página (para el aviso y el selector): unos pocos bytes.
+  const cobertura = { [locale]: (await coberturaIdiomas())[locale] };
 
   return (
     <html lang={INFO_IDIOMAS[locale].lang}>
       <body>
-        <a className="saltar-contenido" href="#contenido">{t('saltarContenido')}</a>
         <ProveedorTextos>
-          <ProveedorAvisos>
-            <AplicarPreferenciasAccesibilidad />
-            <EncabezadoSitio />
-            {children}
-            <PieSitio />
-          </ProveedorAvisos>
+          {/* Dentro del proveedor de cliente: su texto refleja los textos editados desde el panel. */}
+          <SaltarContenido />
+          <ProveedorInfoTraduccion cobertura={cobertura}>
+            <ProveedorAvisos>
+              <AplicarPreferenciasAccesibilidad />
+              <EncabezadoSitio />
+              <AvisoTraduccion />
+              {children}
+              <PieSitio />
+            </ProveedorAvisos>
+          </ProveedorInfoTraduccion>
         </ProveedorTextos>
       </body>
     </html>

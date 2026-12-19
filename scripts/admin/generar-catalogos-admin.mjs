@@ -33,6 +33,24 @@ export const ARCHIVOS = Object.freeze({
   multilingue: path.join(DESTINO, 'multilingue-predeterminados.generado.ts')
 });
 
+/** Catálogos completos por idioma para «Textos e idiomas» (se cargan bajo demanda en el panel). */
+export const DIR_I18N = path.join(DESTINO, 'i18n');
+/** Espacios de los catálogos (ESPACIOS de apps/publico/src/i18n/catalogos.ts). */
+const ESPACIOS_I18N = ['comun', 'vehiculos', 'escaner', 'exportar', 'tableros', 'riesgo', 'directorio', 'canales', 'inicio'];
+/** Página de cada espacio, para la columna «Contexto». */
+const PAGINA_DE_ESPACIO = {
+  comun: 'Todas las páginas (encabezado, pie, menú, avisos)',
+  inicio: 'Portada',
+  vehiculos: 'Transparencia Vehicular',
+  escaner: 'Transparencia Vehicular · escáner de placas',
+  exportar: 'Exportaciones (PDF, Excel, CSV) de todas las páginas',
+  directorio: 'Directorio Acceso al Ejecutivo',
+  tableros: 'Tu Gobierno en Números',
+  canales: 'Canales por la Integridad',
+  riesgo: 'Riesgo en la Mira'
+};
+const MODULO_DE_ESPACIO_TEXTOS = { inicio: 'portal', comun: 'portal', directorio: 'directorio', tableros: 'tableros', canales: 'canales', riesgo: 'riesgo' };
+
 /** Módulo de textos -> espacio del catálogo público con sus `editables`. */
 const ESPACIO_DE_MODULO = { portal: 'inicio', directorio: 'directorio', tableros: 'tableros', canales: 'canales', riesgo: 'riesgo' };
 /** Claves de `comun.editables` que solo se editan en el paquete del portal (marca del sitio). */
@@ -211,13 +229,72 @@ async function generarMultilingue() {
   ].join('\n');
 }
 
-/** Contenido de los tres archivos (sin escribir). */
+function catalogoPlano(idioma) {
+  const out = {};
+  for (const e of ESPACIOS_I18N) {
+    const ruta = path.join(PUBLICO, 'messages', idioma, `${e}.json`);
+    out[e] = fs.existsSync(ruta) ? Object.fromEntries(aplanar(leerJson(ruta))) : {};
+  }
+  return out;
+}
+
+function estadoCatalogo(idioma) {
+  const ruta = path.join(PUBLICO, 'messages', idioma, '_estado.json');
+  return fs.existsSync(ruta) ? leerJson(ruta) : { origen: 'automatica', revisado: false, avisoPublico: true };
+}
+
+/** Contexto legible de cada clave: página + etiqueta del panel (textos editables) o sección. */
+async function contextos(catEs) {
+  const meta = (await metadatosHeredados()) ?? (await metadatosAnteriores()) ?? {};
+  const etiquetas = new Map();
+  for (const [mod, def] of Object.entries(meta)) {
+    for (const e of def.entradas ?? []) etiquetas.set(`${mod}:${e.key}`, [e.label, e.description].filter(Boolean).join(': '));
+  }
+  const out = {};
+  for (const [espacio, textos] of Object.entries(catEs)) {
+    out[espacio] = {};
+    for (const clave of Object.keys(textos)) {
+      const partes = clave.split('.');
+      let detalle = '';
+      if (partes[0] === 'editables') {
+        const k = partes.slice(1).join('.');
+        detalle = etiquetas.get(`${MODULO_DE_ESPACIO_TEXTOS[espacio] ?? ''}:${k}`) ?? etiquetas.get(`portal:${k}`) ?? '';
+      }
+      if (partes[0] === 'meta') detalle = 'Título o descripción de la página (pestaña del navegador y buscadores)';
+      out[espacio][clave] = `${PAGINA_DE_ESPACIO[espacio] ?? espacio} · ${detalle || `sección «${partes.slice(0, -1).join(' › ') || partes[0]}»`}`;
+    }
+  }
+  return out;
+}
+
+async function generarI18n(idiomas) {
+  const archivos = {};
+  const catEs = catalogoPlano('es');
+  const ctx = await contextos(catEs);
+  for (const { codigo } of idiomas) {
+    const cat = codigo === 'es' ? catEs : catalogoPlano(codigo);
+    const lineas = [
+      '// ARCHIVO GENERADO por scripts/admin/generar-catalogos-admin.mjs: no editar a mano.',
+      `// Catálogo estático completo del idioma «${codigo}» (apps/publico/messages/${codigo}/*.json, claves con puntos)`,
+      `// y su estado (_estado.json). El panel lo carga bajo demanda (cargarCatalogoTextos).`,
+      "import type { CatalogoIdiomaGenerado } from '../traducciones';",
+      '',
+      `export const CATALOGO: CatalogoIdiomaGenerado = ${JSON.stringify({ idioma: codigo, estado: estadoCatalogo(codigo), textos: cat, ...(codigo === 'es' ? { contextos: ctx } : {}) }, null, 1)};`,
+      ''
+    ];
+    archivos[path.join(DIR_I18N, `${codigo}.generado.ts`)] = lineas.join('\n');
+  }
+  return archivos;
+}
+
+/** Contenido de los archivos generados (sin escribir). */
 export async function generar() {
   const idiomas = leerIdiomas();
   return {
     [ARCHIVOS.textos]: await generarTextos(idiomas),
     [ARCHIVOS.ui]: await generarUi(),
-    [ARCHIVOS.multilingue]: await generarMultilingue()
+    [ARCHIVOS.multilingue]: await generarMultilingue(),
+    ...(await generarI18n(idiomas))
   };
 }
 
@@ -225,6 +302,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const archivos = await generar();
   const revisar = process.argv.includes('--revisar');
   let desactualizados = 0;
+  fs.mkdirSync(DIR_I18N, { recursive: true });
   for (const [ruta, contenido] of Object.entries(archivos)) {
     const actual = fs.existsSync(ruta) ? fs.readFileSync(ruta, 'utf8') : '';
     if (actual === contenido) continue;

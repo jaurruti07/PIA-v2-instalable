@@ -27,7 +27,8 @@
   "idioma": {
     "etiqueta": "Idioma",
     "cambiar": "Cambiar idioma",
-    "avisoMaya": "Traducción parcial: lo no traducido se muestra en español."
+    "avisoMaya": "Traducción parcial: lo no traducido se muestra en español.",
+    "avisoParcial": "Traducción parcial ({porcentaje} %): lo no traducido se muestra en español."
   },
   "pie": {
     "logoPia": "Portal Integridad Activa",
@@ -78,7 +79,7 @@
       "nav_reporta": "Reporta"
     },
     "footer": {
-      "brand_phrase": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+      "brand_phrase": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
       "col1_title": "Reporta irregularidades",
       "col2_title": "Explora datos",
       "col3_title": "Accede a la información",
@@ -96,5 +97,10 @@
     "reanudar": "Reanudar el carrusel de indicadores",
     "irA": "Ir al grupo de indicadores {numero}",
     "sinIndicadores": "No hay indicadores activos."
+  },
+  "avisoTraduccion": {
+    "region": "Aviso sobre la traducción",
+    "texto": "Traducción preliminar automática, pendiente de revisión por hablantes nativos.",
+    "cerrar": "Cerrar aviso"
   }
 }

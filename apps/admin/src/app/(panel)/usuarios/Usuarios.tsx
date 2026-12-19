@@ -51,7 +51,7 @@ export function Usuarios() {
       const r = actual
         ? await datos().actualizarUsuario(actual.uid, { nombre: v.nombre, rol: v.rol, modulos: v.rol === 'admin' ? [] : v.modulos }, actual.version)
         : await datos().crearUsuario({ email: v.email, nombre: v.nombre, rol: v.rol, modulos: v.rol === 'admin' ? [] : v.modulos, contrasena: v.contrasena, confirmacion: v.confirmacion });
-      const [texto, tipo] = avisoResultado(r, actual ? `Usuario ${r.valor.email} actualizado.` : `Usuario ${r.valor.email} creado.`);
+      const [texto, tipo] = avisoResultado(r, actual ? `Usuario ${r.valor.email} actualizado.` : `Usuario ${r.valor.email} creado.`, { publico: false });
       avisar(texto, tipo);
       setDialogo(null);
       recargar();
@@ -79,7 +79,7 @@ export function Usuarios() {
     if (!ok) return;
     try {
       const r = await datos().actualizarUsuario(u.uid, { estado: activar ? 'active' : 'inactive' }, u.version);
-      const [texto, tipo] = avisoResultado(r, `Usuario ${u.email} ${activar ? 'activado' : 'desactivado'}.`);
+      const [texto, tipo] = avisoResultado(r, `Usuario ${u.email} ${activar ? 'activado' : 'desactivado'}.`, { publico: false });
       avisar(texto, tipo);
       recargar();
     } catch (e) {
@@ -92,7 +92,7 @@ export function Usuarios() {
     if (!ok) return;
     try {
       const r = await datos().enviarRestablecimiento(u.uid);
-      const [texto, tipo] = avisoResultado(r, `Correo de restablecimiento enviado a ${u.email}.`);
+      const [texto, tipo] = avisoResultado(r, `Correo de restablecimiento enviado a ${u.email}.`, { publico: false });
       avisar(texto, tipo);
     } catch (e) {
       avisar(mensajeError(e), 'error');
@@ -108,7 +108,7 @@ export function Usuarios() {
     if (!ok) return;
     try {
       const r = await datos().eliminarUsuario(u.uid, u.version);
-      const [texto, tipo] = avisoResultado(r, `Usuario ${u.email} quitado del panel.`);
+      const [texto, tipo] = avisoResultado(r, `Usuario ${u.email} quitado del panel.`, { publico: false });
       avisar(texto, tipo);
       recargar();
     } catch (e) {

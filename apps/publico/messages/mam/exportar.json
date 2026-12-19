@@ -1,0 +1,64 @@
+{
+  "sinDatos": "Nti' tqanil.",
+  "error": "No fue posible generar el archivo. Intente de nuevo.",
+  "archivos": {
+    "catalogo": "catalogo_instituciones",
+    "ficha": "ficha_cumplimiento"
+  },
+  "hojas": {
+    "catalogo": "Instituciones",
+    "ficha": "Cumplimiento"
+  },
+  "columnas": {
+    "institucion": "Ja te Kavil",
+    "siglas": "Siglas",
+    "sector": "T-xilen Ak'unal",
+    "cumplidos": "Criterios Cumplidos",
+    "pendientes": "Criterios Pendientes",
+    "vehiculos": "B'eleba'al",
+    "porcentaje": "Cumplimiento %"
+  },
+  "estados": {
+    "cumple": "B'ant",
+    "proceso": "N-b'ant",
+    "nocumple": "Mya' b'ant"
+  },
+  "ficha": {
+    "titulo": "FICHA TÉCNICA DE CUMPLIMIENTO INSTITUCIONAL",
+    "subtitulo": "Transparencia Vehicular · Lineamiento de Gestión y Control 2024 · Organismo Ejecutivo",
+    "fechaEmision": "Fecha de emisión: {fecha}",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "siglas": "Siglas: {siglas}",
+    "tipo": "Tipo: {tipo}",
+    "vehiculos": "B'eleba'al tz'ib'in: {total}",
+    "vehiculosRegistrados": "B'eleba'al tz'ib'in",
+    "cumplidos": "Criterios Cumplidos: {cumplidos} de 7",
+    "cumplimientoGlobal": "Cumplimiento Global: ",
+    "nivel": {
+      "cumple": "CUMPLE 100%",
+      "proceso": "EN PROCESO",
+      "nocumple": "NO CUMPLE"
+    },
+    "evaluacion": "Evaluación oficial basada en los 7 criterios del Lineamiento Vehicular 2024.",
+    "seccionCriterios": "1. EVALUACIÓN DETALLADA DE CRITERIOS",
+    "seccionDocumentos": "2. DOCUMENTACIÓN PÚBLICA REGISTRADA",
+    "criterio": "Criterio Evaluado",
+    "descripcion": "Descripción / Fundamento",
+    "estado": "Estado",
+    "tipoDocumento": "Tipo de Documento",
+    "tituloDocumento": "Título / Descripción",
+    "disponibilidad": "Disponibilidad",
+    "enlace": "Enlace",
+    "disponible": "Disponible",
+    "sinEnlace": "Sin enlace",
+    "documentoTipoPorDefecto": "Normativo",
+    "documentoTituloPorDefecto": "Documento de soporte oficial",
+    "sinDocumentos": "No hay documentos públicos registrados.",
+    "sinDocumentosPdf": "No se registraron enlaces o documentos adicionales en el expediente público.",
+    "notaVehiculos": "Vehículos registrados: {total}. Cada vehículo se consulta de forma individual por su número de placa en el portal."
+  },
+  "pie": {
+    "plataforma": "Plataforma de Transparencia Vehicular · Gobierno de Guatemala",
+    "pagina": "Página {pagina} de {total}"
+  }
+}

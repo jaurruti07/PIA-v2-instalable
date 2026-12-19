@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "titulo": "Canales por la Integridad | Portal de Integridad Activa",
+    "descripcion": "Xtz'iib'il chiru tenamit, ak', re li b'e re denuncia administrativa re li Organismo Ejecutivo re Guatemala: teléfono, correo, formulario web, k'ulb'al sa' li rochoch k'anjel ut jalan chik."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "Canales por la",
+      "title_highlight": "Integridad",
+      "lema": "Laa yaab' naxkawresi li tiikilal",
+      "sub": "Xtz'iib'il chiru tenamit, ak', re li b'e re denuncia administrativa re li Organismo Ejecutivo. Taataw chi ch'aab'aq b'ar ut chan ru taaye li maak.",
+      "cta_primary": "Xsik'b'al li b'e",
+      "cta_secondary": "K'a'ru li Canales por la Integridad?",
+      "security_label": "K'anjel chi kolb'il ut chi muqmu:",
+      "security_text": "Kolb'il laa k'ab'a' ut muqmu nak'anjelaman li junjunq chi yehok maak."
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores re li k'anjelob'aal"
+    },
+    "listado": {
+      "tag": "B'e re Yehok Maak",
+      "title": "Xtz'iib'il li B'e re Yehok Maak re li Organismo Ejecutivo",
+      "sub_prefix": "Li junjunq chi rochoch k'anjel naru wan jun malaj k'iila chi b'e reheb' li naxye a'in re xk'ulb'al ka'ajwi'",
+      "sub_emphasis": "denuncias administrativas re li Organismo Ejecutivo",
+      "sub_suffix": "(moko re ta denuncias penales, moko re ta rochoch k'anjel li moko re ta li Organismo Ejecutivo).",
+      "filters_title": "Filtros re Sik'ok",
+      "pill1": "Teléfono",
+      "pill2": "Correo electrónico",
+      "pill3": "Formulario web",
+      "pill4": "Sa' li rochoch k'anjel",
+      "pill5": "Jalan b'e"
+    },
+    "sobre": {
+      "tag": "Chirix li plataforma",
+      "lead_prefix": "Sa' Guatemala, li tiikilal sa' li k'anjel chiru tenamit a'an xk'anjel",
+      "lead_emphasis": "chixjunil",
+      "lead_suffix": ". Sa' xk'ab'a' a'an kiyo'la li Canales por la Integridad.",
+      "acc1_q": "K'a'ru li Canales por la Integridad?",
+      "acc1_a": "Xtz'iib'il li naxch'utub' li b'e re denuncia administrativa re li Organismo Ejecutivo.",
+      "acc2_q": "K'a'ut naq tento?",
+      "acc2_a": "Naxkawresi li saqenil ut xk'anjelak li tenamit sa' xyeeb'al k'a'ru nab'aanuman rik'in li k'a'aq re ru re li tenamit.",
+      "acc3_q": "Choq' re ani?",
+      "acc3_a": "Choq' re chixjunil li tenamit ut chixjunil li neke'raj xyeeb'al li maak sa' li Organismo Ejecutivo."
+    },
+    "definiciones": {
+      "tag": "Xch'olob'ankil li aatin",
+      "title": "Xb'eenil aatin",
+      "sub": "Taanaw li xb'eenil na'leb' chirix li denuncia administrativa ut li tiikilal sa' li k'anjel chiru tenamit.",
+      "def1_title": "Denuncia administrativa",
+      "def1_desc": "Esil li naq'axtesiman chirix jun maak li naru kib'aanuman sa' jun rochoch k'anjel re li Estado, ut naxtikib' li k'anjel re xsik'b'al ru.",
+      "def2_title": "Maak sa' li k'anjel",
+      "def2_desc": "K'a'ru nab'aanuman malaj ink'a' nab'aanuman li moko jo' ta naxye li chaq'rab' malaj li na'leb' k'eeb'il.",
+      "def3_title": "Maak chiru li tiikilal",
+      "def3_desc": "Na'leb' li ink'a' naxk'am rib' rik'in li tiikilal, li yaalil ut li saqenil li tento wank sa' li k'anjel chiru tenamit.",
+      "def4_title": "Elq'",
+      "def4_desc": "Maak'a'us roksinkil li k'anjel, li k'a'aq re ru re li tenamit malaj li wankilal re xk'ulb'al chaab'ilal choq' re rib' malaj choq' re jalan.",
+      "def5_title": "B'e re yehok maak",
+      "def5_desc": "B'e k'eeb'il xb'aan li rochoch k'anjel re li Organismo Ejecutivo re xk'ulb'al li esil chirix li maak sa' li k'anjel, re xkawresinkil li saqenil ut xyeeb'al k'a'ru nab'aanuman."
+    },
+    "dashboard": {
+      "tag": "Saqenil ut Indicadores",
+      "title": "Dashboard de Cumplimiento del Protocolo CNC",
+      "sub": "Rilb'al sa' li hoonal a'an jo' k'iha xk'ulman li protocolo re li Comisión Nacional contra la Corrupción (CNC) sa' li Organismo Ejecutivo.",
+      "toggle_hint": "Taach'e' arin re xk'utb'al malaj xmuqb'al li ajl re xtz'aqob'resinkil",
+      "table_title": "Chan ru xk'ul li junjunq chi rochoch k'anjel",
+      "table_sub": "Chan ru wan li junjunq chi rochoch k'anjel jo' naxye li Comisión Nacional contra la Corrupción"
+    },
+    "vigilando": {
+      "eyebrow": "Plataforma re Yehok Maak re Awab'ejil",
+      "title_line1": "Ma xawil jun",
+      "title_line2": "maak?",
+      "title_em1": "Taaye",
+      "title_em2": "sa' internet",
+      "desc_brand": "Vigilando la Integridad",
+      "desc_body": "a'an li b'e re li Gobierno de Guatemala re xk'ulb'al ut xk'anjelankil li denuncias administrativas sa' 24 hoonal. Taanaw k'a'ru naru taaye, chan ru nak'anjelak li plataforma ut li k'anjelob'aal wankeb' choq' aawe.",
+      "cta_primary": "Xik re xyeeb'al li maak",
+      "cta_secondary": "Taanaw chik",
+      "badge": "100% Muqmu",
+      "feat1_title": "Wank 24/7",
+      "feat1_desc": "Taaye laa maak sa' k'a'ru hoonal, chalen sa' k'a'ru k'anjelob'aal.",
+      "feat2_title": "Xkolb'al li naxye li maak",
+      "feat2_desc": "Laa k'ab'a' ut laa esil kolb'ileb' jo' naxye li chaq'rab'.",
+      "feat3_title": "Rilb'al sa' internet",
+      "feat3_desc": "Taawil chan ru wan laa yehok maak sa' li plataforma.",
+      "feat4_title": "K'anjel sa' li rochoch k'anjel",
+      "feat4_desc": "Li junjunq chi yehok maak naxk'ul li Instancia de Probidad li tento tixk'ul."
+    },
+    "faq": {
+      "tag": "Patz'om li k'iila sut nake'patz'man",
+      "title": "Naqasume laa patz'om",
+      "sub": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li plataforma.",
+      "q1": "Ma naru tinsik' li b'e chi ink'a' tinye jun maak?",
+      "a1": "Relik chi yaal. Sa' li plataforma naru taawil chixjunil li b'e chi ink'a' taatz'iib'a laa k'ab'a' malaj laa esil.",
+      "q2": "K'a'ru maak naru tinye?",
+      "a2": "Li k'a'ru nab'aanuman chiru li tiikilal, li elq', xmaak'a'us roksinkil li wankilal malaj li maak sa' li k'anjel sa' li Organismo Ejecutivo.",
+      "q3": "Ani naxk'ul li yehok maak?",
+      "a3": "Li Instancia de Asuntos de Probidad re li junjunq chi rochoch k'anjel naxk'ul ut naxk'anjela li denuncias administrativas.",
+      "q4": "Ma chixjunil li rochoch k'anjel wankeb' xb'e?",
+      "a4": "Toj ink'a' chixjunil, ab'an li plataforma naak'ob'resiman rajlal naq li rochoch k'anjel neke'xk'e li xb'e.",
+      "q5": "K'a'ru tinb'aanu wi ink'a' nak'utun li rochoch k'anjel inre?",
+      "a5_prefix": "Taatz'iib'a chaq qe sa'",
+      "a5_suffix": "ut taqak'e sa' li xtz'iib'il."
+    }
+  },
+  "cinta": {
+    "ayuda": "Esil chirix {titulo}",
+    "kpi": {
+      "totalCanales": {
+        "titulo": "B'e li wankeb'",
+        "descripcion": "Chixjunil li b'e k'eeb'il xb'aan li rochoch k'anjel re li Organismo Ejecutivo re xk'ulb'al li denuncias administrativas."
+      },
+      "totalInstituciones": {
+        "titulo": "Rochoch k'anjel",
+        "descripcion": "Chixjunil li rochoch k'anjel re li Organismo Ejecutivo tz'iib'anb'ileb' sa' li directorio a'in."
+      },
+      "totalProtocolos": {
+        "titulo": "Rochoch k'anjel li wan xprotocolo",
+        "descripcion": "Rochoch k'anjel re li Organismo Ejecutivo li wan jun protocolo re xk'anjelankil li denuncias administrativas."
+      },
+      "accesoContinuo": {
+        "titulo": "Okenk rajlal",
+        "descripcion": "Li portal wank sa' internet sa' 24 hoonal, sa' 7 kutan re li xamaan, re xsik'b'al li b'e re yehok maak."
+      },
+      "segura": {
+        "titulo": "Kolb'il",
+        "descripcion": "Naru nasik'man chi ink'a' naq tento taatz'iib'a aawib', ut naru taaok sa' li b'e re li junjunq chi rochoch k'anjel chi muqmu."
+      },
+      "actualizada": {
+        "titulo": "Ak'",
+        "descripcion": "Li directorio narilman rajlal naq li rochoch k'anjel neke'xye naq xe'xjal li xb'e malaj li xna'aj."
+      },
+      "validada": {
+        "titulo": "Esil ilb'il xb'aan li CNC",
+        "descripcion": "Esil ilb'il xb'aan li Comisión Nacional contra la Corrupción rochb'eeneb' li Instancias de Asuntos de Probidad."
+      }
+    }
+  },
+  "listado": {
+    "cargando": "Yoo chi k'ulmank li b'e re yehok maak…",
+    "errorCarga": "Ink'a' xru xk'ulb'al li b'e re yehok maak.",
+    "errorCargaDetalle": "Taawil laa internet ut taayal wi' chik chi ch'inaq chik.",
+    "vacio": "Maak'a' rochoch k'anjel xtawman.",
+    "vacioLista": "Maak'a' rochoch k'anjel xtawman li wan xb'e.",
+    "resultados": "{total, plural, =0 {Maak'a' rochoch k'anjel naxk'am rib' rik'in li filtros} one {# rochoch k'anjel xtawman} other {# rochoch k'anjel xe'tawman}}",
+    "vista": {
+      "grupo": "Chan ru rilb'al",
+      "tarjetas": "Tarjetas",
+      "lista": "Lista",
+      "ayuda": "Esil chirix chan ru rilb'al",
+      "ayudaTexto": "Taajal chiru li rilb'al sa' Tarjetas (jun chirix jun rik'in ficha) ut li rilb'al sa' Lista (tabla rik'in 10 rochoch k'anjel sa' li junjunq chi página)."
+    },
+    "tema": {
+      "boton": "Xjalb'al xb'onil",
+      "oscuro": "Xjalman sa' q'eq xb'onil",
+      "claro": "Xjalman sa' saq xb'onil",
+      "ayuda": "Esil chirix xjalb'al xb'onil",
+      "ayudaTexto": "Taajal xb'onil li directorio chiru li saq ut li q'eq re naq ch'aab'aq taawil jo' nakaj."
+    }
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro yoo chi k'anjelak} other {# filtros yookeb' chi k'anjelak}}",
+    "ayuda": "Esil chirix li filtro",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "tipoAyuda": "Taasik' li rochoch k'anjel rik'in xpaayil: Ministerios, Secretarías, Gobernaciones Departamentales malaj jalan chik.",
+    "todosTipos": "Chixjunil li xpaayil rochoch k'anjel",
+    "nombre": "K'ab'a'",
+    "nombreAyuda": "Taasik' ru jun rochoch k'anjel re rilb'al ka'ajwi' li xb'e re xtz'iib'ankil ut re yehok maak.",
+    "todasInstituciones": "Chixjunil li rochoch k'anjel",
+    "busqueda": "Sik'ok",
+    "busquedaAyuda": "Taatz'iib'a aatin re xtawb'al li rochoch k'anjel rik'in xk'ab'a', xna'aj, xteléfono malaj xcorreo.",
+    "busquedaMarcador": "K'ab'a', correo, xna'aj…",
+    "limpiarTexto": "Risinkil li tz'iib'",
+    "restablecer": "Risinkil li filtros",
+    "buscar": "Sik'ok",
+    "pendientes": "Taach'e' «Sik'ok» malaj Enter re naq te'k'anjelaq li filtros.",
+    "quitar": "Risinkil li filtro: {filtro}",
+    "chipsEtiqueta": "Filtros yookeb' chi k'anjelak"
+  },
+  "voz": {
+    "buscar": "Sik'ok rik'in xyaab' aatin",
+    "detener": "Xxaqab'ankil li sik'ok rik'in xyaab' aatin",
+    "escuchando": "Yoo chi ab'ink… aatinan anaqwan",
+    "buscando": "Yoo chi sik'ok rik'in xyaab' aatin: «{texto}»",
+    "error": "Ink'a' xab'iman xyaab' aatin. Taayal wi' chik.",
+    "sinPermiso": "Li navegador ink'a' kixk'e roksinkil li micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Indicadores re li k'a'ru xtawman",
+    "instituciones": "Rochoch k'anjel",
+    "institucionesAyuda": "Jarub' li rochoch k'anjel re li Organismo Ejecutivo neke'xk'am rib' rik'in li filtros xasik'.",
+    "canales": "B'e li wankeb'",
+    "canalesAyuda": "Chixjunil li b'e k'eeb'il xb'aan li rochoch k'anjel k'utb'ileb' re xk'ulb'al li denuncias administrativas (teléfono, correo, formulario web, sa' li rochoch k'anjel malaj jalan).",
+    "protocolos": "Wank xProtocolo",
+    "protocolosAyuda": "Jarub' li rochoch k'anjel li wan xprotocolo k'eeb'il xwankil re xk'anjelankil li denuncias administrativas.",
+    "ayuda": "Esil chirix {titulo}",
+    "ocultar": "Xmuqb'al li indicadores",
+    "mostrar": "Xk'utb'al li indicadores"
+  },
+  "comun": {
+    "activo": "Yoo chi k'anjelak",
+    "nd": "N/D",
+    "noDisponible": "Maak'a'",
+    "noEspecificada": "Ink'a' yeeb'il",
+    "canalesN": "{total, plural, one {# b'e} other {# b'e}}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "correoCorto": "Correo",
+    "formulario": "Formulario web",
+    "presencial": "Sa' li rochoch k'anjel",
+    "atencionPresencial": "K'ulb'al sa' li rochoch k'anjel",
+    "otro": "Jalan b'e",
+    "direccion": "Xna'aj",
+    "horario": "Hoonal",
+    "horarioAtencion": "Hoonal re k'ulok",
+    "abrirFormulario": "Xteeb'al li formulario ↗",
+    "abrirFormularioOficial": "Xteeb'al li formulario re awab'ejil",
+    "abrirEnlace": "Xteeb'al li enlace ↗",
+    "protocolo": "Protocolo de actuación",
+    "protocoloEmitido": "Protocolo de actuación - Emitido",
+    "protocoloProceso": "Protocolo de actuación - En proceso",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Xteeb'al sa' Waze",
+    "compartir": "Xk'eeb'al re jalan",
+    "compartirDe": "Xk'eeb'al re jalan li b'e re {nombre}",
+    "pdf": "PDF",
+    "pdfDe": "Xk'ulb'al li ficha PDF re {nombre}",
+    "favorito": "Xk'eeb'al sa' favoritos",
+    "favoritoQuitar": "Risinkil sa' favoritos",
+    "favoritoDe": "Xk'eeb'al {nombre} sa' favoritos",
+    "favoritoAgregado": "⭐ Xk'eeman sa' favoritos",
+    "favoritoQuitado": "Xisiman sa' favoritos",
+    "nuevaVentana": "(naxte sa' jun ak' ventana)",
+    "si": "Wank",
+    "no": "Maak'a'"
+  },
+  "tarjeta": {
+    "carrusel": "Rochoch k'anjel ut li xb'e re yehok maak",
+    "anterior": "Li rochoch k'anjel xnume'",
+    "siguiente": "Li rochoch k'anjel toj chalk",
+    "ampliar": "Xnimob'resinkil",
+    "ampliarDe": "Rilb'al chixjunil li ficha re {nombre}"
+  },
+  "lista": {
+    "canalesDisponibles": "B'e li wankeb'",
+    "enActualizacion": "B'e yookeb' chi ak'ob'resiik",
+    "detalles": "Chi tz'aqal",
+    "detallesDe": "Rilb'al chi tz'aqal li esil re {nombre}"
+  },
+  "paginacion": {
+    "etiqueta": "Xperel li xtz'iib'il li b'e",
+    "resumen": "Yoo chi k'utuk <b>{desde}</b> - <b>{hasta}</b> sa' xyanqeb' <b>{total}</b> rochoch k'anjel <span>(10 sa' li junjunq chi página · Página {pagina} sa' xyanqeb' {paginas})</span>",
+    "anterior": "Li página xnume'",
+    "siguiente": "Li página toj chalk",
+    "pagina": "Xik sa' li página {numero}"
+  },
+  "leyenda": {
+    "titulo": "Xch'olob'ankil li eetalil: b'e re yehok maak wankeb' sa' li directorio",
+    "telefono": "Xteléfono malaj xextensión li rochoch k'anjel",
+    "correo": "Xcorreo li rochoch k'anjel re xk'ulb'al li yehok maak",
+    "formulario": "Enlace toj sa' li plataforma malaj portal re xtz'iib'ankil sa' internet",
+    "presencial": "K'ulb'al sa' li rochoch k'anjel malaj sa' li oficina re probidad",
+    "otro": "Buzón, WhatsApp malaj jalan b'e"
+  },
+  "exportar": {
+    "pdf": "Exportar PDF",
+    "excel": "Exportar Excel",
+    "generando": "Yoo chi yiib'ank…",
+    "sinDatos": "Maak'a' esil re xk'eeb'al.",
+    "excelListo": "Xk'ulman li archivo Excel",
+    "error": "Ink'a' xru xyiib'ankil li archivo. Taayal wi' chik.",
+    "archivo": "Directorio_Canales",
+    "hoja": "Directorio",
+    "tituloPdf": "Canales por la Integridad - Gobierno de Guatemala",
+    "generado": "Yiib'anb'il: {fecha}",
+    "pagina": "Página {pagina} sa' xyanqeb' {total}",
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "tipo": "Xpaayil li rochoch k'anjel",
+      "canales": "B'e",
+      "protocolo": "Protocolo de actuación",
+      "protocoloCorto": "Protocolo",
+      "telefono": "Teléfono",
+      "correo": "Correo",
+      "formulario": "Formulario Web",
+      "otro": "Jalan B'e",
+      "tipocom": "Xpaayil li b'e",
+      "direccion": "Xna'aj",
+      "horario": "Hoonal"
+    }
+  },
+  "ficha": {
+    "cerrar": "Xtz'apb'al",
+    "pestanas": "Xraqal li ficha",
+    "canales": "B'e",
+    "detalles": "Chixjunil li esil",
+    "ubicacion": "Xna'aj",
+    "datosGenerales": "Xb'eenil esil",
+    "datosContacto": "B'ar naru taatz'iib'a",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "canalesHabilitados": "B'e li wankeb'",
+    "tipoComunicacion": "Xpaayil li b'e",
+    "compartirWhatsapp": "Xk'eeb'al re jalan sa' WhatsApp",
+    "exportarPdf": "Xk'eeb'al li Ficha sa' PDF",
+    "direccionCompleta": "Tz'aqal xna'aj",
+    "mapaNoDisponible": "Maak'a' xmapa li rochoch k'anjel a'in.",
+    "mapaNota": "Taate li na'ajej sa' Waze malaj Google Maps (naxte sa' jalan ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Portal de Canales por la Integridad — Ficha Técnica Institucional",
+    "tipo": "Xpaayil li rochoch k'anjel: {valor}",
+    "canales": "B'e li wankeb': {valor}",
+    "protocolo": "Protocolo de actuación: {valor}",
+    "protocoloSi": "Wank (wan xprotocolo)",
+    "protocoloNo": "Ink'a' tz'iib'anb'il",
+    "horario": "Hoonal re k'ulok: {valor}",
+    "resumenProtocolo": "RESUMEN DE INTEGRIDAD Y PROTOCOLO DE ACTUACIÓN",
+    "resumen": "RESUMEN DE INTEGRIDAD INSTITUCIONAL",
+    "canalesTitulo": "CANALES DE DENUNCIA Y ATENCIÓN DIRECTA",
+    "telefono": "Teléfono de Denuncias",
+    "correo": "Correo Electrónico",
+    "formulario": "Formulario Web",
+    "presencial": "K'ulb'al sa' li Rochoch K'anjel",
+    "presencialPorDefecto": "Unidad de Acceso a la Información Pública",
+    "otros": "Jalan B'e",
+    "noEspecificado": "Ink'a' yeeb'il",
+    "ubicacion": "UBICACIÓN Y DIRECCIÓN OFICIAL",
+    "pie": "Comisión Nacional contra la Corrupción — Reporte generado el {fecha}",
+    "pagina": "Página {pagina} sa' xyanqeb' {total}",
+    "archivo": "Ficha_Integridad"
+  },
+  "compartir": {
+    "titulo": "B'e re yehok maak — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "formulario": "Formulario web",
+    "presencial": "K'ulb'al sa' li rochoch k'anjel",
+    "otro": "Jalan b'e",
+    "horario": "Hoonal re k'ulok",
+    "direccion": "Xna'aj",
+    "protocolo": "Protocolo actuación",
+    "pie": "Canales por la Integridad · pia.gob.gt",
+    "copiado": "Xkopiaman li esil",
+    "error": "Ink'a' xru xk'eeb'al li esil re jalan."
+  },
+  "definiciones": {
+    "carrusel": "Xb'eenil aatin",
+    "anterior": "Li aatin xnume'",
+    "siguiente": "Li aatin toj chalk"
+  },
+  "tablero": {
+    "mostrar": "Mostrar Dashboard de Cumplimiento CNC",
+    "ocultar": "Ocultar Dashboard de Cumplimiento CNC",
+    "adopcion": "Adopción del Protocolo",
+    "adopcionTexto": "{con} sa' xyanqeb' {total} rochoch k'anjel xe'xk'ul li protocolo",
+    "registradas": "Rochoch K'anjel Tz'iib'anb'il",
+    "organismo": "Organismo Ejecutivo de Guatemala",
+    "canalesHabilitados": "B'e li Wankeb'",
+    "canalesTipos": "Teléfono, web, correo ut sa' li rochoch k'anjel",
+    "cobertura": "Cobertura 24/7 Digital",
+    "coberturaTexto": "Xk'ulb'al li yehok maak sa' internet",
+    "donutTitulo": "Adopción del Protocolo CNC",
+    "donutSub": "Jo' k'iha li rochoch k'anjel re li Ejecutivo li wan xprotocolo ilb'il",
+    "donutDescripcion": "{emitido}: {con} ({porcentaje} %). {proceso}: {sin}.",
+    "barrasTitulo": "Cumplimiento por Tipo de Dependencia",
+    "barrasSub": "Desglose de porcentaje de adopción por Ministerios, Secretarías y OND",
+    "barraSector": "{sector}: {porcentaje} % ({con} sa' xyanqeb' {total})",
+    "catalogo": "Xsik'b'al rik'in li xtz'iib'il li rochoch k'anjel",
+    "todasCatalogo": "Chixjunil li rochoch k'anjel ({total})",
+    "filtroEstado": "Xsik'b'al rik'in chan ru wan li protocolo",
+    "todas": "Chixjunil",
+    "emitido": "Protocolo emitido",
+    "proceso": "Yoo chi b'aanunk",
+    "colInstitucion": "Rochoch k'anjel",
+    "colTipo": "Xpaayil",
+    "colCanales": "B'e li wankeb'",
+    "colEstado": "Estado Protocolo CNC",
+    "sinResultados": "Maak'a' rochoch k'anjel xtawman rik'in li filtro xasik'.",
+    "otrasDependencias": "Jalan chik rochoch k'anjel"
+  },
+  "vigilando": {
+    "nuevaVentana": "(naxte sa' jun ak' ventana)"
+  },
+  "sobre": {
+    "imagenAlt": "B'e re Tiikilal"
+  },
+  "faq": {
+    "correo": "info@pia.gob.gt"
+  }
+}

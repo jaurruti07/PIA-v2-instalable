@@ -27,7 +27,8 @@
   "idioma": {
     "etiqueta": "Language",
     "cambiar": "Change language",
-    "avisoMaya": "Partial translation: untranslated content is shown in Spanish."
+    "avisoMaya": "Partial translation: untranslated content is shown in Spanish.",
+    "avisoParcial": "Partial translation ({porcentaje}%): untranslated text is shown in Spanish."
   },
   "pie": {
     "logoPia": "Active Integrity Portal",
@@ -96,5 +97,10 @@
     "reanudar": "Resume the indicator carousel",
     "irA": "Go to indicator group {numero}",
     "sinIndicadores": "No active indicators."
+  },
+  "avisoTraduccion": {
+    "region": "Translation notice",
+    "texto": "Preliminary machine translation, pending review by native speakers.",
+    "cerrar": "Close notice"
   }
 }

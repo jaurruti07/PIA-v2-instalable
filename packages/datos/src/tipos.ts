@@ -8,6 +8,7 @@ import type { CanalInstitucion, CanalesSettings } from './canales';
 import type { InstitucionDirectorio } from './directorio';
 import type { RiesgoBundle } from './riesgo';
 import type { Tablero } from './tableros';
+import { CLAVES_I18N, type ClaveI18n, type PaqueteI18n } from './textos-i18n';
 
 /** Claves de los paquetes públicos (deben coincidir con BUNDLE_KEYS de js/firebase/model.js y firestore.rules). */
 export const BUNDLE_KEYS = [
@@ -173,3 +174,16 @@ export interface BundleMap {
   texts_riesgo: TextsBundle;
   multilingual: MultilingualBundle;
 }
+
+/**
+ * Claves que el sitio público puede leer: los paquetes de BUNDLE_KEYS (iguales a js/firebase/model.js)
+ * más los de textos e idiomas (`i18n_*`, textos-i18n.ts), que el sitio heredado no conoce.
+ */
+export type ClavePublica = BundleKey | ClaveI18n;
+
+export function esClavePublica(key: unknown): key is ClavePublica {
+  return isBundleKey(key) || (typeof key === 'string' && (CLAVES_I18N as readonly string[]).includes(key));
+}
+
+/** Payload validado de cada clave pública. */
+export type MapaPublico = BundleMap & { [K in ClaveI18n]: PaqueteI18n };

@@ -1,20 +1,100 @@
 {
+  "sitio": {
+    "nombre": "Portal de Integridad Activa",
+    "saltarContenido": "Xik sa' li xb'een esil",
+    "verificandoPagina": "Yoo chi ilok ma wank li página…"
+  },
   "menu": {
+    "abrir": "Xteeb'al li menú",
+    "cerrar": "Xtz'apb'al li menú",
+    "portada": "Xb'een Portal",
+    "logoGobierno": "Gobierno de Guatemala",
+    "navegacionPrincipal": "Xb'een b'e re b'eek sa' li portal",
     "paginas": {
+      "directorio": "Directorio re xk'ulb'al li Organismo Ejecutivo",
       "vehiculos": "Saqenil li B'eleba'aal",
       "codede": "Saqenil CODEDE",
       "tableros": "Li Tenamit sa' Ajl",
       "radiografia": "Xcha'alil li Moko Tiik Ta",
       "riesgo": "Xk'amb'al li C'a'ux",
       "acadeti": "Tz'oleb'aal ACADETI",
-      "canales": "B'e re Tiikilal"
-    }
+      "canales": "B'e re Tiikilal",
+      "vigilando": "Vigilando"
+    },
+    "abreNuevaVentana": "(naxte sa' jun ak' ventana)",
+    "inicioPia": "Xik sa' xtiklajik li Portal de Integridad Activa"
+  },
+  "idioma": {
+    "etiqueta": "Aatinob'aal",
+    "cambiar": "Xjalb'al li aatinob'aal",
+    "avisoMaya": "Ink'a' tz'aqal xjalman: li ink'a' jalb'il naq'axok sa' kaxlan aatin."
+  },
+  "pie": {
+    "logoPia": "Portal Integridad Activa",
+    "logoVehicular": "Saqenil li B'eleba'aal",
+    "redes": "Redes sociales re li Gobierno de Guatemala",
+    "logoGobierno": "Xlogo li awab'ejil"
+  },
+  "acciones": {
+    "cerrar": "Xtz'apb'al",
+    "limpiar": "Risinkil",
+    "anterior": "Li xnume'",
+    "siguiente": "Li jun chik",
+    "pagina": "Página {numero}"
+  },
+  "heroe": {
+    "diapositiva": "Diapositiva {numero}",
+    "controles": "Jalam u sa' xsa'"
+  },
+  "errores": {
+    "sinDatos": "Ink'a' xru xk'ulb'al li esil. Taayal wi' chik chi ch'inaq chik.",
+    "noEncontrada": "Li página nakasik' maak'a' malaj kijalman xna'aj."
+  },
+  "accesibilidad": {
+    "grupo": "K'anjelob'aal re accesibilidad",
+    "titulo": "K'anjelob'aal re Accesibilidad:",
+    "altoContraste": "Alto Contraste",
+    "aumentar": "Xnimob'resinkil li tz'iib'",
+    "disminuir": "Xch'inob'resinkil li tz'iib'",
+    "normal": "Normal",
+    "normalTitulo": "Xk'eeb'al wi' chik li tz'iib' jo' chanru wan",
+    "tamanoActual": "Xnimal li tz'iib': {porcentaje} %",
+    "abrir": "Accesibilidad",
+    "panel": "Xsik'b'al re accesibilidad",
+    "leerPagina": "Xyeeb'al chi kaw li página a'in"
+  },
+  "voz": {
+    "escuchar": "Ab'ink",
+    "detener": "Xxaqab'ankil",
+    "noSoportada": "Laa navegador ink'a' naru naxyeechi' li tz'iib' rik'in xyaab' aatin."
   },
   "editables": {
     "header": {
+      "pia_abbr": "PIA",
+      "pia_name": "Portal Integridad Activa",
+      "nav_accede": "Okenk",
       "nav_explora": "Sik'ok",
       "nav_aprende": "Tz'olek",
       "nav_reporta": "Yehok Maak"
+    },
+    "footer": {
+      "brand_phrase": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "col1_title": "Yehok re li maak",
+      "col2_title": "Sik'ok esil",
+      "col3_title": "Okenk sa' li esil",
+      "col4_title": "Tz'olek",
+      "col5_title": "Contacto",
+      "contact_email": "info@pia.gob.gt",
+      "contact_web": "pia.gob.gt",
+      "copyright": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit."
     }
+  },
+  "cinta": {
+    "anteriores": "Li indicadores xnume'",
+    "siguientes": "Li indicadores toj chalk",
+    "pausar": "Xxaqab'ankil li xb'eenik li indicadores",
+    "reanudar": "Xtikib'ankil wi' chik li xb'eenik li indicadores",
+    "irA": "Xik sa' li xch'uut indicadores {numero}",
+    "sinIndicadores": "Maak'a' indicadores yookeb' chi k'anjelak."
   }
 }

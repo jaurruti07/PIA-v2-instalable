@@ -14,7 +14,8 @@
 //     `vehiculos_instituciones` debe tener los totales que salen de los vehículos que hay.
 //   - La visibilidad de la página `vehiculos` puede estar encendida o apagada; las demás no.
 //   - Restos de pruebas: cuentas `@pruebas.invalid` (Auth y pia_users_roles), su bitácora, y
-//     documentos en colecciones que la semilla deja vacías (p. ej. pia_ui_media_assets).
+//     documentos en colecciones que la semilla deja vacías (p. ej. pia_ui_media_assets, pia_textos_i18n)
+//     y paquetes i18n_* (la semilla no publica ediciones de textos).
 //
 // Uso (las variables del emulador las pone el script de npm):
 //   npm run verificar:semilla
@@ -179,7 +180,7 @@ const paquetes = await leerColeccion('published_data');
 const contadores = model.countVehiclesByInstitution([...vehiculos.values()]);
 const visibilidadActual = model.docsToPagesVisibility([...(await leerColeccion(COL_VIS)).values()]);
 const sobranPaquetes = [...paquetes.keys()].filter((k) => !model.BUNDLE_KEYS.includes(k));
-if (sobranPaquetes.length) avisar(`published_data: paquetes desconocidos: ${lista(sobranPaquetes)}`);
+if (sobranPaquetes.length) avisar(`published_data: paquetes que la semilla no escribe (restos de pruebas de «Textos e idiomas» si son i18n_*): ${lista(sobranPaquetes)}`);
 const resumenPaquetes = [];
 for (const clave of model.BUNDLE_KEYS) {
   const actual = paquetes.get(clave);
@@ -216,7 +217,9 @@ const bitacora = await db.collection(model.COLLECTIONS.auditLogs).get();
 const logsPrueba = bitacora.docs.filter((d) => String(d.get('user_email') ?? '').endsWith(DOMINIO_PRUEBAS));
 if (logsPrueba.length) avisar(`${model.COLLECTIONS.auditLogs}: ${logsPrueba.length} entrada(s) de cuentas de prueba.`);
 
-for (const col of [model.COLLECTIONS.uiMediaAssets, model.COLLECTIONS.storageMigrations]) {
+// «Textos e idiomas» (pia_textos_i18n + paquetes i18n_*): la semilla no deja ninguna edición; los
+// paquetes i18n_* que queden aparecen arriba como «paquetes desconocidos».
+for (const col of [model.COLLECTIONS.uiMediaAssets, model.COLLECTIONS.storageMigrations, 'pia_textos_i18n']) {
   const n = (await db.collection(col).select().get()).size;
   if (n && !porColeccion.has(col)) avisar(`${col}: ${n} documento(s); la semilla no escribe ninguno.`);
 }

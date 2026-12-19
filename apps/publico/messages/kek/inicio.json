@@ -1,88 +1,347 @@
 {
+  "meta": {
+    "titulo": "Portal de Integridad Activa | PIA — Gobierno de Guatemala",
+    "descripcion": "Taak'ul li esil chiru tenamit, taasik' li esil teeb'il, taakawresi laa na'leb' chirix li tiikilal ut taaye li maak sa' li k'anjel re li Organismo Ejecutivo re Guatemala."
+  },
   "editables": {
+    "hero": {
+      "eyebrow": "Saqenil — Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "Portal de",
+      "title_highlight": "Integridad Activa",
+      "subtitle": "Taak'ul li esil chiru tenamit, taasik' li esil teeb'il, taakawresi laa na'leb' chirix li tiikilal ut taaye li maak sa' li k'anjel, chixjunil sa' jun ajwi' na'ajej sa' internet",
+      "contact_label": "info@pia.gob.gt",
+      "cta_explore": "Xsik'b'al li plataformas",
+      "cta_report": "Xyeeb'al jun denuncia administrativa"
+    },
+    "stats": {
+      "section_tag": "Li k'anjel sa' ajl"
+    },
+    "porque": {
+      "tag": "K'a'ut naq wan?",
+      "lead_intro": "Li Portal de Integridad Activa (PIA) kiyo'la re xch'utub'ankil sa' jun ajwi' na'ajej li plataformas, li k'anjelob'aal ut li k'anjel sa' internet re li Comisión Nacional contra la Corrupción choq' re li Organismo Ejecutivo, re xkawresinkil li",
+      "lead_emphasis": "saqenil, xk'ulb'al li esil chiru tenamit, li tiikilal sa' li rochoch k'anjel ut xk'anjelak li tenamit",
+      "body_intro": "Li xk'anjel a'an xk'eeb'al li esil, xkawresinkil li tiikilal ut xk'eeb'al b'e re naq k'a'ru chi poyanam naru tixb'aanu:",
+      "body_verb_1": "sik'ok",
+      "body_verb_2": "tzolok",
+      "body_verb_3": "k'anjelak chi komonil",
+      "body_verb_4": "yehok maak",
+      "body_outro": "chi ch'aab'aq ut chi kolb'il",
+      "cta_explore": "Xsik'b'al li plataformas",
+      "cta_report": "Xyeeb'al li maak sa' vía administrativa",
+      "cta_inclusion": "Re chixjunil, rik'in k'utb'esink"
+    },
+    "inclusion": {
+      "badge": "Re Chixjunil ut rik'in Ab'ink",
+      "title": "Xch'olob'ankil li Portal sa' li Aatinob'aal re li Tenamit ut sa' Inglés",
+      "subtitle": "Taawil ut taab'i xch'olob'ankil li Portal de Integridad Activa sa' kaxlan aatin, sa' inglés ut sa' li Mayab' aatinob'aal (K'iche', Q'eqchi', Kaqchikel ut Mam)"
+    },
     "comienza": {
+      "tag": "Portal de Integridad Activa",
+      "title": "Arin naxtikib' chixjunil",
+      "subtitle_prefix": "Taanaw li k'anjelob'aal re li Portal de Integridad Activa re",
+      "subtitle_suffix": "re xkawresinkil jun k'anjel chiru tenamit chi saqenil ut chi tiikilal",
+      "card1_title": "Okenk",
+      "card1_desc": "Taasik' li esil chiru tenamit ut li k'anjel re li rochoch k'anjel",
       "card2_title": "Sik'ok",
+      "card2_desc": "Taawil li esil, li indicadores ut li plataformas re saqenil",
       "card3_title": "Tz'olek",
-      "card4_title": "Yehok Maak"
+      "card3_desc": "Taakawresi laa na'leb' chirix li tiikilal ut li chaab'il k'anjel chiru tenamit",
+      "card4_title": "Yehok Maak",
+      "card4_desc": "Taaroksi li b'e re awab'ejil re xyeeb'al li maak sa' vía administrativa"
     },
     "obtienes": {
-      "highlight3_lbl": "Saqenil sa’ k’anjel"
+      "tag": "Xwankil ut xtenq'",
+      "title": "K'a'ru taak'ul?",
+      "highlight1_num": "8",
+      "highlight1_lbl": "Plataformas",
+      "highlight1_sub": "Ch'utub'anb'il re li saqenil",
+      "highlight2_num": "24/7",
+      "highlight2_lbl": "Naak'ob'resiman rajlal",
+      "highlight2_sub": "Wank rajlal re okenk",
+      "highlight3_num": "100%",
+      "highlight3_lbl": "Saqenil sa’ k’anjel",
+      "highlight3_sub": "Esil teeb'il choq' re chixjunil",
+      "highlight4_num": "100%",
+      "highlight4_lbl": "Okenk sa' chixjunil",
+      "highlight4_sub": "Jun ajwi' na'ajej choq' re li tenamit",
+      "info1_title": "K'a'ru naru taab'aanu?",
+      "info1_item1": "Xsik'b'al esil",
+      "info1_item2": "Rilb'al chi us li esil",
+      "info1_item3": "Xk'ulb'al k'anjelob'aal",
+      "info1_item4": "Xyeeb'al li maak",
+      "info2_title": "Ani naru naroksi li PIA?",
+      "info2_item1": "Chixjunil li tenamit",
+      "info2_item2": "Sociedad civil",
+      "info2_item3": "Aj tz'iib'esil ut aj k'utunel",
+      "info2_item4": "Neke'k'anjelak chiru li Estado",
+      "info2_item5": "Neke'rileb' li k'anjel re li awab'ejil",
+      "info3_title": "K'a'ru naqaj xtawb'al?",
+      "info3_desc": "Xkawresinkil li saqenil ut xk'ulb'al li esil, xkawresinkil li tiikilal sa' li k'anjel chiru tenamit ut xk'eeb'al b'e re sik'ok, tzolok, k'anjelak chi komonil ut yehok maak chi ch'aab'aq ut chi kolb'il chirix li k'a'ru nak'ulman sa' li Organismo Ejecutivo."
     },
     "plataformas": {
+      "tag": "K'anjel sa' internet",
+      "title": "Li qaplataformas",
+      "subtitle": "Waqxaqib' k'anjelob'aal li neke'xtenq'a rib' re xk'ulb'al li esil, rilb'al chi us, xramb'al li elq', tzolok chirix li tiikilal, k'aak'alenk ut xyeeb'al li maak sa' vía administrativa",
+      "choose_label": "Taasik' chan ru taatikib':",
+      "hint": "Taak'e li cursor malaj taach'e' li junjunq chi tarjeta re xnawb'al chik",
+      "directorio": {
+        "title": "Directorio Acceso al Ejecutivo",
+        "quote": "\"Esil chiru tenamit choq' re chixjunil\"",
+        "what_is": "Naxch'utub' b'ar naru taatz'iib'a ut li b'e re awab'ejil re xpatz'b'al esil sa' li rochoch k'anjel re li Organismo Ejecutivo",
+        "why_matters": "Naxk'e re naq ch'aab'aq xtawb'al li enlace ut li b'e re xpatz'b'al esil",
+        "cta": "Okenk"
+      },
       "codede": {
-        "title": "Saqenil CODEDE"
+        "title": "Saqenil CODEDE",
+        "quote": "\"Esil q'axb'il chiru tenamit choq' re chixjunil\"",
+        "what_is": "Portal li naxch'utub' li esil q'axb'il chiru tenamit xb'aaneb' li rochoch k'anjel re li Organismo Ejecutivo",
+        "why_matters": "Naxk'e li esil chi ink'a' naq tento taapatz'",
+        "cta": "Sik'ok"
+      },
+      "gobierno": {
+        "title": "Tu Gobierno en Números",
+        "quote": "\"Esil saqen, k'anjel chi saqenil\"",
+        "what_is": "Tableros re xyeeb'al chiru tenamit li k'anjel, rik'in indicadores re li k'anjel, re roksinkil li tumin ut re li k'a'ru xtaw li rochoch k'anjel",
+        "why_matters": "Naxk'e re naq li tenamit tixsik' ut tixk'e re jalan li esil chi ch'aab'aq",
+        "cta": "Sik'ok"
       },
       "radiografia": {
-        "title": "Xcha'alil li Moko Tiik Ta"
+        "title": "Xcha'alil li Moko Tiik Ta",
+        "quote": "\"Li esil naxkawresi li pleet chi rix li elq'\"",
+        "what_is": "Plataforma li naxk'ut ak' esil chirix li denuncias penales ut querellas, chan ru yoo ut ani li rochoch k'anjel neke'xye li maak",
+        "why_matters": "Naxjal li esil choq' saqenil ut naxk'e re naq li tenamit tixk'aak'ale li k'anjel",
+        "cta": "Sik'ok"
       },
       "riesgo": {
-        "title": "Xk'amb'al li C'a'ux"
+        "title": "Xk'amb'al li C'a'ux",
+        "quote": "\"Xramb'al li elq' naxtikib' rik'in xtawb'al li riesgos\"",
+        "what_is": "Plataforma li naxk'ut chan ru neke'xtz'aqob'resi li rochoch k'anjel xramb'al li riesgos re elq', rik'in semáforo",
+        "why_matters": "Naxkawresi li tiikilal re xramb'al li elq' sa' li rochoch k'anjel",
+        "cta": "Rilb'al"
       },
       "acadeti": {
-        "title": "Tz'oleb'aal ACADETI"
+        "title": "Tz'oleb'aal ACADETI",
+        "quote": "\"Tzolok rajlal re li tiikilal\"",
+        "what_is": "Tz'oleb'aal sa' internet rik'in cursos, hu ut k'anjelob'aal re xkawresinkil li na'leb' chirix li saqenil ut li chaab'il k'anjel chiru tenamit",
+        "why_matters": "Naxk'ut chiru li aj k'anjel chiru tenamit ut chiru li tenamit li chaab'il na'leb' re tiikilal",
+        "cta": "Okenk"
       },
       "canales": {
-        "title": "B'e re Tiikilal"
+        "title": "B'e re Tiikilal",
+        "quote": "\"Li tiikilal sa' li k'anjel chiru tenamit, a'an xk'anjel chixjunil\"",
+        "what_is": "Directorio li naxch'utub' chixjunil li b'e re denuncia administrativa re li Organismo Ejecutivo",
+        "why_matters": "Naxkawresi li saqenil, naxch'inob'resi li ch'a'ajkilal ut naxch'utub' li esil sa' jun na'ajej",
+        "cta": "Sik'ok"
+      },
+      "vigilando": {
+        "title": "Vigilando la Integridad",
+        "quote": "\"Wi nakawil jun maak, tento taaye\"",
+        "what_is": "Plataforma re awab'ejil re xyeeb'al li denuncias administrativas sa' internet, wank 24/7",
+        "why_matters": "Naxch'utub' li denuncias administrativas ut naxchaab'ilob'resi li hoonal re xsumenkil",
+        "cta": "Yehok maak"
       }
     },
+    "funciona": {
+      "badge": "Chan ru nab'eek sa' li portal",
+      "title": "Jo' a'in nak'anjelak li PIA",
+      "subtitle": "Jun b'e sa' waqib' raqal li naxk'am li k'a'ru naraj li tenamit toj sa' li esil teeb'il, sa' rilb'al li k'anjel ut sa' li denuncia administrativa",
+      "step1_tag": "B'e 01",
+      "step1_title": "1. Xnawb'al k'a'ru nakaj",
+      "step1_desc": "Taanaw k'a'ru chi esil malaj k'anjel nakaj: xpatz'b'al esil, rilb'al li riesgos re elq', xyeeb'al denuncias administrativas, ut jalan chik",
+      "step2_tag": "B'e 02",
+      "step2_title": "2. Xsik'b'al ru li plataforma",
+      "step2_desc": "Taawil li 8 plataformas re li PIA ut taasik' ru li plataforma li nakaj (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad, ut jalan chik)",
+      "step3_tag": "B'e 03",
+      "step3_title": "3. Sik'ok ut k'anjelak",
+      "step3_desc": "Taaok sa' li tableros, sa' li sik'leb'aal, sa' li tz'olok malaj sa' li formulario re yehok maak 24/7",
+      "step4_tag": "B'e 04",
+      "step4_title": "4. Xk'ulb'al li esil",
+      "step4_desc": "Taawil li esil teeb'il, li indicadores re li rochoch k'anjel, li hu re cursos malaj li xajlal re rilb'al laa denuncia",
+      "step5_tag": "B'e 05",
+      "step5_title": "5. K'anjelak chi komonil",
+      "step5_desc": "Taaroksi li esil re rilb'al li k'anjel chiru tenamit, re xpatz'b'al li k'a'ru aawe malaj re xyeeb'al chi kolb'il li k'a'ru ink'a' us",
+      "step6_tag": "Rosoqjik",
+      "step6_title": "6. Xkawresinkil li Tiikilal",
+      "step6_desc": "Li junjunq chi sik'ok, yehok maak ut k'aak'alenk naxkawresi li tiikilal, naxch'inob'resi li muqmu k'anjel ut naxkawresi li Estado de Derecho",
+      "feat1_title": "Naak'ob'resiman rajlal",
+      "feat1_desc": "Ak' esil sa' li hoonal a'an",
+      "feat2_title": "Wank 24/7",
+      "feat2_desc": "Plataformas yookeb' chi k'anjelak",
+      "feat3_title": "Esil Teeb'il",
+      "feat3_desc": "Rilb'al chi saqen",
+      "feat4_title": "Rilb'al xb'aan li awab'ejil",
+      "feat4_desc": "B'e re li rochoch k'anjel"
+    },
+    "principios": {
+      "tag": "B'ar naxxaqab' rib' li k'anjel a'in?",
+      "title": "Na'leb' ut chan ru nak'anjelak",
+      "subtitle": "Li pleet chirix li elq' a'an jun xb'eenil ke'ral re xwaklijik li tenamit ut li chaab'il wanjik re li tenamit Guatemala. Li k'anjel a'in kiyo'la re xkawresinkil li rochoch k'anjel re li Estado ut re xk'eeb'al li saqenil sa' chixjunil li neke'xb'aanu.",
+      "card1_title": "K'anjel ut tenq' rik'in na'leb'",
+      "card1_desc": "Li junjunq chi rochoch k'anjel re li Organismo Ejecutivo wan jun Instancia de Asuntos de Probidad li naxk'anjela chi tz'aqal xramb'al ut xpleetinkil li elq'",
+      "card2_title": "Xk'uub'ankil xramb'al li elq'",
+      "card2_desc": "Li saqenil ut xyeeb'al k'a'ru nab'aanuman naxjal li k'anjel re li Organismo Ejecutivo choq' k'anjel li naru narilman xb'aan li tenamit",
+      "card3_title": "Jo' naxye li estándares internacionales",
+      "card3_desc": "Li k'anjel chirix li elq' sa' li Organismo Ejecutivo naxyal xtz'aqob'resinkil li k'a'ru kixye li Estado de Guatemala chiru jalan tenamit"
+    },
     "acceso": {
+      "tag": "Okenk anaqwan",
+      "title": "Taaok sa' li qaplataformas",
+      "subtitle": "Li junjunq chi plataforma jalan xk'anjel, ab'an chi junajeb' neke'xyiib' jun k'anjel sa' internet re xkawresinkil li tiikilal. Naru taaok sa' jun reheb' malaj taawil chixjunileb' jo' nakaj.",
+      "directorio": {
+        "name": "Directorio Acceso al Ejecutivo",
+        "desc": "Naxch'utub' b'ar naru taatz'iib'a ut li b'e re xk'ulb'al li esil",
+        "pill": "Okenk"
+      },
       "codede": {
         "name": "Saqenil CODEDE",
+        "desc": "Esil q'axb'il chiru tenamit re li Organismo Ejecutivo",
         "pill": "Sik'ok"
       },
       "gobierno": {
+        "name": "Tu Gobierno en Números",
+        "desc": "Tableros re xyeeb'al chiru tenamit li k'anjel rik'in indicadores",
         "pill": "Sik'ok"
       },
       "radiografia": {
         "name": "Xcha'alil li Moko Tiik Ta",
+        "desc": "Rilb'al li esil teeb'il chirix li denuncias penales ut querellas, ut chan ru yookeb'",
         "pill": "Sik'ok"
       },
       "riesgo": {
         "name": "Xk'amb'al li C'a'ux",
+        "desc": "Saqenil chirix chan ru nake'ramman li riesgos re elq' sa' li rochoch k'anjel",
         "pill": "Sik'ok"
       },
       "acadeti": {
         "name": "Tz'oleb'aal ACADETI",
+        "desc": "Tz'oleb'aal sa' internet re tzolok chirix li tiikilal",
         "pill": "Tz'olek"
       },
       "canales": {
         "name": "B'e re Tiikilal",
+        "desc": "Directorio re li b'e re denuncia administrativa",
         "pill": "Yehok Maak"
       },
       "vigilando": {
+        "name": "Vigilando la Integridad",
+        "desc": "B'e re awab'ejil 24/7 re xyeeb'al denuncias administrativas chi kolb'il",
         "pill": "Yehok Maak"
       }
     }
   },
   "ui": {
+    "heroe": {
+      "region": "Xk'utb'al li portal"
+    },
     "metricas": {
+      "region": "Li k'anjel sa' ajl",
+      "anterior": "Li ajl xnume'",
+      "siguiente": "Li ajl toj chalk",
+      "irA": "Xik sa' li ajl {numero}",
+      "valor": "{valor}{sufijo}",
+      "oficinasProbidad": {
+        "titulo": "Instancias de Asuntos de Probidad",
+        "descripcion": "Rochoch k'anjel re li Ejecutivo li wan xna'aj re probidad"
+      },
       "canalesDenuncia": {
-        "titulo": "B'e re Yehok Maak"
+        "titulo": "B'e re Yehok Maak",
+        "descripcion": "Correos, teléfonos, formularios ut jalan chik"
+      },
+      "denunciasPenales": {
+        "titulo": "Denuncias penales malaj querellas",
+        "descripcion": "Yookeb' ut tz'aqob'resinb'ileb'"
+      },
+      "plataformasActivas": {
+        "titulo": "Plataformas yookeb' chi k'anjelak",
+        "descripcion": "Ch'utub'anb'il re li saqenil"
       }
     },
+    "porque": {
+      "imagen": "Portal de Integridad Activa - Gobierno de Guatemala",
+      "ocultarInclusion": "Xmuqb'al li Re Chixjunil",
+      "y": "ut"
+    },
     "guia": {
+      "ocultar": "Xmuqb'al",
+      "idiomas": "Aatinob'aal re li ch'olob'ank",
+      "modulos": "Taasik' ru li Raqal li taawaj taab'i:",
+      "velocidad": "Xsamal:",
+      "lento": "Chi timil",
+      "normal": "Normal",
+      "rapido": "Chi junpaat",
+      "escucharEn": "Ab'ink sa' {idioma}",
+      "reproduciendo": "Yoo chi ab'ink ({idioma}): {titulo}",
+      "detener": "Xxaqab'ankil",
+      "cargando": "Yoo chi k'ulmank li ch'olob'ank…",
+      "nombresIdioma": {
+        "es": "Kaxlan aatin",
+        "en": "English",
+        "kiche": "K'iche'",
+        "qeqchi": "Q'eqchi'",
+        "kaqchikel": "Kaqchikel",
+        "mam": "Mam"
+      },
       "modulo": {
+        "full": "Xch'olob'ankil chixjunil",
+        "directorio": "Directorio Acceso Libre",
         "vehiculos": "Saqenil li B'eleba'aal",
+        "gobierno_numeros": "Tu Gobierno en Números",
         "transparencia_codede": "Saqenil CODEDE",
+        "canales_denuncias": "Vigilando la Integridad",
         "canales_integridad": "B'e re Tiikilal",
         "riesgo_mira": "Xk'amb'al li C'a'ux",
         "radiografia_corrupcion": "Xcha'alil li Moko Tiik Ta",
         "acadeti": "Tz'oleb'aal ACADETI"
       }
     },
+    "comienza": {
+      "verbo1": "okenk",
+      "verbo2": "sik'ok",
+      "verbo3": "tzolok",
+      "verbo4": "yehok maak"
+    },
     "plataformas": {
+      "grupo1": "Okenk",
       "grupo2": "Sik'ok",
       "grupo3": "Tz'olek",
       "grupo4": "Yehok Maak",
+      "queEs": "K'a'ru?",
+      "porQueImporta": "K'a'ut naq tento?",
+      "carrusel": "Li qaplataformas",
+      "anterior": "Li plataformas xnume'",
+      "siguiente": "Li plataformas toj chalk",
+      "irA": "Xik sa' li ch'uut {numero} sa' xyanqeb' {total}",
+      "detalle": "Xnawb'al chik chirix {plataforma}",
       "vehiculos": {
-        "title": "Saqenil li B'eleba'aal"
+        "title": "Saqenil li B'eleba'aal",
+        "quote": "\"B'eleb'aal ch'iich' re li Estado: aawe xnawb'al, aawe xpatz'b'al.\"",
+        "what_is": "Plataforma choq' re li tenamit re rilb'al li placa, li rochoch k'anjel k'eeb'il wi' ut li criterios re xtz'aqob'resinkil re li b'eleb'aal ch'iich' re awab'ejil.",
+        "why_matters": "Naxk'e re naq li tenamit tixk'aak'ale ut tixye sa' xhoonalil wi naxk'eheb' chi maak'a'us li k'a'aq re ru re li Estado.",
+        "cta": "Sik'ok"
       }
     },
+    "funciona": {
+      "paso1": "Xtiklajik",
+      "paso2": "Plataformas",
+      "paso3": "K'anjel",
+      "paso4": "K'a'ru xtawman",
+      "paso5": "Tenamit",
+      "paso6": "Integridad Activa"
+    },
     "acceso": {
+      "carrusel": "Plataformas re Tiikilal",
+      "anterior": "Li plataforma xnume'",
+      "siguiente": "Li plataforma toj chalk",
+      "irA": "Xik sa' li plataforma {numero}",
+      "puntos": "Plataformas",
+      "posicion": "Plataforma {numero} sa' xyanqeb' {total}: {nombre}",
       "vehiculos": {
         "name": "Saqenil li B'eleba'aal",
+        "desc": "Sik'ok ut rilb'al chi saqen li b'eleb'aal ch'iich' re li Estado.",
         "pill": "Sik'ok"
       }
-    }
+    },
+    "pausar": "Xxaqab'ankil li b'eek xjunes",
+    "reanudar": "Xtikib'ankil wi' chik li b'eek xjunes"
   }
 }

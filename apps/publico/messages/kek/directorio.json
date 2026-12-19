@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "titulo": "Directorio: Acceso al Ejecutivo | Portal de Integridad Activa",
+    "descripcion": "Directorio re chixjunil li Unidades de Acceso a la Información Pública re li Organismo Ejecutivo re Guatemala: b'ar taatz'iib'a, xpatz'b'al esil sa' internet ut esil q'axb'il chiru tenamit."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Saqenil ut Xk'ulb'al li Esil",
+      "title_prefix": "Directorio:",
+      "title_highlight": "Acceso al Ejecutivo",
+      "lema": "Xk'ulb'al li Esil chiru Tenamit",
+      "sub": "Li k'anjelob'aal a'in naxk'e chiru li tenamit jun directorio re chixjunil li rochoch k'anjel li tento neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo. Naxk'e re naq ch'aab'aq xtawb'al li enlace re li rochoch k'anjel, li b'e re xpatz'b'al esil ut b'ar naru taatz'iib'a malaj taatz'iib'a chaq.",
+      "cta_primary": "Xsik'b'al sa' li Directorio",
+      "cta_secondary": "Taanaw chik"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores re li k'anjelob'aal"
+    },
+    "servicios": {
+      "tag": "K'anjel li wan",
+      "title": "B'e re xk'ulb'al li esil",
+      "sub": "Li junjunq chi rochoch k'anjel naxk'e jalan jalanq chi b'e re naq taak'ul laa wankil chirix li esil.",
+      "pill1": "Correo electrónico",
+      "pill2": "Teléfono",
+      "pill3": "Xpatz'b'al sa' internet",
+      "pill4": "Esil q'axb'il chiru tenamit",
+      "pill5": "K'ulb'al sa' li rochoch k'anjel"
+    },
+    "directorio": {
+      "tag": "Directorio",
+      "title": "Directorio de Acceso al Ejecutivo",
+      "disclaimer": "Li esil a'in kixk'e eb' li Unidades de Acceso a la Información Pública re li Organismo Ejecutivo. A'an eb' li Unidades neke'xye naq naak'ob'resiman li esil, ut naak'ob'resiman rajlal.",
+      "filters_title": "Filtros re Sik'ok"
+    },
+    "sobre": {
+      "tag": "Chirix li plataforma",
+      "lead_prefix": "Li",
+      "lead_highlight": "Directorio Acceso al Ejecutivo",
+      "lead_suffix": "naxch'utub' li xb'eenil esil re li rochoch k'anjel li neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo, re xkawresinkil li saqenil ut re naq ch'aab'aq naq li tenamit, eb' li aj tz'iib'esil, li sociedad civil, li aj k'anjel chiru tenamit ut eb' li aj k'utunel teke'xk'ul li esil.",
+      "acc1_q": "K'a'ru li plataforma?",
+      "acc1_a": "A'an jun k'anjelob'aal sa' internet re sik'ok li naxch'utub' sa' jun na'ajej li xteléfono, xna'aj ut li b'e re xpatz'b'al esil sa' chixjunil li rochoch k'anjel re li Organismo Ejecutivo re Guatemala.",
+      "acc2_q": "Ani naru neke'ok ut neke'roksi?",
+      "acc2_a": "Chixjunil li tenamit, eb' li tzolom, eb' li aj k'utunel, eb' li aj tz'iib'esil, eb' li aj k'anjel chiru tenamit ut k'a'ru chi poyanam li naraj xsik'b'al esil malaj xtz'iib'ankil chaq rik'in li rochoch k'anjel. Maak'a' xtz'ak, wank choq' re chixjunil, ut ink'a' tento taatz'iib'a aawib'.",
+      "acc3_q": "K'a'ru naru taataw arin?",
+      "acc3_a": "Re li junjunq chi rochoch k'anjel taataw li xcorreo electrónico, xajlal li teléfono, xna'aj li Unidad, li enlace re xpatz'b'al esil sa' internet ut li enlace re li esil q'axb'il chiru tenamit.",
+      "acc4_q": "Chan ru roksinkil li directorio?",
+      "acc4_a": "Naru taasik' li rochoch k'anjel rik'in xk'ab'a' malaj rik'in aatin, taachaab'ilob'resi li sik'ok rik'in li xpaayil li rochoch k'anjel malaj rik'in li k'anjel wan (xpatz'b'al sa' internet malaj esil q'axb'il), taajal li rilb'al sa' tarjetas malaj sa' lista, taasik' rik'in xyaab' aatin ut taak'am li esil sa' PDF malaj Excel."
+    },
+    "glosario": {
+      "tag": "Xb'eenil aatin",
+      "title": "Xch'olob'ankil li aatin",
+      "card1_title": "Xk'ulb'al li esil chiru tenamit",
+      "card1_desc": "Xwankil li junjunq chi poyanam re xpatz'b'al ut xk'ulb'al li esil li naxyiib' li Estado, ka'ajwi' li ink'a' naxk'e li chaq'rab'.",
+      "card2_title": "Saqenil",
+      "card2_desc": "Na'leb' li naxye naq tento li rochoch k'anjel teke'xq'axtesi ut teke'xk'e li esil chirix li xk'anjel, re naq teke'xye chiru tenamit k'a'ru neke'xb'aanu rik'in li tumin.",
+      "card3_title": "Esil q'axb'il chiru tenamit (de Oficio)",
+      "card3_desc": "Esil li tento teke'xq'axtesi li rochoch k'anjel chi ink'a' naq tento patz'b'il, re xk'eeb'al li saqenil.",
+      "card4_title": "Xpatz'b'al esil",
+      "card4_desc": "Patz'om li naxb'aanu jun poyanam chiru jun rochoch k'anjel re xk'ulb'al esil, sa' li b'e li wankeb' re a'an.",
+      "card5_title": "Organismo Ejecutivo",
+      "card5_desc": "Xraqal li Estado li naxk'anjela li awab'ejil, wankeb' chi sa' li ministerios, secretarías ut jalan chik rochoch k'anjel."
+    },
+    "faq": {
+      "tag": "Patz'om li k'iila sut nake'patz'man",
+      "title": "Naqasume laa patz'om",
+      "sub": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li directorio ut xk'ulb'al li esil chiru tenamit.",
+      "q1": "K'a'ru jun xpatz'b'al esil chiru tenamit?",
+      "a1": "A'an li xwankil li junjunq chi poyanam, chi ink'a' naq tixye k'a'ut, re xpatz'b'al ut xk'ulb'al li esil li wan rik'ineb' li rochoch k'anjel, jo' naxye li Ley de Acceso a la Información Pública (Decreto 57-2008). Li rochoch k'anjel tento teke'xk'e li esil patz'b'il, ka'ajwi' li ink'a' naxk'e li chaq'rab'.",
+      "q2": "K'a'ru li Esil q'axb'il chiru tenamit (de Oficio)?",
+      "a2": "Es la información que las instituciones públicas están obligadas a publicar y mantener actualizada de forma permanente, sin necesidad de que exista una solicitud previa. Esta información incluye aspectos como estructura organizacional, directorios de funcionarios, presupuesto, contrataciones, programas, informes de gestión y otros datos definidos en el artículo 10 de la Ley de Acceso a la Información Pública.",
+      "q3": "Chan ru tintaw li rochoch k'anjel li tinraj?",
+      "a3": "Naru taaroksi li sik'leb'aal ut li filtros sa' li directorio re xtawb'al li rochoch k'anjel li nakaj. Naru ajwi' taasik' rik'in xpaayil, rik'in xk'ab'a' malaj rik'in li xraqal li awab'ejil toj reetal taataw ut taawil b'ar naru taatz'iib'a ut chan ru taak'ul li esil.",
+      "q4": "Ma ak' li esil sa' li directorio?",
+      "a4": "Li esil nachal rik'in li junjunq chi rochoch k'anjel ut naak'ob'resiman rajlal. Ab'an, xb'aan naq naru nake'jalok li k'a'aq re ru sa' li rochoch k'anjel, us naq taawil chi tz'aqal rik'in li rochoch k'anjel wi tento taanaw jun esil anaqwan.",
+      "q5": "Ma naru tinpatz' esil arin sa' li plataforma?",
+      "a5": "No. Esta plataforma tiene un carácter informativo y de consulta. Su objetivo es facilitar el acceso a los datos de contacto, enlaces y canales oficiales de las instituciones públicas. Las solicitudes de acceso a la información pública deben realizarse directamente ante la Unidad de Información Pública de la institución correspondiente, utilizando los medios que esta tenga habilitados para tal fin (portal web, formulario electrónico, correo electrónico, atención presencial u otros canales oficiales)."
+    }
+  },
+  "cinta": {
+    "kpi": {
+      "totalInstituciones": {
+        "titulo": "Rochoch k'anjel tz'iib'anb'il",
+        "descripcion": "Rochoch k'anjel re li Organismo Ejecutivo wankeb' sa' li directorio"
+      },
+      "totalCorreo": {
+        "titulo": "Wank xcorreo electrónico",
+        "descripcion": "Unidades li wan xcorreo electrónico re awab'ejil"
+      },
+      "totalTelefono": {
+        "titulo": "Wank xteléfono",
+        "descripcion": "Rochoch k'anjel li wan xteléfono re xk'ulb'al li tenamit"
+      },
+      "totalSolicitud": {
+        "titulo": "Wank xpatz'b'al sa' internet",
+        "descripcion": "Wank xportal malaj xformulario sa' internet"
+      },
+      "totalOficio": {
+        "titulo": "Wank esil q'axb'il",
+        "descripcion": "Wank xenlace toj sa' li esil q'axb'il chiru tenamit"
+      }
+    }
+  },
+  "listado": {
+    "vista": {
+      "grupo": "Chan ru rilb'al",
+      "lista": "Lista",
+      "tarjetas": "Tarjetas",
+      "cambioLista": "Xjalman li rilb'al sa' Lista",
+      "cambioTarjetas": "Xjalman li rilb'al sa' Tarjetas"
+    },
+    "tema": {
+      "boton": "Xjalb'al xb'onil",
+      "oscuro": "Xjalman sa' q'eq xb'onil",
+      "claro": "Xjalman sa' saq xb'onil"
+    },
+    "cargando": "Yoo chi k'ulmank li directorio…",
+    "errorCarga": "Ink'a' xru xk'ulb'al li esil re li directorio.",
+    "errorCargaDetalle": "Taawil laa internet ut taayal wi' chik chi ch'inaq chik.",
+    "vacio": "Maak'a' rochoch k'anjel xtawman.",
+    "resultados": "{total, plural, =0 {Maak'a' rochoch k'anjel naxk'am rib' rik'in li filtros} one {# rochoch k'anjel xtawman} other {# rochoch k'anjel xe'tawman}}"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro yoo chi k'anjelak} other {# filtros yookeb' chi k'anjelak}}",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "tipoEtiqueta": "Xsik'b'al rik'in xpaayil li rochoch k'anjel",
+    "todasDependencias": "Chixjunil li rochoch k'anjel",
+    "nombre": "K'ab'a'",
+    "nombreEtiqueta": "Xsik'b'al rik'in xk'ab'a'",
+    "todasInstituciones": "Chixjunil li k'ab'a'",
+    "busqueda": "Sik'ok",
+    "busquedaEtiqueta": "Xsik'b'al sa' li directorio",
+    "busquedaMarcador": "K'ab'a', correo, xna'aj…",
+    "limpiarTexto": "Risinkil li tz'iib'",
+    "disponibilidad": "K'anjel li wan",
+    "solicitud": "Xpatz'b'al sa' internet",
+    "oficio": "Esil q'axb'il chiru tenamit",
+    "oficioCorto": "Esil q'axb'il",
+    "restablecer": "Risinkil li filtros",
+    "quitar": "Risinkil li filtro: {filtro}",
+    "chipsEtiqueta": "Filtros yookeb' chi k'anjelak"
+  },
+  "voz": {
+    "buscar": "Sik'ok rik'in xyaab' aatin",
+    "detener": "Xxaqab'ankil li sik'ok rik'in xyaab' aatin",
+    "escuchando": "Yoo chi ab'ink… aatinan anaqwan",
+    "buscando": "Yoo chi sik'ok rik'in xyaab' aatin: «{texto}»",
+    "error": "Ink'a' xab'iman xyaab' aatin. Taayal wi' chik.",
+    "sinPermiso": "Li navegador ink'a' kixk'e roksinkil li micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Xch'utub'ankil li k'a'ru xtawman",
+    "instituciones": "Rochoch k'anjel tz'iib'anb'il",
+    "solicitud": "Wank xpatz'b'al sa' internet",
+    "oficio": "Wank esil q'axb'il",
+    "resultados": "K'a'ru xtawman rik'in li filtros"
+  },
+  "comun": {
+    "activo": "Yoo chi k'anjelak",
+    "noDisponible": "Maak'a'",
+    "siDisponible": "Wank",
+    "noEspecificada": "Ink'a' yeeb'il",
+    "correo": "Correo electrónico",
+    "telefono": "Teléfono",
+    "horario": "Hoonal",
+    "horarioAtencion": "Hoonal re k'ulok",
+    "direccion": "Xna'aj",
+    "sitioWeb": "Sitio web re li rochoch k'anjel",
+    "solicitudLinea": "Xpatz'b'al Esil sa' Internet",
+    "infoOficio": "Esil q'axb'il chiru Tenamit",
+    "solicitudCorta": "Xpatz'b'al sa' internet",
+    "oficioCorta": "Esil q'axb'il",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Xteeb'al sa' Waze",
+    "abrirGoogleMaps": "Google Maps",
+    "compartir": "Xk'eeb'al re jalan",
+    "compartirDe": "Xk'eeb'al re jalan li esil re {nombre}",
+    "nuevaVentana": "(naxte sa' jun ak' ventana)"
+  },
+  "tarjeta": {
+    "carrusel": "Rochoch k'anjel sa' li directorio",
+    "anterior": "Li rochoch k'anjel xnume'",
+    "siguiente": "Li rochoch k'anjel toj chalk",
+    "verDetalles": "Rilb'al chi tz'aqal",
+    "verDetallesDe": "Rilb'al chi tz'aqal li esil re {nombre}",
+    "ampliar": "Xnimob'resinkil",
+    "ampliarDe": "Xnimob'resinkil li ficha re {nombre}",
+    "regresar": "Sutq'iik",
+    "abrirSolicitud": "Xteeb'al li Xpatz'b'al sa' Internet",
+    "abrirOficio": "Xteeb'al li Esil q'axb'il",
+    "solicitudN": "Xpatz'b'al sa' Internet #{numero}",
+    "oficioN": "Esil q'axb'il #{numero}"
+  },
+  "lista": {
+    "sinCorreo": "Maak'a' correo",
+    "sinTelefono": "Maak'a' teléfono",
+    "horarioNoEspecificado": "Ink'a' yeeb'il li hoonal",
+    "detalles": "Chi tz'aqal",
+    "detallesDe": "Rilb'al chi tz'aqal li esil re {nombre}",
+    "contacto": "Contacto",
+    "disponibilidad": "K'anjel li wan"
+  },
+  "paginacion": {
+    "etiqueta": "Xperel li directorio",
+    "resumen": "Yoo chi k'utuk <b>{desde}–{hasta}</b> sa' xyanqeb' <b>{total}</b> rochoch k'anjel · Página <b>{pagina}</b> sa' xyanqeb' <b>{paginas}</b>",
+    "anterior": "Li xnume'",
+    "siguiente": "Li jun chik",
+    "pagina": "Página {numero}"
+  },
+  "exportar": {
+    "pdf": "Exportar PDF",
+    "excel": "Exportar Excel",
+    "generando": "Yoo chi yiib'ank…",
+    "sinDatos": "Maak'a' esil re xk'eeb'al.",
+    "excelListo": "Xk'ulman li archivo Excel",
+    "error": "Ink'a' xru xyiib'ankil li archivo. Taayal wi' chik.",
+    "archivo": "Directorio_Acceso",
+    "hoja": "Directorio",
+    "tituloPdf": "Directorio de Acceso al Ejecutivo - Gobierno de Guatemala",
+    "generado": "Yiib'anb'il: {fecha}",
+    "pagina": "Página {pagina} sa' xyanqeb' {total}",
+    "si": "Wank",
+    "no": "Maak'a'",
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "siglas": "Siglas",
+      "tipo": "Xpaayil",
+      "correo": "Correo",
+      "telefono": "Teléfono",
+      "horario": "Hoonal",
+      "solicitud": "Xpatz'b'al sa' internet",
+      "oficio": "Esil q'axb'il",
+      "direccion": "Xna'aj",
+      "actualizacion": "Xak'ob'resinkil"
+    }
+  },
+  "ficha": {
+    "cerrar": "Xtz'apb'al",
+    "pestanas": "Xraqal li ficha",
+    "general": "Xb'eenil Esil",
+    "acceso": "Xk'ulb'al li Esil",
+    "ubicacion": "Xna'aj",
+    "nombre": "Xk'ab'a' li rochoch k'anjel",
+    "siglas": "Siglas",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "mecanismos": "B'e re xk'ulb'al li esil",
+    "sinEnlaces": "Maak'a' enlace tz'iib'anb'il",
+    "enlaceN": "{tipo} #{numero}",
+    "fechaActualizacion": "Xkutankil xak'ob'resinkil",
+    "exportarPdf": "Xk'eeb'al li Ficha sa' PDF",
+    "direccionCompleta": "Tz'aqal xna'aj",
+    "mapaNoDisponible": "Maak'a' xmapa li rochoch k'anjel a'in.",
+    "mapaNota": "Taate li na'ajej sa' Waze malaj Google Maps (naxte sa' jalan ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Directorio de Acceso al Ejecutivo — Ficha Técnica Institucional",
+    "tipo": "Xpaayil li rochoch k'anjel: {valor}",
+    "actualizacion": "Xak'ob'resinkil: {valor}",
+    "telefono": "Teléfono / PBX: {valor}",
+    "correo": "Correo oficial: {valor}",
+    "horario": "Hoonal re k'ulok: {valor}",
+    "resumen": "RESUMEN INSTITUCIONAL Y DATOS DE CONTACTO",
+    "contacto": "DATOS DE CONTACTO Y ATENCIÓN PÚBLICA",
+    "telefonoDirecto": "Teléfono / PBX Directo",
+    "correoOficial": "Correo Electrónico Oficial",
+    "sitioWeb": "Sitio Web Institucional",
+    "horarioPresencial": "Hoonal re K'ulok sa' li Rochoch K'anjel",
+    "direccion": "Xna'aj li Rochoch K'anjel",
+    "uaip": "UNIDAD DE ACCESO A LA INFORMACIÓN PÚBLICA (UAIP)",
+    "solicitud": "Xpatz'b'al Esil sa' Internet",
+    "oficio": "Esil q'axb'il chiru tenamit (de Oficio)",
+    "ultimaActualizacion": "Xkutankil Xak'ob'resinkil",
+    "registroActualizado": "Ak' li esil tz'iib'anb'il",
+    "siPortal": "Wank (sa' xportal li rochoch k'anjel)",
+    "noRegistrado": "Ink'a' tz'iib'anb'il",
+    "noEspecificado": "Ink'a' yeeb'il",
+    "pie": "Ficha oficial generada desde el Directorio de Acceso al Ejecutivo — Gobierno de Guatemala",
+    "paginaDe": "Página {pagina} sa' xyanqeb' {total} | ",
+    "impresion": "Kutan ut hoonal naq kilesiman: {fecha}",
+    "archivo": "Ficha_Directorio"
+  },
+  "compartir": {
+    "titulo": "Xk'ulb'al esil — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "sitioWeb": "Sitio web",
+    "solicitud": "Xpatz'b'al sa' internet",
+    "oficio": "Esil q'axb'il",
+    "horario": "Hoonal re k'ulok",
+    "direccion": "Xna'aj",
+    "si": "Wank",
+    "no": "Maak'a'",
+    "pie": "Directorio de Acceso al Ejecutivo · pia.gob.gt",
+    "copiado": "Xkopiaman li esil",
+    "error": "Ink'a' xru xk'eeb'al li esil re jalan."
+  },
+  "sobre": {
+    "imagenAlt": "Directorio de Acceso al Ejecutivo"
+  }
+}

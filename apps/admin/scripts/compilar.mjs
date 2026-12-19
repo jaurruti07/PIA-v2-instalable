@@ -36,8 +36,14 @@ const env = {
   ...process.env,
   PIA_ENTORNO: entorno.nombre,
   PIA_EMULADOR: entorno.emulador ? '1' : '0',
-  PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig)
+  PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig),
+  PIA_URL_PUBLICA: entorno.urlSitioPublico
 };
+
+// Catálogos de textos que el panel compila (textos del sitio, por idioma): siempre al día con
+// apps/publico/messages antes de compilar.
+const gen = spawnSync(process.execPath, [path.join(app, '..', '..', 'scripts', 'admin', 'generar-catalogos-admin.mjs')], { stdio: 'inherit' });
+if (gen.status !== 0) process.exit(gen.status ?? 1);
 
 if (!entorno.nombre) {
   console.warn('[compilar] Sin --entorno: configuración ficticia demo-pia, sin emuladores y con CSP de producción.\n' +

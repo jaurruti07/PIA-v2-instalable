@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "titulo": "Q'atb'al Elq'anem · Uq'atexik ri k'ayewal rech itzelal",
+    "descripcion": "Uchajixik chi kiwach ronojel ri uq'atexik ri k'ayewal rech itzelal pa ri taq patanib'al rech ri Organismo Ejecutivo rech Guatemala: utz'aqatisaxik pa chi jujunal patanib'al, junab' xuquje' sector."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Uq'atexik ri k'ayewal - Gobierno de Guatemala · Organismo Ejecutivo",
+      "lema": "Uriqik ri k'ayewal, unik'oxik xuquje' uk'utik chuwach ri nimalaj q'atb'al tzij",
+      "sub": "Uchajixik chi kiwach ronojel ri utzilaj uq'atexik ri k'ayewal rech itzelal (GRC) pa ri taq patanib'al rech ri Organismo Ejecutivo rech Guatemala, ri kakwinik kakiyojo ri jikomal, ri saqilal xuquje' ri utzilaj ukojik ri upwaq ri amaq'.",
+      "pill1": "Uriqik",
+      "pill2": "Unik'oxik",
+      "pill3": "Uq'atexik",
+      "pill4": "Uchajixik",
+      "cta_primary": "Chatz'eta' ri cholajil",
+      "cta_secondary": "Chatz'eta' ri tzijol",
+      "panel_title": "Ub'anik ri utz'aqatisaxik",
+      "sem_cumple": "Kekitz'aqatisaj",
+      "sem_parcial": "Nik'aj",
+      "sem_proceso": "Kab'an na",
+      "sem_total": "Ronojel ri taq patanib'al",
+      "bar_buenas": "Ukojik utzilaj taq b'anikil GRC",
+      "bar_avanzado": "Naj k'o wi",
+      "update_note": "Tzijol nik'om rumal ri CNC"
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal rech we k'olb'al ri'"
+    },
+    "que_mide": {
+      "tag": "Ri chakub'al",
+      "title": "¿Jas kuk'ex we chakub'al ri'?",
+      "sub": "Chawetamaj jas kunik'oj xuquje' jas man kunik'oj taj ri plataforma, rech jikom ri ub'eyal.",
+      "si_title": "✅ Ri KUNIK'OJ",
+      "si_prefix": "Chi jujunal ri patanib'al rech ri Organismo Ejecutivo rajawaxik kutz'aqatisaj ri ub'eyal chupam, ri are ri",
+      "si_emphasis": "uriqik, unik'oxik xuquje' uk'utik",
+      "si_suffix": "chuwach ri nimalaj q'atb'al tzij; we k'isb'al ri' are kunik'oj ri Comisión Nacional contra la Corrupción.",
+      "no_title": "🚫 Ri MAN KUNIK'OJ TAJ",
+      "no_desc": "Ub'anik ri taq chajinik chupam ri patanib'al. Ri taq wuj rech unik'oxik ri k'ayewal xa rech ri patanib'al kakoj wi, rech kachajix ri jikomal rech ri chak xuquje' man xa ta kab'an rech kab'ix chi xtz'aqatisax."
+    },
+    "cumplir": {
+      "tag": "Ub'eyal",
+      "title": "¿Jas kel kub'ij utz'aqatisaxik?",
+      "sub": "Oxib' retal nik'om ri kakib'ij we kutz'aqatisaj ri lineamiento rech uq'atexik ri k'ayewal rech itzelal.",
+      "step1_title": "Uriqik ri k'ayewal",
+      "step1_desc": "Ub'anik jun cholajil rech ri taq itzelal ri kakwinik kab'antaj pa ri patanib'al, pa chi jujunal chak xuquje' pa ri taq k'olb'al k'o k'ayewal.",
+      "step1_badge": "Nimalaj retal",
+      "step2_title": "Unik'oxik ri k'ayewal",
+      "step2_desc": "Unik'oxik we kakwinik kub'an chi jujunal ri k'ayewal xuquje' janipa ri uk'ayewal, rech kacha' jas nab'e kab'an rech kaq'atex.",
+      "step2_badge": "Ri nab'e",
+      "step3_title": "Uk'utik chuwach ri nimalaj q'atb'al tzij",
+      "step3_desc": "Uk'amik chuwach ri nimalaj q'atb'al tzij rech ri patanib'al, nik'om rumal ri CNC ruk' jun acta.",
+      "step3_badge": "Nik'om rumal ri CNC",
+      "note": "Ri taq wuj rech unik'oxik ri k'ayewal xa rech ri patanib'al kakoj wi, rech kachajix ri jikomal rech ri chak xuquje' man xa ta kab'an rech kab'ix chi xtz'aqatisax."
+    },
+    "riesgos": {
+      "tag": "Ri k'o chi uxo'l",
+      "title": "Ri taq k'ayewal rech itzelal ri kab'antaj jantaq",
+      "sub": "Taq b'eyal rech itzelal xeriqitaj rumal ri CNC pa ri Organismo Ejecutivo. Chapitz'a' \"Nik'aj chik\" rech kawetamaj ronojel.",
+      "note": "We taq b'eyal ri' kak'ak'arisax jantaq rumal ri taq itzelal xq'alajisax xuquje' ri kib'e ri taq q'alajisanik."
+    },
+    "datos": {
+      "tag": "Taq retal",
+      "title": "📊 Ri tzijol",
+      "sub": "Uch'utinik ri utz'aqatisaxik rech ri junab' kab'an kamik, nik'om jas ri lineamiento k'o kamik."
+    },
+    "catalogo": {
+      "tag": "Directorio",
+      "title": "Ucholajil taq patanib'al",
+      "sub": "Utz'aqatisaxik ri uq'atexik ri k'ayewal rech itzelal pa chi jujunal patanib'al, sector xuquje' upaj.",
+      "note": "\"Ukojik utzilaj taq b'anikil rech Gestión de Riesgos de Corrupción GRC\" xuquje' \"Unik'oxik ri xuriq ri CGC\" are nik'aj chik taq retal ri man rajawaxik taj."
+    },
+    "comparador": {
+      "tag": "Rilik",
+      "title": "📋 Upaj ri utz'aqatisaxik pa chi jujunal patanib'al",
+      "sub": "Chajunamaj ri utz'aqatisaxik chi kixo'l ri taq junab'. Chacha' uwach ri wachib'al: barras, líneas, áreas o pastel.",
+      "note": "Rech barras/líneas/áreas: chacha' k'a 3 junab' xuquje' chakoj ri taq uxaq. Rech pastel: kak'ut ri ujachik ri nab'e junab' xacha'."
+    },
+    "abordaje": {
+      "tag": "Ub'eyal",
+      "title": "Ub'eyal ri chak",
+      "sub": "Ri CNC kunik'oj ri uk'utik chuwach ri nimalaj q'atb'al tzij man kuq'alajisaj ta ri tzijol k'o uk'ayewal, rech jikom xuquje' kow ri ub'eyal.",
+      "card1_title": "Lineamiento k'o kamik",
+      "card1_desc": "Taq pixab' k'ak'arisam rech uq'atexik ri k'ayewal rech itzelal pa ri Organismo Ejecutivo.",
+      "card2_title": "Wuj rech ub'eyal",
+      "card2_desc": "Wuj rech kariqitaj, kanik'ox xuquje' kacha' ri nab'e taq k'ayewal ruk' criterios ri kakwinik kanik'ox.",
+      "card3_title": "Unik'oxik rumal ri CNC",
+      "card3_desc": "Ri CNC kunik'oj ruk' taq acta ri uk'utik chuwach ri nimalaj q'atb'al tzij rech ri patanib'al.",
+      "card4_title": "Taq b'eyal rech itzelal",
+      "card4_desc": "Unik'oxik ri ojer taq q'alajisanik rech kel nab'e taq retal xuquje' kilitaj ri kib'e.",
+      "quote": "\"Kaqaq'alajisaj ri utz'aqatisaxik ri uq'atexik ri k'ayewal rech itzelal xuquje' kaqab'ij ri ub'eyal.\""
+    }
+  },
+  "heroe": {
+    "logo": "Q'atb'al Elq'anem",
+    "instituciones": "{total, plural, one {# patanib'al} other {# taq patanib'al}}",
+    "anios": "Ujunab' ri tzijol",
+    "verAnio": "Chatz'eta' ri tzijol rech ri junab' {anio} ({estado})"
+  },
+  "indicadores": {
+    "totalInstituciones": "Taq patanib'al",
+    "pctCumplen": "Kekitz'aqatisaj",
+    "pctEnProceso": "Kab'an na",
+    "pctBuenasPracticas": "Utzilaj taq b'anikil GRC",
+    "cicloActivo": "Junab' kab'an kamik"
+  },
+  "recoleccion": {
+    "etiqueta": "📌 Umolik ri tzijol:",
+    "completado": "Tz'aqatisam",
+    "en_proceso": "Kamolotaj na",
+    "no_iniciado": "Man majim taj",
+    "alerta": {
+      "completado": {
+        "titulo": "K'o ri tzijol",
+        "texto": "Ri tzijol rech we junab' ri' k'o chi xuquje' kakwinik katzukux."
+      },
+      "en_proceso": {
+        "titulo": "Ri tzijol kamolotaj na",
+        "texto": "Kamik kaqamol xuquje' kaqanik'oj ri tzijol. Ri tzijol k'o na chi uwach."
+      },
+      "no_iniciado": {
+        "titulo": "Man majim ta umolik",
+        "texto": "Man majim ta umolik ri tzijol rech we junab' ri'. Chatzukuj chik ch'aqa' q'ij."
+      },
+      "entendido": "Utz"
+    }
+  },
+  "estados": {
+    "cumple": "Kutz'aqatisaj",
+    "parcial": "Nik'aj",
+    "no_cumple": "Kab'an na",
+    "parcialLargo": "Nik'aj utz'aqatisaxik"
+  },
+  "niveles": {
+    "Avanzado": "Naj k'o wi",
+    "Intermedio": "Pa unik'ajal",
+    "Básico": "Pa uxe'",
+    "notaAvanzado": "(uq'atexik + unik'oxik)",
+    "notaIntermedio": "(nik'aj utz'aqatisaxik)",
+    "notaBásico": "(ri ch'uti lineamiento)"
+  },
+  "cgc": {
+    "completado": "Tz'aqatisam",
+    "proceso": "Kab'an na",
+    "pendiente": "Kayeb'ex na",
+    "sin_dato": "--"
+  },
+  "riesgosFrecuentes": {
+    "verMas": "Nik'aj chik",
+    "verMasDe": "Chatz'eta' nik'aj chik chrij {riesgo}",
+    "ninguno": "Majun k'ayewal tz'ib'am",
+    "categoria": "Uwach: {valor}",
+    "fuente": "Uxe'al: {valor}",
+    "sinCategoria": "Man b'im taj",
+    "sinFuente": "Majun",
+    "cerrar": "Chatz'apij"
+  },
+  "datos": {
+    "subAnio": "Uch'utinik ri utz'aqatisaxik rech ri junab' <anio></anio>, nik'om jas ri lineamiento k'o kamik.",
+    "cumplen": "✅ Kekitz'aqatisaj",
+    "parcial": "🟡 Nik'aj",
+    "enProceso": "🔴 Kab'an na",
+    "buenas": "✅ Ukojik utzilaj taq b'anikil GRC",
+    "ayudaCumplen": "Porcentaje rech ri taq patanib'al ri kekitz'aqatisaj ronojel ri lineamiento",
+    "ayudaParcial": "Porcentaje rech ri taq patanib'al ri xa nik'aj kitz'aqatisam",
+    "ayudaEnProceso": "Porcentaje rech ri taq patanib'al ri man kekitz'aqatisaj ta na",
+    "ayudaBuenas": "Porcentaje rech ri taq patanib'al ri xkik'am utzilaj taq b'anikil GRC pa kijununal",
+    "actualizados": "K'ak' tzijol: {fecha}"
+  },
+  "catalogo": {
+    "anio": "Ujunab' ri cholajil",
+    "buscar": "Chatzukuj ruk' ri b'i'aj o usigla...",
+    "buscarEtiqueta": "Chatzukuj patanib'al ruk' ri ub'i' o usigla",
+    "sector": "Filtro ruk' uwach patanib'al",
+    "sectorTodos": "📌 Uwach patanib'al: Ronojel",
+    "institucion": "Filtro ruk' patanib'al",
+    "institucionTodas": "🏢 Ronojel ri taq patanib'al",
+    "estado": "Filtro ruk' ub'anik",
+    "estadoTodos": "🎯 Ronojel",
+    "favoritas": "Filtro rech ri utz awach",
+    "favoritasTodas": "⭐ Ri utz awach: Ronojel",
+    "favoritasSolo": "⭐ Xa ri utz awach",
+    "limpiar": "Chesaj",
+    "exportarExcel": "Chaqasaj pa Excel",
+    "exportarPdf": "Chaqasaj pa PDF",
+    "tabla": "Taq patanib'al rech ri junab' {anio}",
+    "columnas": {
+      "institucion": "Patanib'al",
+      "estado": "Ub'anik",
+      "nivel": "Upaj",
+      "sector": "Sector",
+      "buenas": "Utzilaj taq b'anikil GRC",
+      "cgc": "Unik'oxik CGC",
+      "acciones": "Taq b'anoj"
+    },
+    "ayudaColumnas": {
+      "institucion": "Ub'i' xuquje' usiglas ri patanib'al",
+      "estado": "Kutz'aqatisaj, Nik'aj o Kab'an na (man kutz'aqatisaj taj)",
+      "nivel": "Naj k'o wi, Pa unik'ajal o Pa uxe', jas ri ub'anik",
+      "sector": "Ministerios, Secretarías, Gobernaciones o nik'aj chik taq patanib'al",
+      "buenas": "Kub'ij we ri patanib'al xuk'am utzilaj taq b'anikil rech uq'atexik ri k'ayewal pa ujunal",
+      "cgc": "Ub'anik ri unik'oxik ri xuriq ri Contraloría General de Cuentas"
+    },
+    "adoptada": "K'amom",
+    "noAdoptada": "Man k'amom taj",
+    "favorita": "Patanib'al utz awach rech utzukuxik",
+    "verDetalles": "Chatz'eta' ronojel utzijol {nombre}",
+    "vacio": "⚠️ Majun patanib'al ruk' ri taq filtro.",
+    "cargando": "Chawoyeb'ej, kel ulok ri taq patanib'al…",
+    "error": "Man xel ta ulok ri tzijol chrij ri k'ayewal. Chatojtob'ej chik jun mul.",
+    "contador": "{visibles, plural, one {# patanib'al} other {# taq patanib'al}} rech {total}",
+    "paginacion": "Taq uxaq rech ri cholajil",
+    "anterior": "← Ri nab'e",
+    "siguiente": "Ri jun chik →",
+    "anteriorEtiqueta": "Ri nab'e uxaq",
+    "siguienteEtiqueta": "Ri jun chik uxaq",
+    "pagina": "Uxaq {numero}"
+  },
+  "detalle": {
+    "titulo": "{nombre} (Junab': {anio})",
+    "cerrar": "Chatz'apij",
+    "estado": "Ub'anik:",
+    "nivel": "Upaj:",
+    "actualizacion": "Uk'isb'al k'ak'arisaxik:",
+    "pasos": "Unik'oxik ri taq retal",
+    "paso1": "Uriqik ri k'ayewal",
+    "paso2": "Unik'oxik ri k'ayewal",
+    "paso3": "Uk'utik chuwach ri nimalaj q'atb'al tzij 🔒",
+    "cumplido": "Tz'aqatisam",
+    "noCumplido": "Man tz'aqatisam taj",
+    "buenas": "Ukojik utzilaj taq b'anikil GRC:",
+    "adoptadas": "✅ K'amom",
+    "noAdoptadas": "Man k'amom taj",
+    "cgc": "Unik'oxik ri xuriq ri CGC:",
+    "seguir": "Chatz'aqatisaj pa ri utz awach rech utzukuxik",
+    "siguiendo": "K'o pa ri utz awach rech utzukuxik",
+    "exportarPdf": "Chaqasaj ri ficha pa PDF",
+    "nota": "Ri taq wuj rech unik'oxik ri k'ayewal xa rech ri patanib'al kakoj wi.",
+    "favoritaAgregada": "{nombre} xok pa ri utz awach rech utzukuxik.",
+    "favoritaQuitada": "{nombre} xesax pa ri utz awach."
+  },
+  "grafica": {
+    "buscar": "Patanib'al o usigla...",
+    "buscarEtiqueta": "Chatzukuj patanib'al pa ri wachib'al",
+    "sector": "Filtro rech ri wachib'al ruk' uwach patanib'al",
+    "sectorTodos": "Uwach patanib'al: Ronojel",
+    "institucion": "Filtro rech ri wachib'al ruk' patanib'al",
+    "institucionTodas": "Ronojel ri taq patanib'al",
+    "estado": "Filtro rech ri wachib'al ruk' ub'anik",
+    "estadoTodos": "Ronojel",
+    "tipo": "Uwach:",
+    "tipos": {
+      "horizontalBar": "📊 Barras horiz.",
+      "verticalBar": "📊 Barras vert.",
+      "line": "📈 Líneas",
+      "area": "📊 Áreas",
+      "pie": "🥧 Pastel"
+    },
+    "comparar": "Chajunamaj taq junab':",
+    "actualizar": "Chak'ak'arisaj",
+    "anio": "Junab' {anio}",
+    "porcentaje": "Porcentaje",
+    "titulo": "Upaj ri utz'aqatisaxik pa chi jujunal patanib'al: {anios}",
+    "tituloPastel": "Ujachik jas ub'anik pa ri junab' {anio}",
+    "valor": "{serie}: {valor}% ({estado}, Upaj: {nivel})",
+    "sinDato": "{serie}: majun tzijol",
+    "porcion": "{estado}: {valor, plural, one {# patanib'al} other {# taq patanib'al}} ({pct}%)",
+    "vacia": "Majun patanib'al ruk' ri taq filtro.",
+    "paginacion": "Taq uxaq rech ri wachib'al"
+  },
+  "exportar": {
+    "sinDatos": "Majun tzijol rech kaqasax ruk' ri taq filtro.",
+    "error": "Man xb'an ta ri archivo. Chatojtob'ej jumul chik.",
+    "generando": "Kab'an ri ficha rech utz'aqatisaxik {nombre}...",
+    "listo": "Xb'an xuquje' xqasax ri archivo.",
+    "hoja": "Riesgo_{anio}",
+    "archivoExcel": "riesgo_{anio}_instituciones",
+    "archivoPdf": "riesgo_en_la_mira_{anio}",
+    "archivoFicha": "Ficha_Riesgo_{siglas}_{anio}",
+    "columnas": {
+      "institucion": "Patanib'al",
+      "siglas": "Siglas",
+      "estado": "Ub'anik",
+      "nivel": "Upaj",
+      "sector": "Sector",
+      "buenas": "Ukojik utzilaj taq b'anikil GRC",
+      "cgc": "Unik'oxik ri xuriq ri CGC",
+      "fecha": "Q'ij xk'ak'arisax wi"
+    },
+    "pdf": {
+      "titulo": "Q'atb'al Elq'anem - Wuj rech utz'aqatisaxik pa ri taq patanib'al",
+      "filtros": "Junab': {anio}  |  Sector: {sector}  |  Ub'anik: {estado}  |  Tzukunik: {busqueda}  |  Ronojel: {total} patanib'al",
+      "todosSectores": "Ronojel ri taq sector",
+      "todosEstados": "Ronojel",
+      "sinFiltro": "Maj filtro",
+      "emitido": "Xel: {fecha}",
+      "pie": "Gobierno de Guatemala · Organismo Ejecutivo | Comisión Nacional contra la Corrupción",
+      "pagina": "Uxaq {pagina} rech {total}",
+      "columnas": {
+        "institucion": "Patanib'al",
+        "sector": "Sector",
+        "estado": "Ub'anik",
+        "nivel": "Upaj",
+        "pasos": "Taq retal nik'om (Utz'aqatisaxik)",
+        "buenas": "Utzilaj taq b'anikil",
+        "cgc": "Unik'oxik CGC",
+        "actualizacion": "K'ak'arisaxik"
+      },
+      "paso": "{paso} ({valor, select, si {Je''} other {Man}})",
+      "identificacion": "Uriqik",
+      "analisis": "Unik'oxik",
+      "presentacion": "Uk'utik",
+      "adoptadas": "K'amom",
+      "noAdoptadas": "Man k'amom taj"
+    },
+    "ficha": {
+      "titulo": "Ficha rech utz'aqatisaxik pa uq'atexik ri k'ayewal",
+      "subtitulo": "Q'atb'al Elq'anem · Gobierno de Guatemala",
+      "periodo": "Junab' nik'om: {anio}",
+      "general": "RONOJEL UTZIJOL RI UTZ'AQATISAXIK",
+      "estado": "• Ub'anik: {valor}",
+      "nivel": "• Upaj uk'amik: {valor}",
+      "sector": "• Sector: {valor}",
+      "buenas": "• Utzilaj taq b'anikil GRC: {valor}",
+      "cgc": "• Unik'oxik CGC: {valor}",
+      "actualizacion": "• Uk'isb'al k'ak'arisaxik: {valor}",
+      "noEspecificado": "Man b'im taj",
+      "estadoCumple": "Kutz'aqatisaj",
+      "estadoParcial": "Nik'aj utz'aqatisaxik",
+      "estadoProceso": "Kab'an na",
+      "pasos": "TAQ RETAL RECH RI LINEAMIENTO RECH UQ'ATEXIK K'AYEWAL",
+      "columnas": {
+        "paso": "Uretal ri lineamiento",
+        "verificacion": "Unik'oxik",
+        "descripcion": "Utzijoxik"
+      },
+      "paso1": "1. Uriqik ri k'ayewal",
+      "paso1Desc": "Ub'anik ri cholajil rech ri taq itzelal pa chi jujunal k'olb'al k'o k'ayewal.",
+      "paso2": "2. Unik'oxik xuquje' uch'ob'ik",
+      "paso2Desc": "Utab'al rech upajik ri k'ayewal pa ri patanib'al.",
+      "paso3": "3. Uk'utik chuwach ri nimalaj q'atb'al tzij",
+      "paso3Desc": "Uya'ik xuquje' uk'amik chuwach ri nimalaj q'atb'al tzij.",
+      "cumplido": "TZ'AQATISAM",
+      "noCumplido": "MAN TZ'AQATISAM TAJ",
+      "nota": "Ch'ob'onik: Ri taq wuj rech unik'oxik ri k'ayewal rech itzelal xa rech ri patanib'al kakoj wi, jas ri kub'ij ri normativa k'o kamik.",
+      "generado": "Wuj b'anom pa {fecha} pa ri {hora}"
+    }
+  }
+}

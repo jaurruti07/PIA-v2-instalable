@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "titulo": "Transparencia Vehicular | Portal de Integridad Activa",
+    "descripcion": "Consulte la información pública de un vehículo oficial del Organismo Ejecutivo por su número de placa y el cumplimiento institucional de la normativa 2024."
+  },
+  "heroe": {
+    "insignia": "Consulta de Vehículo Oficial",
+    "tituloInicio": "Saqilal",
+    "tituloEnfasis": "Ch'ich'",
+    "subtitulo": "Consulte la información pública de un vehículo oficial ingresando su número de placa. Verifique su cumplimiento con la normativa 2024."
+  },
+  "busqueda": {
+    "etiqueta": "Número de placa",
+    "placeholder": "Ingrese el número de placa, ej. O-123ABC",
+    "consultar": "Tz'ononik",
+    "consultando": "Consultando...",
+    "tomarFoto": "Tomar fotografía de placa",
+    "tomarFotoTitulo": "Tomar fotografía de placa (con visor de encuadre)",
+    "subirImagen": "Subir imagen de placa",
+    "subirImagenTitulo": "Subir imagen de placa (OCR)",
+    "voz": "Buscar por voz",
+    "vozEscuchando": "Escuchando… diga el número de placa",
+    "vozNoSoportada": "Tu navegador no soporta reconocimiento de voz.",
+    "vozError": "No fue posible usar el micrófono. Revise el permiso del navegador.",
+    "formatoInvalido": "Formato de placa no válido. Escriba el tipo de placa seguido de 3 números y 3 letras, por ejemplo <b>O-123ABC</b> o <b>TC-901STU</b>.",
+    "ejemplos": "Ejemplos de búsqueda:",
+    "buscarEjemplo": "Buscar la placa de ejemplo {placa}"
+  },
+  "resultado": {
+    "region": "Resultado de la consulta",
+    "placaOficial": "· Placa oficial",
+    "vehiculoOficial": "Vehículo Oficial",
+    "resuelta": "Se buscó {buscada}; está registrada como {registrada} (la búsqueda considera M y MO como el mismo número).",
+    "campos": {
+      "institucion": "Rochochil Amaq'",
+      "tipoInstitucion": "Uwach Rochochil",
+      "marca": "Marca",
+      "modelo": "Modelo",
+      "color": "Color",
+      "anio": "Juna'",
+      "tipoPlaca": "Uwach placa",
+      "usoAutorizado": "Uso autorizado",
+      "tipoVehiculo": "Uwach ch'ich'",
+      "unidadEjecutora": "Unidad ejecutora",
+      "ultimaActualizacion": "Última actualización"
+    },
+    "anioNoIndicado": "No indicado",
+    "pie": {
+      "placa": "Placa: {placa} ({tipo})",
+      "actualizacion": "Última actualización: {fecha}"
+    },
+    "reportar": "Reportar irregularidad",
+    "noEncontrado": {
+      "sufijo": "· No encontrado",
+      "insignia": "No registrado",
+      "titulo": "Información no localizada para la placa: {placa}",
+      "intro": "La placa ingresada no se encuentra en los registros por alguna de las siguientes razones:",
+      "razon1": "No pertenece a una institución del Organismo Ejecutivo.",
+      "razon2": "Corresponde a un vehículo cuya información no puede hacerse pública por razones de seguridad.",
+      "razon3": "El número de placa fue ingresado incorrectamente."
+    },
+    "error": {
+      "sufijo": "· Sin conexión",
+      "insignia": "Consulta no disponible",
+      "titulo": "No fue posible consultar la placa en este momento.",
+      "detalle": "Verifique su conexión a internet e intente de nuevo en unos minutos."
+    },
+    "cerrar": "Cerrar",
+    "nota": "Nota"
+  },
+  "cumplimiento": {
+    "etiqueta": "Cumplimiento institucional",
+    "titulo": "Semáforo de cumplimiento",
+    "descripcion": "Cada institución es evaluada según los lineamientos en la materia para el uso adecuado de vehículos oficiales. El semáforo refleja el nivel de cumplimiento institucional registrado.",
+    "kpi": {
+      "cumple": "Cumple (7/7)",
+      "proceso": "En proceso (1-6)",
+      "nocumple": "No cumple (0/7)"
+    },
+    "leyendaCumple": "<b>Cumple:</b> Instituciones que cumplen con los 7 criterios evaluados (100.00%).",
+    "leyendaProceso": "<b>En proceso:</b> Instituciones con criterios en desarrollo o cumplimiento parcial (entre 1 y 6 criterios).",
+    "leyendaNoCumple": "<b>No cumple:</b> Instituciones que no registran criterios cumplidos (0/7).",
+    "general": "Cumplimiento general por institución del Organismo Ejecutivo.",
+    "barra": "Distribución de instituciones: {cumple} cumplen, {proceso} en proceso y {nocumple} no cumplen."
+  },
+  "catalogo": {
+    "etiqueta": "Inventario institucional",
+    "tituloInicio": "Catálogo de",
+    "tituloEnfasis": "Instituciones",
+    "descripcion": "Listado completo de todas las instituciones del Estado con sus indicadores de cumplimiento según la normativa 2024.",
+    "cargando": "Cargando catálogo de instituciones…",
+    "errorCarga": "No fue posible cargar el catálogo de instituciones. La consulta por placa sigue disponible.",
+    "buscar": "Buscar institución o sigla...",
+    "buscarEtiqueta": "Buscar institución",
+    "limpiarBusqueda": "Limpiar búsqueda",
+    "filtros": {
+      "sector": "Uwach Rochochil",
+      "sectorTodos": "Todos los tipos de institución",
+      "institucion": "Seleccionar institución",
+      "institucionTodas": "Todas las instituciones ({total})",
+      "registro": "Registro de vehículos",
+      "registroTodos": "Registro: Todos",
+      "registroPublicado": "Registro Publicado",
+      "registroPendiente": "Registro Pendiente",
+      "documentos": "Documentos públicos",
+      "documentosTodos": "Documentos: Todos",
+      "conDocumentos": "Con documentos publicados",
+      "sinDocumentos": "Sin documentos publicados",
+      "nivel": "Nivel de cumplimiento",
+      "nivelTodos": "Nivel de cumplimiento",
+      "nivelCumple": "Cumple al 100%",
+      "nivelProceso": "En Proceso",
+      "nivelNoCumple": "No Cumple",
+      "criterio": "Criterio evaluado",
+      "criterioTodos": "Criterio Evaluado"
+    },
+    "contador": "{visibles} de {total} entidades",
+    "limpiarFiltros": "Limpiar todos los filtros",
+    "quitarFiltro": "Quitar filtro: {filtro}",
+    "exportar": {
+      "pdf": "Reporte PDF",
+      "excel": "Excel",
+      "csv": "CSV",
+      "generando": "Generando archivo…"
+    },
+    "columnas": {
+      "institucion": "Rochochil Amaq'",
+      "siglas": "Siglas",
+      "sector": "Uwach Rochochil",
+      "cumplidos": "Criterios Cumplidos",
+      "pendientes": "Criterios Pendientes",
+      "vehiculos": "Ch'ich'",
+      "porcentaje": "Cumplimiento %",
+      "ficha": "Ficha"
+    },
+    "ordenar": "Ordenar por {columna}",
+    "verFicha": "Ver Ficha",
+    "verFichaDe": "Ver ficha de {institucion}",
+    "sinResultados": "No se encontraron instituciones con los filtros seleccionados.",
+    "paginacion": "Paginación del catálogo",
+    "tabla": "Catálogo de instituciones y su cumplimiento",
+    "estadoFila": {
+      "cumple": "100.00% Cumple",
+      "proceso": "{porcentaje}% En proceso",
+      "nocumple": "0.00% No cumple"
+    },
+    "exportarError": "No fue posible generar el archivo."
+  },
+  "criterios": {
+    "procedimiento_asignacion": {
+      "titulo": "Procedimiento para la asignación y uso de vehículos",
+      "descripcion": "Reglamento o procedimiento para la asignación y uso de vehículos dentro de la Institución."
+    },
+    "registro_interno": {
+      "titulo": "Registro interno de vehículos",
+      "descripcion": "Inventario de vehículos dentro de la Institución."
+    },
+    "publicacion_registro": {
+      "titulo": "Publicación del registro institucional",
+      "descripcion": "Disponibilidad del registro interno para consulta de la ciudadanía."
+    },
+    "canal_auditoria": {
+      "titulo": "Canal de auditoría social",
+      "descripcion": "Mecanismos para la denuncia administrativa de irregularidades."
+    },
+    "identificacion_logotipo": {
+      "titulo": "Identificación mediante logotipo oficial",
+      "descripcion": "Colocación del logotipo oficial en laterales y luneta de los vehículos."
+    },
+    "disposicion_excepcional": {
+      "titulo": "Disposición para el uso excepción al autorizado",
+      "descripcion": "Disposición que justifica el uso del distintivo de “USO EXCEPCIONAL AUTORIZADO”."
+    },
+    "justificacion_seguridad": {
+      "titulo": "Disposición para justificar excepciones por motivos de seguridad",
+      "descripcion": "Disposición que justifica la no identificación mediante logotipo oficial por motivos de seguridad."
+    }
+  },
+  "estados": {
+    "cumple": "Cumple",
+    "proceso": "En proceso",
+    "nocumple": "No cumple"
+  },
+  "ficha": {
+    "titulo": "Ficha institucional de {institucion}",
+    "cerrar": "Cerrar ficha",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "vehiculos": "Vehículos registrados: <b>{total}</b>",
+    "notaVehiculos": "Cada vehículo se consulta de forma individual por su número de placa.",
+    "cumplimiento": "Cumplimiento Criterios ({cumplidos}/7)",
+    "pestanas": "Secciones de la ficha",
+    "pestanaCriterios": "Criterios Evaluados (7)",
+    "pestanaDocumentos": "Documentación Pública",
+    "criteriosTitulo": "Estado de los 7 Criterios del Lineamiento Técnico",
+    "criteriosCuenta": "{cumplidos}/7 Criterios Cumplidos",
+    "consultarDocumento": "Consultar documento",
+    "consultarDocumentoDe": "Consultar documento: {documento}",
+    "sinDocumento": "Sin doc",
+    "documentosTitulo": "Documentos Públicos Oficiales",
+    "documentosDescripcion": "Documentación publicada en los portales oficiales de la institución respecto a la asignación y uso de vehículos.",
+    "documentoTipoPorDefecto": "Documento",
+    "documentoTituloPorDefecto": "Documento de soporte oficial",
+    "abrirPortal": "Abrir en Portal Oficial",
+    "sinDocumentos": "No hay enlaces de documentos registrados para esta institución.",
+    "notaTitulo": "Nota de Transparencia Pública:",
+    "nota": "Esta información es de carácter público. En ningún momento se exhibe información remitida internamente como medio de verificación; todos los enlaces direccionan directamente a los portales públicos institucionales donde se encuentra publicada.",
+    "denunciar": "Denunciar uso indebido en Canales por la Integridad",
+    "fichaPdf": "Ficha PDF",
+    "excel": "Excel",
+    "siglas": "SIGLAS: {siglas}",
+    "portalInformacion": "Portal de Información Pública"
+  },
+  "legal": {
+    "etiqueta": "Marco legal",
+    "titulo": "Normativa y lineamientos que regulan el uso y asignación de vehículos",
+    "descripcion": "En 2024 se realizó una reforma a la ley de Tránsito, el Decreto 33-2024 donde regula aspectos específicos sobre la identificación de vehículos gubernamentales, asimismo, publicó el Oficio Circular No. 02-2024 del Señor Presidente “Directrices Presidenciales aplicables a la asignación y uso de vehículos oficiales del Organismo Ejecutivo”, derivado de esto se creó el Lineamiento técnico para fortalecer la implementación de las disposiciones relativas a la asignación y uso de vehículos pertenecientes al Organismo Ejecutivo. Los criterios en común en esos documentos.",
+    "tarjetas": {
+      "uso": {
+        "titulo": "Uso institucional exclusivo",
+        "texto": "Los vehículos del Estado deben utilizarse únicamente para las funciones asignadas a cada dependencia, en horarios y rutas justificadas."
+      },
+      "identificacion": {
+        "titulo": "Identificación visible",
+        "texto": "Toda unidad debe portar logotipo institucional, placa oficial y estar registrada en el inventario público de la entidad."
+      },
+      "bitacora": {
+        "titulo": "Bitácora y monitoreo",
+        "texto": "Cada vehículo mantiene bitácora de recorridos actualizada y, cuando aplique, sistema de monitoreo GPS activo."
+      },
+      "cgc": {
+        "titulo": "Verificación de la CGC",
+        "texto": "La Contraloría General de Cuentas realiza auditorías periódicas sobre el cumplimiento de estas disposiciones y publica sus hallazgos."
+      }
+    },
+    "presentarDenuncia": "Presentar denuncia"
+  },
+  "auditoria": {
+    "etiqueta": "Auditoría Social",
+    "tituloInicio": "Del hallazgo a la denuncia,",
+    "tituloEnfasis": "en cuatro pasos",
+    "descripcion": "Transparencia Vehicular articula la observación ciudadana con la denuncia formal ante los Canales por la Integridad de la Presidencia de la República.",
+    "pasos": {
+      "p1": {
+        "titulo": "Observa y documenta",
+        "texto": "Registra la placa del vehículo, fecha, hora y ubicación. Si es posible, toma una fotografía visible de la placa como evidencia del uso irregular."
+      },
+      "p2": {
+        "titulo": "Tz'ononik pa Saqilal Ch'ich'",
+        "texto": "Ingresa la placa en el buscador. Verifica a qué institución pertenece, quién la tiene asignada y cuál es su uso autorizado según la normativa vigente."
+      },
+      "p3": {
+        "titulo": "Contrasta con la normativa 2024",
+        "texto": "Confirma si el uso observado se encuentra fuera de las funciones institucionales, del horario asignado o del propósito declarado del vehículo."
+      },
+      "p4": {
+        "titulo": "Q'alajisanik pa B'ey rech Jikomal",
+        "texto": "Presenta tu reporte con la evidencia recabada en la plataforma oficial de la Presidencia. Tu denuncia se canaliza a la autoridad administrativa competente."
+      }
+    },
+    "irCanales": "Ir a Canales por la Integridad"
+  },
+  "denuncia": {
+    "etiqueta": "Plataforma Oficial de Denuncias",
+    "tituloInicio": "¿Identificaste una irregularidad?",
+    "tituloEnfasis": "Q'alajisanik pa internet",
+    "descripcion": "<b>Vigilando la Integridad</b> es el canal oficial del Gobierno de Guatemala para recibir y gestionar denuncias administrativas las 24 horas. Conoce qué puedes denunciar, cómo opera la plataforma y las herramientas a tu disposición.",
+    "tarjetas": {
+      "disponible": {
+        "titulo": "Disponible 24/7",
+        "texto": "Presenta tu denuncia en cualquier momento, desde cualquier dispositivo."
+      },
+      "proteccion": {
+        "titulo": "Protección al denunciante",
+        "texto": "Tu identidad y datos personales están protegidos conforme a la ley."
+      },
+      "seguimiento": {
+        "titulo": "Seguimiento en línea",
+        "texto": "Consulta el estado de tu denuncia directamente desde la plataforma."
+      },
+      "gestion": {
+        "titulo": "Gestión institucional",
+        "texto": "Cada denuncia es recibida por la Instancia de Probidad correspondiente."
+      }
+    },
+    "irDenunciar": "Ir a denunciar",
+    "conoceMas": "Conoce más"
+  },
+  "faq": {
+    "etiqueta": "Preguntas Frecuentes",
+    "tituloEnfasis": "Resolvemos",
+    "tituloFin": "tus dudas",
+    "descripcion": "Respuestas a las consultas más comunes sobre el portal Transparencia Vehicular y el proceso de denuncia.",
+    "preguntas": {
+      "q1": {
+        "pregunta": "¿Qué información puedo consultar sobre un vehículo oficial?",
+        "respuesta": "Puedes consultar el número de placa, tipo de placa, institución asignada, tipo de institución, marca, modelo, color, año, uso autorizado y la fecha de última actualización registrada."
+      },
+      "q2": {
+        "pregunta": "¿Cómo se evalúa el semáforo de cumplimiento institucional?",
+        "respuesta": "El semáforo refleja el nivel de cumplimiento de cada entidad respecto a los 7 criterios del lineamiento técnico para la asignación y uso de vehículos oficiales: Verde (Cumple 7/7), Amarillo (En proceso 1-6) y Rojo (No cumple 0/7)."
+      },
+      "q3": {
+        "pregunta": "¿Puedo reportar un vehículo que vea en mal estado o con uso indebido?",
+        "respuesta": "Sí, en la ficha de consulta de placa y en la sección de denuncia encontrarás accesos directos a Canales por la Integridad y Vigilando PIA, donde puedes presentar tu reporte de manera segura y confidencial."
+      },
+      "q4": {
+        "pregunta": "¿Cómo se registra la fecha de última actualización?",
+        "respuesta": "La fecha de última actualización se genera de forma automática cada vez que se registra o actualiza la información de un vehículo en la plataforma."
+      }
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "titulo": "Qatinamit pa Ajlab'al · Taq tablero richin ruq'alajisaxik ri samaj",
+    "descripcion": "Taq tablero richin ruq'alajisaxik ri samaj richin ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala: kanoj, taq filtro chuqa' taq enlace chi ke ri qitzij taq ruxe'el rutzijol."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Saqilal chuqa' ruq'alajisaxik ri samaj",
+      "title_prefix": "Qatinamit",
+      "title_highlight": "pa Ajlab'al",
+      "lema": "Taq tablero richin ruq'alajisaxik ri samaj",
+      "sub": "Taq samajib'äl richin ruq'atexik ri nikito' ri ruq'alajisaxik ri samaj. Nikimol chuqa' nikik'üt ri nïm rutzijol chi rij rokisaxik ri pwaq chuqa' ri b'eyomal pa ri taq rochoch samaj richin ri Organismo Ejecutivo.",
+      "cta_primary": "Kekanöx ri taq tablero",
+      "cta_secondary": "Tawetamaj"
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal richin re k'ojlib'äl re'"
+    },
+    "sobre": {
+      "tag": "Chi rij ri plataforma",
+      "title_prefix": "Qatinamit",
+      "title_highlight": "pa Ajlab'al",
+      "p1": "Nuya' b'ey chi re ri rutzijol richin ri Q'atb'al Tzij rik'in taq tablero ri q'alaj chuqa' man k'ayew ta nich'ob'otäj, richin nichuq'ab'ïx ri saqilal chuqa' ri ruq'alajisaxik ri samaj.",
+      "p2": "Richin ri winaqi', ri taq tz'ib'anela', ri taq molaj, ri taq tijonela' chuqa' ri taq q'atöy tzij ri nik'atzin chi ke jun q'alaj rutzijol richin nikitamaj, nikinik'oj chuqa' nikikanoj rokisaxik ri pwaq richin ri amaq' pa ri Organismo Ejecutivo.",
+      "feat1": "K'ak'a' rutzijol",
+      "feat2": "Tikomonïx ri rutzijol",
+      "feat3": "Tiqasäx ri xilitäj",
+      "feat4": "Saqilal pa samaj"
+    },
+    "tableros": {
+      "tag": "Rutzijol chuqa' saqilal",
+      "title": "Taq tablero richin ruq'alajisaxik ri samaj",
+      "disclaimer": "Ri rutzijol nk'ut wawe' xya' kuma ri taq rochoch samaj ri k'o pa kiq'a' ri saqil rutzijol pa ri Organismo Ejecutivo. Chikijununal ri rochoch samaj k'o pa ruq'a' ruk'ak'a'risaxik ri taq enlace chuqa' ri rutzijol.",
+      "filters_title": "Taq filtro richin kanoj"
+    },
+    "glosario": {
+      "tag": "Nima'q taq tzij",
+      "title": "Soltzij chi rij ri saqilal chuqa' ri ruq'alajisaxik ri samaj"
+    },
+    "faq": {
+      "tag": "Taq k'utuj",
+      "title": "Niqatzolij ri ak'utuj",
+      "sub": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri plataforma chuqa' ri taq tablero.",
+      "q1": "¿Achike rutzijol yitikïr ninkanoj?",
+      "a1": "Pa jujun taq tablero yatikïr nakanoj ri taq q'atöy tzij richin chikijununal ri rochoch samaj, ri pwaq ya'on, ri pwaq okisan, rutojik ri samaj, rub'eyal ri nima'q taq proyecto, ri xb'an, ri k'ojlib'äl richin ab'ixik chuqa' ch'aqa' chik.",
+      "q2": "¿Achike nik'ak'a'risan ri taq tablero?",
+      "a2": "Chikijununal ri rochoch samaj k'o pa ruq'a' ruk'ak'a'risaxik chuqa' ri rutzil ri rutzijol k'o pa ri rutablero. Ri plataforma xa nuya' ri enlace chi ke ri qitzij taq ruxe'el rutzijol.",
+      "q3": "¿Yitikïr ninqasaj ri rutzijol?",
+      "a3": "Ja', yatikïr naqasaj ri xilitäj rik'in filtro pa PDF o Excel rik'in ri taq botón e k'o pa ri directorio.",
+      "q4": "¿Achike rub'eyal ninkomonij jun tablero?",
+      "a4": "Chikijununal ri tarjeta k'o jun botón richin rukomonixik ri nub'än jun tzijonem rik'in rub'i' ri rochoch samaj chuqa' ri enlace richin ri tablero, richin natäq pa WhatsApp o nawachib'ej.",
+      "q5": "¿La ri plataforma nub'än rutzijol?",
+      "a5": "Manäq. Ri plataforma jun directorio ri nuya' enlace chi ke ri qitzij taq ruxe'el rutzijol richin chikijununal ri rochoch samaj. Man nub'än ta chuqa' man nujal ta ri rutzijol."
+    }
+  },
+  "imagenes": {
+    "logo": "Qatinamit pa Ajlab'al",
+    "tablero": "Rutzijol chuqa' taq wachib'äl"
+  },
+  "indicadores": {
+    "totalInstituciones": "Taq rochoch samaj tz'ib'an",
+    "totalTableros": "Taq tablero e k'o",
+    "totalMinisterios": "Ministerios",
+    "totalSecretarias": "Secretarías",
+    "totalOtras": "Ch'aqa' chik taq rochoch samaj"
+  },
+  "vista": {
+    "etiqueta": "Rutz'etik ri xilitäj",
+    "tarjetas": "Taq tarjeta",
+    "lista": "Cholaj"
+  },
+  "tema": {
+    "cambiar": "Tijal ri b'onil",
+    "aviso": "Xjal ri b'onil: {modo, select, oscuro {q'equ'm} other {saq}}"
+  },
+  "tipos": {
+    "Ministerios": "Ministerios",
+    "Secretarías": "Secretarías",
+    "Gobernaciones Departamentales": "Gobernaciones Departamentales",
+    "Otras dependencias": "Ch'aqa' chik taq rochoch samaj"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro nsamäj} other {# taq filtro yesamäj}}",
+    "tipo": "Ruwäch rochoch samaj",
+    "tipoTodos": "Ronojel ruwäch rochoch samaj",
+    "institucion": "Rochoch samaj",
+    "institucionTodas": "Ronojel ri taq rochoch samaj",
+    "unidad": "Unidad ejecutora",
+    "unidadTodas": "Ronojel ri unidades ejecutoras",
+    "busqueda": "Kanoj",
+    "busquedaPlaceholder": "Rochoch samaj, siglas, rutzijoxik…",
+    "limpiarTexto": "Tiyuj ri tz'ib'",
+    "voz": "Tikanöx rik'in ach'ab'äl",
+    "vozDetener": "Tiq'at ri kanoj rik'in ch'ab'äl",
+    "vozEscuchando": "Nink'axaj… tach'o wakami",
+    "vozResultado": "Nkanöx rik'in ch'ab'äl: «{texto}»",
+    "vozError": "Man xinwak'axaj ta ri ach'ab'äl. Titojtob'ëx chik.",
+    "quitar": "Tiyuj ri filtro: {valor}",
+    "chips": "Taq filtro yesamäj",
+    "restablecer": "Keyuj ri taq filtro"
+  },
+  "contadores": {
+    "etiqueta": "Ruch'utinik ri xilitäj",
+    "instituciones": "Taq rochoch samaj tz'ib'an",
+    "tableros": "Taq tablero e k'o",
+    "ministerios": "Ministerios",
+    "secretarias": "Secretarías",
+    "otras": "Ch'aqa' chik taq rochoch samaj",
+    "filtrados": "Ri xilitäj rik'in filtro"
+  },
+  "resultados": {
+    "cargando": "Tawoyob'ej…",
+    "error": "Man xepe ta ri taq tablero. Titojtob'ëx chik jun mul.",
+    "vacio": "Majun tablero xilitäj rik'in ri taq filtro.",
+    "anuncio": "{total, plural, =0 {Majun tablero nuk'äm ruwäch ri taq filtro} one {# tablero nuk'äm ruwäch ri taq filtro} other {# taq tablero nikik'äm ruwäch ri taq filtro}}",
+    "paginacion": "Taq ruxaq richin ri taq tablero",
+    "pagina": "Ruxaq {numero}"
+  },
+  "tarjeta": {
+    "actualizacion": "K'ak'a'risaxïk: {fecha}",
+    "sinFecha": "Man b'in ta",
+    "consultar": "Titz'et ri tablero",
+    "sinEnlace": "Majun enlace",
+    "detalles": "Ronojel rutzijol",
+    "detallesDe": "Ronojel rutzijol {nombre}",
+    "compartir": "Tikomonïx",
+    "compartirDe": "Tikomonïx ri rutablero {nombre}",
+    "nuevaVentana": "(nijaq pa jun chik ventana)",
+    "estadoNoDisponible": "Majun"
+  },
+  "detalle": {
+    "cerrar": "Titz'apïx",
+    "institucion": "Rochoch samaj",
+    "siglas": "Siglas",
+    "tipo": "Ruwäch rochoch samaj",
+    "unidad": "Unidad ejecutora",
+    "descripcion": "Rutzijoxik",
+    "fecha": "Q'ij xk'ak'a'risäx",
+    "estado": "Rub'anik",
+    "url": "URL richin ri tablero",
+    "noDisponible": "Majun",
+    "abrir": "Tijaq ri tablero",
+    "exportarPdf": "Tiqasäx ri ficha pa PDF",
+    "copiar": "Tiwachib'ëx ri enlace",
+    "compartir": "Tikomonïx"
+  },
+  "compartir": {
+    "titulo": "Tablero - {nombre}",
+    "mensaje": "Qatinamit pa Ajlab'al\n{institucion}",
+    "sinEnlace": "Majun enlace",
+    "copiado": "Xwachib'ëx ri rutzijol",
+    "enlaceCopiado": "Xwachib'ëx ri enlace.",
+    "sinEnlaceCopiar": "Majun enlace richin niwachib'ëx.",
+    "error": "Man xtikïr ta xwachib'ëx.",
+    "lineaUnidad": "Unidad ejecutora: {unidad}",
+    "consulte": "Titz'et ri rutablero ri rochoch samaj:"
+  },
+  "exportar": {
+    "pdf": "Tiqasäx PDF",
+    "excel": "Tiqasäx Excel",
+    "sinDatos": "Majun rutzijol richin niqasäx.",
+    "error": "Man xb'an ta ri archivo. Titojtob'ëx chik.",
+    "excelListo": "Xqasäx ri archivo Excel",
+    "archivo": "Tu_Gobierno_Numeros",
+    "archivoFicha": "Ficha_Gobierno_Numeros",
+    "hoja": "Taq tablero",
+    "tituloPdf": "Qatinamit pa Ajlab'al - Taq tablero richin ruq'alajisaxik ri samaj",
+    "generado": "B'anon: {fecha}",
+    "pagina": "Ruxaq {pagina} richin {total}",
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "siglas": "Siglas",
+      "tipo": "Ruwäch rochoch samaj",
+      "unidad": "Unidad ejecutora",
+      "estado": "Rub'anik",
+      "actualizacion": "K'ak'a'risaxïk",
+      "fechaActualizacion": "Q'ij xk'ak'a'risäx",
+      "descripcion": "Rutzijoxik",
+      "enlace": "Enlace",
+      "enlaceTablero": "Enlace richin ri tablero"
+    },
+    "ficha": {
+      "gobierno": "GOBIERNO DE GUATEMALA",
+      "subtitulo": "Qatinamit pa Ajlab'al — Ficha richin ruq'alajisaxik ri samaj",
+      "resumen": "RUCH'UTINIK RI RUB'ANIK CHUQA' RI RUWÄCH",
+      "tipo": "Ruwäch rochoch samaj: {valor}",
+      "unidad": "Unidad ejecutora: {valor}",
+      "estado": "Rub'anik ri tablero: {valor}",
+      "fecha": "Ruk'isib'äl k'ak'a'risaxïk: {valor}",
+      "noEspecificado": "Man b'in ta",
+      "noEspecificada": "Man b'in ta",
+      "detalles": "RONOJEL RUTZIJOL RI TABLERO RICHIN RUQ'ALAJISAXIK RI SAMAJ",
+      "unidadEtiqueta": "Unidad ejecutora",
+      "descripcion": "Rutzijoxik ri tablero",
+      "enlace": "Enlace richin ri tablero",
+      "disponibilidad": "K'o o majun",
+      "noDisponible": "Majun",
+      "pie": "Ficha xel pa Qatinamit pa Ajlab'al — Gobierno de Guatemala",
+      "impresion": "Q'ij chuqa' ramaj xel: {fecha}"
+    }
+  },
+  "glosario": {
+    "rendicion": {
+      "titulo": "Ruq'alajisaxik ri samaj",
+      "descripcion": "are kisamaj ri taq rochoch samaj chuqa' ri taq samajela' richin ri amaq' nikiya' rutzijol, nikiq'alajisaj chuqa' nikik'üt ruxe' ri kich'ob'on chuqa' ri xkib'än, nikik'äm pa kiq'a' ri kisamaj chuqa' nikik'ül runik'oxik chuqa' ri nipe chi rij."
+    },
+    "gobiernoAbierto": {
+      "titulo": "Jaqäl Q'atb'al Tzij",
+      "descripcion": "rub'eyal ri samaj richin ri amaq' ri k'o pa ri saqilal, ri kik'oje'ik ri winaqi', ri to'ïk chuqa' ri k'ak'a' taq b'ey, richin nichuq'ab'ïx ri kuqub'ab'äl k'u'x chuqa' nutziläx ri ruch'ob'ik ri taq tzij."
+    },
+    "datosAbiertos": {
+      "titulo": "Jaqäl rutzijol",
+      "descripcion": "saqil rutzijol k'o pa jaqäl taq formato, ri ütz nilitäj chuqa' nokisäx chik, ri nitikïr nokisäx, nikomonïx chuqa' nitaq pa ronojel b'ey richin nuya' utzil chi ke ri winaqi'."
+    },
+    "indicador": {
+      "titulo": "Retal",
+      "descripcion": "ajilab'äl o etab'äl ri nuya' b'ey richin ninik'öx, nichajïx chuqa' nib'ix achike rub'anik, rub'eyal o ri xilitäj pa jun pixa', jun programa o jun samaj."
+    }
+  }
+}

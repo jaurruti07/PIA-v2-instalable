@@ -4,10 +4,10 @@
 // `PortalData`. Esta rama lo crea con createFirebasePortalData (@pia/datos/firebase); la rama
 // autoalojada implementará un `PortalBackend` REST y reutilizará createPortalData sin tocar páginas.
 
-import type { BundleKey, BundleMap, InstitucionVehicular, Vehiculo } from './tipos';
+import type { ClavePublica, InstitucionVehicular, MapaPublico, Vehiculo } from './tipos';
 
 export interface GetBundleOptions {
-  /** Ignora la caché y vuelve a leer. */
+  /** Ignora la caché y vuelve a leer (esperando la respuesta). */
   fresh?: boolean;
 }
 
@@ -22,16 +22,33 @@ export interface PortalData {
 
   /**
    * Paquete público (`published_data/{clave}` en Firestore; `GET /api/public/{clave}` en REST).
-   * Como máximo una lectura de red cada TTL por clave (caché en memoria y en sessionStorage).
-   * Resuelve con el payload ya validado o null si no existe; rechaza si no hay conexión.
+   * «Stale-while-revalidate»: si hay copia en caché (memoria o sessionStorage) se devuelve de
+   * inmediato; si tiene más de la ventana de frescura (60 s), se vuelve a leer en segundo plano y los
+   * suscriptores (subscribe) reciben el valor nuevo si cambió. Sin copia: una lectura (deduplicada).
+   * Resuelve con el payload ya validado o null si no existe; rechaza si no hay conexión ni copia.
    */
-  getBundle<K extends BundleKey>(key: K, options?: GetBundleOptions): Promise<BundleMap[K] | null>;
+  getBundle<K extends ClavePublica>(key: K, options?: GetBundleOptions): Promise<MapaPublico[K] | null>;
 
   /**
-   * Copia vigente en caché, sin red: undefined si no hay copia, null si el paquete no existe.
-   * Sirve para aplicar de inmediato (p. ej. la visibilidad de páginas) antes de que llegue la red.
+   * Copia en caché, sin red: undefined si no hay copia, null si el paquete no existe. Puede estar
+   * vencida (la ventana de frescura solo decide cuándo revalidar).
    */
-  peekBundle<K extends BundleKey>(key: K): BundleMap[K] | null | undefined;
+  peekBundle<K extends ClavePublica>(key: K): MapaPublico[K] | null | undefined;
+
+  /**
+   * Avisa cuando una revalidación trae un valor distinto del que estaba en caché. Devuelve la función
+   * para dejar de escuchar.
+   */
+  subscribe<K extends ClavePublica>(key: K, listener: (value: MapaPublico[K] | null) => void): () => void;
+
+  /**
+   * Vuelve a leer en segundo plano los paquetes con suscriptores cuya copia pasó la ventana de
+   * frescura (p. ej. al volver a la pestaña). Nunca más de una lectura por clave en curso.
+   */
+  revalidate(): void;
+
+  /** Olvida todas las copias (memoria y sessionStorage): la próxima lectura va a la red. */
+  invalidate(): void;
 
   /**
    * Vehículo por placa EXACTA (una lectura; dos solo si una M/MO se resuelve con el otro tipo).
@@ -47,7 +64,7 @@ export interface PortalData {
 export interface PortalBackend {
   readonly name: string;
   /** Payload crudo de un paquete (objeto o arreglo ya parseado), o null si no existe. */
-  fetchBundle(key: BundleKey): Promise<unknown>;
+  fetchBundle(key: ClavePublica): Promise<unknown>;
   /**
    * Vehículo por placa canónica (ya normalizada). Debe probar plateCandidates(plate) en orden y
    * devolver el primero que exista, o null. Forma JSON de Vehiculo (se valida después).

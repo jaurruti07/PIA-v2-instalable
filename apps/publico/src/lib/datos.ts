@@ -18,11 +18,39 @@ function cargarMotor(): Promise<PortalBackend> {
   return motor;
 }
 
-export function datos(): PortalData {
-  instancia ??= createPortalData({
-    name: 'firebase',
-    fetchBundle: async (clave) => (await cargarMotor()).fetchBundle(clave),
-    fetchVehicle: async (placa, opciones) => (await cargarMotor()).fetchVehicle(placa, opciones)
+/**
+ * - `?actualizar=1` en la dirección (el enlace «Ver en el sitio público» del panel): descarta las
+ *   copias guardadas para que lo recién editado se vea ya. SOLO fuerza esa relectura; el parámetro se
+ *   quita de la barra de direcciones y no hace nada más.
+ * - Al volver a la pestaña (visibilitychange) se revalidan los paquetes en uso cuya copia pasó la
+ *   ventana de frescura (60 s): un visitante con la pestaña abierta ve las ediciones al regresar o al
+ *   navegar, sin recargar.
+ */
+function prepararNavegador(p: PortalData): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('actualizar') === '1') {
+      p.invalidate();
+      url.searchParams.delete('actualizar');
+      window.history.replaceState(window.history.state, '', url.pathname + (url.search === '?' ? '' : url.search) + url.hash);
+    }
+  } catch {
+    // URL o historial no disponibles: no pasa nada.
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') p.revalidate();
   });
+}
+
+export function datos(): PortalData {
+  if (!instancia) {
+    instancia = createPortalData({
+      name: 'firebase',
+      fetchBundle: async (clave) => (await cargarMotor()).fetchBundle(clave),
+      fetchVehicle: async (placa, opciones) => (await cargarMotor()).fetchVehicle(placa, opciones)
+    });
+    prepararNavegador(instancia);
+  }
   return instancia;
 }

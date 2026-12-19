@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "titulo": "Riesgo en la Mira · Gestión de Riesgos de Corrupción",
+    "descripcion": "Rilb'al chiru tenamit chan ru nake'k'anjelaman li riesgos re elq' sa' li rochoch k'anjel re li Organismo Ejecutivo re Guatemala: xtz'aqob'resinkil rik'in rochoch k'anjel, chihab' ut sector."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gestión de Riesgos - Gobierno de Guatemala · Organismo Ejecutivo",
+      "lema": "Xtawb'al li riesgos, rilb'al chi us ut xk'utb'al chiru li xnimal awab'ej",
+      "sub": "Rilb'al chiru tenamit ma chaab'il nake'k'anjelaman li riesgos re Elq' (GRC) sa' li rochoch k'anjel re li Organismo Ejecutivo re Guatemala, li naru neke'xk'ojob' li tiikilal, li saqenil ut chaab'il roksinkil li k'a'aq re ru re li tenamit.",
+      "pill1": "Xtawb'al",
+      "pill2": "Rilb'al chi us",
+      "pill3": "Xk'anjelankil",
+      "pill4": "K'aak'alenk",
+      "cta_primary": "Rilb'al li xtz'iib'il",
+      "cta_secondary": "Rilb'al li esil",
+      "panel_title": "Chan ru wan xtz'aqob'resinkil",
+      "sem_cumple": "Neke'xtz'aqob'resi",
+      "sem_parcial": "Ink'a' tz'aqal",
+      "sem_proceso": "Yoo chi b'aanunk",
+      "sem_total": "Chixjunil li rochoch k'anjel",
+      "bar_buenas": "Chaab'il k'anjel re GRC",
+      "bar_avanzado": "Nivel avanzado",
+      "update_note": "Esil ilb'il xb'aan li CNC"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores re li k'anjelob'aal"
+    },
+    "que_mide": {
+      "tag": "Li k'anjel",
+      "title": "K'a'ru naxk'aak'ale li k'anjel a'in?",
+      "sub": "Taanaw chi tz'aqal k'a'ru narilman ut k'a'ru ink'a' narilman sa' li plataforma, re naq tiik li rilb'al.",
+      "si_title": "✅ K'a'ru NARILMAN",
+      "si_prefix": "Li junjunq chi rochoch k'anjel re li Organismo Ejecutivo tento tixb'aanu chixjunil li k'anjel sa' xyanq, a'an li",
+      "si_emphasis": "xtawb'al, rilb'al chi us ut xk'utb'al",
+      "si_suffix": "chiru li xnimal awab'ej; a'in osoq' a'an li narilman xb'aan li Comisión Nacional contra la Corrupción.",
+      "no_title": "🚫 K'a'ru INK'A' NARILMAN",
+      "no_desc": "Chan ru nake'k'anjelaman li controles sa' xyanq li rochoch k'anjel. Li hu re rilb'al li riesgos re xjunes li junjunq chi rochoch k'anjel, re naq tiik li k'anjel ut re naq moko xaq ta re xtz'aqob'resinkil li hu."
+    },
+    "cumplir": {
+      "tag": "Li b'e",
+      "title": "K'a'ru naxye xtz'aqob'resinkil?",
+      "sub": "Oxib' b'e ilb'il li neke'xk'ut ma naxtz'aqob'resi li lineamiento re riesgos re elq'.",
+      "step1_title": "Xtawb'al li riesgos",
+      "step1_desc": "Xtz'iib'ankil li maak re elq' li naru te'k'ulmanq sa' li rochoch k'anjel, sa' li junjunq chi k'anjel ut sa' li na'ajej b'ar wan xnimal riesgo.",
+      "step1_badge": "Xb'eenil b'e",
+      "step2_title": "Rilb'al chi us li riesgos",
+      "step2_desc": "Rilb'al jo' k'iha naru tixk'ulman ut jo' nim li xyajel li junjunq chi riesgo, re xnawb'al k'a'ru tento xb'een tab'aanumanq.",
+      "step2_badge": "K'a'ru xb'een",
+      "step3_title": "Xk'utb'al chiru li xnimal awab'ej",
+      "step3_desc": "Xk'eeb'al xwankil xb'aan li xnimal awab'ej sa' li rochoch k'anjel, ilb'il xb'aan li CNC rik'in jun acta.",
+      "step3_badge": "Ilb'il xb'aan li CNC",
+      "note": "Li hu re rilb'al li riesgos re xjunes li junjunq chi rochoch k'anjel, re naq tiik li k'anjel ut re naq moko xaq ta re xtz'aqob'resinkil li hu."
+    },
+    "riesgos": {
+      "tag": "Xch'olob'ankil",
+      "title": "Li riesgos re elq' li k'iila sut nake'k'ulman",
+      "sub": "Chan ru nab'aanuman li elq' jo' xtaw li CNC sa' li Organismo Ejecutivo. Taach'e' \"Rilb'al chik\" re xnawb'al chi tz'aqal.",
+      "note": "A'in naak'ob'resiman rajlal jo' naxye li elq' yeeb'il ut chan ru yookeb' li yehok maak."
+    },
+    "datos": {
+      "tag": "Indicadores",
+      "title": "📊 Esil re li k'anjel",
+      "sub": "Chan ru wan xtz'aqob'resinkil sa' li chihab' a'in, ilb'il jo' naxye li lineamiento."
+    },
+    "catalogo": {
+      "tag": "Directorio",
+      "title": "Xtz'iib'il li rochoch k'anjel",
+      "sub": "Chan ru wan xtz'aqob'resinkil xk'anjelankil li riesgos re elq' rik'in rochoch k'anjel, sector ut nivel.",
+      "note": "\"El proceso de adopción de buenas prácticas de Gestión de Riesgos de Corrupción GRC\" y \"Verificación hallazgos CGC\" son indicadores adicionales no obligatorios."
+    },
+    "comparador": {
+      "tag": "Rilb'al",
+      "title": "📋 Jo' k'iha naxtz'aqob'resi li junjunq chi rochoch k'anjel",
+      "sub": "Taajuntaq'eeta xtz'aqob'resinkil sa' jalan jalanq chi chihab'. Taasik' ru li gráfico: barras, líneas, áreas malaj pastel.",
+      "note": "Re li gráfico re barras/líneas/áreas: taasik' toj 3 chihab' ut taaroksi li páginas. Re li gráfico re pastel: nak'utun li xb'een chihab' xasik'."
+    },
+    "abordaje": {
+      "tag": "Chan ru nak'anjelak",
+      "title": "Xk'anjelankil",
+      "sub": "Li CNC naril naq xk'utman chiru li xnimal awab'ej chi ink'a' naxq'axtesi li esil li tento muqmu, re naq tiik ut kaw li k'anjel.",
+      "card1_title": "Lineamiento anaqwan",
+      "card1_desc": "Chaq'rab' ak' re xk'anjelankil li riesgos re elq' sa' li Organismo Ejecutivo.",
+      "card2_title": "Guía re li k'anjel",
+      "card2_desc": "Hu re xtawb'al, rilb'al ut xk'eeb'al sa' xk'ojob'ankil li riesgos rik'in criterios li naru nake'ilman.",
+      "card3_title": "Rilb'al xb'aan li CNC",
+      "card3_desc": "Li CNC naxk'e xwankil rik'in actas naq xk'utman chiru li xnimal awab'ej sa' li rochoch k'anjel.",
+      "card4_title": "Chan ru nab'aanuman li elq'",
+      "card4_desc": "Rilb'al li esil re li yehok maak xnume' re xk'eeb'al eetalil sa' xhoonalil ut xnawb'al chan ru yoo.",
+      "quote": "\"Naqaq'axtesi chiru tenamit xtz'aqob'resinkil xk'anjelankil li riesgos re elq' ut naqach'olob' chan ru nab'aanuman.\""
+    }
+  },
+  "heroe": {
+    "logo": "Xk'amb'al li C'a'ux",
+    "instituciones": "{total, plural, one {# rochoch k'anjel} other {# rochoch k'anjel}}",
+    "anios": "Xchihab'il li esil",
+    "verAnio": "Rilb'al li esil re li chihab' {anio} ({estado})"
+  },
+  "indicadores": {
+    "totalInstituciones": "Rochoch k'anjel",
+    "pctCumplen": "Neke'xtz'aqob'resi",
+    "pctEnProceso": "Yoo chi b'aanunk",
+    "pctBuenasPracticas": "Chaab'il k'anjel GRC",
+    "cicloActivo": "Chihab' anaqwan"
+  },
+  "recoleccion": {
+    "etiqueta": "📌 Chan ru wan xch'utub'ankil li esil:",
+    "completado": "Tz'aqal",
+    "en_proceso": "Yoo chi ch'utub'aak li esil",
+    "no_iniciado": "Toj ink'a' natikla",
+    "alerta": {
+      "completado": {
+        "titulo": "Wank li esil",
+        "texto": "Li esil re li hoonal a'in wan chik ut naru taawil."
+      },
+      "en_proceso": {
+        "titulo": "Yoo chi ch'utub'aak li esil",
+        "texto": "Anaqwan yooqo chi xch'utub'ankil ut rilb'al li esil. Chi sa' jun ch'ina hoonal taawil li esil."
+      },
+      "no_iniciado": {
+        "titulo": "Toj ink'a' natikla xch'utub'ankil",
+        "texto": "Toj ink'a' natikla xch'utub'ankil li esil re li hoonal a'in. Taasik' wi' chik chirix."
+      },
+      "entendido": "Ninnaw"
+    }
+  },
+  "estados": {
+    "cumple": "Naxtz'aqob'resi",
+    "parcial": "Ink'a' tz'aqal",
+    "no_cumple": "Yoo chi b'aanunk",
+    "parcialLargo": "Ink'a' tz'aqal xtz'aqob'resinkil"
+  },
+  "niveles": {
+    "Avanzado": "Avanzado",
+    "Intermedio": "Intermedio",
+    "Básico": "Básico",
+    "notaAvanzado": "(mitigación + verificación)",
+    "notaIntermedio": "(ink'a' tz'aqal xtz'aqob'resinkil)",
+    "notaBásico": "(lineamiento mínimo)"
+  },
+  "cgc": {
+    "completado": "Tz'aqal",
+    "proceso": "Yoo chi b'aanunk",
+    "pendiente": "Toj ink'a'",
+    "sin_dato": "--"
+  },
+  "riesgosFrecuentes": {
+    "verMas": "Rilb'al chik",
+    "verMasDe": "Rilb'al chik chirix {riesgo}",
+    "ninguno": "Maak'a' riesgos tz'iib'anb'il",
+    "categoria": "Xpaayil: {valor}",
+    "fuente": "B'ar nachal: {valor}",
+    "sinCategoria": "Ink'a' yeeb'il",
+    "sinFuente": "Maak'a'",
+    "cerrar": "Xtz'apb'al"
+  },
+  "datos": {
+    "subAnio": "Chan ru wan xtz'aqob'resinkil sa' li chihab' <anio></anio>, ilb'il jo' naxye li lineamiento.",
+    "cumplen": "✅ Neke'xtz'aqob'resi",
+    "parcial": "🟡 Ink'a' tz'aqal",
+    "enProceso": "🔴 Yookeb' chi b'aanunk",
+    "buenas": "✅ Chaab'il k'anjel re GRC",
+    "ayudaCumplen": "Porcentaje re li rochoch k'anjel li neke'xtz'aqob'resi chixjunil li lineamiento",
+    "ayudaParcial": "Porcentaje re li rochoch k'anjel li ink'a' tz'aqal neke'xtz'aqob'resi",
+    "ayudaEnProceso": "Porcentaje re li rochoch k'anjel li toj ink'a' neke'xtz'aqob'resi",
+    "ayudaBuenas": "Porcentaje re li rochoch k'anjel li xe'xk'ul chi xjuneseb' li chaab'il k'anjel re GRC",
+    "actualizados": "Ak' li esil: {fecha}"
+  },
+  "catalogo": {
+    "anio": "Xchihab'il li xtz'iib'il",
+    "buscar": "Taasik' rik'in xk'ab'a' malaj sigla...",
+    "buscarEtiqueta": "Xsik'b'al rochoch k'anjel rik'in xk'ab'a' malaj sigla",
+    "sector": "Xsik'b'al rik'in xpaayil li rochoch k'anjel",
+    "sectorTodos": "📌 Xpaayil: Chixjunil",
+    "institucion": "Xsik'b'al rik'in rochoch k'anjel",
+    "institucionTodas": "🏢 Chixjunil li rochoch k'anjel",
+    "estado": "Xsik'b'al rik'in chan ru wan",
+    "estadoTodos": "🎯 Chixjunil",
+    "favoritas": "Xsik'b'al li favoritas",
+    "favoritasTodas": "⭐ Favoritas: Chixjunil",
+    "favoritasSolo": "⭐ Ka'ajwi' li Favoritas",
+    "limpiar": "Risinkil",
+    "exportarExcel": "Xk'eeb'al sa' Excel",
+    "exportarPdf": "Xk'eeb'al sa' PDF",
+    "tabla": "Rochoch k'anjel re li chihab' {anio}",
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "estado": "Chan ru wan",
+      "nivel": "Nivel",
+      "sector": "Sector",
+      "buenas": "Chaab'il K'anjel GRC",
+      "cgc": "Rilb'al xb'aan li CGC",
+      "acciones": "K'anjel"
+    },
+    "ayudaColumnas": {
+      "institucion": "Xk'ab'a' ut xsigla li rochoch k'anjel",
+      "estado": "Naxtz'aqob'resi, Ink'a' tz'aqal malaj Yoo chi b'aanunk (toj ink'a' naxtz'aqob'resi)",
+      "nivel": "Avanzado, Intermedio o Básico según el grado de implementación",
+      "sector": "Ministerios, Secretarías, Gobernaciones malaj jalan chik rochoch k'anjel",
+      "buenas": "Naxk'ut ma li rochoch k'anjel xk'ul chi xjunes li chaab'il k'anjel re xk'anjelankil li riesgos",
+      "cgc": "Chan ru wan rilb'al li k'a'ru xtaw li Contraloría General de Cuentas"
+    },
+    "adoptada": "K'ulb'il",
+    "noAdoptada": "Ink'a' k'ulb'il",
+    "favorita": "Rochoch k'anjel favorita re rilb'al",
+    "verDetalles": "Rilb'al chi tz'aqal li esil re {nombre}",
+    "vacio": "⚠️ Maak'a' rochoch k'anjel rik'in li filtros xasik'.",
+    "cargando": "Yoo chi k'ulmank li rochoch k'anjel…",
+    "error": "Ink'a' xru xk'ulb'al li esil re riesgo. Taayal wi' chik chirix.",
+    "contador": "{visibles, plural, one {# rochoch k'anjel} other {# rochoch k'anjel}} sa' xyanqeb' {total}",
+    "paginacion": "Paginación del catálogo",
+    "anterior": "← Li xnume'",
+    "siguiente": "Li jun chik →",
+    "anteriorEtiqueta": "Li página xnume'",
+    "siguienteEtiqueta": "Li página toj chalk",
+    "pagina": "Página {numero}"
+  },
+  "detalle": {
+    "titulo": "{nombre} (Chihab': {anio})",
+    "cerrar": "Xtz'apb'al",
+    "estado": "Chan ru wan:",
+    "nivel": "Nivel:",
+    "actualizacion": "Xak'ob'resinkil:",
+    "pasos": "Rilb'al li b'e",
+    "paso1": "Xtawb'al li riesgos",
+    "paso2": "Rilb'al chi us li riesgos",
+    "paso3": "Xk'utb'al chiru li xnimal awab'ej 🔒",
+    "cumplido": "Tz'aqob'resinb'il",
+    "noCumplido": "Ink'a' tz'aqob'resinb'il",
+    "buenas": "Chaab'il k'anjel re GRC:",
+    "adoptadas": "✅ K'ulb'ileb'",
+    "noAdoptadas": "Ink'a' k'ulb'ileb'",
+    "cgc": "Rilb'al xb'aan li CGC:",
+    "seguir": "Xk'eeb'al sa' favoritas re rilb'al",
+    "siguiendo": "Wank sa' favoritas re rilb'al",
+    "exportarPdf": "Xk'eeb'al li Ficha sa' PDF",
+    "nota": "Li hu re rilb'al li riesgos re xjunes li junjunq chi rochoch k'anjel.",
+    "favoritaAgregada": "{nombre} xk'eeman sa' laa favoritas re rilb'al.",
+    "favoritaQuitada": "{nombre} xisiman sa' laa favoritas."
+  },
+  "grafica": {
+    "buscar": "Rochoch k'anjel malaj sigla...",
+    "buscarEtiqueta": "Xsik'b'al rochoch k'anjel sa' li gráfica",
+    "sector": "Xsik'b'al sa' li gráfica rik'in xpaayil li rochoch k'anjel",
+    "sectorTodos": "Xpaayil: Chixjunil",
+    "institucion": "Xsik'b'al sa' li gráfica rik'in rochoch k'anjel",
+    "institucionTodas": "Chixjunil li rochoch k'anjel",
+    "estado": "Xsik'b'al sa' li gráfica rik'in chan ru wan",
+    "estadoTodos": "Chixjunil",
+    "tipo": "Xpaayil:",
+    "tipos": {
+      "horizontalBar": "📊 Barras horiz.",
+      "verticalBar": "📊 Barras vert.",
+      "line": "📈 Líneas",
+      "area": "📊 Áreas",
+      "pie": "🥧 Pastel"
+    },
+    "comparar": "Xjuntaq'eetankil li chihab':",
+    "actualizar": "Xak'ob'resinkil",
+    "anio": "Chihab' {anio}",
+    "porcentaje": "Porcentaje",
+    "titulo": "Jo' k'iha naxtz'aqob'resi li junjunq chi rochoch k'anjel: {anios}",
+    "tituloPastel": "Xjachb'al rik'in chan ru wan sa' li chihab' {anio}",
+    "valor": "{serie}: {valor}% ({estado}, Nivel: {nivel})",
+    "sinDato": "{serie}: maak'a' esil",
+    "porcion": "{estado}: {valor, plural, one {# rochoch k'anjel} other {# rochoch k'anjel}} ({pct}%)",
+    "vacia": "Maak'a' rochoch k'anjel rik'in li filtros xasik'.",
+    "paginacion": "Xperel li gráfica"
+  },
+  "exportar": {
+    "sinDatos": "Maak'a' esil re xk'eeb'al rik'in li filtros a'in.",
+    "error": "Ink'a' xru xyiib'ankil li archivo. Taayal wi' chik.",
+    "generando": "Yoo chi yiib'ank li ficha re {nombre}...",
+    "listo": "Xyiib'aman ut xk'ulman li archivo.",
+    "hoja": "Riesgo_{anio}",
+    "archivoExcel": "riesgo_{anio}_instituciones",
+    "archivoPdf": "riesgo_en_la_mira_{anio}",
+    "archivoFicha": "Ficha_Riesgo_{siglas}_{anio}",
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "siglas": "Siglas",
+      "estado": "Chan ru wan",
+      "nivel": "Nivel",
+      "sector": "Sector",
+      "buenas": "Chaab'il k'anjel re GRC",
+      "cgc": "Rilb'al xb'aan li CGC",
+      "fecha": "Xkutankil xak'ob'resinkil"
+    },
+    "pdf": {
+      "titulo": "Riesgo en la Mira - Reporte de Cumplimiento Institucional",
+      "filtros": "Año: {anio}  |  Sector: {sector}  |  Estado: {estado}  |  Búsqueda: {busqueda}  |  Total: {total} entidades",
+      "todosSectores": "Chixjunil li sector",
+      "todosEstados": "Chixjunil",
+      "sinFiltro": "Maak'a' filtro",
+      "emitido": "Emitido: {fecha}",
+      "pie": "Gobierno de Guatemala · Organismo Ejecutivo | Comisión Nacional contra la Corrupción",
+      "pagina": "Página {pagina} sa' xyanqeb' {total}",
+      "columnas": {
+        "institucion": "Rochoch k'anjel",
+        "sector": "Sector",
+        "estado": "Chan ru wan",
+        "nivel": "Nivel",
+        "pasos": "Pasos Verificados (Cumplimiento)",
+        "buenas": "Chaab'il K'anjel",
+        "cgc": "Rilb'al xb'aan li CGC",
+        "actualizacion": "Xak'ob'resinkil"
+      },
+      "paso": "{paso} ({valor, select, si {Sí} other {No}})",
+      "identificacion": "Xtawb'al",
+      "analisis": "Rilb'al chi us",
+      "presentacion": "Xk'utb'al",
+      "adoptadas": "K'ulb'ileb'",
+      "noAdoptadas": "Ink'a' k'ulb'ileb'"
+    },
+    "ficha": {
+      "titulo": "Ficha de Cumplimiento en Gestión de Riesgos",
+      "subtitulo": "Riesgo en la Mira · Gobierno de Guatemala",
+      "periodo": "Chihab' ilb'il: {anio}",
+      "general": "INFORMACIÓN GENERAL DE CUMPLIMIENTO",
+      "estado": "• Estado General: {valor}",
+      "nivel": "• Nivel de Adopción: {valor}",
+      "sector": "• Sector: {valor}",
+      "buenas": "• Buenas Prácticas GRC: {valor}",
+      "cgc": "• Verificación CGC: {valor}",
+      "actualizacion": "• Última Actualización: {valor}",
+      "noEspecificado": "Ink'a' yeeb'il",
+      "estadoCumple": "Naxtz'aqob'resi",
+      "estadoParcial": "Ink'a' tz'aqal xtz'aqob'resinkil",
+      "estadoProceso": "Yoo chi b'aanunk",
+      "pasos": "PASOS DEL LINEAMIENTO DE GESTIÓN DE RIESGOS",
+      "columnas": {
+        "paso": "Paso del Lineamiento",
+        "verificacion": "Verificación",
+        "descripcion": "Xch'olob'ankil"
+      },
+      "paso1": "1. Identificación de Riesgos",
+      "paso1Desc": "Elaboración de catálogo de eventos de corrupción por área crítica.",
+      "paso2": "2. Análisis e Interpretación",
+      "paso2Desc": "Matriz de ponderación de riesgos de la entidad.",
+      "paso3": "3. Presentación a Máxima Autoridad",
+      "paso3Desc": "Entrega y validación ante la autoridad superior.",
+      "cumplido": "TZ'AQOB'RESINB'IL",
+      "noCumplido": "INK'A' TZ'AQOB'RESINB'IL",
+      "nota": "Nota: Los documentos de análisis de riesgos de corrupción son de uso interno conforme a la normativa vigente.",
+      "generado": "Documento generado el {fecha} a las {hora}"
+    }
+  }
+}

@@ -1,20 +1,100 @@
 {
+  "sitio": {
+    "nombre": "Portal de Integridad Activa",
+    "saltarContenido": "Chatz'eta' ri nimalaj utzijol",
+    "verificandoPagina": "Chawoyeb'ej, kanik'oxik ri uxaq…"
+  },
   "menu": {
+    "abrir": "Chajaqa' ri menú",
+    "cerrar": "Chatz'apij ri menú",
+    "portada": "Nab'e uxaq",
+    "logoGobierno": "Gobierno de Guatemala",
+    "navegacionPrincipal": "Nimaq taq b'e pa ri portal",
     "paginas": {
+      "directorio": "Directorio rech okib'al pa ri Ejecutivo",
       "vehiculos": "Saqilal rech Ch'ich'",
       "codede": "Saqilal CODEDE",
       "tableros": "Qatinamit pa Ajlab'al",
       "radiografia": "Q'alajisanik Itzelal",
       "riesgo": "Q'atb'al Elq'anem",
       "acadeti": "Tijob'al ACADETI",
-      "canales": "B'e rech Jikomal"
-    }
+      "canales": "B'e rech Jikomal",
+      "vigilando": "Vigilando"
+    },
+    "abreNuevaVentana": "(kajaqataj pa jun k'ak' ventana)",
+    "inicioPia": "Chattzalij pa ri nab'e uxaq rech ri Portal de Integridad Activa"
+  },
+  "idioma": {
+    "etiqueta": "Ch'ab'al",
+    "cambiar": "Chak'exa' ri ch'ab'al",
+    "avisoMaya": "Man tz'aqat ta ri uk'exik: ri man k'exom taj kak'utun pa kaxlan tzij."
+  },
+  "pie": {
+    "logoPia": "Portal Integridad Activa",
+    "logoVehicular": "Transparencia Vehicular",
+    "redes": "Redes sociales rech ri Gobierno de Guatemala",
+    "logoGobierno": "Retal ri Gobierno"
+  },
+  "acciones": {
+    "cerrar": "Chatz'apij",
+    "limpiar": "Chesaj",
+    "anterior": "Ri nab'e",
+    "siguiente": "Ri jun chik",
+    "pagina": "Uxaq {numero}"
+  },
+  "heroe": {
+    "diapositiva": "Wachib'al {numero}",
+    "controles": "Taq wachib'al"
+  },
+  "errores": {
+    "sinDatos": "Man xel ta ulok ri tzijol. Chatojtob'ej jumul chik pa jun ch'uti ramaj.",
+    "noEncontrada": "Ri uxaq katzukuj man k'o ta chi wawe' o xjal uk'olib'al."
+  },
+  "accesibilidad": {
+    "grupo": "Taq chakub'al rech tob'anik",
+    "titulo": "Taq chakub'al rech tob'anik:",
+    "altoContraste": "Nim ujachik b'onil",
+    "aumentar": "Chanimarisaj ri tz'ib'",
+    "disminuir": "Chach'utinarisaj ri tz'ib'",
+    "normal": "Jas ri nab'e",
+    "normalTitulo": "Chatzalij ri unimal ri tz'ib' jas ri nab'e",
+    "tamanoActual": "Unimal ri tz'ib': {porcentaje} %",
+    "abrir": "Tob'anik",
+    "panel": "Taq ucha'ik rech tob'anik",
+    "leerPagina": "Chasik'ij we uxaq ri'"
+  },
+  "voz": {
+    "escuchar": "Chata'",
+    "detener": "Chaq'ata'",
+    "noSoportada": "Ri anavegador man kukwinij ta kusik'ij ri tzij ruk' ch'ab'al."
   },
   "editables": {
     "header": {
+      "pia_abbr": "PIA",
+      "pia_name": "Portal Integridad Activa",
+      "nav_accede": "Okib'al",
       "nav_explora": "Tz'etonik",
       "nav_aprende": "Eta'manik",
       "nav_reporta": "Q'alajisanik"
+    },
+    "footer": {
+      "brand_phrase": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "col1_title": "Chaq'alajisaj ri sachoj",
+      "col2_title": "Chatz'eta' ri tzijol",
+      "col3_title": "Chatok pa ri tzijol",
+      "col4_title": "Eta'manik",
+      "col5_title": "Kojach'ab'ej",
+      "contact_email": "info@pia.gob.gt",
+      "contact_web": "pia.gob.gt",
+      "copyright": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq."
     }
+  },
+  "cinta": {
+    "anteriores": "Ri nab'e taq retal",
+    "siguientes": "Nik'aj chik taq retal",
+    "pausar": "Chaq'ata' usutinik ri taq retal",
+    "reanudar": "Chatikib'a' chik usutinik ri taq retal",
+    "irA": "Jat pa ri molaj retal {numero}",
+    "sinIndicadores": "Majun retal kachakun."
   }
 }

@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "titulo": "Tu Gobierno en Números · Tableros de Rendición de Cuentas",
+    "descripcion": "Tableros re xyeeb'al chiru tenamit li k'anjel re li rochoch k'anjel re li Organismo Ejecutivo re Guatemala: sik'ok, filtros ut enlace toj sa' li esil re awab'ejil."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Saqenil ut Xyeeb'al k'a'ru nab'aanuman",
+      "title_prefix": "Tu",
+      "title_highlight": "Gobierno en Números",
+      "lema": "Tableros re Xyeeb'al k'a'ru nab'aanuman",
+      "sub": "A'aneb' k'anjelob'aal re xramb'al li elq' li neke'xtenq'a xyeeb'al chiru tenamit k'a'ru nab'aanuman. Neke'xch'utub' ut neke'xq'axtesi chi xjuneseb' li xb'eenil esil chirix chan ru nake'roksiman li k'a'aq re ru re li tenamit sa' li rochoch k'anjel re li Organismo Ejecutivo.",
+      "cta_primary": "Rilb'al li Tableros",
+      "cta_secondary": "Conocer Más"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores re li k'anjelob'aal"
+    },
+    "sobre": {
+      "tag": "Chirix li plataforma",
+      "title_prefix": "Tu",
+      "title_highlight": "Gobierno en Números",
+      "p1": "Naxk'e re naq ch'aab'aq xk'ulb'al li esil re li awab'ejil rik'in tableros saqen ut ch'aab'aq xtawb'al ru, re xkawresinkil li saqenil ut xyeeb'al k'a'ru nab'aanuman.",
+      "p2": "Choq' re li tenamit, eb' li aj tz'iib'esil, eb' li molam, eb' li aj k'utunel ut eb' li awab'ej li neke'raj esil saqen ut ch'utub'anb'il re xnawb'al, rilb'al chi us ut xk'aak'alenkil chan ru nake'roksiman li k'a'aq re ru re li tenamit sa' li Organismo Ejecutivo.",
+      "feat1": "Ak' esil",
+      "feat2": "Taak'e re jalan li esil",
+      "feat3": "Taak'am li k'a'ru xtawman",
+      "feat4": "Saqenil"
+    },
+    "tableros": {
+      "tag": "Esil ut saqenil",
+      "title": "Tableros re Xyeeb'al k'a'ru nab'aanuman",
+      "disclaimer": "Li esil a'in kixk'e eb' li rochoch k'anjel li neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo. Li junjunq chi rochoch k'anjel tento tixak'ob'resi li enlace ut li esil.",
+      "filters_title": "Filtros re Sik'ok"
+    },
+    "glosario": {
+      "tag": "Xb'eenil aatin",
+      "title": "Xch'olob'ankil li aatin re Saqenil ut Xyeeb'al k'a'ru nab'aanuman"
+    },
+    "faq": {
+      "tag": "Patz'om li k'iila sut nake'patz'man",
+      "title": "Naqasume laa patz'om",
+      "sub": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li plataforma ut li tableros.",
+      "q1": "K'a'ru esil naru tinsik'?",
+      "a1": "Sa' junjunq li tableros naru taawil ani li awab'ej re li junjunq chi rochoch k'anjel, li tumin k'eeb'il, li tumin roksimb'il, xtojb'al li k'anjel, chan ru yookeb' li xb'eenil k'anjel, li k'a'ru xtawman, b'ar naru taak'e laa na'leb' ut k'iila chik.",
+      "q2": "Ani naxak'ob'resi li tableros?",
+      "a2": "Li junjunq chi rochoch k'anjel tento tixak'ob'resi ut tixchaab'ilob'resi li esil sa' li xtablero. Li plataforma ka'ajwi' naxk'am toj sa' li esil re awab'ejil.",
+      "q3": "Ma naru tink'am li esil?",
+      "a3": "Relik chi yaal, naru taak'am li k'a'ru xtawman sa' PDF malaj Excel rik'in li botones wankeb' sa' li directorio.",
+      "q4": "Chan ru tink'e re jalan jun tablero?",
+      "a4": "Li junjunq chi tarjeta wan xboton re xk'eeb'al re jalan, ut naxyiib' jun esil rik'in xk'ab'a' li rochoch k'anjel ut li enlace toj sa' li tablero, re xtaqlankil sa' WhatsApp malaj re xkopiankil.",
+      "q5": "Ma li plataforma naxyiib' xjunes li esil?",
+      "a5": "Ink'a'. Li plataforma jun directorio li naxk'am toj sa' li esil re li junjunq chi rochoch k'anjel. Ink'a' naxyiib' chi moko naxjal li esil q'axb'il."
+    }
+  },
+  "imagenes": {
+    "logo": "Tu Gobierno en Números",
+    "tablero": "Esil ut gráficos"
+  },
+  "indicadores": {
+    "totalInstituciones": "Rochoch k'anjel tz'iib'anb'il",
+    "totalTableros": "Tableros li wankeb'",
+    "totalMinisterios": "Ministerios",
+    "totalSecretarias": "Secretarías",
+    "totalOtras": "Jalan chik rochoch k'anjel"
+  },
+  "vista": {
+    "etiqueta": "Chan ru rilb'al li k'a'ru xtawman",
+    "tarjetas": "Tarjetas",
+    "lista": "Lista"
+  },
+  "tema": {
+    "cambiar": "Xjalb'al xb'onil",
+    "aviso": "Xjalman xb'onil sa' {modo, select, oscuro {q'eq} other {saq}}"
+  },
+  "tipos": {
+    "Ministerios": "Ministerios",
+    "Secretarías": "Secretarías",
+    "Gobernaciones Departamentales": "Gobernaciones Departamentales",
+    "Otras dependencias": "Jalan chik rochoch k'anjel"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro yoo chi k'anjelak} other {# filtros yookeb' chi k'anjelak}}",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "tipoTodos": "Chixjunil li xpaayil rochoch k'anjel",
+    "institucion": "Rochoch k'anjel",
+    "institucionTodas": "Chixjunil li rochoch k'anjel",
+    "unidad": "Unidad ejecutora",
+    "unidadTodas": "Chixjunil li unidades ejecutoras",
+    "busqueda": "Sik'ok",
+    "busquedaPlaceholder": "Rochoch k'anjel, sigla, xch'olob'ankil…",
+    "limpiarTexto": "Risinkil li tz'iib'",
+    "voz": "Sik'ok rik'in xyaab' aatin",
+    "vozDetener": "Xxaqab'ankil li sik'ok rik'in xyaab' aatin",
+    "vozEscuchando": "Yoo chi ab'ink… aatinan anaqwan",
+    "vozResultado": "Yoo chi sik'ok rik'in xyaab' aatin: «{texto}»",
+    "vozError": "Ink'a' xab'iman xyaab' aatin. Taayal wi' chik.",
+    "quitar": "Risinkil li filtro: {valor}",
+    "chips": "Filtros yookeb' chi k'anjelak",
+    "restablecer": "Risinkil li filtros"
+  },
+  "contadores": {
+    "etiqueta": "Xch'utub'ankil li k'a'ru xtawman",
+    "instituciones": "Rochoch k'anjel tz'iib'anb'il",
+    "tableros": "Tableros li wankeb'",
+    "ministerios": "Ministerios",
+    "secretarias": "Secretarías",
+    "otras": "Jalan chik rochoch k'anjel",
+    "filtrados": "K'a'ru xtawman rik'in li filtros"
+  },
+  "resultados": {
+    "cargando": "Yoo chi k'ulmank li tableros…",
+    "error": "Ink'a' xru xk'ulb'al li tableros. Taayal wi' chik chirix.",
+    "vacio": "Maak'a' tablero xtawman li naxk'am rib' rik'in li filtros.",
+    "anuncio": "{total, plural, =0 {Maak'a' tablero naxk'am rib' rik'in li filtros} one {# tablero naxk'am rib' rik'in li filtros} other {# tableros neke'xk'am rib' rik'in li filtros}}",
+    "paginacion": "Xperel li tableros",
+    "pagina": "Página {numero}"
+  },
+  "tarjeta": {
+    "actualizacion": "Xak'ob'resinkil: {fecha}",
+    "sinFecha": "Ink'a' yeeb'il",
+    "consultar": "Rilb'al li Tablero",
+    "sinEnlace": "Maak'a' enlace",
+    "detalles": "Chi tz'aqal",
+    "detallesDe": "Xch'olob'ankil {nombre}",
+    "compartir": "Xk'eeb'al re jalan",
+    "compartirDe": "Xk'eeb'al re jalan li xtablero {nombre}",
+    "nuevaVentana": "(naxte sa' jalan ventana)",
+    "estadoNoDisponible": "Maak'a'"
+  },
+  "detalle": {
+    "cerrar": "Xtz'apb'al",
+    "institucion": "Rochoch k'anjel",
+    "siglas": "Siglas",
+    "tipo": "Xpaayil li rochoch k'anjel",
+    "unidad": "Unidad ejecutora",
+    "descripcion": "Xch'olob'ankil",
+    "fecha": "Xkutankil xak'ob'resinkil",
+    "estado": "Chan ru wan",
+    "url": "Xna'aj li tablero (URL)",
+    "noDisponible": "Maak'a'",
+    "abrir": "Xteeb'al li Tablero",
+    "exportarPdf": "Xk'eeb'al li Ficha sa' PDF",
+    "copiar": "Xkopiankil li Enlace",
+    "compartir": "Xk'eeb'al re jalan"
+  },
+  "compartir": {
+    "titulo": "Tablero - {nombre}",
+    "mensaje": "Tu Gobierno en Números\n{institucion}",
+    "sinEnlace": "Maak'a' enlace",
+    "copiado": "Xkopiaman li esil",
+    "enlaceCopiado": "Xkopiaman li enlace.",
+    "sinEnlaceCopiar": "Maak'a' enlace re xkopiankil.",
+    "error": "Ink'a' xru xkopiankil.",
+    "lineaUnidad": "Unidad ejecutora: {unidad}",
+    "consulte": "Taawil li xtablero li rochoch k'anjel:"
+  },
+  "exportar": {
+    "pdf": "Exportar PDF",
+    "excel": "Exportar Excel",
+    "sinDatos": "Maak'a' esil re xk'eeb'al.",
+    "error": "Ink'a' xru xyiib'ankil li archivo. Taayal wi' chik.",
+    "excelListo": "Xk'ulman li archivo Excel",
+    "archivo": "Tu_Gobierno_Numeros",
+    "archivoFicha": "Ficha_Gobierno_Numeros",
+    "hoja": "Tableros",
+    "tituloPdf": "Tu Gobierno en Números - Tableros de Rendición de Cuentas",
+    "generado": "Yiib'anb'il: {fecha}",
+    "pagina": "Página {pagina} sa' xyanqeb' {total}",
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "siglas": "Siglas",
+      "tipo": "Xpaayil li rochoch k'anjel",
+      "unidad": "Unidad ejecutora",
+      "estado": "Chan ru wan",
+      "actualizacion": "Xak'ob'resinkil",
+      "fechaActualizacion": "Xkutankil Xak'ob'resinkil",
+      "descripcion": "Xch'olob'ankil",
+      "enlace": "Enlace",
+      "enlaceTablero": "Xenlace li Tablero"
+    },
+    "ficha": {
+      "gobierno": "GOBIERNO DE GUATEMALA",
+      "subtitulo": "Tu Gobierno en Números — Ficha Técnica de Rendición de Cuentas",
+      "resumen": "RESUMEN DE ESTADO Y CLASIFICACIÓN",
+      "tipo": "Xpaayil li rochoch k'anjel: {valor}",
+      "unidad": "Unidad ejecutora: {valor}",
+      "estado": "Chan ru wan li tablero: {valor}",
+      "fecha": "Xak'ob'resinkil: {valor}",
+      "noEspecificado": "Ink'a' yeeb'il",
+      "noEspecificada": "Ink'a' yeeb'il",
+      "detalles": "DETALLES DEL TABLERO DE RENDICIÓN DE CUENTAS",
+      "unidadEtiqueta": "Unidad ejecutora",
+      "descripcion": "Xch'olob'ankil li Tablero",
+      "enlace": "Xenlace li Tablero",
+      "disponibilidad": "Ma wank",
+      "noDisponible": "Maak'a'",
+      "pie": "Ficha oficial generada desde Tu Gobierno en Números — Gobierno de Guatemala",
+      "impresion": "Kutan ut hoonal naq kilesiman: {fecha}"
+    }
+  },
+  "glosario": {
+    "rendicion": {
+      "titulo": "Xyeeb'al k'a'ru nab'aanuman",
+      "descripcion": "a'an xk'anjel li rochoch k'anjel ut li aj k'anjel chiru tenamit re xyeeb'al, xch'olob'ankil ut xk'utb'al k'a'ut naq ke'xb'aanu li k'a'ru ke'xb'aanu, ut re xk'ulb'al li k'a'ru nachal sa' xk'ab'a' li xk'anjel."
+    },
+    "gobiernoAbierto": {
+      "titulo": "Gobierno Abierto",
+      "descripcion": "modelo de gestión pública basado en la transparencia, la participación ciudadana, la colaboración y la innovación para fortalecer la confianza y mejorar la toma de decisiones públicas."
+    },
+    "datosAbiertos": {
+      "titulo": "Esil teeb'il",
+      "descripcion": "esil chiru tenamit li wan sa' archivos teeb'il, li naru naroksi, nak'e re jalan ut nataqla chik chixjunil li poyanam re xk'eeb'al chaab'ilal choq' re li tenamit."
+    },
+    "indicador": {
+      "titulo": "Indicador",
+      "descripcion": "ajl malaj eetalil li naxk'e re rilb'al, xk'aak'alenkil ut xyeeb'al chan ru yoo, jo' k'iha xb'eek malaj k'a'ru xtaw jun k'anjel, programa malaj na'leb'."
+    }
+  }
+}

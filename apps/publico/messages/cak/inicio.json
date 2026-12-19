@@ -1,88 +1,347 @@
 {
+  "meta": {
+    "titulo": "Portal de Integridad Activa | PIA — Gobierno de Guatemala",
+    "descripcion": "Tikanöx ri saqil rutzijol, titz'et ri jaqäl rutzijol, tachuq'ab'isaj ri awetamab'al chi rij ri jikomal chuqa' tajikorisaj ri taq sachoj pa ri Organismo Ejecutivo richin Guatemala."
+  },
   "editables": {
+    "hero": {
+      "eyebrow": "Saqilal — Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "Portal de",
+      "title_highlight": "Integridad Activa",
+      "subtitle": "Tikanöx ri saqil rutzijol, titz'et ri jaqäl rutzijol, tachuq'ab'isaj ri awetamab'al chi rij ri jikomal chuqa' tajikorisaj ri taq sachoj, ronojel pa jun k'ojlib'äl pa kematz'ib'",
+      "contact_label": "info@pia.gob.gt",
+      "cta_explore": "Kekanöx ri taq plataforma",
+      "cta_report": "Tab'ana' jun jikorisaxik"
+    },
+    "stats": {
+      "section_tag": "Ri k'ojlib'äl pa ajilanïk"
+    },
+    "porque": {
+      "tag": "¿Achike ruma k'o?",
+      "lead_intro": "Ri Portal de Integridad Activa (PIA) xpe richin numol pa jun k'ojlib'äl ri taq plataforma, ri taq samajib'äl chuqa' ri taq samaj pa kematz'ib' richin ri Comisión Nacional contra la Corrupción pa rusamajixik ri Organismo Ejecutivo, richin nuya' ruchuq'a' ri",
+      "lead_emphasis": "saqilal, ri okib'äl pa ri saqil rutzijol, ri jikomal pa ri taq rochoch samaj chuqa' ri kik'oje'ik ri winaqi' pa ri samaj",
+      "body_intro": "Ri rurayib'al are nuya' b'ey chi re ri rutzijol, nuchuq'ab'isaj ri jikomal chuqa' nuya' taq b'ey richin xab'achike winäq nitikïr",
+      "body_verb_1": "nukanoj",
+      "body_verb_2": "nretamaj",
+      "body_verb_3": "nuya' rutzij",
+      "body_verb_4": "nujikorisaj",
+      "body_outro": "pa jun ütz b'ey chuqa' pa chajinïk",
+      "cta_explore": "Kekanöx ri taq plataforma",
+      "cta_report": "Tab'ana' jikorisaxik",
+      "cta_inclusion": "Ronojel ri winaqi' k'o kik'ojlib'äl"
+    },
+    "inclusion": {
+      "badge": "Ronojel ri winaqi' k'o kik'ojlib'äl chuqa' rutzijol ri nak'axaj",
+      "title": "Ri Portal pa taq qach'ab'äl chuqa' pa inglés",
+      "subtitle": "Tikanöx chuqa' tak'axaj ri ch'utin rutzijol chi rij ri Portal de Integridad Activa pa kaxlan ch'ab'äl, pa inglés chuqa' pa qach'ab'äl (K'iche', Q'eqchi', Kaqchikel chuqa' Mam)"
+    },
     "comienza": {
+      "tag": "Portal de Integridad Activa",
+      "title": "Ronojel nitikir wawe'",
+      "subtitle_prefix": "Tawetamaj ri taq samajib'äl richin ri Portal de Integridad Activa richin",
+      "subtitle_suffix": "richin nichuq'ab'ïx jun samaj richin ri winaqi' ri saqil chuqa' jikïl",
+      "card1_title": "Okib'äl",
+      "card1_desc": "Tikanöx ri saqil rutzijol chuqa' ri taq samaj richin ri taq rochoch samaj",
       "card2_title": "Kanoj",
+      "card2_desc": "Titz'et ri rutzijol, ri taq retal chuqa' ri taq plataforma richin saqilal",
       "card3_title": "Etamab'al",
-      "card4_title": "Rujikorisaxik"
+      "card3_desc": "Tachuq'ab'isaj ri awetamab'al chi rij ri jikomal",
+      "card4_title": "Rujikorisaxik",
+      "card4_desc": "Tawokisaj ri taq b'ey richin ri Q'atb'al Tzij richin nab'än jun jikorisaxik"
     },
     "obtienes": {
-      "highlight3_lbl": "Saqilal pa samaj"
+      "tag": "Rejqalem chuqa' rutzil",
+      "title": "¿Achike nak'ül?",
+      "highlight1_num": "8",
+      "highlight1_lbl": "Taq plataforma",
+      "highlight1_sub": "Kimolon richin ri saqilal",
+      "highlight2_num": "24/7",
+      "highlight2_lbl": "Junelïk k'ak'a' rutzijol",
+      "highlight2_sub": "K'o junelïk, junelïk jaqäl",
+      "highlight3_num": "100%",
+      "highlight3_lbl": "Saqilal pa samaj",
+      "highlight3_sub": "Rutzijol jaqäl richin ronojel",
+      "highlight4_num": "100%",
+      "highlight4_lbl": "Tz'aqät okib'äl",
+      "highlight4_sub": "Jun k'ojlib'äl richin ronojel ri winaqi'",
+      "info1_title": "¿Achike yatikïr nab'än?",
+      "info1_item1": "Rukanoxik rutzijol",
+      "info1_item2": "Runik'oxik rutzijol",
+      "info1_item3": "Okïk pa ri taq samajib'äl",
+      "info1_item4": "Rujikorisaxik sachoj",
+      "info2_title": "¿Achike nitikïr nrokisaj ri PIA?",
+      "info2_item1": "Ronojel ri winaqi'",
+      "info2_item2": "Taq molaj richin ri tinamït",
+      "info2_item3": "Taq tz'ib'anela' chuqa' taq tijonela'",
+      "info2_item4": "Ri yesamäj rik'in ri Estado",
+      "info2_item5": "Ri yechajin ri samaj richin ri Estado",
+      "info3_title": "¿Achike niqajo' niqïl?",
+      "info3_desc": "Niqaya' ruchuq'a' ri saqilal chuqa' ri okib'äl pa ri rutzijol, niqachuq'ab'isaj ri jikomal chuqa' niqaya' taq b'ey richin yatikïr yakanon, yatetamanïk, naya' atzij chuqa' najikorisaj pa jun ütz b'ey chuqa' pa chajinïk ri nb'an pa ri Organismo Ejecutivo."
     },
     "plataformas": {
+      "tag": "K'ojlib'äl pa kematz'ib'",
+      "title": "Ri qaplataforma",
+      "subtitle": "Wajxaqi' samajib'äl ri yeto'on chi kiwech richin okïk pa ri rutzijol, runik'oxik, ruq'atexik, retamaxik ri jikomal, ruchajixik chuqa' rujikorisaxik ri taq sachoj",
+      "choose_label": "Tacha' achike rub'eyal nawajo' natikirisaj:",
+      "hint": "Tak'waj ri cursor o tachap ri tarjeta richin ch'aqa' chik rutzijol",
+      "directorio": {
+        "title": "Directorio richin okib'äl pa ri Ejecutivo",
+        "quote": "\"Ri saqil rutzijol k'o pa kiq'a' ronojel\"",
+        "what_is": "Numol ri rutzijol ch'ab'ej chuqa' ri taq b'ey richin ruk'utuxik ri saqil rutzijol pa ri taq rochoch samaj richin ri Organismo Ejecutivo",
+        "why_matters": "Nuya' b'ey richin nilitäj ri taq enlace chuqa' ri taq b'ey richin k'utunïk",
+        "cta": "Katok"
+      },
       "codede": {
-        "title": "Saqilal CODEDE"
+        "title": "Saqilal CODEDE",
+        "quote": "\"Ri saqil rutzijol k'o pa aq'a'\"",
+        "what_is": "Portal ri numol ri saqil rutzijol ri nikitz'ib'aj ri taq rochoch samaj richin ri Organismo Ejecutivo pa kiyonil",
+        "why_matters": "Nuya' ri rutzijol chi ke ri winaqi' man k'atzinel ta nik'utüx nab'ey",
+        "cta": "Tikanöx"
+      },
+      "gobierno": {
+        "title": "Qatinamit pa Ajlab'al",
+        "quote": "\"Q'alaj rutzijol, saqil samaj\"",
+        "what_is": "Taq tablero richin ruq'alajisaxik ri samaj rik'in taq retal richin ri samaj, rokisaxik ri pwaq chuqa' ri xb'an pa ri taq rochoch samaj",
+        "why_matters": "Nuya' b'ey chi ke ri winaqi' nikikanoj chuqa' nikikomonij ri saqil rutzijol pa jun ütz b'ey",
+        "cta": "Tikanöx"
       },
       "radiografia": {
-        "title": "Rutz'etbal Itzelal"
+        "title": "Rutz'etbal Itzelal",
+        "quote": "\"Ri rutzijol nuchuq'ab'isaj ri ch'a'oj chi rij ri itzelal\"",
+        "what_is": "Plataforma ri nuk'üt k'ak'a' rutzijol chi rij ri denuncias penales chuqa' querellas, ri kib'ey chuqa' ri taq rochoch samaj ri xejikorisan",
+        "why_matters": "Nujal ri rutzijol pa saqilal chuqa' nuya' b'ey chi re ri auditoría social",
+        "cta": "Tikanöx"
       },
       "riesgo": {
-        "title": "Tz'etoj Ruyonal Elaq'"
+        "title": "Tz'etoj Ruyonal Elaq'",
+        "quote": "\"Ri ruq'atexik nitikir rik'in rilik ri k'ayewal\"",
+        "what_is": "Plataforma ri nuk'üt achike rub'anik ri taq rochoch samaj pa ruq'atexik ri k'ayewal richin itzelal, rik'in taq b'onil richin retal",
+        "why_matters": "Nuya' ruchuq'a' ri ütz rub'i' ri rochoch samaj chuqa' nuchuq'ab'isaj ri jikomal richin ruq'atexik",
+        "cta": "Titz'et"
       },
       "acadeti": {
-        "title": "Tijob'al ACADETI"
+        "title": "Tijob'al ACADETI",
+        "quote": "\"Junelïk tijonïk richin ri jikomal\"",
+        "what_is": "Plataforma richin tijonïk rik'in taq kurs, taq wuj chuqa' taq samajib'äl richin nichuq'ab'ïx ri etamab'äl chi rij ri saqilal chuqa' ri ütz b'anob'äl pa ri samaj",
+        "why_matters": "Yerutijoj ri taq samajela' richin ri amaq' chuqa' ri winaqi' pa ri ütz taq b'anob'äl richin jikomal",
+        "cta": "Katok"
       },
       "canales": {
-        "title": "B'ey richin Jikomal"
+        "title": "B'ey richin Jikomal",
+        "quote": "\"Ri jikomal are kisamaj ronojel\"",
+        "what_is": "Directorio ri numol ronojel ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo",
+        "why_matters": "Nuchuq'ab'isaj ri saqilal, nuqasaj ri taq k'ayewal chuqa' numol ri rutzijol pa jun k'ojlib'äl",
+        "cta": "Tikanöx"
+      },
+      "vigilando": {
+        "title": "Vigilando la Integridad",
+        "quote": "\"We k'o sachoj, k'atzinel nijikorisäx\"",
+        "what_is": "Plataforma richin nb'an jikorisaxik pa k'amaya'l, k'o ronojel q'ij (24/7)",
+        "why_matters": "Numol ri taq jikorisaxik chuqa' nuchanimarisaj ri rutzolin tzij",
+        "cta": "Tajikorisaj"
       }
     },
+    "funciona": {
+      "badge": "Rub'eyal ri b'iyin pa ri portal",
+      "title": "Ke re' nsamäj ri PIA",
+      "subtitle": "Jun b'ey rik'in 6 taq retal ri nuk'waj ri nik'atzin chi ke ri winaqi' k'a pa ri jaqäl rutzijol, ri chajinïk chuqa' ri jikorisaxik",
+      "step1_tag": "Retal 01",
+      "step1_title": "1. Rilik ri nik'atzin",
+      "step1_desc": "Tawetamaj achike rutzijol o samaj nik'atzin chawe: ruk'utuxik rutzijol, ruchajixik ri k'ayewal richin itzelal, rub'anik jikorisaxik chuqa' ch'aqa' chik",
+      "step2_tag": "Retal 02",
+      "step2_title": "2. Rucha'ik ri plataforma",
+      "step2_desc": "Tab'iyin pa ri 8 taq plataforma richin ri PIA chuqa' tacha' ri ütz chawe (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad chuqa' ch'aqa' chik)",
+      "step3_tag": "Retal 03",
+      "step3_title": "3. Kanoj o samaj",
+      "step3_desc": "Katok pa ri taq tablero, ri taq kanob'äl, ri taq tijonïk o pa ri formulario richin jikorisaxik (24/7)",
+      "step4_tag": "Retal 04",
+      "step4_title": "4. Ruk'amik ri rutzijol",
+      "step4_desc": "Titz'et ri jaqäl rutzijol, ri taq retal richin ri rochoch samaj, ri ruwujil ri tijonïk o ri ajilab'äl richin rukanoxik ri ajikorisaxik",
+      "step5_tag": "Retal 05",
+      "step5_title": "5. Kik'oje'ik ri winaqi'",
+      "step5_desc": "Tawokisaj ri rutzijol richin nachajij ri samaj richin ri amaq', richin nak'utuj rutzijol o richin naya' rutzijol jun sachoj pa chajinïk",
+      "step6_tag": "Ruk'isib'äl retal",
+      "step6_title": "6. Ruchuq'ab'isaxik ri jikomal",
+      "step6_desc": "Chikijununal ri kanoj, ri jikorisaxik chuqa' ri chajinïk nuya' ruchuq'a' ri jikomal, nuqasaj ri ewan chuqa' nuchuq'ab'isaj ri Estado de Derecho",
+      "feat1_title": "Junelïk k'ak'a' rutzijol",
+      "feat1_desc": "Nïm rutzijol pa ri ramaj k'o wi",
+      "feat2_title": "K'o ronojel q'ij (24/7)",
+      "feat2_desc": "Taq plataforma yesamäj",
+      "feat3_title": "Jaqäl rutzijol",
+      "feat3_desc": "Saqil rutz'etik",
+      "feat4_title": "Rukanoxik richin Q'atb'al Tzij",
+      "feat4_desc": "Kib'ey ri taq rochoch samaj"
+    },
+    "principios": {
+      "tag": "¿Achike nito'on re k'ojlib'äl re'?",
+      "title": "Taq nab'ey tzij chuqa' rub'eyal",
+      "subtitle": "Ri ch'a'oj chi rij ri itzelal jun nïm ruxe'el richin ri utzil chuqa' ri kikotem kichin ri winaqi' richin Guatemala. Re samaj re' xpe richin nuchuq'ab'isaj ri taq rochoch samaj richin ri Estado chuqa' nuya' ruchuq'a' ri saqilal pa ronojel ri nikib'än.",
+      "card1_title": "Samaj chuqa' to'ïk rik'in etamab'äl",
+      "card1_desc": "Chikijununal ri rochoch samaj richin ri Organismo Ejecutivo k'o jun Instancia de Asuntos de Probidad ri nito'on pa ruq'atexik chuqa' ri ch'a'oj chi rij ri itzelal pa tz'aqät b'ey",
+      "card2_title": "Qatzij chi rij ri itzelal",
+      "card2_desc": "Ri saqilal chuqa' ri ruq'alajisaxik ri samaj nikijäl ri samaj pa ri Organismo Ejecutivo pa taq b'anob'äl ri nikitz'ët ri winaqi'",
+      "card3_title": "Junam rik'in ri taq pixa' richin ronojel ruwach'ulew",
+      "card3_desc": "Ri samaj chi rij ri itzelal pa ri Organismo Ejecutivo nrajo' nutz'aqatisaj ri tzij xuya' ri Estado de Guatemala chi kiwäch ch'aqa' chik amaq'"
+    },
     "acceso": {
+      "tag": "Okib'äl",
+      "title": "Katok pa ri qaplataforma",
+      "subtitle": "Chikijununal ri plataforma k'o jun rusamaj, xa k'u konojel nikib'än jun k'ojlib'äl pa kematz'ib' richin nichuq'ab'ïx ri jikomal. Yatikïr yatok pa xab'achike chi ke o yatb'iyin chi kiwäch achi'el nik'atzin chawe.",
+      "directorio": {
+        "name": "Directorio richin okib'äl pa ri Ejecutivo",
+        "desc": "Numol ri rutzijol ch'ab'ej chuqa' ri taq b'ey richin okïk pa ri rutzijol",
+        "pill": "Okib'äl"
+      },
       "codede": {
         "name": "Saqilal CODEDE",
+        "desc": "Saqil rutzijol richin ri Organismo Ejecutivo",
         "pill": "Kanoj"
       },
       "gobierno": {
+        "name": "Qatinamit pa Ajlab'al",
+        "desc": "Taq tablero richin ruq'alajisaxik ri samaj rik'in taq retal richin ri samaj",
         "pill": "Kanoj"
       },
       "radiografia": {
         "name": "Rutz'etbal Itzelal",
+        "desc": "Jaqäl rutzijol chi rij ri denuncias penales chuqa' querellas, chuqa' ri kib'ey",
         "pill": "Kanoj"
       },
       "riesgo": {
         "name": "Tz'etoj Ruyonal Elaq'",
+        "desc": "Saqilal pa ruq'atexik ri k'ayewal richin itzelal pa ri taq rochoch samaj",
         "pill": "Kanoj"
       },
       "acadeti": {
         "name": "Tijob'al ACADETI",
+        "desc": "Plataforma richin tijonïk chi rij ri jikomal",
         "pill": "Etamab'al"
       },
       "canales": {
         "name": "B'ey richin Jikomal",
+        "desc": "Directorio richin ri taq b'ey richin jikorisaxik",
         "pill": "Rujikorisaxik"
       },
       "vigilando": {
+        "name": "Vigilando la Integridad",
+        "desc": "B'ey richin Q'atb'al Tzij (24/7) richin nb'an jikorisaxik pa chajinïk",
         "pill": "Rujikorisaxik"
       }
     }
   },
   "ui": {
+    "heroe": {
+      "region": "Ruk'utik ri portal"
+    },
     "metricas": {
+      "region": "Ri k'ojlib'äl pa ajilanïk",
+      "anterior": "Ri nab'ey ajilanïk",
+      "siguiente": "Jun chik ajilanïk",
+      "irA": "Jät pa ri ajilanïk {numero}",
+      "valor": "{valor}{sufijo}",
+      "oficinasProbidad": {
+        "titulo": "Instancias de Asuntos de Probidad",
+        "descripcion": "Taq rochoch samaj richin ri Ejecutivo ri k'o jun kimolaj richin probidad"
+      },
       "canalesDenuncia": {
-        "titulo": "B'ey richin Jikorisaxik"
+        "titulo": "B'ey richin Jikorisaxik",
+        "descripcion": "Correos, teléfonos, formularios chuqa' ch'aqa' chik"
+      },
+      "denunciasPenales": {
+        "titulo": "Denuncias penales o querellas",
+        "descripcion": "Nb'an na chuqa' tz'aqatisan"
+      },
+      "plataformasActivas": {
+        "titulo": "Taq plataforma yesamäj",
+        "descripcion": "Kimolon richin ri saqilal"
       }
     },
+    "porque": {
+      "imagen": "Portal de Integridad Activa - Gobierno de Guatemala",
+      "ocultarInclusion": "Tewäx ri k'ojlib'äl richin ronojel",
+      "y": "chuqa'"
+    },
     "guia": {
+      "ocultar": "Tewäx",
+      "idiomas": "Ri ch'ab'äl richin ri rutzijol",
+      "modulos": "Tacha' ri k'ojlib'äl nawajo' nak'axaj:",
+      "velocidad": "Ruchaninäl:",
+      "lento": "Eqal",
+      "normal": "Achi'el nab'ey",
+      "rapido": "Anin",
+      "escucharEn": "Tak'axaj pa {idioma}",
+      "reproduciendo": "Nak'axaj ({idioma}): {titulo}",
+      "detener": "Tiq'at",
+      "cargando": "Tawoyob'ej…",
+      "nombresIdioma": {
+        "es": "Español",
+        "en": "English",
+        "kiche": "K'iche'",
+        "qeqchi": "Q'eqchi'",
+        "kaqchikel": "Kaqchikel",
+        "mam": "Mam"
+      },
       "modulo": {
+        "full": "Ch'utin rutzijol chi rij ronojel",
+        "directorio": "Directorio Acceso Libre",
         "vehiculos": "Saqilal rech Ch'ich'",
+        "gobierno_numeros": "Qatinamit pa Ajlab'al",
         "transparencia_codede": "Saqilal CODEDE",
+        "canales_denuncias": "Vigilando la Integridad",
         "canales_integridad": "B'ey richin Jikomal",
         "riesgo_mira": "Tz'etoj Ruyonal Elaq'",
         "radiografia_corrupcion": "Rutz'etbal Itzelal",
         "acadeti": "Tijob'al ACADETI"
       }
     },
+    "comienza": {
+      "verbo1": "okïk",
+      "verbo2": "kanoj",
+      "verbo3": "etamanïk",
+      "verbo4": "jikorisaxik"
+    },
     "plataformas": {
+      "grupo1": "Okib'äl",
       "grupo2": "Kanoj",
       "grupo3": "Etamab'al",
       "grupo4": "Rujikorisaxik",
+      "queEs": "¿Achike re'?",
+      "porQueImporta": "¿Achike ruma k'o rejqalem?",
+      "carrusel": "Ri qaplataforma",
+      "anterior": "Ri nab'ey taq plataforma",
+      "siguiente": "Ch'aqa' chik taq plataforma",
+      "irA": "Jät pa ri molaj {numero} richin {total}",
+      "detalle": "Ch'aqa' chik rutzijol chi rij {plataforma}",
       "vehiculos": {
-        "title": "Saqilal rech Ch'ich'"
+        "title": "Saqilal rech Ch'ich'",
+        "quote": "\"Ri taq ch'ich' richin ri Estado: k'o ab'ey richin natamaj, k'o asamajib'äl richin nak'utuj.\"",
+        "what_is": "Plataforma richin ri winaqi' richin nikitz'ët ri taq retal ch'ich', ri rochoch samaj akuchi' k'o wi chuqa' ri taq criterios nikitz'aqatisaj ri taq ch'ich' richin Q'atb'al Tzij.",
+        "why_matters": "Nuya' b'ey chi re ri auditoría social chuqa' rujikorisaxik pa ruq'ijul we nokisäx itzel ri rub'eyomal ri Estado.",
+        "cta": "Tikanöx"
       }
     },
+    "funciona": {
+      "paso1": "Rutikirib'äl",
+      "paso2": "K'ojlib'äl",
+      "paso3": "Samaj",
+      "paso4": "Ri xilitäj",
+      "paso5": "Ri winaqi'",
+      "paso6": "Integridad Activa"
+    },
     "acceso": {
+      "carrusel": "Taq plataforma richin jikomal",
+      "anterior": "Ri nab'ey plataforma",
+      "siguiente": "Jun chik plataforma",
+      "irA": "Jät pa ri plataforma {numero}",
+      "puntos": "Taq plataforma",
+      "posicion": "Plataforma {numero} richin {total}: {nombre}",
       "vehiculos": {
         "name": "Saqilal rech Ch'ich'",
+        "desc": "Rukanoxik chuqa' ruchajixik pa saqilal ri taq ch'ich' richin Q'atb'al Tzij.",
         "pill": "Kanoj"
       }
-    }
+    },
+    "pausar": "Tiq'at ri silonïk",
+    "reanudar": "Titikirisäx chik ri silonïk"
   }
 }

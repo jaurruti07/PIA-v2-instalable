@@ -10,7 +10,8 @@ import type { NextConfig } from 'next';
 const entorno = {
   PIA_ENTORNO: process.env.PIA_ENTORNO ?? '',
   PIA_EMULADOR: process.env.PIA_EMULADOR === '1' ? '1' : '0',
-  PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? ''
+  PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? '',
+  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? ''
 };
 
 const nextConfig: NextConfig = {

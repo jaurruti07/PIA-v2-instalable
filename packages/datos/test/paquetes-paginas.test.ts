@@ -21,7 +21,7 @@ function memoryStorage(): StorageLike & { map: Map<string, string> } {
 
 const backend: PortalBackend = {
   name: 'prueba',
-  fetchBundle: async (k) => structuredClone(CRUDOS[k] ?? null),
+  fetchBundle: async (k) => structuredClone(CRUDOS[k as BundleKey] ?? null),
   fetchVehicle: async () => null
 };
 

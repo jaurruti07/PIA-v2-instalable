@@ -26,6 +26,7 @@ import type { AdminDataMetricas } from './metricas';
 import type { AdminDataTextos } from './textos';
 import type { AdminDataUiConfig } from './ui-config';
 import type { AdminDataMultilingue } from './multilingue';
+import type { AdminDataTraducciones } from './traducciones';
 
 export interface Pagina<T> {
   elementos: T[];
@@ -95,7 +96,7 @@ export interface ResumenTablero {
 
 // Tableros (módulo `tableros`), Riesgo en la Mira (`riesgo`) y Métricas del portal (`portal`): sus
 // métodos están declarados en ./tableros.ts, ./riesgo.ts y ./metricas.ts.
-export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminDataMetricas, AdminDataTextos, AdminDataUiConfig, AdminDataMultilingue {
+export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminDataMetricas, AdminDataTextos, AdminDataUiConfig, AdminDataMultilingue, AdminDataTraducciones {
   readonly motor: string;
 
   // Tablero

@@ -48,8 +48,8 @@ function errorDe(fn: () => unknown): ErrorDatos {
 
 describe('catálogos generados', () => {
   it('están al día con apps/publico, la semilla y el optimizador (npm run catalogos:admin)', async () => {
-    const generados = await generar();
-    for (const ruta of Object.values<string>(ARCHIVOS)) {
+    const generados: Record<string, string> = await generar();
+    for (const ruta of [...Object.values<string>(ARCHIVOS), ...Object.keys(generados)]) {
       const enDisco = readFileSync(ruta, 'utf8');
       expect(enDisco, ruta).toBe(generados[ruta]);
     }

@@ -77,7 +77,10 @@ test.beforeAll(async () => {
     };
   }));
 
-  restauradores.push(await fijarPaquete('texts_portal', (previo) => ({ ...previo, 'porque.lead_intro': HTML(50) })));
+  // Ediciones de textos con HTML: el sitio las descarta (solo texto plano y las etiquetas del catálogo).
+  // La marca en texto plano (pie) sí se aplica: prueba que el paquete se leyó.
+  restauradores.push(await fijarPaquete('i18n_es_portal', () => ({ textos: { inicio: { 'editables.porque.lead_intro': HTML(50) }, comun: { 'editables.header.pia_name': HTML(51), 'editables.footer.copyright': `${MARCA} pie` } } })));
+  restauradores.push(await fijarPaquete('i18n_en', () => ({ textos: { inicio: { 'editables.porque.lead_intro': HTML(52) }, ['__proto__' as string]: { contaminado: HTML(53) } } })));
 });
 
 test.afterAll(async () => {

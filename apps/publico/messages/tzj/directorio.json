@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "titulo": "Directorio: Acceso al Ejecutivo | Portal de Integridad Activa",
+    "descripcion": "Directorio consolidado de las Unidades de Acceso a la Información Pública del Organismo Ejecutivo de Guatemala: contactos, solicitud en línea e información pública de oficio."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparencia y Acceso a la Información",
+      "title_prefix": "Directorio:",
+      "title_highlight": "Acceso al Ejecutivo",
+      "lema": "Acceso a la Información Pública",
+      "sub": "Esta herramienta pone a disposición de la ciudadanía un directorio consolidado de las dependencias responsables de garantizar el acceso a la información pública en las instituciones del Organismo Ejecutivo. Su objetivo es facilitar la localización de enlaces institucionales, mecanismos de solicitud de información y datos de contacto de las unidades responsables.",
+      "cta_primary": "Tz'ononik pa Directorio",
+      "cta_secondary": "Conocer más"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores del módulo"
+    },
+    "servicios": {
+      "tag": "Servicios disponibles",
+      "title": "Mecanismos de acceso a la información",
+      "sub": "Cada institución ofrece diferentes canales para ejercer tu derecho a la información.",
+      "pill1": "Correo electrónico",
+      "pill2": "Teléfono",
+      "pill3": "Solicitud en línea",
+      "pill4": "Información de oficio",
+      "pill5": "Atención presencial"
+    },
+    "directorio": {
+      "tag": "Directorio",
+      "title": "Directorio de Acceso al Ejecutivo",
+      "disclaimer": "La información que se presenta ha sido proporcionada por las Unidades de Acceso a la Información Pública del Organismo Ejecutivo. La actualización de la misma es notificada por las mismas Unidades y se realiza de forma periódica.",
+      "filters_title": "Chayub'al Tzukunem"
+    },
+    "sobre": {
+      "tag": "Sobre la plataforma",
+      "lead_prefix": "El",
+      "lead_highlight": "Directorio Acceso al Ejecutivo",
+      "lead_suffix": "centraliza información clave de las dependencias encargadas de información pública en el Organismo Ejecutivo para fortalecer la transparencia y facilitar el ejercicio del derecho de acceso a la información a ciudadanas, ciudadanos, periodistas, sociedad civil, sector público e investigadores.",
+      "acc1_q": "¿Qué es la plataforma?",
+      "acc1_a": "Es una herramienta digital centralizada de consulta pública que unifica los datos de contacto, ubicaciones y canales oficiales para solicitar acceso a la información pública en todas las dependencias e instituciones del Organismo Ejecutivo de Guatemala.",
+      "acc2_q": "¿Quiénes pueden ingresar y utilizarla?",
+      "acc2_a": "Toda la ciudadanía, estudiantes, investigadores, periodistas, servidores públicos y cualquier persona interesada en consultar información o contactar a las entidades estatales. El acceso es totalmente libre, público y gratuito, sin necesidad de registro ni credenciales.",
+      "acc3_q": "¿Qué puedes encontrar aquí?",
+      "acc3_a": "Encontrarás para cada entidad información relacionada con el correo electrónico institucional, número de teléfono, dirección y ubicación de la Unidad, enlace para poder realizar solicitudes en línea y para información pública de oficio de cada institución.",
+      "acc4_q": "¿Cómo usar y navegar en el directorio?",
+      "acc4_a": "Puedes buscar instituciones por nombre o palabras clave, filtrar por sector gubernamental o por disponibilidad de servicios (solicitud en línea o de oficio), alternar entre vista de tarjetas o de lista, realizar búsquedas por voz y descargar la información consolidada en reportes PDF o Excel."
+    },
+    "glosario": {
+      "tag": "Conceptos clave",
+      "title": "Soltzij",
+      "card1_title": "Acceso a la información pública",
+      "card1_desc": "Derecho de toda persona a solicitar y recibir información generada por el Estado, salvo las excepciones establecidas por ley.",
+      "card2_title": "Saqilal",
+      "card2_desc": "Principio que obliga a las instituciones a publicar y facilitar el acceso a la información de su gestión, promoviendo la rendición de cuentas.",
+      "card3_title": "Información Pública de Oficio",
+      "card3_desc": "Información que las entidades deben publicar de forma proactiva, sin necesidad de que sea solicitada, para garantizar la transparencia.",
+      "card4_title": "Solicitud de información",
+      "card4_desc": "Petición formal que realiza un ciudadano a una institución para obtener información pública, a través de los canales habilitados.",
+      "card5_title": "Organismo Ejecutivo",
+      "card5_desc": "Rama del Estado encargada de la administración pública, conformada por ministerios, secretarías y otras dependencias."
+    },
+    "faq": {
+      "tag": "Preguntas frecuentes",
+      "title": "Resolvemos tus dudas",
+      "sub": "Respuestas a las consultas más comunes sobre el directorio y el acceso a la información pública.",
+      "q1": "¿Qué es una solicitud de acceso a la información pública?",
+      "a1": "Es el derecho que tiene toda persona, sin necesidad de justificar su interés, de solicitar y obtener información que se encuentre en posesión de las instituciones públicas, de acuerdo con lo establecido en la Ley de Acceso a la Información Pública (Decreto 57-2008). Las entidades obligadas deben proporcionar la información solicitada, salvo las excepciones expresamente reguladas por la ley.",
+      "q2": "¿Qué es la Información Pública de Oficio?",
+      "a2": "Es la información que las instituciones públicas están obligadas a publicar y mantener actualizada de forma permanente, sin necesidad de que exista una solicitud previa. Esta información incluye aspectos como estructura organizacional, directorios de funcionarios, presupuesto, contrataciones, programas, informes de gestión y otros datos definidos en el artículo 10 de la Ley de Acceso a la Información Pública.",
+      "q3": "¿Cómo encuentro la institución que necesito?",
+      "a3": "Puede utilizar el buscador y los filtros disponibles en el directorio para localizar la institución de su interés. También puede navegar por categoría, nombre de la entidad o sector gubernamental hasta encontrar la dependencia correspondiente y consultar su información de contacto y acceso a la información pública.",
+      "q4": "¿La información del directorio está actualizada?",
+      "a4": "La información publicada proviene de las fuentes oficiales de cada institución y es actualizada periódicamente. No obstante, debido a cambios administrativos, organizacionales o tecnológicos que puedan ocurrir en las entidades públicas, se recomienda verificar directamente con la institución correspondiente cualquier dato que requiera confirmación inmediata.",
+      "q5": "¿Puedo realizar solicitudes directamente desde esta plataforma?",
+      "a5": "No. Esta plataforma tiene un carácter informativo y de consulta. Su objetivo es facilitar el acceso a los datos de contacto, enlaces y canales oficiales de las instituciones públicas. Las solicitudes de acceso a la información pública deben realizarse directamente ante la Unidad de Información Pública de la institución correspondiente, utilizando los medios que esta tenga habilitados para tal fin (portal web, formulario electrónico, correo electrónico, atención presencial u otros canales oficiales)."
+    }
+  },
+  "cinta": {
+    "kpi": {
+      "totalInstituciones": {
+        "titulo": "Instituciones registradas",
+        "descripcion": "Dependencias del Organismo Ejecutivo incluidas en el directorio"
+      },
+      "totalCorreo": {
+        "titulo": "Con correo electrónico",
+        "descripcion": "Unidades con dirección electrónica oficial de contacto"
+      },
+      "totalTelefono": {
+        "titulo": "Con teléfono",
+        "descripcion": "Instituciones con línea telefónica de atención ciudadana"
+      },
+      "totalSolicitud": {
+        "titulo": "Con solicitud en línea",
+        "descripcion": "Cuentan con portal o formulario digital de acceso"
+      },
+      "totalOficio": {
+        "titulo": "Con información de oficio",
+        "descripcion": "Disponen de enlace directo a su sección de información pública"
+      }
+    }
+  },
+  "listado": {
+    "vista": {
+      "grupo": "Modo de visualización",
+      "lista": "Cholaj",
+      "tarjetas": "Wujil",
+      "cambioLista": "Vista cambiada a Lista",
+      "cambioTarjetas": "Vista cambiada a Tarjetas"
+    },
+    "tema": {
+      "boton": "Cambiar tema",
+      "oscuro": "Tema cambiado a modo oscuro",
+      "claro": "Tema cambiado a modo claro"
+    },
+    "cargando": "Cargando el directorio…",
+    "errorCarga": "No fue posible cargar los datos del directorio.",
+    "errorCargaDetalle": "Verifica tu conexión a internet e intenta de nuevo en unos minutos.",
+    "vacio": "No se encontraron instituciones.",
+    "resultados": "{total, plural, =0 {Ninguna institución coincide con los filtros} one {# institución encontrada} other {# instituciones encontradas}}"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro activo} other {# filtros activos}}",
+    "tipo": "Tipo dependencia",
+    "tipoEtiqueta": "Filtrar por tipo de dependencia",
+    "todasDependencias": "Todas las dependencias",
+    "nombre": "B'i'aj",
+    "nombreEtiqueta": "Filtrar por nombre",
+    "todasInstituciones": "Todos los nombres",
+    "busqueda": "Tzukunem",
+    "busquedaEtiqueta": "Buscar en directorio",
+    "busquedaMarcador": "Nombre, correo, dirección…",
+    "limpiarTexto": "Limpiar texto",
+    "disponibilidad": "Disponibilidad",
+    "solicitud": "Solicitud en línea",
+    "oficio": "Información pública de oficio",
+    "oficioCorto": "Información de oficio",
+    "restablecer": "K'exb'al Chayub'al",
+    "quitar": "Quitar filtro: {filtro}",
+    "chipsEtiqueta": "Filtros aplicados"
+  },
+  "voz": {
+    "buscar": "Buscar por voz",
+    "detener": "Detener búsqueda por voz",
+    "escuchando": "Escuchando… habla ahora",
+    "buscando": "Buscando por voz: «{texto}»",
+    "error": "No se detectó audio de voz. Intenta de nuevo.",
+    "sinPermiso": "El navegador no permitió usar el micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Resumen del resultado",
+    "instituciones": "Instituciones registradas",
+    "solicitud": "Con solicitud en línea",
+    "oficio": "Con información de oficio",
+    "resultados": "Resultados filtrados"
+  },
+  "comun": {
+    "activo": "Activo",
+    "noDisponible": "No disponible",
+    "siDisponible": "Sí (Disponible)",
+    "noEspecificada": "No especificada",
+    "correo": "Correo electrónico",
+    "telefono": "Teléfono",
+    "horario": "Horario",
+    "horarioAtencion": "Horario de atención",
+    "direccion": "Dirección",
+    "sitioWeb": "Sitio web institucional",
+    "solicitudLinea": "Solicitud de Información en Línea",
+    "infoOficio": "Información Pública de Oficio",
+    "solicitudCorta": "Solicitud en línea",
+    "oficioCorta": "Información de oficio",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Abrir en Waze",
+    "abrirGoogleMaps": "Google Maps",
+    "compartir": "Compartir",
+    "compartirDe": "Compartir información de {nombre}",
+    "nuevaVentana": "(se abre en una ventana nueva)"
+  },
+  "tarjeta": {
+    "carrusel": "Rochochil Amaq' pa Directorio",
+    "anterior": "Instituciones anteriores",
+    "siguiente": "Instituciones siguientes",
+    "verDetalles": "Ver detalles",
+    "verDetallesDe": "Ver detalles de {nombre}",
+    "ampliar": "Ampliar",
+    "ampliarDe": "Ampliar la ficha de {nombre}",
+    "regresar": "Regresar",
+    "abrirSolicitud": "Abrir Solicitud en Línea",
+    "abrirOficio": "Abrir Información de Oficio",
+    "solicitudN": "Solicitud en Línea #{numero}",
+    "oficioN": "Información de Oficio #{numero}"
+  },
+  "lista": {
+    "sinCorreo": "Sin correo",
+    "sinTelefono": "Sin teléfono",
+    "horarioNoEspecificado": "Horario no especificado",
+    "detalles": "Rilixik",
+    "detallesDe": "Ver detalles de {nombre}",
+    "contacto": "Contacto",
+    "disponibilidad": "Disponibilidad"
+  },
+  "paginacion": {
+    "etiqueta": "Paginación del directorio",
+    "resumen": "Mostrando <b>{desde}–{hasta}</b> de <b>{total}</b> instituciones · Página <b>{pagina}</b> de <b>{paginas}</b>",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "pagina": "Página {numero}"
+  },
+  "exportar": {
+    "pdf": "Wujil PDF",
+    "excel": "Wujil Excel",
+    "generando": "Generando…",
+    "sinDatos": "No hay datos para exportar.",
+    "excelListo": "Archivo Excel descargado",
+    "error": "No fue posible generar el archivo. Intente de nuevo.",
+    "archivo": "Directorio_Acceso",
+    "hoja": "Directorio",
+    "tituloPdf": "Directorio de Acceso al Ejecutivo - Gobierno de Guatemala",
+    "generado": "Generado: {fecha}",
+    "pagina": "Página {pagina} de {total}",
+    "si": "Sí",
+    "no": "No",
+    "columnas": {
+      "institucion": "Rochochil Amaq'",
+      "siglas": "Siglas",
+      "tipo": "Tipo dependencia",
+      "correo": "Correo",
+      "telefono": "Teléfono",
+      "horario": "Horario",
+      "solicitud": "Solicitud en línea",
+      "oficio": "Información de oficio",
+      "direccion": "Dirección",
+      "actualizacion": "Última actualización"
+    }
+  },
+  "ficha": {
+    "cerrar": "Cerrar",
+    "pestanas": "Secciones de la ficha",
+    "general": "Información General",
+    "acceso": "Acceso a la Información",
+    "ubicacion": "Ubicación",
+    "nombre": "Nombre institución",
+    "siglas": "Siglas",
+    "tipo": "Tipo dependencia",
+    "mecanismos": "Mecanismos de acceso a la información",
+    "sinEnlaces": "No hay enlaces específicos registrados",
+    "enlaceN": "{tipo} #{numero}",
+    "fechaActualizacion": "Fecha de actualización",
+    "exportarPdf": "Exportar Ficha a PDF",
+    "direccionCompleta": "Dirección completa",
+    "mapaNoDisponible": "Mapa no disponible para esta institución.",
+    "mapaNota": "Abra la ubicación en Waze o Google Maps (se abre en otra ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Directorio de Acceso al Ejecutivo — Ficha Técnica Institucional",
+    "tipo": "Tipo de dependencia: {valor}",
+    "actualizacion": "Última actualización: {valor}",
+    "telefono": "Teléfono / PBX: {valor}",
+    "correo": "Correo oficial: {valor}",
+    "horario": "Horario de atención: {valor}",
+    "resumen": "RESUMEN INSTITUCIONAL Y DATOS DE CONTACTO",
+    "contacto": "DATOS DE CONTACTO Y ATENCIÓN PÚBLICA",
+    "telefonoDirecto": "Teléfono / PBX Directo",
+    "correoOficial": "Correo Electrónico Oficial",
+    "sitioWeb": "Sitio Web Institucional",
+    "horarioPresencial": "Horario de Atención Presencial",
+    "direccion": "Dirección Física Oficial",
+    "uaip": "UNIDAD DE ACCESO A LA INFORMACIÓN PÚBLICA (UAIP)",
+    "solicitud": "Solicitud de Información en Línea",
+    "oficio": "Información Pública de Oficio",
+    "ultimaActualizacion": "Fecha de Última Actualización",
+    "registroActualizado": "Registro oficial actualizado",
+    "siPortal": "Sí (Disponible en portal institucional)",
+    "noRegistrado": "No registrado",
+    "noEspecificado": "No especificado",
+    "pie": "Ficha oficial generada desde el Directorio de Acceso al Ejecutivo — Gobierno de Guatemala",
+    "paginaDe": "Página {pagina} de {total} | ",
+    "impresion": "Fecha y hora de impresión: {fecha}",
+    "archivo": "Ficha_Directorio"
+  },
+  "compartir": {
+    "titulo": "Acceso a información — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "sitioWeb": "Sitio web",
+    "solicitud": "Solicitud en línea",
+    "oficio": "Información de oficio",
+    "horario": "Horario de atención",
+    "direccion": "Dirección",
+    "si": "Sí",
+    "no": "No",
+    "pie": "Directorio de Acceso al Ejecutivo · pia.gob.gt",
+    "copiado": "Información copiada al portapapeles",
+    "error": "No fue posible compartir la información."
+  },
+  "sobre": {
+    "imagenAlt": "Directorio de Acceso al Ejecutivo"
+  }
+}

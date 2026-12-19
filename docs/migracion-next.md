@@ -107,13 +107,20 @@ interface PortalData {
   readonly backend: string;                       // 'firebase' aquí, 'rest' en la rama autoalojada
   getBundle(key, { fresh? }): Promise<payload | null>;   // published_data/{key}
   peekBundle(key): payload | null | undefined;            // copia en caché, sin red
+  subscribe(key, fn): () => void;                         // avisa cuando el valor cambia
+  revalidate(): void;                                     // relee las claves en uso con copia vencida
+  invalidate(): void;                                     // descarta la caché (?actualizar=1)
   getVehicleByPlate(raw, { catalogInstituciones? }): Promise<Vehiculo | null>;
 }
 ```
 
-- `getBundle`: una lectura por clave cada 5 minutos como máximo (memoria + `sessionStorage`, prefijo
-  `pia_data_v1:` compartido con `js/pia-data.js`), peticiones simultáneas deduplicadas, 12 s de tiempo
-  límite, payload validado con `coerceBundle`. Devuelve copias: modificar el resultado no altera la caché.
+- `getBundle`: «stale-while-revalidate» (memoria + `sessionStorage`, prefijo `pia_data_v1:`): copia
+  fresca 60 s sin red; después se entrega la copia y se relee en segundo plano, avisando a los suscriptores
+  si cambió (`useBundle` vuelve a pintar). Copias de más de 24 h no se usan. Peticiones simultáneas
+  deduplicadas, 12 s de tiempo límite, payload validado con `coerceBundle`; devuelve copias.
+  `src/lib/datos.ts` revalida al volver a la pestaña (`visibilitychange`) y con `?actualizar=1` invalida
+  la caché y quita el parámetro. Sin temporizadores: una pestaña inactiva no lee nada. Detalle y peor
+  caso de lecturas en `docs/traducciones.md`.
 - `getVehicleByPlate`: normaliza la placa (incluye la forma de SAT `O0-…`); si no es una placa válida
   devuelve `null` **sin red**; lee `pia_vehiculos/veh_<PLACA>` (dos lecturas solo para M/MO). Nunca lista
   la colección; las reglas de Firestore tampoco lo permiten.
@@ -152,10 +159,13 @@ interface PortalData {
   tengan. Variables con ICU: `{total}`; negrita con `<b>…</b>` y `t.rich`. Nunca HTML crudo.
 - **Agregar un idioma:** código en `IDIOMAS` e `INFO_IDIOMAS` (`src/i18n/idiomas.ts`, con nombre propio y
   atributo `lang`) y la carpeta `messages/<código>/`. `generateStaticParams` genera sus páginas.
-- `texts_*` de Firestore (textos editables desde el panel, en español) y el diccionario multilingüe del
-  panel (`multilingual.i18n`) se aplican encima del catálogo con **`useTextosEditables`**
-  (`src/lib/useTextosEditables.ts`; para componentes de servidor, `<TextoEditable>`). La página de
-  vehículos no usa ninguno (no existe `texts_vehiculos`). Ver «Textos editables y diccionario del panel».
+- **Todo texto de cualquier idioma se puede cambiar desde el panel** («Textos e idiomas», o Excel): las
+  sobrescrituras se publican en `i18n_<idioma>` e `i18n_es_<grupo>` y `ProveedorTextosCliente`
+  (`src/i18n/`) las aplica encima de los catálogos. Por eso los cuerpos de página que usan textos son
+  componentes de cliente (`src/features/*/Cuerpo*.tsx`); `page.tsx` conserva `generateMetadata`. Modelo,
+  orden de resolución, estados, Excel y migración: **`docs/traducciones.md`**. `texts_*` ya no se lee
+  (se migra con `npm run migrar:textos`); el diccionario `multilingual.i18n` sigue traduciendo solo
+  **datos** de paquetes (`te.dato`).
 - Los títulos de KPI de `ui_config` también están en español: en otros idiomas, los KPI automáticos
   (`kpiCumple`, `kpiProceso`, `kpiNoCumple`) usan el texto del catálogo.
 
@@ -165,21 +175,24 @@ Estado de las traducciones:
 |---|---|---|---|
 | es | completo | completo | completo |
 | en | completo | completo | completo |
-| quc, kek, cak, mam, tzj, poh | menú: páginas y grupos (`editables.header.nav_*`), del diccionario de `js/pia-i18n.js` | términos exactos (abajo) | — |
+| quc, kek, cak, mam, tzj, poh | borrador automático (cobertura parcial, ver `_estado.json` y el panel) | borrador automático | borrador automático parcial |
 
 Al navegador solo viajan los catálogos de la página: `<ProveedorTextos espacios={[…]}>`
 (`src/i18n/ProveedorTextos.tsx`) en cada `page.tsx`; el diseño raíz envía solo `comun`. Un componente de
 cliente que use otro espacio debe agregarlo a la lista de su página.
 
-Los nombres mayas vienen de `EXACT_DICTIONARY` de `js/pia-i18n.js` (los mismos que `i18n` de
-`multilingual_guide.json`); no fueron revisados por hablantes. Lo que falta se muestra en español y el
-selector lo advierte (`idioma.avisoMaya`).
+Los catálogos mayas son **borradores de traducción automática** sin revisar por hablantes
+(`messages/<código>/_estado.json`: `avisoPublico: true`). Lo que falta se muestra en español; el selector
+muestra el porcentaje real traducido (`idioma.avisoParcial`, calculado al compilar y actualizado con el
+`resumen` del paquete publicado) y la página muestra un aviso bilingüe que se puede cerrar
+(`AvisoTraduccion`). `idioma.avisoMaya` quedó sin uso.
 
-Portada (`inicio`): `es` y `en` completos. En quc, kek, cak, mam, tzj y poh, `messages/<código>/inicio.json`
-solo tiene los textos con traducción **exacta** en `EXACT_DICTIONARY` (Explora/Aprende/Reporta, nombres
-de plataformas, «Canales de denuncia», «Transparencia»: 34 claves por idioma); nada se tradujo a mano.
+### Textos editables y diccionario del panel (modelo anterior; ver `docs/traducciones.md`)
 
-### Textos editables y diccionario del panel
+> Desde «Textos e idiomas», `te(clave)` es simplemente `t(clave)` (las sobrescrituras ya vienen
+> aplicadas por el proveedor) y `useTextosSitio()` lee solo `comun.editables`: el encabezado/pie propio de
+> cada página (`texts_<página>`) ya no existe. Lo que sigue describe el modelo anterior y `te.dato`, que
+> sigue vigente.
 
 ```ts
 const t = useTranslations('inicio.editables');

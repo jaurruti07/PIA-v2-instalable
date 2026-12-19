@@ -19,7 +19,7 @@ export const RUTAS: readonly Ruta[] = [
   { pantalla: 'riesgo', ruta: '/riesgo/', titulo: 'Riesgo en la Mira', enMenu: true },
   { pantalla: 'metricas', ruta: '/metricas/', titulo: 'Métricas del portal', enMenu: true },
   { pantalla: 'paginas', ruta: '/paginas/', titulo: 'Visibilidad de páginas', enMenu: true },
-  { pantalla: 'textos', ruta: '/textos/', titulo: 'Textos del sitio', enMenu: true },
+  { pantalla: 'textos', ruta: '/textos/', titulo: 'Textos e idiomas', enMenu: true },
   { pantalla: 'apariencia', ruta: '/apariencia/', titulo: 'KPIs e imágenes de fondo', enMenu: true },
   { pantalla: 'guia-multilingue', ruta: '/guia-multilingue/', titulo: 'Guía multilingüe', enMenu: true },
   { pantalla: 'usuarios', ruta: '/usuarios/', titulo: 'Usuarios', enMenu: true },

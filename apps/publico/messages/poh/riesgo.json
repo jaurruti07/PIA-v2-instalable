@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "titulo": "Riesgo en la Mira · Gestión de Riesgos de Corrupción",
+    "descripcion": "Monitoreo público de la gestión de riesgos de corrupción en las instituciones del Organismo Ejecutivo de Guatemala: cumplimiento por institución, año y sector."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gestión de Riesgos - Gobierno de Guatemala · Organismo Ejecutivo",
+      "lema": "Identificación de riesgos, análisis y presentación a máxima autoridad",
+      "sub": "Monitoreo público de la debida gestión de riesgos de Corrupción (GRC) en las Instituciones del Organismo Ejecutivo de Guatemala, que puedan afectar la integridad, transparencia y adecuada administración de los recursos públicos.",
+      "pill1": "Identificación",
+      "pill2": "Análisis y evaluación",
+      "pill3": "Tratamiento",
+      "pill4": "Monitoreo",
+      "cta_primary": "Ver catálogo",
+      "cta_secondary": "Ver datos",
+      "panel_title": "Estado de cumplimiento",
+      "sem_cumple": "Cumplen",
+      "sem_parcial": "Parcial",
+      "sem_proceso": "En proceso",
+      "sem_total": "Total instituciones",
+      "bar_buenas": "Aplicación de buenas prácticas GRC",
+      "bar_avanzado": "Nivel avanzado",
+      "update_note": "Datos verificados por CNC"
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores del módulo"
+    },
+    "que_mide": {
+      "tag": "El sistema",
+      "title": "¿Qué mide este sistema?",
+      "sub": "Conoce exactamente qué evalúa y qué no evalúa la plataforma, garantizando objetividad en la metodología.",
+      "si_title": "✅ Lo que SÍ mide",
+      "si_prefix": "Cada entidad del Organismo Ejecutivo debe agotar la metodología internamente, que consiste en la",
+      "si_emphasis": "identificación, análisis y presentación",
+      "si_suffix": "a la máxima autoridad, esto último es lo verificado por la Comisión Nacional contra la Corrupción.",
+      "no_title": "🚫 Lo que NO mide",
+      "no_desc": "La implementación de controles internos específicos. Los documentos de análisis de riesgos son de uso interno de cada entidad con el fin de preservar la objetividad del proceso y evitar ejercicios meramente formales de cumplimiento."
+    },
+    "cumplir": {
+      "tag": "Proceso",
+      "title": "¿Qué significa cumplir?",
+      "sub": "Tres pasos verificados que definen el cumplimiento del lineamiento de gestión de riesgos de corrupción.",
+      "step1_title": "Identificación de riesgos",
+      "step1_desc": "Elaboración de un catálogo de eventos de corrupción potenciales específicos de la institución, por proceso y área crítica.",
+      "step1_badge": "Paso fundamental",
+      "step2_title": "Análisis de riesgos",
+      "step2_desc": "Valoración de la probabilidad e impacto de cada riesgo identificado para priorizar y enfocar los esfuerzos de mitigación.",
+      "step2_badge": "Priorización",
+      "step3_title": "Presentación a máxima autoridad",
+      "step3_desc": "Validación formal ante la autoridad superior de la institución, verificada por la CNC mediante acta documentada.",
+      "step3_badge": "Verificado CNC",
+      "note": "Los documentos de análisis de riesgos son de uso interno de cada entidad con el fin de preservar la objetividad del proceso y evitar ejercicios meramente formales de cumplimiento."
+    },
+    "riesgos": {
+      "tag": "Contexto",
+      "title": "Riesgos de corrupción más frecuentes",
+      "sub": "Patrones de corrupción identificados por la CNC en el Organismo Ejecutivo. Haz clic en \"Ver más\" para conocer el detalle.",
+      "note": "Estos patrones se actualizan periódicamente considerando los actos de corrupción reportados y las tendencias de denuncia."
+    },
+    "datos": {
+      "tag": "Indicadores",
+      "title": "📊 Datos de la gestión",
+      "sub": "Resumen del estado de cumplimiento del ciclo actual, verificado conforme al lineamiento vigente."
+    },
+    "catalogo": {
+      "tag": "Directorio",
+      "title": "Catálogo de instituciones",
+      "sub": "Estado de cumplimiento en gestión de riesgos de corrupción por institución, sector y nivel de adopción.",
+      "note": "\"El proceso de adopción de buenas prácticas de Gestión de Riesgos de Corrupción GRC\" y \"Verificación hallazgos CGC\" son indicadores adicionales no obligatorios."
+    },
+    "comparador": {
+      "tag": "Visualización",
+      "title": "📋 Nivel de cumplimiento por institución",
+      "sub": "Compara el grado de cumplimiento entre años. Selecciona el tipo de gráfico: barras, líneas, áreas o pastel.",
+      "note": "Para gráficos de barras/líneas/áreas: seleccione hasta 3 años y use paginación. Para gráfico de pastel: se muestra la distribución del primer año seleccionado."
+    },
+    "abordaje": {
+      "tag": "Metodología",
+      "title": "Abordaje técnico",
+      "sub": "La CNC verifica la presentación a la máxima autoridad sin divulgar contenido analítico sensible, garantizando objetividad y solidez metodológica.",
+      "card1_title": "Lineamiento vigente",
+      "card1_desc": "Marco normativo actualizado para la gestión de riesgos de corrupción en el Organismo Ejecutivo.",
+      "card2_title": "Guía metodológica",
+      "card2_desc": "Documento técnico para identificar, analizar y priorizar riesgos con criterios verificables.",
+      "card3_title": "Verificación CNC",
+      "card3_desc": "La CNC valida mediante actas la presentación formal a la máxima autoridad institucional.",
+      "card4_title": "Patrones de corrupción",
+      "card4_desc": "Análisis de datos históricos de denuncias para generar alertas tempranas y tendencias.",
+      "quote": "\"Publicamos el cumplimiento de la gestión de riesgos de corrupción y explicamos el método.\""
+    }
+  },
+  "heroe": {
+    "logo": "Cha'jnil Elaq'",
+    "instituciones": "{total, plural, one {# institución} other {# instituciones}}",
+    "anios": "Año de los datos",
+    "verAnio": "Ver datos del año {anio} ({estado})"
+  },
+  "indicadores": {
+    "totalInstituciones": "Rochochil K'amalb'e",
+    "pctCumplen": "Cumplen",
+    "pctEnProceso": "En proceso",
+    "pctBuenasPracticas": "Buenas prácticas GRC",
+    "cicloActivo": "Ciclo activo"
+  },
+  "recoleccion": {
+    "etiqueta": "📌 Estado de recolección:",
+    "completado": "Completado",
+    "en_proceso": "En proceso de recolección",
+    "no_iniciado": "No iniciado",
+    "alerta": {
+      "completado": {
+        "titulo": "Datos disponibles",
+        "texto": "Los datos para este período ya están disponibles y pueden ser consultados."
+      },
+      "en_proceso": {
+        "titulo": "Datos en proceso de recolección",
+        "texto": "Actualmente estamos recolectando y verificando la información. Los datos estarán disponibles próximamente."
+      },
+      "no_iniciado": {
+        "titulo": "Recolección no iniciada",
+        "texto": "La recolección de datos para este período aún no ha comenzado. Por favor, consulta más adelante."
+      },
+      "entendido": "Entendido"
+    }
+  },
+  "estados": {
+    "cumple": "Cumple",
+    "parcial": "Parcial",
+    "no_cumple": "En proceso",
+    "parcialLargo": "Cumplimiento parcial"
+  },
+  "niveles": {
+    "Avanzado": "Avanzado",
+    "Intermedio": "Intermedio",
+    "Básico": "Básico",
+    "notaAvanzado": "(mitigación + verificación)",
+    "notaIntermedio": "(cumplimiento parcial)",
+    "notaBásico": "(lineamiento mínimo)"
+  },
+  "cgc": {
+    "completado": "Completado",
+    "proceso": "En proceso",
+    "pendiente": "Pendiente",
+    "sin_dato": "--"
+  },
+  "riesgosFrecuentes": {
+    "verMas": "Ver más",
+    "verMasDe": "Ver más sobre {riesgo}",
+    "ninguno": "No hay riesgos cargados",
+    "categoria": "Categoría: {valor}",
+    "fuente": "Fuente: {valor}",
+    "sinCategoria": "No especificada",
+    "sinFuente": "No disponible",
+    "cerrar": "Cerrar"
+  },
+  "datos": {
+    "subAnio": "Resumen del estado de cumplimiento para el año <anio></anio>, verificado conforme al lineamiento vigente.",
+    "cumplen": "✅ Cumplen",
+    "parcial": "🟡 Parcial",
+    "enProceso": "🔴 En proceso",
+    "buenas": "✅ Aplicación de buenas prácticas GRC",
+    "ayudaCumplen": "Porcentaje de instituciones que cumplen con el lineamiento completo",
+    "ayudaParcial": "Porcentaje de instituciones con cumplimiento parcial",
+    "ayudaEnProceso": "Porcentaje de instituciones que aún no cumplen",
+    "ayudaBuenas": "Porcentaje de instituciones que han adoptado buenas prácticas GRC voluntarias",
+    "actualizados": "Datos actualizados: {fecha}"
+  },
+  "catalogo": {
+    "anio": "Año del catálogo",
+    "buscar": "Buscar por nombre o siglas...",
+    "buscarEtiqueta": "Buscar institución por nombre o siglas",
+    "sector": "Filtrar por tipo dependencia",
+    "sectorTodos": "📌 Tipo dependencia: Todos",
+    "institucion": "Filtrar por institución",
+    "institucionTodas": "🏢 Todas las instituciones",
+    "estado": "Filtrar por estado",
+    "estadoTodos": "🎯 Todos los estados",
+    "favoritas": "Filtrar favoritas",
+    "favoritasTodas": "⭐ Favoritas: Todas",
+    "favoritasSolo": "⭐ Solo Favoritas",
+    "limpiar": "Limpiar",
+    "exportarExcel": "Exportar a Excel",
+    "exportarPdf": "Exportar a PDF",
+    "tabla": "Instituciones del año {anio}",
+    "columnas": {
+      "institucion": "Institución",
+      "estado": "Estado",
+      "nivel": "Nivel",
+      "sector": "Sector",
+      "buenas": "Buenas Prácticas GRC",
+      "cgc": "Verificación CGC",
+      "acciones": "Acciones"
+    },
+    "ayudaColumnas": {
+      "institucion": "Nombre oficial y siglas de la institución",
+      "estado": "Cumple, Parcial o En proceso (sin cumplir)",
+      "nivel": "Avanzado, Intermedio o Básico según el grado de implementación",
+      "sector": "Ministerios, Secretarías, Gobernaciones u Otras dependencias",
+      "buenas": "Indica si la institución ha adoptado buenas prácticas voluntarias de gestión de riesgos",
+      "cgc": "Estado de la verificación de hallazgos por parte de la Contraloría General de Cuentas"
+    },
+    "adoptada": "Adoptada",
+    "noAdoptada": "No adoptada",
+    "favorita": "Institución favorita para seguimiento",
+    "verDetalles": "Ver detalles de {nombre}",
+    "vacio": "⚠️ No hay instituciones con los filtros seleccionados.",
+    "cargando": "Cargando instituciones…",
+    "error": "No se pudieron cargar los datos de riesgo. Intente de nuevo más tarde.",
+    "contador": "{visibles, plural, one {# institución} other {# instituciones}} de {total}",
+    "paginacion": "Paginación del catálogo",
+    "anterior": "← Anterior",
+    "siguiente": "Siguiente →",
+    "anteriorEtiqueta": "Página anterior",
+    "siguienteEtiqueta": "Página siguiente",
+    "pagina": "Página {numero}"
+  },
+  "detalle": {
+    "titulo": "{nombre} (Año: {anio})",
+    "cerrar": "Cerrar",
+    "estado": "Estado:",
+    "nivel": "Nivel:",
+    "actualizacion": "Última actualización:",
+    "pasos": "Verificación de pasos",
+    "paso1": "Identificación de riesgos",
+    "paso2": "Análisis de riesgos",
+    "paso3": "Presentación a máxima autoridad 🔒",
+    "cumplido": "Cumplido",
+    "noCumplido": "No cumplido",
+    "buenas": "Aplicación de buenas prácticas GRC:",
+    "adoptadas": "✅ Adoptadas",
+    "noAdoptadas": "No adoptadas",
+    "cgc": "Verificación hallazgos CGC:",
+    "seguir": "Marcar como favorita para seguimiento",
+    "siguiendo": "Marcada como favorita para seguimiento",
+    "exportarPdf": "Exportar Ficha en PDF",
+    "nota": "Los documentos de análisis de riesgos son de uso interno de cada entidad.",
+    "favoritaAgregada": "{nombre} guardada en tus instituciones favoritas para seguimiento.",
+    "favoritaQuitada": "{nombre} removida de tus instituciones favoritas."
+  },
+  "grafica": {
+    "buscar": "Institución o siglas...",
+    "buscarEtiqueta": "Buscar institución en la gráfica",
+    "sector": "Filtrar la gráfica por tipo dependencia",
+    "sectorTodos": "Tipo dependencia: Todos",
+    "institucion": "Filtrar la gráfica por institución",
+    "institucionTodas": "Todas las instituciones",
+    "estado": "Filtrar la gráfica por estado",
+    "estadoTodos": "Todos los estados",
+    "tipo": "Tipo:",
+    "tipos": {
+      "horizontalBar": "📊 Barras horiz.",
+      "verticalBar": "📊 Barras vert.",
+      "line": "📈 Líneas",
+      "area": "📊 Áreas",
+      "pie": "🥧 Pastel"
+    },
+    "comparar": "Comparar años:",
+    "actualizar": "Actualizar",
+    "anio": "Año {anio}",
+    "porcentaje": "Porcentaje",
+    "titulo": "Nivel de cumplimiento por institución: {anios}",
+    "tituloPastel": "Distribución por estado del año {anio}",
+    "valor": "{serie}: {valor}% ({estado}, Nivel: {nivel})",
+    "sinDato": "{serie}: sin dato",
+    "porcion": "{estado}: {valor, plural, one {# institución} other {# instituciones}} ({pct}%)",
+    "vacia": "No hay instituciones con los filtros seleccionados.",
+    "paginacion": "Paginación de la gráfica"
+  },
+  "exportar": {
+    "sinDatos": "No hay datos para exportar con los filtros actuales.",
+    "error": "No se pudo generar el archivo. Intente de nuevo.",
+    "generando": "Generando ficha de cumplimiento de {nombre}...",
+    "listo": "El archivo ha sido generado y descargado.",
+    "hoja": "Riesgo_{anio}",
+    "archivoExcel": "riesgo_{anio}_instituciones",
+    "archivoPdf": "riesgo_en_la_mira_{anio}",
+    "archivoFicha": "Ficha_Riesgo_{siglas}_{anio}",
+    "columnas": {
+      "institucion": "Institución",
+      "siglas": "Siglas",
+      "estado": "Estado",
+      "nivel": "Nivel",
+      "sector": "Sector",
+      "buenas": "Aplicación de buenas prácticas GRC",
+      "cgc": "Verificación hallazgos CGC",
+      "fecha": "Fecha actualización"
+    },
+    "pdf": {
+      "titulo": "Riesgo en la Mira - Reporte de Cumplimiento Institucional",
+      "filtros": "Año: {anio}  |  Sector: {sector}  |  Estado: {estado}  |  Búsqueda: {busqueda}  |  Total: {total} entidades",
+      "todosSectores": "Todos los sectores",
+      "todosEstados": "Todos los estados",
+      "sinFiltro": "Sin filtro",
+      "emitido": "Emitido: {fecha}",
+      "pie": "Gobierno de Guatemala · Organismo Ejecutivo | Comisión Nacional contra la Corrupción",
+      "pagina": "Página {pagina} de {total}",
+      "columnas": {
+        "institucion": "Institución",
+        "sector": "Sector",
+        "estado": "Estado",
+        "nivel": "Nivel",
+        "pasos": "Pasos Verificados (Cumplimiento)",
+        "buenas": "Buenas Prácticas",
+        "cgc": "Verificación CGC",
+        "actualizacion": "Actualización"
+      },
+      "paso": "{paso} ({valor, select, si {Sí} other {No}})",
+      "identificacion": "Identificación",
+      "analisis": "Análisis",
+      "presentacion": "Presentación",
+      "adoptadas": "Adoptadas",
+      "noAdoptadas": "No adoptadas"
+    },
+    "ficha": {
+      "titulo": "Ficha de Cumplimiento en Gestión de Riesgos",
+      "subtitulo": "Riesgo en la Mira · Gobierno de Guatemala",
+      "periodo": "Período / Año evaluado: {anio}",
+      "general": "INFORMACIÓN GENERAL DE CUMPLIMIENTO",
+      "estado": "• Estado General: {valor}",
+      "nivel": "• Nivel de Adopción: {valor}",
+      "sector": "• Sector: {valor}",
+      "buenas": "• Buenas Prácticas GRC: {valor}",
+      "cgc": "• Verificación CGC: {valor}",
+      "actualizacion": "• Última Actualización: {valor}",
+      "noEspecificado": "No especificado",
+      "estadoCumple": "Cumple",
+      "estadoParcial": "Cumplimiento Parcial",
+      "estadoProceso": "En Proceso",
+      "pasos": "PASOS DEL LINEAMIENTO DE GESTIÓN DE RIESGOS",
+      "columnas": {
+        "paso": "Paso del Lineamiento",
+        "verificacion": "Verificación",
+        "descripcion": "Descripción"
+      },
+      "paso1": "1. Identificación de Riesgos",
+      "paso1Desc": "Elaboración de catálogo de eventos de corrupción por área crítica.",
+      "paso2": "2. Análisis e Interpretación",
+      "paso2Desc": "Matriz de ponderación de riesgos de la entidad.",
+      "paso3": "3. Presentación a Máxima Autoridad",
+      "paso3Desc": "Entrega y validación ante la autoridad superior.",
+      "cumplido": "CUMPLIDO",
+      "noCumplido": "NO CUMPLIDO",
+      "nota": "Nota: Los documentos de análisis de riesgos de corrupción son de uso interno conforme a la normativa vigente.",
+      "generado": "Documento generado el {fecha} a las {hora}"
+    }
+  }
+}

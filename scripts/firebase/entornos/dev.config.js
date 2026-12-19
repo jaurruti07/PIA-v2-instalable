@@ -14,6 +14,9 @@ export const firebaseConfig = Object.freeze({
   appId: '1:673931582896:web:ce86f439453f2273b98a75'
 });
 
+// Sitio público de este entorno: el panel enlaza aquí («Ver en el sitio público»). Solo el origen.
+export const urlSitioPublico = 'https://pia-dev-6ffaa.web.app';
+
 // Solo se usan en localhost; se conservan para que el módulo exporte lo mismo que el de desarrollo local.
 export const emulatorPorts = Object.freeze({
   auth: 9099,

@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "titulo": "Canales por la Integridad | Portal de Integridad Activa",
+    "descripcion": "Listado público y actualizado de canales de denuncia administrativa del Organismo Ejecutivo de Guatemala: teléfono, correo, formulario web, atención presencial y otros medios."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "Canales por la",
+      "title_highlight": "Integridad",
+      "lema": "Tu voz fortalece la integridad",
+      "sub": "Listado público y actualizado de canales de denuncia administrativa del Organismo Ejecutivo. Encuentra fácilmente dónde y cómo reportar posibles irregularidades.",
+      "cta_primary": "Consultar canales",
+      "cta_secondary": "¿Qué es Canales por la Integridad?",
+      "security_label": "Tratamiento seguro y confidencial:",
+      "security_text": "Se garantiza la protección de tu identidad y la gestión reservada de cada reporte de denuncia."
+    },
+    "stats": {
+      "ribbon_tag": "Indicadores del módulo"
+    },
+    "listado": {
+      "tag": "B'e re Q'orb'al Maak",
+      "title": "Listado de Canales de denuncia del Organismo Ejecutivo",
+      "sub_prefix": "Cada institución puede tener uno o más de los siguientes canales habilitados para recepcionar únicamente",
+      "sub_emphasis": "denuncias administrativas del Organismo Ejecutivo",
+      "sub_suffix": "(no aplica para denuncias penales ni para instituciones fuera del Organismo Ejecutivo).",
+      "filters_title": "Chayleb'al",
+      "pill1": "Teléfono",
+      "pill2": "Correo electrónico",
+      "pill3": "Formulario web",
+      "pill4": "Presencial",
+      "pill5": "Otro canal"
+    },
+    "sobre": {
+      "tag": "Sobre la plataforma",
+      "lead_prefix": "En Guatemala, la integridad pública es un compromiso de",
+      "lead_emphasis": "todos",
+      "lead_suffix": ". Por eso nace Canales por la Integridad.",
+      "acc1_q": "¿Qué es Canales por la Integridad?",
+      "acc1_a": "Listado interactivo que reúne los canales de denuncia administrativa del Organismo Ejecutivo.",
+      "acc2_q": "¿Por qué es importante?",
+      "acc2_a": "Fortalece la transparencia y la participación ciudadana en la rendición de cuentas pública.",
+      "acc3_q": "¿A quién está dirigida?",
+      "acc3_a": "A toda la población y actores interesados en denunciar irregularidades en el Organismo Ejecutivo."
+    },
+    "definiciones": {
+      "tag": "Glosario",
+      "title": "Definiciones clave",
+      "sub": "Conoce los conceptos fundamentales de la denuncia administrativa y la integridad pública.",
+      "def1_title": "Denuncia administrativa",
+      "def1_desc": "Aviso formal sobre posibles irregularidades cometidas en instituciones del Estado, que activa los mecanismos internos de investigación.",
+      "def2_title": "Irregularidad",
+      "def2_desc": "Acto u omisión que se aparta de normas, procedimientos o principios establecidos en el ordenamiento jurídico.",
+      "def3_title": "Falta ética",
+      "def3_desc": "Conducta contraria a los principios de integridad, honestidad y transparencia que rigen la función pública.",
+      "def4_title": "Acto de corrupción",
+      "def4_desc": "Uso indebido de cargos, recursos públicos o influencias para obtener beneficios personales o de terceros.",
+      "def5_title": "Canal de denuncia",
+      "def5_desc": "Mecanismo oficial habilitado por las instituciones del Organismo Ejecutivo para recibir reportes sobre irregularidades administrativas, promoviendo la transparencia y la rendición de cuentas."
+    },
+    "dashboard": {
+      "tag": "Transparencia e Indicadores",
+      "title": "Xcha'alil K'anjelil CNC",
+      "sub": "Monitoreo en tiempo real del grado de adopción del protocolo estándar de la Comisión Nacional contra la Corrupción (CNC) en el Organismo Ejecutivo.",
+      "toggle_hint": "Haz clic para desplegar u ocultar las estadísticas y métricas de cumplimiento",
+      "table_title": "Detalle de Adopción por Institución",
+      "table_sub": "Estado verificado de cada dependencia según los estándares de la Comisión Nacional contra la Corrupción"
+    },
+    "vigilando": {
+      "eyebrow": "Plataforma oficial de denuncias",
+      "title_line1": "¿Identificaste una",
+      "title_line2": "irregularidad?",
+      "title_em1": "Denuncia",
+      "title_em2": "en línea",
+      "desc_brand": "Vigilando la Integridad",
+      "desc_body": "es el canal oficial del Gobierno de Guatemala para recibir y gestionar denuncias administrativas las 24 horas. Conoce qué puedes denunciar, cómo opera la plataforma y las herramientas a tu disposición.",
+      "cta_primary": "Ir a denunciar",
+      "cta_secondary": "Conoce más",
+      "badge": "100% Confidencial",
+      "feat1_title": "Disponible 24/7",
+      "feat1_desc": "Presenta tu denuncia en cualquier momento, desde cualquier dispositivo.",
+      "feat2_title": "Protección al denunciante",
+      "feat2_desc": "Tu identidad y datos personales están protegidos conforme a la ley.",
+      "feat3_title": "Seguimiento en línea",
+      "feat3_desc": "Consulta el estado de tu denuncia directamente desde la plataforma.",
+      "feat4_title": "Gestión institucional",
+      "feat4_desc": "Cada denuncia es recibida por la Instancia de Probidad correspondiente."
+    },
+    "faq": {
+      "tag": "Preguntas frecuentes",
+      "title": "Resolvemos tus dudas",
+      "sub": "Respuestas a las consultas más comunes sobre la plataforma.",
+      "q1": "¿Puedo consultar los canales sin presentar una denuncia?",
+      "a1": "Sí. La plataforma permite explorar libremente todos los canales habilitados sin necesidad de ingresar datos personales.",
+      "q2": "¿Qué tipo de hechos puedo denunciar?",
+      "a2": "Actos que constituyan faltas éticas, corrupción, abuso de autoridad o irregularidades administrativas en el Organismo Ejecutivo.",
+      "q3": "¿Quién recibe la denuncia?",
+      "a3": "La Instancia de Asuntos de Probidad de cada institución es la responsable de recibir y tramitar las denuncias administrativas.",
+      "q4": "¿Todas las instituciones tienen canales?",
+      "a4": "Aún no todas, pero la plataforma se actualiza constantemente conforme las instituciones habilitan sus mecanismos.",
+      "q5": "¿Qué hacer si mi institución no aparece?",
+      "a5_prefix": "Escríbenos a",
+      "a5_suffix": "y gestionaremos la incorporación."
+    }
+  },
+  "cinta": {
+    "ayuda": "Información sobre {titulo}",
+    "kpi": {
+      "totalCanales": {
+        "titulo": "Canales disponibles",
+        "descripcion": "Total de canales habilitados por las instituciones del Organismo Ejecutivo para recepcionar denuncias administrativas."
+      },
+      "totalInstituciones": {
+        "titulo": "Rochochil K'amalb'e",
+        "descripcion": "Cantidad total de dependencias e instituciones del Organismo Ejecutivo registradas en este directorio."
+      },
+      "totalProtocolos": {
+        "titulo": "Instituciones con protocolo de actuación",
+        "descripcion": "Instituciones del Organismo Ejecutivo que cuentan con un protocolo interno formalizado para tramitar denuncias administrativas."
+      },
+      "accesoContinuo": {
+        "titulo": "Acceso continuo",
+        "descripcion": "Portal disponible en línea las 24 horas del día, los 7 días de la semana, para consultar los medios oficiales de denuncia."
+      },
+      "segura": {
+        "titulo": "Segura",
+        "descripcion": "Consulta pública sin registro previo y acceso directo a los canales oficiales de cada entidad bajo resguardo confidencial."
+      },
+      "actualizada": {
+        "titulo": "Actualizada",
+        "descripcion": "Directorio en revisión continua conforme las instituciones reportan cambios en sus puntos y medios de atención."
+      },
+      "validada": {
+        "titulo": "Datos validados por CNC",
+        "descripcion": "Información verificada por la Comisión Nacional contra la Corrupción en coordinación con las Instancias de Asuntos de Probidad."
+      }
+    }
+  },
+  "listado": {
+    "cargando": "Cargando los canales de denuncia…",
+    "errorCarga": "No fue posible cargar los canales de denuncia.",
+    "errorCargaDetalle": "Verifica tu conexión a internet e intenta de nuevo en unos minutos.",
+    "vacio": "No se encontraron instituciones.",
+    "vacioLista": "No se encontraron instituciones con canales habilitados.",
+    "resultados": "{total, plural, =0 {Ninguna institución coincide con los filtros} one {# institución encontrada} other {# instituciones encontradas}}",
+    "vista": {
+      "grupo": "Modo de visualización",
+      "tarjetas": "Hu",
+      "lista": "Tuslal",
+      "ayuda": "Información sobre selección de vista",
+      "ayudaTexto": "Alterna entre la vista de Tarjetas (carrusel interactivo con ficha rápida) y la vista de Lista (formato tabular paginado de 10 instituciones por página)."
+    },
+    "tema": {
+      "boton": "Cambiar tema",
+      "oscuro": "Tema cambiado a modo oscuro",
+      "claro": "Tema cambiado a modo claro",
+      "ayuda": "Información sobre cambiar tema",
+      "ayudaTexto": "Cambia la apariencia visual del directorio entre el tema claro y el tema oscuro para facilitar la lectura según tu preferencia."
+    }
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro activo} other {# filtros activos}}",
+    "ayuda": "Información del filtro",
+    "tipo": "Xpaayil Rochochil",
+    "tipoAyuda": "Filtra las instituciones según su clasificación gubernamental: Ministerios, Secretarías, Gobernaciones Departamentales u Otras dependencias.",
+    "todosTipos": "Todos los tipos de institución",
+    "nombre": "B'ihnaal",
+    "nombreAyuda": "Selecciona una entidad específica del listado para consultar exclusivamente sus canales de contacto y denuncia oficiales.",
+    "todasInstituciones": "Todas las instituciones",
+    "busqueda": "Sik'iik",
+    "busquedaAyuda": "Escribe palabras clave para localizar instituciones por nombre, dirección física, teléfono o correo de recepción.",
+    "busquedaMarcador": "Nombre, correo, dirección…",
+    "limpiarTexto": "Limpiar texto",
+    "restablecer": "Restablecer filtros",
+    "buscar": "Buscar",
+    "pendientes": "Pulse «Buscar» o Enter para aplicar los filtros.",
+    "quitar": "Quitar filtro: {filtro}",
+    "chipsEtiqueta": "Filtros aplicados"
+  },
+  "voz": {
+    "buscar": "Buscar por voz",
+    "detener": "Detener búsqueda por voz",
+    "escuchando": "Escuchando… habla ahora",
+    "buscando": "Buscando por voz: «{texto}»",
+    "error": "No se detectó audio de voz. Intenta de nuevo.",
+    "sinPermiso": "El navegador no permitió usar el micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Indicadores del resultado",
+    "instituciones": "Rochochil K'amalb'e",
+    "institucionesAyuda": "Cantidad de instituciones del Organismo Ejecutivo que coinciden con los filtros seleccionados actualmente.",
+    "canales": "Canales habilitados",
+    "canalesAyuda": "Total de canales habilitados por las instituciones del Organismo Ejecutivo mostradas para recepcionar denuncias administrativas (teléfono, correo, formulario web, presencial u otro).",
+    "protocolos": "Con Protocolo de Actuación",
+    "protocolosAyuda": "Cantidad de instituciones listadas que cuentan con protocolo de actuación aprobado para atender denuncias administrativas.",
+    "ayuda": "Información sobre {titulo}",
+    "ocultar": "Ocultar indicadores",
+    "mostrar": "Mostrar indicadores"
+  },
+  "comun": {
+    "activo": "Activo",
+    "nd": "N/D",
+    "noDisponible": "No disponible",
+    "noEspecificada": "No especificada",
+    "canalesN": "{total, plural, one {# canal} other {# canales}}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "correoCorto": "Correo",
+    "formulario": "Formulario web",
+    "presencial": "Presencial",
+    "atencionPresencial": "Atención presencial",
+    "otro": "Otro canal",
+    "direccion": "Dirección",
+    "horario": "Horario",
+    "horarioAtencion": "Horario de atención",
+    "abrirFormulario": "Abrir formulario ↗",
+    "abrirFormularioOficial": "Abrir formulario oficial",
+    "abrirEnlace": "Abrir enlace ↗",
+    "protocolo": "Protocolo de actuación",
+    "protocoloEmitido": "Protocolo de actuación - Emitido",
+    "protocoloProceso": "Protocolo de actuación - En proceso",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Abrir en Waze",
+    "compartir": "Compartir",
+    "compartirDe": "Compartir los canales de {nombre}",
+    "pdf": "PDF",
+    "pdfDe": "Descargar la ficha PDF de {nombre}",
+    "favorito": "Marcar como favorito",
+    "favoritoQuitar": "Quitar de favoritos",
+    "favoritoDe": "Marcar {nombre} como favorito",
+    "favoritoAgregado": "⭐ Añadido a favoritos",
+    "favoritoQuitado": "Quitado de favoritos",
+    "nuevaVentana": "(se abre en una ventana nueva)",
+    "si": "Sí",
+    "no": "No"
+  },
+  "tarjeta": {
+    "carrusel": "Instituciones y sus canales de denuncia",
+    "anterior": "Instituciones anteriores",
+    "siguiente": "Instituciones siguientes",
+    "ampliar": "Ampliar",
+    "ampliarDe": "Ver la ficha completa de {nombre}"
+  },
+  "lista": {
+    "canalesDisponibles": "Canales disponibles",
+    "enActualizacion": "Canales en proceso de actualización",
+    "detalles": "Rilb'al",
+    "detallesDe": "Ver detalles de {nombre}"
+  },
+  "paginacion": {
+    "etiqueta": "Paginación del listado de canales",
+    "resumen": "Mostrando <b>{desde}</b> - <b>{hasta}</b> de <b>{total}</b> instituciones <span>(10 registros por página · Página {pagina} de {paginas})</span>",
+    "anterior": "Página anterior",
+    "siguiente": "Página siguiente",
+    "pagina": "Ir a página {numero}"
+  },
+  "leyenda": {
+    "titulo": "Referencia de íconos: canales de denuncia disponibles en el directorio",
+    "telefono": "Línea telefónica directa o extensión institucional",
+    "correo": "Dirección oficial para recepción de denuncias por correo",
+    "formulario": "Enlace a plataforma o portal digital de registro en línea",
+    "presencial": "Atención directa en sede u oficina de probidad",
+    "otro": "Buzón físico, WhatsApp o medio alternativo habilitado"
+  },
+  "exportar": {
+    "pdf": "Xk'eb'al pan PDF",
+    "excel": "Xk'eb'al pan Excel",
+    "generando": "Generando…",
+    "sinDatos": "No hay datos para exportar.",
+    "excelListo": "Archivo Excel descargado",
+    "error": "No fue posible generar el archivo. Intente de nuevo.",
+    "archivo": "Directorio_Canales",
+    "hoja": "Directorio",
+    "tituloPdf": "Canales por la Integridad - Gobierno de Guatemala",
+    "generado": "Generado: {fecha}",
+    "pagina": "Página {pagina} de {total}",
+    "columnas": {
+      "institucion": "Institución",
+      "tipo": "Tipo dependencia",
+      "canales": "Canales",
+      "protocolo": "Protocolo de actuación",
+      "protocoloCorto": "Protocolo",
+      "telefono": "Teléfono",
+      "correo": "Correo",
+      "formulario": "Formulario Web",
+      "otro": "Otro Medio",
+      "tipocom": "Tipo Comunicación",
+      "direccion": "Dirección",
+      "horario": "Horario"
+    }
+  },
+  "ficha": {
+    "cerrar": "Cerrar",
+    "pestanas": "Secciones de la ficha",
+    "canales": "Canales",
+    "detalles": "Información completa",
+    "ubicacion": "Ubicación",
+    "datosGenerales": "Datos generales",
+    "datosContacto": "Datos de contacto",
+    "tipo": "Tipo dependencia",
+    "canalesHabilitados": "Canales habilitados",
+    "tipoComunicacion": "Tipo de comunicación",
+    "compartirWhatsapp": "Compartir por WhatsApp",
+    "exportarPdf": "Exportar Ficha a PDF",
+    "direccionCompleta": "Dirección completa",
+    "mapaNoDisponible": "Mapa no disponible para esta institución.",
+    "mapaNota": "Abra la ubicación en Waze o Google Maps (se abre en otra ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Portal de Canales por la Integridad — Ficha Técnica Institucional",
+    "tipo": "Tipo de dependencia: {valor}",
+    "canales": "Canales habilitados: {valor}",
+    "protocolo": "Protocolo de actuación: {valor}",
+    "protocoloSi": "Sí (Cuenta con protocolo)",
+    "protocoloNo": "No registrado",
+    "horario": "Horario de atención: {valor}",
+    "resumenProtocolo": "RESUMEN DE INTEGRIDAD Y PROTOCOLO DE ACTUACIÓN",
+    "resumen": "RESUMEN DE INTEGRIDAD INSTITUCIONAL",
+    "canalesTitulo": "CANALES DE DENUNCIA Y ATENCIÓN DIRECTA",
+    "telefono": "Teléfono de Denuncias",
+    "correo": "Correo Electrónico",
+    "formulario": "Formulario Web",
+    "presencial": "Atención Presencial",
+    "presencialPorDefecto": "Unidad de Acceso a la Información Pública",
+    "otros": "Otros Canales",
+    "noEspecificado": "No especificado",
+    "ubicacion": "UBICACIÓN Y DIRECCIÓN OFICIAL",
+    "pie": "Comisión Nacional contra la Corrupción — Reporte generado el {fecha}",
+    "pagina": "Página {pagina} de {total}",
+    "archivo": "Ficha_Integridad"
+  },
+  "compartir": {
+    "titulo": "Canal de denuncia — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "formulario": "Formulario web",
+    "presencial": "Atención presencial",
+    "otro": "Otro canal",
+    "horario": "Horario de atención",
+    "direccion": "Dirección",
+    "protocolo": "Protocolo actuación",
+    "pie": "Canales por la Integridad · pia.gob.gt",
+    "copiado": "Información copiada al portapapeles",
+    "error": "No fue posible compartir la información."
+  },
+  "definiciones": {
+    "carrusel": "Definiciones clave",
+    "anterior": "Definiciones anteriores",
+    "siguiente": "Definiciones siguientes"
+  },
+  "tablero": {
+    "mostrar": "K'uhtunk Xcha'alil CNC",
+    "ocultar": "Muqb'al Xcha'alil CNC",
+    "adopcion": "Adopción del Protocolo",
+    "adopcionTexto": "{con} de {total} dependencias adoptaron el protocolo",
+    "registradas": "Instituciones Registradas",
+    "organismo": "Organismo Ejecutivo de Guatemala",
+    "canalesHabilitados": "Canales Habilitados",
+    "canalesTipos": "Telefónico, web, correo y presencial",
+    "cobertura": "Cobertura 24/7 Digital",
+    "coberturaTexto": "Recepción de denuncias en línea",
+    "donutTitulo": "Adopción del Protocolo CNC",
+    "donutSub": "Proporción global de dependencias del Ejecutivo con protocolo verificado",
+    "donutDescripcion": "{emitido}: {con} ({porcentaje} %). {proceso}: {sin}.",
+    "barrasTitulo": "Cumplimiento por Tipo de Dependencia",
+    "barrasSub": "Desglose de porcentaje de adopción por Ministerios, Secretarías y OND",
+    "barraSector": "{sector}: {porcentaje} % ({con} de {total})",
+    "catalogo": "Filtrar por catálogo de institución",
+    "todasCatalogo": "Todas las instituciones (Catálogo completo: {total})",
+    "filtroEstado": "Filtrar por estado del protocolo",
+    "todas": "Todas",
+    "emitido": "Protocolo emitido",
+    "proceso": "En proceso",
+    "colInstitucion": "Institución",
+    "colTipo": "Tipo de Dependencia",
+    "colCanales": "Canales Activos",
+    "colEstado": "Estado Protocolo CNC",
+    "sinResultados": "No se encontraron instituciones con el filtro seleccionado.",
+    "otrasDependencias": "Otras dependencias"
+  },
+  "vigilando": {
+    "nuevaVentana": "(se abre en una ventana nueva)"
+  },
+  "sobre": {
+    "imagenAlt": "B'e re Jikomal"
+  },
+  "faq": {
+    "correo": "info@pia.gob.gt"
+  }
+}

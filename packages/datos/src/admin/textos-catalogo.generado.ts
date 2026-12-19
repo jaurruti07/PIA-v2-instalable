@@ -142,7 +142,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -212,7 +215,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Transparency — Government of Guatemala · Executive Branch"
+      "en": "Transparency — Government of Guatemala · Executive Branch",
+      "kiche": "Saqilal — Gobierno de Guatemala · Organismo Ejecutivo",
+      "qeqchi": "Saqenil — Gobierno de Guatemala · Organismo Ejecutivo",
+      "kaqchikel": "Saqilal — Gobierno de Guatemala · Organismo Ejecutivo"
      }
     },
     {
@@ -251,7 +257,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Access public information, explore open data, build your knowledge of integrity and report administrative irregularities, all from a single digital ecosystem"
+      "en": "Access public information, explore open data, build your knowledge of integrity and report administrative irregularities, all from a single digital ecosystem",
+      "kiche": "Chatzukuj ri saqil tzijol, chatz'eta' ri jaqal tzijol, chachuq'ab'isaj ri aweta'mab'al chrij ri jikomal xuquje' chaq'alajisaj ri taq sachoj, ronojel pa jun k'olb'al pa kematz'ib'",
+      "qeqchi": "Taak'ul li esil chiru tenamit, taasik' li esil teeb'il, taakawresi laa na'leb' chirix li tiikilal ut taaye li maak sa' li k'anjel, chixjunil sa' jun ajwi' na'ajej sa' internet",
+      "kaqchikel": "Tikanöx ri saqil rutzijol, titz'et ri jaqäl rutzijol, tachuq'ab'isaj ri awetamab'al chi rij ri jikomal chuqa' tajikorisaj ri taq sachoj, ronojel pa jun k'ojlib'äl pa kematz'ib'"
      }
     },
     {
@@ -275,7 +284,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Explore platforms"
+      "en": "Explore platforms",
+      "kiche": "Chatz'eta' ri taq plataforma",
+      "qeqchi": "Xsik'b'al li plataformas",
+      "kaqchikel": "Kekanöx ri taq plataforma",
+      "mam": "Kano'n plataformas",
+      "tzutujil": "Kanoj plataformas"
      }
     },
     {
@@ -288,7 +302,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "File an administrative complaint"
+      "en": "File an administrative complaint",
+      "kiche": "Chab'ana' jun q'alajisanik",
+      "qeqchi": "Xyeeb'al jun denuncia administrativa",
+      "kaqchikel": "Tab'ana' jun jikorisaxik",
+      "mam": "Tq'o'n jun xpakyab'il administrativa"
      }
     },
     {
@@ -301,7 +319,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The ecosystem in figures"
+      "en": "The ecosystem in figures",
+      "kiche": "Ri k'olb'al pa ajilab'al",
+      "qeqchi": "Li k'anjel sa' ajl",
+      "kaqchikel": "Ri k'ojlib'äl pa ajilanïk",
+      "mam": "Ecosistema toj ajlab'il"
      }
     },
     {
@@ -314,7 +336,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Why does it exist?"
+      "en": "Why does it exist?",
+      "kiche": "¿Jas che k'o?",
+      "qeqchi": "K'a'ut naq wan?",
+      "kaqchikel": "¿Achike ruma k'o?"
      }
     },
     {
@@ -327,7 +352,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The Active Integrity Portal (PIA) was created to bring together in one place the platforms, tools and digital services of the National Commission Against Corruption serving the Executive Branch, in order to promote"
+      "en": "The Active Integrity Portal (PIA) was created to bring together in one place the platforms, tools and digital services of the National Commission Against Corruption serving the Executive Branch, in order to promote",
+      "kiche": "Ri Portal de Integridad Activa (PIA) xpe rech kumol pa jun k'olb'al ri taq plataforma, ri taq chakub'al xuquje' ri taq patanijik pa kematz'ib' rech ri Comisión Nacional contra la Corrupción pa upatanixik ri Organismo Ejecutivo, rech kuya' uchuq'ab' ri",
+      "qeqchi": "Li Portal de Integridad Activa (PIA) kiyo'la re xch'utub'ankil sa' jun ajwi' na'ajej li plataformas, li k'anjelob'aal ut li k'anjel sa' internet re li Comisión Nacional contra la Corrupción choq' re li Organismo Ejecutivo, re xkawresinkil li",
+      "kaqchikel": "Ri Portal de Integridad Activa (PIA) xpe richin numol pa jun k'ojlib'äl ri taq plataforma, ri taq samajib'äl chuqa' ri taq samaj pa kematz'ib' richin ri Comisión Nacional contra la Corrupción pa rusamajixik ri Organismo Ejecutivo, richin nuya' ruchuq'a' ri"
      }
     },
     {
@@ -340,7 +368,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "transparency, access to public information, institutional integrity and citizen participation"
+      "en": "transparency, access to public information, institutional integrity and citizen participation",
+      "kiche": "saqilal, ri okib'al pa ri saqil tzijol, ri jikomal pa ri taq patanib'al xuquje' ri kik'oje'ik ri winaq pa ri chak",
+      "qeqchi": "saqenil, xk'ulb'al li esil chiru tenamit, li tiikilal sa' li rochoch k'anjel ut xk'anjelak li tenamit",
+      "kaqchikel": "saqilal, ri okib'äl pa ri saqil rutzijol, ri jikomal pa ri taq rochoch samaj chuqa' ri kik'oje'ik ri winaqi' pa ri samaj"
      }
     },
     {
@@ -353,7 +384,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Its purpose is to make information easier to access, strengthen a culture of integrity and provide mechanisms so that anyone can"
+      "en": "Its purpose is to make information easier to access, strengthen a culture of integrity and provide mechanisms so that anyone can",
+      "kiche": "Ri urayib'al are kuya' b'e chi re ri tzijol, kuchuq'ab'isaj ri jikomal xuquje' kuya' taq b'e rech xab'achin winaq kakwinik",
+      "qeqchi": "Li xk'anjel a'an xk'eeb'al li esil, xkawresinkil li tiikilal ut xk'eeb'al b'e re naq k'a'ru chi poyanam naru tixb'aanu:",
+      "kaqchikel": "Ri rurayib'al are nuya' b'ey chi re ri rutzijol, nuchuq'ab'isaj ri jikomal chuqa' nuya' taq b'ey richin xab'achike winäq nitikïr"
      }
     },
     {
@@ -366,7 +400,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "consult"
+      "en": "consult",
+      "kiche": "kutzukuj",
+      "qeqchi": "sik'ok",
+      "kaqchikel": "nukanoj"
      }
     },
     {
@@ -379,7 +416,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "learn"
+      "en": "learn",
+      "kiche": "kreta'maj",
+      "qeqchi": "tzolok",
+      "kaqchikel": "nretamaj"
      }
     },
     {
@@ -392,7 +432,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "participate"
+      "en": "participate",
+      "kiche": "kuya' utzij",
+      "qeqchi": "k'anjelak chi komonil",
+      "kaqchikel": "nuya' rutzij"
      }
     },
     {
@@ -405,7 +448,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "report"
+      "en": "report",
+      "kiche": "kuq'alajisaj",
+      "qeqchi": "yehok maak",
+      "kaqchikel": "nujikorisaj"
      }
     },
     {
@@ -418,7 +464,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "simply and safely"
+      "en": "simply and safely",
+      "kiche": "pa jun lew b'e xuquje' pa chajinik",
+      "qeqchi": "chi ch'aab'aq ut chi kolb'il",
+      "kaqchikel": "pa jun ütz b'ey chuqa' pa chajinïk"
      }
     },
     {
@@ -431,7 +480,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Explore platforms"
+      "en": "Explore platforms",
+      "kiche": "Chatz'eta' ri taq plataforma",
+      "qeqchi": "Xsik'b'al li plataformas",
+      "kaqchikel": "Kekanöx ri taq plataforma",
+      "mam": "Kano'n plataformas",
+      "tzutujil": "Kanoj plataformas"
      }
     },
     {
@@ -444,7 +498,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "File an administrative complaint"
+      "en": "File an administrative complaint",
+      "kiche": "Chab'ana' q'alajisanik",
+      "qeqchi": "Xyeeb'al li maak sa' vía administrativa",
+      "kaqchikel": "Tab'ana' jikorisaxik",
+      "mam": "Xpakyab'il administrativa",
+      "tzutujil": "Q'alajisanik administrativa"
      }
     },
     {
@@ -457,7 +516,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Universal and guided inclusion"
+      "en": "Universal and guided inclusion",
+      "kiche": "Ronojel ri winaq k'o kik'olb'al",
+      "qeqchi": "Re chixjunil, rik'in k'utb'esink",
+      "kaqchikel": "Ronojel ri winaqi' k'o kik'ojlib'äl"
      }
     },
     {
@@ -470,7 +532,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Universal Inclusion and Audio Guidance"
+      "en": "Universal Inclusion and Audio Guidance",
+      "kiche": "Ronojel ri winaq k'o kik'olb'al xuquje' tzijol ri kata'",
+      "qeqchi": "Re Chixjunil ut rik'in Ab'ink",
+      "kaqchikel": "Ronojel ri winaqi' k'o kik'ojlib'äl chuqa' rutzijol ri nak'axaj"
      }
     },
     {
@@ -483,7 +548,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The Portal Explained in Indigenous Languages and English"
+      "en": "The Portal Explained in Indigenous Languages and English",
+      "kiche": "Ri Portal pa taq ch'ab'al rech ri qatinamit xuquje' pa inglés",
+      "qeqchi": "Xch'olob'ankil li Portal sa' li Aatinob'aal re li Tenamit ut sa' Inglés",
+      "kaqchikel": "Ri Portal pa taq qach'ab'äl chuqa' pa inglés",
+      "mam": "Tqanil ti'j Portal toj Yol Maya ex Inglés"
      }
     },
     {
@@ -491,12 +560,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "inclusion",
      "etiqueta": "Descripción del módulo Inclusión Universal",
      "descripcion": "Subtítulo explicativo debajo del título de Inclusión Universal.",
-     "porDefecto": "Consulte y escuche la síntesis del Portal de Integridad Activa en español, inglés e idiomas mayas originarios (K'iche', Q'eqchi', Kaqchikel y Mam)",
+     "porDefecto": "Consulte y escuche la síntesis del Portal de Integridad Activa en español, inglés e idiomas mayas originarios (K'iche', Q'eqchi', Kaqchikel, Mam, Tz'utujil y Poqomchi')",
      "maximo": 320,
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Read and listen to a summary of the Active Integrity Portal in Spanish, English and the Mayan languages K'iche', Q'eqchi', Kaqchikel and Mam"
+      "en": "Read and listen to a summary of the Active Integrity Portal in Spanish, English and the Mayan languages K'iche', Q'eqchi', Kaqchikel, Mam, Tz'utujil and Poqomchi'",
+      "kiche": "Chatzukuj xuquje' chata' ri ch'uti tzijol chrij ri Portal de Integridad Activa pa kaxlan tzij, pa inglés xuquje' pa qach'ab'al (K'iche', Q'eqchi', Kaqchikel xuquje' Mam)",
+      "qeqchi": "Taawil ut taab'i xch'olob'ankil li Portal de Integridad Activa sa' kaxlan aatin, sa' inglés ut sa' li Mayab' aatinob'aal (K'iche', Q'eqchi', Kaqchikel ut Mam)",
+      "kaqchikel": "Tikanöx chuqa' tak'axaj ri ch'utin rutzijol chi rij ri Portal de Integridad Activa pa kaxlan ch'ab'äl, pa inglés chuqa' pa qach'ab'äl (K'iche', Q'eqchi', Kaqchikel chuqa' Mam)"
      }
     },
     {
@@ -522,7 +594,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Everything starts here"
+      "en": "Everything starts here",
+      "kiche": "Ronojel kamajtaj wawe'",
+      "qeqchi": "Arin naxtikib' chixjunil",
+      "kaqchikel": "Ronojel nitikir wawe'"
      }
     },
     {
@@ -535,7 +610,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Discover the tools of the Active Integrity Portal to"
+      "en": "Discover the tools of the Active Integrity Portal to",
+      "kiche": "Chawetamaj ri taq chakub'al rech ri Portal de Integridad Activa rech",
+      "qeqchi": "Taanaw li k'anjelob'aal re li Portal de Integridad Activa re",
+      "kaqchikel": "Tawetamaj ri taq samajib'äl richin ri Portal de Integridad Activa richin"
      }
     },
     {
@@ -548,7 +626,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "strengthening more transparent and ethical public management"
+      "en": "strengthening more transparent and ethical public management",
+      "kiche": "rech kachuq'ab'ix jun patanijik chi kech ri winaq ri saqil xuquje' jikom",
+      "qeqchi": "re xkawresinkil jun k'anjel chiru tenamit chi saqenil ut chi tiikilal",
+      "kaqchikel": "richin nichuq'ab'ïx jun samaj richin ri winaqi' ri saqil chuqa' jikïl"
      }
     },
     {
@@ -561,7 +642,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -574,7 +658,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Consult public information and institutional services"
+      "en": "Consult public information and institutional services",
+      "kiche": "Chatzukuj ri saqil tzijol xuquje' ri patanijik rech ri taq patanib'al",
+      "qeqchi": "Taasik' li esil chiru tenamit ut li k'anjel re li rochoch k'anjel",
+      "kaqchikel": "Tikanöx ri saqil rutzijol chuqa' ri taq samaj richin ri taq rochoch samaj",
+      "mam": "Ka'yin tqanil te tnam ex aq'untl kye ja te Kavil"
      }
     },
     {
@@ -606,7 +694,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "View data, indicators and transparency platforms"
+      "en": "View data, indicators and transparency platforms",
+      "kiche": "Chatz'eta' ri tzijol, ri taq retal xuquje' ri taq plataforma rech saqilal",
+      "qeqchi": "Taawil li esil, li indicadores ut li plataformas re saqenil",
+      "kaqchikel": "Titz'et ri rutzijol, ri taq retal chuqa' ri taq plataforma richin saqilal",
+      "mam": "Ka'yin tqanil, indicadores ex plataformas te saqtz'il"
      }
     },
     {
@@ -638,7 +730,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Build your knowledge of integrity and public ethics"
+      "en": "Build your knowledge of integrity and public ethics",
+      "kiche": "Chachuq'ab'isaj ri aweta'mab'al chrij ri jikomal",
+      "qeqchi": "Taakawresi laa na'leb' chirix li tiikilal ut li chaab'il k'anjel chiru tenamit",
+      "kaqchikel": "Tachuq'ab'isaj ri awetamab'al chi rij ri jikomal"
      }
     },
     {
@@ -670,7 +765,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Use the official mechanisms to file administrative complaints"
+      "en": "Use the official mechanisms to file administrative complaints",
+      "kiche": "Chakoj ri taq b'e rech ri Q'atb'al Tzij rech kab'an jun q'alajisanik",
+      "qeqchi": "Taaroksi li b'e re awab'ejil re xyeeb'al li maak sa' vía administrativa",
+      "kaqchikel": "Tawokisaj ri taq b'ey richin ri Q'atb'al Tzij richin nab'än jun jikorisaxik"
      }
     },
     {
@@ -683,7 +781,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Value and benefits"
+      "en": "Value and benefits",
+      "kiche": "Upatan xuquje' utzil",
+      "qeqchi": "Xwankil ut xtenq'",
+      "kaqchikel": "Rejqalem chuqa' rutzil"
      }
     },
     {
@@ -696,7 +797,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "What do you get?"
+      "en": "What do you get?",
+      "kiche": "¿Jas kak'am?",
+      "qeqchi": "K'a'ru taak'ul?",
+      "kaqchikel": "¿Achike nak'ül?"
      }
     },
     {
@@ -720,7 +824,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Platforms"
+      "en": "Platforms",
+      "kiche": "Taq plataforma",
+      "kaqchikel": "Taq plataforma"
      }
     },
     {
@@ -733,7 +839,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Integrated for transparency"
+      "en": "Integrated for transparency",
+      "kiche": "Kimolom rech ri saqilal",
+      "qeqchi": "Ch'utub'anb'il re li saqenil",
+      "kaqchikel": "Kimolon richin ri saqilal"
      }
     },
     {
@@ -757,7 +866,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Constantly updated"
+      "en": "Constantly updated",
+      "kiche": "Junelik k'ak' tzijol",
+      "qeqchi": "Naak'ob'resiman rajlal",
+      "kaqchikel": "Junelïk k'ak'a' rutzijol"
      }
     },
     {
@@ -770,7 +882,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Permanent availability and access"
+      "en": "Permanent availability and access",
+      "kiche": "K'o junelik, junelik jaqal",
+      "qeqchi": "Wank rajlal re okenk",
+      "kaqchikel": "K'o junelïk, junelïk jaqäl"
      }
     },
     {
@@ -813,7 +928,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Open and accessible information"
+      "en": "Open and accessible information",
+      "kiche": "Tzijol jaqal chi kech ronojel",
+      "qeqchi": "Esil teeb'il choq' re chixjunil",
+      "kaqchikel": "Rutzijol jaqäl richin ronojel"
      }
     },
     {
@@ -837,7 +955,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Comprehensive access"
+      "en": "Comprehensive access",
+      "kiche": "Tz'aqat okib'al",
+      "qeqchi": "Okenk sa' chixjunil",
+      "kaqchikel": "Tz'aqät okib'äl"
      }
     },
     {
@@ -850,7 +971,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "A unified ecosystem for citizens"
+      "en": "A unified ecosystem for citizens",
+      "kiche": "Jun k'olb'al chi kech ronojel ri winaq",
+      "qeqchi": "Jun ajwi' na'ajej choq' re li tenamit",
+      "kaqchikel": "Jun k'ojlib'äl richin ronojel ri winaqi'"
      }
     },
     {
@@ -863,7 +987,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "What can you do?"
+      "en": "What can you do?",
+      "kiche": "¿Jas kakwinij kab'an?",
+      "qeqchi": "K'a'ru naru taab'aanu?",
+      "kaqchikel": "¿Achike yatikïr nab'än?"
      }
     },
     {
@@ -876,7 +1003,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Consult information"
+      "en": "Consult information",
+      "kiche": "Utzukuxik tzijol",
+      "qeqchi": "Xsik'b'al esil",
+      "kaqchikel": "Rukanoxik rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -889,7 +1020,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Analyze data"
+      "en": "Analyze data",
+      "kiche": "Unik'oxik tzijol",
+      "qeqchi": "Rilb'al chi us li esil",
+      "kaqchikel": "Runik'oxik rutzijol"
      }
     },
     {
@@ -902,7 +1036,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Access resources"
+      "en": "Access resources",
+      "kiche": "Okik pa ri taq chakub'al",
+      "qeqchi": "Xk'ulb'al k'anjelob'aal",
+      "kaqchikel": "Okïk pa ri taq samajib'äl"
      }
     },
     {
@@ -915,7 +1052,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Uq'alajisaxik sachoj",
+      "qeqchi": "Xyeeb'al li maak",
+      "kaqchikel": "Rujikorisaxik sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -928,7 +1069,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Who can use PIA?"
+      "en": "Who can use PIA?",
+      "kiche": "¿Jachin kakwinik kukoj ri PIA?",
+      "qeqchi": "Ani naru naroksi li PIA?",
+      "kaqchikel": "¿Achike nitikïr nrokisaj ri PIA?",
+      "mam": "¿Alkye jaku t-ajb'en PIA?"
      }
     },
     {
@@ -941,7 +1086,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The general public"
+      "en": "The general public",
+      "kiche": "Ronojel ri winaq",
+      "qeqchi": "Chixjunil li tenamit",
+      "kaqchikel": "Ronojel ri winaqi'",
+      "mam": "Kykyaqil xjal"
      }
     },
     {
@@ -954,7 +1103,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Organized civil society"
+      "en": "Organized civil society",
+      "kiche": "Taq molaj rech ri tinamit",
+      "qeqchi": "Sociedad civil",
+      "kaqchikel": "Taq molaj richin ri tinamït"
      }
     },
     {
@@ -967,7 +1119,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Journalists and academia"
+      "en": "Journalists and academia",
+      "kiche": "Aj tz'ib' rech tzijol xuquje' aj tijonel",
+      "qeqchi": "Aj tz'iib'esil ut aj k'utunel",
+      "kaqchikel": "Taq tz'ib'anela' chuqa' taq tijonela'"
      }
     },
     {
@@ -980,7 +1135,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "State contractors"
+      "en": "State contractors",
+      "kiche": "Ri kechakun ruk' ri Estado",
+      "qeqchi": "Neke'k'anjelak chiru li Estado",
+      "kaqchikel": "Ri yesamäj rik'in ri Estado"
      }
     },
     {
@@ -993,7 +1151,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Oversight bodies"
+      "en": "Oversight bodies",
+      "kiche": "Ri kechajin ri chak rech ri Estado",
+      "qeqchi": "Neke'rileb' li k'anjel re li awab'ejil",
+      "kaqchikel": "Ri yechajin ri samaj richin ri Estado"
      }
     },
     {
@@ -1006,7 +1167,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "What do we aim to achieve?"
+      "en": "What do we aim to achieve?",
+      "kiche": "¿Jas kaqaj kaqariq?",
+      "qeqchi": "K'a'ru naqaj xtawb'al?",
+      "kaqchikel": "¿Achike niqajo' niqïl?"
      }
     },
     {
@@ -1019,7 +1183,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "To foster a culture of transparency and access to information, strengthen public integrity and provide mechanisms to consult, learn, participate and report matters concerning the Executive Branch simply and safely."
+      "en": "To foster a culture of transparency and access to information, strengthen public integrity and provide mechanisms to consult, learn, participate and report matters concerning the Executive Branch simply and safely.",
+      "kiche": "Kaqaya' uchuq'ab' ri saqilal xuquje' ri okib'al pa ri tzijol, kaqachuq'ab'isaj ri jikomal xuquje' kaqaya' taq b'e rech kakwinik katzukun, kateta'manik, kaya' atzij xuquje' kaq'alajisaj pa jun lew b'e xuquje' pa chajinik ri kab'an pa ri Organismo Ejecutivo.",
+      "qeqchi": "Xkawresinkil li saqenil ut xk'ulb'al li esil, xkawresinkil li tiikilal sa' li k'anjel chiru tenamit ut xk'eeb'al b'e re sik'ok, tzolok, k'anjelak chi komonil ut yehok maak chi ch'aab'aq ut chi kolb'il chirix li k'a'ru nak'ulman sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Niqaya' ruchuq'a' ri saqilal chuqa' ri okib'äl pa ri rutzijol, niqachuq'ab'isaj ri jikomal chuqa' niqaya' taq b'ey richin yatikïr yakanon, yatetamanïk, naya' atzij chuqa' najikorisaj pa jun ütz b'ey chuqa' pa chajinïk ri nb'an pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -1032,7 +1199,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Digital ecosystem"
+      "en": "Digital ecosystem",
+      "kiche": "K'olb'al pa kematz'ib'",
+      "qeqchi": "K'anjel sa' internet",
+      "kaqchikel": "K'ojlib'äl pa kematz'ib'"
      }
     },
     {
@@ -1045,7 +1215,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Our platforms"
+      "en": "Our platforms",
+      "kiche": "Ri qaplataforma",
+      "qeqchi": "Li qaplataformas",
+      "kaqchikel": "Ri qaplataforma"
      }
     },
     {
@@ -1058,7 +1231,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Eight complementary tools to access information, analyze, prevent, train in integrity, monitor and file administrative complaints"
+      "en": "Eight complementary tools to access information, analyze, prevent, train in integrity, monitor and file administrative complaints",
+      "kiche": "Wajxaqib' chakub'al ri kekito' kib' rech okik pa ri tzijol, unik'oxik, uq'atexik, reta'maxik ri jikomal, uchajixik xuquje' uq'alajisaxik ri taq sachoj",
+      "qeqchi": "Waqxaqib' k'anjelob'aal li neke'xtenq'a rib' re xk'ulb'al li esil, rilb'al chi us, xramb'al li elq', tzolok chirix li tiikilal, k'aak'alenk ut xyeeb'al li maak sa' vía administrativa",
+      "kaqchikel": "Wajxaqi' samajib'äl ri yeto'on chi kiwech richin okïk pa ri rutzijol, runik'oxik, ruq'atexik, retamaxik ri jikomal, ruchajixik chuqa' rujikorisaxik ri taq sachoj"
      }
     },
     {
@@ -1071,7 +1247,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Choose how you want to start:"
+      "en": "Choose how you want to start:",
+      "kiche": "Chacha' jas kawaj kamajij:",
+      "qeqchi": "Taasik' chan ru taatikib':",
+      "kaqchikel": "Tacha' achike rub'eyal nawajo' natikirisaj:"
      }
     },
     {
@@ -1084,7 +1263,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Hover over or tap each card for more information"
+      "en": "Hover over or tap each card for more information",
+      "kiche": "Chak'ama' ri cursor o chach'eye' ri tarjeta rech nik'aj chik tzijol",
+      "qeqchi": "Taak'e li cursor malaj taach'e' li junjunq chi tarjeta re xnawb'al chik",
+      "kaqchikel": "Tak'waj ri cursor o tachap ri tarjeta richin ch'aqa' chik rutzijol"
      }
     },
     {
@@ -1097,7 +1279,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Executive Branch Directory"
+      "en": "Executive Branch Directory",
+      "kiche": "Directorio rech okib'al pa ri Ejecutivo",
+      "kaqchikel": "Directorio richin okib'äl pa ri Ejecutivo"
      }
     },
     {
@@ -1110,7 +1294,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Public information within everyone's reach\""
+      "en": "\"Public information within everyone's reach\"",
+      "kiche": "\"Ri saqil tzijol k'o pa uq'ab' ronojel\"",
+      "qeqchi": "\"Esil chiru tenamit choq' re chixjunil\"",
+      "kaqchikel": "\"Ri saqil rutzijol k'o pa kiq'a' ronojel\""
      }
     },
     {
@@ -1123,7 +1310,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Brings together the contact details and official mechanisms for requesting access to public information in Executive Branch institutions"
+      "en": "Brings together the contact details and official mechanisms for requesting access to public information in Executive Branch institutions",
+      "kiche": "Kumol ri utzijol ch'awem xuquje' ri taq b'e rech uk'utuxik ri saqil tzijol pa ri taq patanib'al rech ri Organismo Ejecutivo",
+      "qeqchi": "Naxch'utub' b'ar naru taatz'iib'a ut li b'e re awab'ejil re xpatz'b'al esil sa' li rochoch k'anjel re li Organismo Ejecutivo",
+      "kaqchikel": "Numol ri rutzijol ch'ab'ej chuqa' ri taq b'ey richin ruk'utuxik ri saqil rutzijol pa ri taq rochoch samaj richin ri Organismo Ejecutivo"
      }
     },
     {
@@ -1136,7 +1326,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Makes it easier to find institutional contacts and request mechanisms"
+      "en": "Makes it easier to find institutional contacts and request mechanisms",
+      "kiche": "Kuya' b'e rech kariqitaj ri taq enlace xuquje' ri taq b'e rech k'utunik",
+      "qeqchi": "Naxk'e re naq ch'aab'aq xtawb'al li enlace ut li b'e re xpatz'b'al esil",
+      "kaqchikel": "Nuya' b'ey richin nilitäj ri taq enlace chuqa' ri taq b'ey richin k'utunïk"
      }
     },
     {
@@ -1149,7 +1342,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Visit"
+      "en": "Visit",
+      "kiche": "Chatok",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Katok",
+      "mam": "Ka'yin"
      }
     },
     {
@@ -1181,7 +1378,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Proactively published public information within reach\""
+      "en": "\"Proactively published public information within reach\"",
+      "kiche": "\"Ri saqil tzijol k'o pa aq'ab'\"",
+      "qeqchi": "\"Esil q'axb'il chiru tenamit choq' re chixjunil\"",
+      "kaqchikel": "\"Ri saqil rutzijol k'o pa aq'a'\""
      }
     },
     {
@@ -1194,7 +1394,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Portal that brings together the public information proactively published by Executive Branch institutions"
+      "en": "Portal that brings together the public information proactively published by Executive Branch institutions",
+      "kiche": "Portal ri kumol ri saqil tzijol ri ketz'ib'aj ri taq patanib'al rech ri Organismo Ejecutivo pa kijununal",
+      "qeqchi": "Portal li naxch'utub' li esil q'axb'il chiru tenamit xb'aaneb' li rochoch k'anjel re li Organismo Ejecutivo",
+      "kaqchikel": "Portal ri numol ri saqil rutzijol ri nikitz'ib'aj ri taq rochoch samaj richin ri Organismo Ejecutivo pa kiyonil"
      }
     },
     {
@@ -1207,7 +1410,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Guarantees proactive access to information without a prior request"
+      "en": "Guarantees proactive access to information without a prior request",
+      "kiche": "Kuya' ri tzijol chi kech ri winaq man rajawaxik ta kak'utux nab'e",
+      "qeqchi": "Naxk'e li esil chi ink'a' naq tento taapatz'",
+      "kaqchikel": "Nuya' ri rutzijol chi ke ri winaqi' man k'atzinel ta nik'utüx nab'ey"
      }
     },
     {
@@ -1220,7 +1426,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Consult"
+      "en": "Consult",
+      "kiche": "Chatzukuj",
+      "qeqchi": "Sik'ok",
+      "kaqchikel": "Tikanöx",
+      "mam": "Q'ol Tzij",
+      "tzutujil": "Tz'ononik"
      }
     },
     {
@@ -1233,7 +1444,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Government in Numbers"
+      "en": "Government in Numbers",
+      "kiche": "Qatinamit pa Ajlab'al",
+      "kaqchikel": "Qatinamit pa Ajlab'al",
+      "mam": "Ju Tnam sa' Ajlab'il",
+      "tzutujil": "Qatinamit pa Ajlab'al",
+      "poqomchi": "Qatinamit pan Ajl"
      }
     },
     {
@@ -1246,7 +1462,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Clear data, transparent management\""
+      "en": "\"Clear data, transparent management\"",
+      "kiche": "\"Q'alaj tzijol, saqil chak\"",
+      "qeqchi": "\"Esil saqen, k'anjel chi saqenil\"",
+      "kaqchikel": "\"Q'alaj rutzijol, saqil samaj\""
      }
     },
     {
@@ -1259,7 +1478,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Accountability dashboards with management indicators, budget execution and institutional results"
+      "en": "Accountability dashboards with management indicators, budget execution and institutional results",
+      "kiche": "Taq tablero rech uq'alajisaxik ri chak ruk' taq retal rech ri chak, ri ukojik ri pwaq xuquje' ri xb'an pa ri taq patanib'al",
+      "qeqchi": "Tableros re xyeeb'al chiru tenamit li k'anjel, rik'in indicadores re li k'anjel, re roksinkil li tumin ut re li k'a'ru xtaw li rochoch k'anjel",
+      "kaqchikel": "Taq tablero richin ruq'alajisaxik ri samaj rik'in taq retal richin ri samaj, rokisaxik ri pwaq chuqa' ri xb'an pa ri taq rochoch samaj"
      }
     },
     {
@@ -1272,7 +1494,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Lets citizens consult and share public information in an accessible way"
+      "en": "Lets citizens consult and share public information in an accessible way",
+      "kiche": "Kuya' b'e chi kech ri winaq kakitzukuj xuquje' kakijach ri saqil tzijol pa jun lew b'e",
+      "qeqchi": "Naxk'e re naq li tenamit tixsik' ut tixk'e re jalan li esil chi ch'aab'aq",
+      "kaqchikel": "Nuya' b'ey chi ke ri winaqi' nikikanoj chuqa' nikikomonij ri saqil rutzijol pa jun ütz b'ey"
      }
     },
     {
@@ -1285,7 +1510,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Explore"
+      "en": "Explore",
+      "kiche": "Chatz'eta'",
+      "qeqchi": "Sik'ok",
+      "kaqchikel": "Tikanöx",
+      "mam": "Kano'n",
+      "tzutujil": "Kanoj"
      }
     },
     {
@@ -1317,7 +1547,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Data strengthens the fight against corruption\""
+      "en": "\"Data strengthens the fight against corruption\"",
+      "kiche": "\"Ri tzijol kuchuq'ab'isaj ri ch'o'j chi rij ri itzelal\"",
+      "qeqchi": "\"Li esil naxkawresi li pleet chi rix li elq'\"",
+      "kaqchikel": "\"Ri rutzijol nuchuq'ab'isaj ri ch'a'oj chi rij ri itzelal\""
      }
     },
     {
@@ -1330,7 +1563,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Platform with up-to-date information on criminal complaints and lawsuits, trends and the institutions that filed them"
+      "en": "Platform with up-to-date information on criminal complaints and lawsuits, trends and the institutions that filed them",
+      "kiche": "Plataforma ri kuk'ut k'ak' tzijol chrij ri denuncias penales xuquje' querellas, ri kib'e xuquje' ri taq patanib'al ri xeq'alajisan",
+      "qeqchi": "Plataforma li naxk'ut ak' esil chirix li denuncias penales ut querellas, chan ru yoo ut ani li rochoch k'anjel neke'xye li maak",
+      "kaqchikel": "Plataforma ri nuk'üt k'ak'a' rutzijol chi rij ri denuncias penales chuqa' querellas, ri kib'ey chuqa' ri taq rochoch samaj ri xejikorisan"
      }
     },
     {
@@ -1343,7 +1579,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Turns data into active transparency and enables social oversight"
+      "en": "Turns data into active transparency and enables social oversight",
+      "kiche": "Kuk'ex ri tzijol pa saqilal xuquje' kuya' b'e chi re ri auditoría social",
+      "qeqchi": "Naxjal li esil choq' saqenil ut naxk'e re naq li tenamit tixk'aak'ale li k'anjel",
+      "kaqchikel": "Nujal ri rutzijol pa saqilal chuqa' nuya' b'ey chi re ri auditoría social"
      }
     },
     {
@@ -1356,7 +1595,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Explore"
+      "en": "Explore",
+      "kiche": "Chatz'eta'",
+      "qeqchi": "Sik'ok",
+      "kaqchikel": "Tikanöx",
+      "mam": "Kano'n",
+      "tzutujil": "Kanoj"
      }
     },
     {
@@ -1388,7 +1632,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Prevention begins by identifying risks\""
+      "en": "\"Prevention begins by identifying risks\"",
+      "kiche": "\"Ri uq'atexik kamajtaj ruk' uriqik ri k'ayewal\"",
+      "qeqchi": "\"Xramb'al li elq' naxtikib' rik'in xtawb'al li riesgos\"",
+      "kaqchikel": "\"Ri ruq'atexik nitikir rik'in rilik ri k'ayewal\""
      }
     },
     {
@@ -1401,7 +1648,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Platform showing each institution's compliance status in managing corruption risks, with a traffic-light system"
+      "en": "Platform showing each institution's compliance status in managing corruption risks, with a traffic-light system",
+      "kiche": "Plataforma ri kuk'ut jas ub'anik ri taq patanib'al pa uq'atexik ri k'ayewal rech itzelal, ruk' kajib' b'onil rech retal",
+      "qeqchi": "Plataforma li naxk'ut chan ru neke'xtz'aqob'resi li rochoch k'anjel xramb'al li riesgos re elq', rik'in semáforo",
+      "kaqchikel": "Plataforma ri nuk'üt achike rub'anik ri taq rochoch samaj pa ruq'atexik ri k'ayewal richin itzelal, rik'in taq b'onil richin retal"
      }
     },
     {
@@ -1414,7 +1664,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Creates positive reputational pressure and consolidates a culture of preventive integrity"
+      "en": "Creates positive reputational pressure and consolidates a culture of preventive integrity",
+      "kiche": "Kuya' uchuq'ab' ri utzilaj b'i'aj rech ri patanib'al xuquje' kuchuq'ab'isaj ri jikomal rech uq'atexik",
+      "qeqchi": "Naxkawresi li tiikilal re xramb'al li elq' sa' li rochoch k'anjel",
+      "kaqchikel": "Nuya' ruchuq'a' ri ütz rub'i' ri rochoch samaj chuqa' nuchuq'ab'isaj ri jikomal richin ruq'atexik"
      }
     },
     {
@@ -1427,7 +1680,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "View"
+      "en": "View",
+      "kiche": "Chatz'eta'",
+      "qeqchi": "Rilb'al",
+      "kaqchikel": "Titz'et",
+      "mam": "Ka'yin"
      }
     },
     {
@@ -1459,7 +1716,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Continuous training for integrity\""
+      "en": "\"Continuous training for integrity\"",
+      "kiche": "\"Junelik tijonik rech ri jikomal\"",
+      "qeqchi": "\"Tzolok rajlal re li tiikilal\"",
+      "kaqchikel": "\"Junelïk tijonïk richin ri jikomal\""
      }
     },
     {
@@ -1472,7 +1732,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Educational platform with courses, materials and resources to strengthen skills in transparency and public ethics"
+      "en": "Educational platform with courses, materials and resources to strengthen skills in transparency and public ethics",
+      "kiche": "Plataforma rech tijonik ruk' taq kurs, taq wuj xuquje' taq chakub'al rech kachuq'ab'ix ri eta'mab'al chrij ri saqilal xuquje' ri utzilaj b'anikil pa ri chak",
+      "qeqchi": "Tz'oleb'aal sa' internet rik'in cursos, hu ut k'anjelob'aal re xkawresinkil li na'leb' chirix li saqenil ut li chaab'il k'anjel chiru tenamit",
+      "kaqchikel": "Plataforma richin tijonïk rik'in taq kurs, taq wuj chuqa' taq samajib'äl richin nichuq'ab'ïx ri etamab'äl chi rij ri saqilal chuqa' ri ütz b'anob'äl pa ri samaj"
      }
     },
     {
@@ -1485,7 +1748,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Trains public servants and citizens in good integrity practices"
+      "en": "Trains public servants and citizens in good integrity practices",
+      "kiche": "Kutijoj ri aj chak rech ri amaq' xuquje' ri winaq pa ri utzilaj taq b'anikil rech jikomal",
+      "qeqchi": "Naxk'ut chiru li aj k'anjel chiru tenamit ut chiru li tenamit li chaab'il na'leb' re tiikilal",
+      "kaqchikel": "Yerutijoj ri taq samajela' richin ri amaq' chuqa' ri winaqi' pa ri ütz taq b'anob'äl richin jikomal"
      }
     },
     {
@@ -1498,7 +1764,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Enter"
+      "en": "Enter",
+      "kiche": "Chatok",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Katok"
      }
     },
     {
@@ -1530,7 +1799,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"Public integrity is everyone's commitment\""
+      "en": "\"Public integrity is everyone's commitment\"",
+      "kiche": "\"Ri jikomal are uchak ronojel\"",
+      "qeqchi": "\"Li tiikilal sa' li k'anjel chiru tenamit, a'an xk'anjel chixjunil\"",
+      "kaqchikel": "\"Ri jikomal are kisamaj ronojel\""
      }
     },
     {
@@ -1543,7 +1815,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Interactive directory that brings together all the administrative reporting channels of the Executive Branch"
+      "en": "Interactive directory that brings together all the administrative reporting channels of the Executive Branch",
+      "kiche": "Directorio ri kumol ronojel ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo",
+      "qeqchi": "Directorio li naxch'utub' chixjunil li b'e re denuncia administrativa re li Organismo Ejecutivo",
+      "kaqchikel": "Directorio ri numol ronojel ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo"
      }
     },
     {
@@ -1556,7 +1831,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Strengthens transparency, reduces barriers and centralizes information"
+      "en": "Strengthens transparency, reduces barriers and centralizes information",
+      "kiche": "Kuchuq'ab'isaj ri saqilal, kuqasaj ri taq k'ayewal xuquje' kumol ri tzijol pa jun k'olb'al",
+      "qeqchi": "Naxkawresi li saqenil, naxch'inob'resi li ch'a'ajkilal ut naxch'utub' li esil sa' jun na'ajej",
+      "kaqchikel": "Nuchuq'ab'isaj ri saqilal, nuqasaj ri taq k'ayewal chuqa' numol ri rutzijol pa jun k'ojlib'äl"
      }
     },
     {
@@ -1569,7 +1847,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Consult"
+      "en": "Consult",
+      "kiche": "Chatzukuj",
+      "qeqchi": "Sik'ok",
+      "kaqchikel": "Tikanöx",
+      "mam": "Q'ol Tzij",
+      "tzutujil": "Tz'ononik"
      }
     },
     {
@@ -1593,7 +1876,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "\"When facing irregularities, reporting is key\""
+      "en": "\"When facing irregularities, reporting is key\"",
+      "kiche": "\"We k'o sachoj, rajawaxik kaq'alajisax\"",
+      "qeqchi": "\"Wi nakawil jun maak, tento taaye\"",
+      "kaqchikel": "\"We k'o sachoj, k'atzinel nijikorisäx\""
      }
     },
     {
@@ -1606,7 +1892,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Official platform for filing administrative complaints online, available 24/7"
+      "en": "Official platform for filing administrative complaints online, available 24/7",
+      "kiche": "Plataforma rech kab'an q'alajisanik pa internet, k'o ronojel q'ij (24/7)",
+      "qeqchi": "Plataforma re awab'ejil re xyeeb'al li denuncias administrativas sa' internet, wank 24/7",
+      "kaqchikel": "Plataforma richin nb'an jikorisaxik pa k'amaya'l, k'o ronojel q'ij (24/7)"
      }
     },
     {
@@ -1619,7 +1908,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Centralizes administrative complaints and improves response times"
+      "en": "Centralizes administrative complaints and improves response times",
+      "kiche": "Kumol ri taq q'alajisanik xuquje' kuchanimarisaj ri utzalijik",
+      "qeqchi": "Naxch'utub' li denuncias administrativas ut naxchaab'ilob'resi li hoonal re xsumenkil",
+      "kaqchikel": "Numol ri taq jikorisaxik chuqa' nuchanimarisaj ri rutzolin tzij"
      }
     },
     {
@@ -1632,7 +1924,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Report"
+      "en": "Report",
+      "kiche": "Chaq'alajisaj",
+      "qeqchi": "Yehok maak",
+      "kaqchikel": "Tajikorisaj",
+      "mam": "Xpakyab'il",
+      "tzutujil": "Q'alajisanik"
      }
     },
     {
@@ -1645,7 +1942,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Navigation and interaction flow"
+      "en": "Navigation and interaction flow",
+      "kiche": "Ub'eyal ri b'inem pa ri portal",
+      "qeqchi": "Chan ru nab'eek sa' li portal",
+      "kaqchikel": "Rub'eyal ri b'iyin pa ri portal"
      }
     },
     {
@@ -1658,7 +1958,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "How PIA works"
+      "en": "How PIA works",
+      "kiche": "Jewa' kachakun ri PIA",
+      "qeqchi": "Jo' a'in nak'anjelak li PIA",
+      "kaqchikel": "Ke re' nsamäj ri PIA",
+      "mam": "Tza'n n-ajb'en PIA"
      }
     },
     {
@@ -1671,7 +1975,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "A guided, intuitive 6-stage process that connects citizens' needs with the ecosystem of open data, oversight and administrative complaints"
+      "en": "A guided, intuitive 6-stage process that connects citizens' needs with the ecosystem of open data, oversight and administrative complaints",
+      "kiche": "Jun b'e ruk' 6 taq retal ri kuk'am ri kajawaxik ri winaq k'a pa ri jaqal tzijol, ri chajinik xuquje' ri q'alajisanik",
+      "qeqchi": "Jun b'e sa' waqib' raqal li naxk'am li k'a'ru naraj li tenamit toj sa' li esil teeb'il, sa' rilb'al li k'anjel ut sa' li denuncia administrativa",
+      "kaqchikel": "Jun b'ey rik'in 6 taq retal ri nuk'waj ri nik'atzin chi ke ri winaqi' k'a pa ri jaqäl rutzijol, ri chajinïk chuqa' ri jikorisaxik"
      }
     },
     {
@@ -1684,7 +1991,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Step 01"
+      "en": "Step 01",
+      "kiche": "Retal 01",
+      "qeqchi": "B'e 01",
+      "kaqchikel": "Retal 01"
      }
     },
     {
@@ -1697,7 +2007,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "1. Identify your need"
+      "en": "1. Identify your need",
+      "kiche": "1. Uriqik ri kajawaxik",
+      "qeqchi": "1. Xnawb'al k'a'ru nakaj",
+      "kaqchikel": "1. Rilik ri nik'atzin"
      }
     },
     {
@@ -1710,7 +2023,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Recognize what kind of public information or service you need: data requests, monitoring of corruption risks, filing administrative complaints, among others"
+      "en": "Recognize what kind of public information or service you need: data requests, monitoring of corruption risks, filing administrative complaints, among others",
+      "kiche": "Chawetamaj jas tzijol o patanijik kajawaxik chawe: uk'utuxik tzijol, uchajixik ri k'ayewal rech itzelal, ub'anik q'alajisanik xuquje' nik'aj chik",
+      "qeqchi": "Taanaw k'a'ru chi esil malaj k'anjel nakaj: xpatz'b'al esil, rilb'al li riesgos re elq', xyeeb'al denuncias administrativas, ut jalan chik",
+      "kaqchikel": "Tawetamaj achike rutzijol o samaj nik'atzin chawe: ruk'utuxik rutzijol, ruchajixik ri k'ayewal richin itzelal, rub'anik jikorisaxik chuqa' ch'aqa' chik"
      }
     },
     {
@@ -1723,7 +2039,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Step 02"
+      "en": "Step 02",
+      "kiche": "Retal 02",
+      "qeqchi": "B'e 02",
+      "kaqchikel": "Retal 02"
      }
     },
     {
@@ -1736,7 +2055,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "2. Choose a platform"
+      "en": "2. Choose a platform",
+      "kiche": "2. Ucha'ik ri plataforma",
+      "qeqchi": "2. Xsik'b'al ru li plataforma",
+      "kaqchikel": "2. Rucha'ik ri plataforma"
      }
     },
     {
@@ -1749,7 +2071,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Browse the 8 platforms of the PIA ecosystem and choose the one specialized in your query (Executive Branch Directory, CODEDE Transparency, ACADETI, Channels for Integrity, among others)"
+      "en": "Browse the 8 platforms of the PIA ecosystem and choose the one specialized in your query (Executive Branch Directory, CODEDE Transparency, ACADETI, Channels for Integrity, among others)",
+      "kiche": "Chab'inib'ej pa ri 8 taq plataforma rech ri PIA xuquje' chacha' ri utz chawe (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad xuquje' nik'aj chik)",
+      "qeqchi": "Taawil li 8 plataformas re li PIA ut taasik' ru li plataforma li nakaj (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad, ut jalan chik)",
+      "kaqchikel": "Tab'iyin pa ri 8 taq plataforma richin ri PIA chuqa' tacha' ri ütz chawe (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad chuqa' ch'aqa' chik)"
      }
     },
     {
@@ -1762,7 +2087,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Step 03"
+      "en": "Step 03",
+      "kiche": "Retal 03",
+      "qeqchi": "B'e 03",
+      "kaqchikel": "Retal 03"
      }
     },
     {
@@ -1775,7 +2103,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "3. Consult or interact"
+      "en": "3. Consult or interact",
+      "kiche": "3. Tzukunik o chak",
+      "qeqchi": "3. Sik'ok ut k'anjelak",
+      "kaqchikel": "3. Kanoj o samaj"
      }
     },
     {
@@ -1788,7 +2119,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Go directly to dashboards, interactive search tools, training modules or the secure 24/7 complaint form"
+      "en": "Go directly to dashboards, interactive search tools, training modules or the secure 24/7 complaint form",
+      "kiche": "Chatok pa ri taq tablero, ri taq tzukub'al, ri taq tijonik o pa ri formulario rech q'alajisanik (24/7)",
+      "qeqchi": "Taaok sa' li tableros, sa' li sik'leb'aal, sa' li tz'olok malaj sa' li formulario re yehok maak 24/7",
+      "kaqchikel": "Katok pa ri taq tablero, ri taq kanob'äl, ri taq tijonïk o pa ri formulario richin jikorisaxik (24/7)"
      }
     },
     {
@@ -1801,7 +2135,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Step 04"
+      "en": "Step 04",
+      "kiche": "Retal 04",
+      "qeqchi": "B'e 04",
+      "kaqchikel": "Retal 04"
      }
     },
     {
@@ -1814,7 +2151,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "4. Get the data"
+      "en": "4. Get the data",
+      "kiche": "4. Uk'amik ri tzijol",
+      "qeqchi": "4. Xk'ulb'al li esil",
+      "kaqchikel": "4. Ruk'amik ri rutzijol"
      }
     },
     {
@@ -1827,7 +2167,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "View open data, institutional indicators, course certificates or tracking reference numbers"
+      "en": "View open data, institutional indicators, course certificates or tracking reference numbers",
+      "kiche": "Chatz'eta' ri jaqal tzijol, ri taq retal rech ri patanib'al, ri uwujil ri tijonik o ri ajilab'al rech utzukuxik ri aq'alajisanik",
+      "qeqchi": "Taawil li esil teeb'il, li indicadores re li rochoch k'anjel, li hu re cursos malaj li xajlal re rilb'al laa denuncia",
+      "kaqchikel": "Titz'et ri jaqäl rutzijol, ri taq retal richin ri rochoch samaj, ri ruwujil ri tijonïk o ri ajilab'äl richin rukanoxik ri ajikorisaxik"
      }
     },
     {
@@ -1840,7 +2183,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Step 05"
+      "en": "Step 05",
+      "kiche": "Retal 05",
+      "qeqchi": "B'e 05",
+      "kaqchikel": "Retal 05"
      }
     },
     {
@@ -1853,7 +2199,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "5. Take an active part"
+      "en": "5. Take an active part",
+      "kiche": "5. Uk'oje'ik ri winaq",
+      "qeqchi": "5. K'anjelak chi komonil",
+      "kaqchikel": "5. Kik'oje'ik ri winaqi'"
      }
     },
     {
@@ -1866,7 +2215,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Use the information to audit public management, exercise your right of petition or safely flag possible anomalies"
+      "en": "Use the information to audit public management, exercise your right of petition or safely flag possible anomalies",
+      "kiche": "Chakoj ri tzijol rech kachajij ri chak rech ri amaq', rech kak'utuj tzijol o rech kaya' rutzijol jun sachoj pa chajinik",
+      "qeqchi": "Taaroksi li esil re rilb'al li k'anjel chiru tenamit, re xpatz'b'al li k'a'ru aawe malaj re xyeeb'al chi kolb'il li k'a'ru ink'a' us",
+      "kaqchikel": "Tawokisaj ri rutzijol richin nachajij ri samaj richin ri amaq', richin nak'utuj rutzijol o richin naya' rutzijol jun sachoj pa chajinïk"
      }
     },
     {
@@ -1879,7 +2231,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Final Step"
+      "en": "Final Step",
+      "kiche": "Uk'isb'al retal",
+      "qeqchi": "Rosoqjik",
+      "kaqchikel": "Ruk'isib'äl retal"
      }
     },
     {
@@ -1892,7 +2247,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "6. Stronger Integrity"
+      "en": "6. Stronger Integrity",
+      "kiche": "6. Uchuq'ab'isaxik ri jikomal",
+      "qeqchi": "6. Xkawresinkil li Tiikilal",
+      "kaqchikel": "6. Ruchuq'ab'isaxik ri jikomal"
      }
     },
     {
@@ -1905,7 +2263,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Every query, complaint and oversight action drives a culture of probity, reduces opacity and strengthens the rule of law"
+      "en": "Every query, complaint and oversight action drives a culture of probity, reduces opacity and strengthens the rule of law",
+      "kiche": "Chi jujunal ri tzukunik, ri q'alajisanik xuquje' ri chajinik kuya' uchuq'ab' ri jikomal, kuqasaj ri ewal xuquje' kuchuq'ab'isaj ri Estado de Derecho",
+      "qeqchi": "Li junjunq chi sik'ok, yehok maak ut k'aak'alenk naxkawresi li tiikilal, naxch'inob'resi li muqmu k'anjel ut naxkawresi li Estado de Derecho",
+      "kaqchikel": "Chikijununal ri kanoj, ri jikorisaxik chuqa' ri chajinïk nuya' ruchuq'a' ri jikomal, nuqasaj ri ewan chuqa' nuchuq'ab'isaj ri Estado de Derecho"
      }
     },
     {
@@ -1918,7 +2279,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Constantly updated"
+      "en": "Constantly updated",
+      "kiche": "Junelik k'ak' tzijol",
+      "qeqchi": "Naak'ob'resiman rajlal",
+      "kaqchikel": "Junelïk k'ak'a' rutzijol"
      }
     },
     {
@@ -1931,7 +2295,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Relevant information in real time"
+      "en": "Relevant information in real time",
+      "kiche": "Nimalaj tzijol pa ri ramaj k'o wi",
+      "qeqchi": "Ak' esil sa' li hoonal a'an",
+      "kaqchikel": "Nïm rutzijol pa ri ramaj k'o wi"
      }
     },
     {
@@ -1944,7 +2311,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Available 24/7"
+      "en": "Available 24/7",
+      "kiche": "K'o ronojel q'ij (24/7)",
+      "qeqchi": "Wank 24/7",
+      "kaqchikel": "K'o ronojel q'ij (24/7)",
+      "mam": "At tkyaqil q'ij (24/7)"
      }
     },
     {
@@ -1957,7 +2328,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Active digital platforms"
+      "en": "Active digital platforms",
+      "kiche": "Taq plataforma kechakun",
+      "qeqchi": "Plataformas yookeb' chi k'anjelak",
+      "kaqchikel": "Taq plataforma yesamäj"
      }
     },
     {
@@ -1970,7 +2344,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Open Data"
+      "en": "Open Data",
+      "kiche": "Jaqal tzijol",
+      "qeqchi": "Esil Teeb'il",
+      "kaqchikel": "Jaqäl rutzijol"
      }
     },
     {
@@ -1983,7 +2360,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Transparent visualization"
+      "en": "Transparent visualization",
+      "kiche": "Saqil rilik",
+      "qeqchi": "Rilb'al chi saqen",
+      "kaqchikel": "Saqil rutz'etik"
      }
     },
     {
@@ -1996,7 +2376,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Official follow-up"
+      "en": "Official follow-up",
+      "kiche": "Utzukuxik rech Q'atb'al Tzij",
+      "qeqchi": "Rilb'al xb'aan li awab'ejil",
+      "kaqchikel": "Rukanoxik richin Q'atb'al Tzij"
      }
     },
     {
@@ -2009,7 +2392,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Institutional channels"
+      "en": "Institutional channels",
+      "kiche": "Kib'e ri taq patanib'al",
+      "qeqchi": "B'e re li rochoch k'anjel",
+      "kaqchikel": "Kib'ey ri taq rochoch samaj",
+      "mam": "Be kye ja te Kavil"
      }
     },
     {
@@ -2022,7 +2409,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "What is this ecosystem based on?"
+      "en": "What is this ecosystem based on?",
+      "kiche": "¿Jas kuto'o we k'olb'al ri'?",
+      "qeqchi": "B'ar naxxaqab' rib' li k'anjel a'in?",
+      "kaqchikel": "¿Achike nito'on re k'ojlib'äl re'?"
      }
     },
     {
@@ -2035,7 +2425,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Principles and methodology"
+      "en": "Principles and methodology",
+      "kiche": "Taq nab'e tzij xuquje' ub'eyal",
+      "qeqchi": "Na'leb' ut chan ru nak'anjelak",
+      "kaqchikel": "Taq nab'ey tzij chuqa' rub'eyal"
      }
     },
     {
@@ -2048,7 +2441,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The fight against corruption is an essential pillar for sustainable development and the well-being of the Guatemalan people. This project was created to strengthen State institutions and promote transparency in each of their actions."
+      "en": "The fight against corruption is an essential pillar for sustainable development and the well-being of the Guatemalan people. This project was created to strengthen State institutions and promote transparency in each of their actions.",
+      "kiche": "Ri ch'o'j chi rij ri itzelal are jun nimalaj uxe' rech ri utzil xuquje' ri ki'kotemal ri winaq rech Guatemala. We chak ri' xpe rech kuchuq'ab'isaj ri taq patanib'al rech ri Estado xuquje' kuya' uchuq'ab' ri saqilal pa ronojel ri kakib'an.",
+      "qeqchi": "Li pleet chirix li elq' a'an jun xb'eenil ke'ral re xwaklijik li tenamit ut li chaab'il wanjik re li tenamit Guatemala. Li k'anjel a'in kiyo'la re xkawresinkil li rochoch k'anjel re li Estado ut re xk'eeb'al li saqenil sa' chixjunil li neke'xb'aanu.",
+      "kaqchikel": "Ri ch'a'oj chi rij ri itzelal jun nïm ruxe'el richin ri utzil chuqa' ri kikotem kichin ri winaqi' richin Guatemala. Re samaj re' xpe richin nuchuq'ab'isaj ri taq rochoch samaj richin ri Estado chuqa' nuya' ruchuq'a' ri saqilal pa ronojel ri nikib'än."
      }
     },
     {
@@ -2061,7 +2457,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Specialized management and support"
+      "en": "Specialized management and support",
+      "kiche": "Chak xuquje' to'b'al ruk' eta'mab'al",
+      "qeqchi": "K'anjel ut tenq' rik'in na'leb'",
+      "kaqchikel": "Samaj chuqa' to'ïk rik'in etamab'äl"
      }
     },
     {
@@ -2074,7 +2473,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Every Executive Branch institution has a Probity Affairs Unit that provides a comprehensive, specialized approach to preventing and fighting corruption"
+      "en": "Every Executive Branch institution has a Probity Affairs Unit that provides a comprehensive, specialized approach to preventing and fighting corruption",
+      "kiche": "Chi jujunal ri patanib'al rech ri Organismo Ejecutivo k'o jun Instancia de Asuntos de Probidad ri kuto' uq'atexik xuquje' ri ch'o'j chi rij ri itzelal pa tz'aqat b'e",
+      "qeqchi": "Li junjunq chi rochoch k'anjel re li Organismo Ejecutivo wan jun Instancia de Asuntos de Probidad li naxk'anjela chi tz'aqal xramb'al ut xpleetinkil li elq'",
+      "kaqchikel": "Chikijununal ri rochoch samaj richin ri Organismo Ejecutivo k'o jun Instancia de Asuntos de Probidad ri nito'on pa ruq'atexik chuqa' ri ch'a'oj chi rij ri itzelal pa tz'aqät b'ey"
      }
     },
     {
@@ -2087,7 +2489,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Anti-corruption commitment"
+      "en": "Anti-corruption commitment",
+      "kiche": "Qatzij chi rij ri itzelal",
+      "qeqchi": "Xk'uub'ankil xramb'al li elq'",
+      "kaqchikel": "Qatzij chi rij ri itzelal"
      }
     },
     {
@@ -2100,7 +2505,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The drive for transparency and accountability turns the administration of the Executive Branch into concrete actions that are visible to citizens"
+      "en": "The drive for transparency and accountability turns the administration of the Executive Branch into concrete actions that are visible to citizens",
+      "kiche": "Ri saqilal xuquje' ri uq'alajisaxik ri chak kakik'ex ri chak pa ri Organismo Ejecutivo pa taq b'anikil ri kakil ri winaq",
+      "qeqchi": "Li saqenil ut xyeeb'al k'a'ru nab'aanuman naxjal li k'anjel re li Organismo Ejecutivo choq' k'anjel li naru narilman xb'aan li tenamit",
+      "kaqchikel": "Ri saqilal chuqa' ri ruq'alajisaxik ri samaj nikijäl ri samaj pa ri Organismo Ejecutivo pa taq b'anob'äl ri nikitz'ët ri winaqi'"
      }
     },
     {
@@ -2113,7 +2521,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Aligned with international standards"
+      "en": "Aligned with international standards",
+      "kiche": "Junam ruk' ri taq pixab' rech ronojel uwach ulew",
+      "qeqchi": "Jo' naxye li estándares internacionales",
+      "kaqchikel": "Junam rik'in ri taq pixa' richin ronojel ruwach'ulew"
      }
     },
     {
@@ -2126,7 +2537,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "The anti-corruption approach developed within the Executive Branch seeks to fulfill the international commitments undertaken by the State of Guatemala"
+      "en": "The anti-corruption approach developed within the Executive Branch seeks to fulfill the international commitments undertaken by the State of Guatemala",
+      "kiche": "Ri chak chi rij ri itzelal pa ri Organismo Ejecutivo kraj kutz'aqatisaj ri tzij xuya' ri Estado de Guatemala chi kiwach ri nik'aj chik amaq'",
+      "qeqchi": "Li k'anjel chirix li elq' sa' li Organismo Ejecutivo naxyal xtz'aqob'resinkil li k'a'ru kixye li Estado de Guatemala chiru jalan tenamit",
+      "kaqchikel": "Ri samaj chi rij ri itzelal pa ri Organismo Ejecutivo nrajo' nutz'aqatisaj ri tzij xuya' ri Estado de Guatemala chi kiwäch ch'aqa' chik amaq'"
      }
     },
     {
@@ -2139,7 +2553,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Direct access"
+      "en": "Direct access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk anaqwan",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -2152,7 +2569,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Go to our platforms"
+      "en": "Go to our platforms",
+      "kiche": "Chatok pa ri qaplataforma",
+      "qeqchi": "Taaok sa' li qaplataformas",
+      "kaqchikel": "Katok pa ri qaplataforma"
      }
     },
     {
@@ -2165,7 +2585,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Each platform has a different purpose, but together they form a digital ecosystem to strengthen public integrity. You can start with any of them or go through them as you need."
+      "en": "Each platform has a different purpose, but together they form a digital ecosystem to strengthen public integrity. You can start with any of them or go through them as you need.",
+      "kiche": "Chi jujunal ri plataforma k'o jun upatan, are k'u konojel kakib'an jun k'olb'al pa kematz'ib' rech kachuq'ab'ix ri jikomal. Kakwinik katok pa xab'achike chi ke o kab'in chi kiwach jas ri kajawaxik chawe.",
+      "qeqchi": "Li junjunq chi plataforma jalan xk'anjel, ab'an chi junajeb' neke'xyiib' jun k'anjel sa' internet re xkawresinkil li tiikilal. Naru taaok sa' jun reheb' malaj taawil chixjunileb' jo' nakaj.",
+      "kaqchikel": "Chikijununal ri plataforma k'o jun rusamaj, xa k'u konojel nikib'än jun k'ojlib'äl pa kematz'ib' richin nichuq'ab'ïx ri jikomal. Yatikïr yatok pa xab'achike chi ke o yatb'iyin chi kiwäch achi'el nik'atzin chawe."
      }
     },
     {
@@ -2178,7 +2601,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Executive Branch Directory"
+      "en": "Executive Branch Directory",
+      "kiche": "Directorio rech okib'al pa ri Ejecutivo",
+      "kaqchikel": "Directorio richin okib'äl pa ri Ejecutivo"
      }
     },
     {
@@ -2191,7 +2616,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Brings together contact details and mechanisms for accessing information"
+      "en": "Brings together contact details and mechanisms for accessing information",
+      "kiche": "Kumol ri utzijol ch'awem xuquje' ri taq b'e rech okik pa ri tzijol",
+      "qeqchi": "Naxch'utub' b'ar naru taatz'iib'a ut li b'e re xk'ulb'al li esil",
+      "kaqchikel": "Numol ri rutzijol ch'ab'ej chuqa' ri taq b'ey richin okïk pa ri rutzijol"
      }
     },
     {
@@ -2204,7 +2632,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -2236,7 +2667,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Proactively published public information of the Executive Branch"
+      "en": "Proactively published public information of the Executive Branch",
+      "kiche": "Saqil tzijol rech ri Organismo Ejecutivo",
+      "qeqchi": "Esil q'axb'il chiru tenamit re li Organismo Ejecutivo",
+      "kaqchikel": "Saqil rutzijol richin ri Organismo Ejecutivo"
      }
     },
     {
@@ -2268,7 +2702,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Government in Numbers"
+      "en": "Government in Numbers",
+      "kiche": "Qatinamit pa Ajlab'al",
+      "kaqchikel": "Qatinamit pa Ajlab'al",
+      "mam": "Ju Tnam sa' Ajlab'il",
+      "tzutujil": "Qatinamit pa Ajlab'al",
+      "poqomchi": "Qatinamit pan Ajl"
      }
     },
     {
@@ -2281,7 +2720,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Accountability dashboards with management indicators"
+      "en": "Accountability dashboards with management indicators",
+      "kiche": "Taq tablero rech uq'alajisaxik ri chak ruk' taq retal rech ri chak",
+      "qeqchi": "Tableros re xyeeb'al chiru tenamit li k'anjel rik'in indicadores",
+      "kaqchikel": "Taq tablero richin ruq'alajisaxik ri samaj rik'in taq retal richin ri samaj"
      }
     },
     {
@@ -2332,7 +2774,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Open data visualization of criminal complaints and lawsuits and their trends"
+      "en": "Open data visualization of criminal complaints and lawsuits and their trends",
+      "kiche": "Jaqal tzijol chrij ri denuncias penales xuquje' querellas, xuquje' ri kib'e",
+      "qeqchi": "Rilb'al li esil teeb'il chirix li denuncias penales ut querellas, ut chan ru yookeb'",
+      "kaqchikel": "Jaqäl rutzijol chi rij ri denuncias penales chuqa' querellas, chuqa' ri kib'ey"
      }
     },
     {
@@ -2383,7 +2828,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Transparency in the management of corruption risks at the institutional level"
+      "en": "Transparency in the management of corruption risks at the institutional level",
+      "kiche": "Saqilal pa uq'atexik ri k'ayewal rech itzelal pa ri taq patanib'al",
+      "qeqchi": "Saqenil chirix chan ru nake'ramman li riesgos re elq' sa' li rochoch k'anjel",
+      "kaqchikel": "Saqilal pa ruq'atexik ri k'ayewal richin itzelal pa ri taq rochoch samaj"
      }
     },
     {
@@ -2434,7 +2882,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Educational platform for integrity training"
+      "en": "Educational platform for integrity training",
+      "kiche": "Plataforma rech tijonik chrij ri jikomal",
+      "qeqchi": "Tz'oleb'aal sa' internet re tzolok chirix li tiikilal",
+      "kaqchikel": "Plataforma richin tijonïk chi rij ri jikomal"
      }
     },
     {
@@ -2485,7 +2936,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Interactive directory of administrative reporting channels"
+      "en": "Interactive directory of administrative reporting channels",
+      "kiche": "Directorio rech ri taq b'e rech q'alajisanik",
+      "qeqchi": "Directorio re li b'e re denuncia administrativa",
+      "kaqchikel": "Directorio richin ri taq b'ey richin jikorisaxik"
      }
     },
     {
@@ -2528,7 +2982,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "inicio",
      "traducciones": {
-      "en": "Official 24/7 channel to file administrative complaints safely"
+      "en": "Official 24/7 channel to file administrative complaints safely",
+      "kiche": "B'e rech Q'atb'al Tzij (24/7) rech kab'an q'alajisanik pa chajinik",
+      "qeqchi": "B'e re awab'ejil 24/7 re xyeeb'al denuncias administrativas chi kolb'il",
+      "kaqchikel": "B'ey richin Q'atb'al Tzij (24/7) richin nb'an jikorisaxik pa chajinïk"
      }
     },
     {
@@ -2555,12 +3012,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "footer",
      "etiqueta": "Frase institucional del pie de página",
      "descripcion": "Párrafo debajo de los logotipos en la primera columna del pie de página.",
-     "porDefecto": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+     "porDefecto": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
      "maximo": 300,
      "multilinea": true,
      "espacio": "comun",
      "traducciones": {
-      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint."
+      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "kiche": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "qeqchi": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "kaqchikel": "Akuchi' k'o chajinïk, jub'a' ri itzelal. Ri jikomal pa ri Organismo Ejecutivo nitikir rik'in jun jikorisaxik ri ütz rub'ey."
      }
     },
     {
@@ -2573,7 +3033,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Chaq'alajisaj ri sachoj",
+      "qeqchi": "Yehok re li maak",
+      "kaqchikel": "Tajikorisaj ri sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -2586,7 +3050,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Explore data"
+      "en": "Explore data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Sik'ok esil",
+      "kaqchikel": "Tikanöx rutzijol",
+      "mam": "Kano'n tqanil",
+      "tzutujil": "Kanoj datos"
      }
     },
     {
@@ -2599,7 +3068,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access information"
+      "en": "Access information",
+      "kiche": "Chatok pa ri tzijol",
+      "qeqchi": "Okenk sa' li esil",
+      "kaqchikel": "Katok pa ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -2612,7 +3085,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Learn"
+      "en": "Learn",
+      "kiche": "Eta'manik",
+      "qeqchi": "Tz'olek",
+      "kaqchikel": "Etamab'al",
+      "mam": "Xnaq'tzb'il",
+      "tzutujil": "Etamab'al",
+      "poqomchi": "Na'lb'iik"
      }
     },
     {
@@ -2625,7 +3104,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Contact"
+      "en": "Contact",
+      "kiche": "Kojach'ab'ej",
+      "kaqchikel": "Tojach'ab'ej"
      }
     },
     {
@@ -2660,7 +3141,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "© Government of Guatemala 2025. Committed to public integrity."
+      "en": "© Government of Guatemala 2025. Committed to public integrity.",
+      "kiche": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq.",
+      "qeqchi": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "© Gobierno de Guatemala 2025. Niqaya' qi' richin ri jikomal pa ri samaj richin ri winaqi'."
      }
     }
    ]
@@ -2721,7 +3205,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -2791,7 +3278,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Transparency and Access to Information"
+      "en": "Transparency and Access to Information",
+      "kiche": "Saqilal xuquje' okib'al pa ri tzijol",
+      "qeqchi": "Saqenil ut Xk'ulb'al li Esil",
+      "kaqchikel": "Saqilal chuqa' okib'äl pa ri rutzijol"
      }
     },
     {
@@ -2817,7 +3307,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Access to the Executive"
+      "en": "Access to the Executive",
+      "kiche": "Okib'al pa ri Ejecutivo",
+      "kaqchikel": "Okib'äl pa ri Ejecutivo"
      }
     },
     {
@@ -2830,7 +3322,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Access to Public Information"
+      "en": "Access to Public Information",
+      "kiche": "Okib'al pa ri saqil tzijol",
+      "qeqchi": "Xk'ulb'al li Esil chiru Tenamit",
+      "kaqchikel": "Okib'äl pa ri saqil rutzijol"
      }
     },
     {
@@ -2843,7 +3338,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "This tool gives citizens a consolidated directory of the units responsible for guaranteeing access to public information in the institutions of the Executive Branch. Its purpose is to make it easy to find institutional links, information request mechanisms and contact details of the responsible units."
+      "en": "This tool gives citizens a consolidated directory of the units responsible for guaranteeing access to public information in the institutions of the Executive Branch. Its purpose is to make it easy to find institutional links, information request mechanisms and contact details of the responsible units.",
+      "kiche": "We chakub'al ri' kuya' chi kech ri winaq jun directorio ri kumol ri taq patanib'al ri k'o pa kiq'ab' ri okib'al pa ri saqil tzijol pa ri Organismo Ejecutivo. Urayib'al are kuya' b'e rech kariqitaj ri taq enlace, ri taq b'e rech k'utunik tzijol xuquje' ri utzijol ch'awem rech ri taq unidad.",
+      "qeqchi": "Li k'anjelob'aal a'in naxk'e chiru li tenamit jun directorio re chixjunil li rochoch k'anjel li tento neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo. Naxk'e re naq ch'aab'aq xtawb'al li enlace re li rochoch k'anjel, li b'e re xpatz'b'al esil ut b'ar naru taatz'iib'a malaj taatz'iib'a chaq.",
+      "kaqchikel": "Re samajib'äl re' nuya' chi ke ri winaqi' jun directorio ri numol ri taq rochoch samaj ri k'o pa kiq'a' ri okib'äl pa ri saqil rutzijol pa ri Organismo Ejecutivo. Rurayib'al are nuya' b'ey richin nilitäj ri taq enlace, ri taq b'ey richin k'utunïk rutzijol chuqa' ri rutzijol ch'ab'ej richin ri taq unidad."
      }
     },
     {
@@ -2856,7 +3354,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Browse the directory"
+      "en": "Browse the directory",
+      "kiche": "Chatz'eta' ri Directorio",
+      "qeqchi": "Xsik'b'al sa' li Directorio",
+      "kaqchikel": "Titz'et ri Directorio",
+      "mam": "Q'ol Tzij toj Directorio",
+      "tzutujil": "Tz'ononik pa Directorio"
      }
     },
     {
@@ -2869,7 +3372,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Learn more"
+      "en": "Learn more",
+      "kiche": "Chawetamaj",
+      "qeqchi": "Taanaw chik",
+      "kaqchikel": "Tawetamaj",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -2882,7 +3389,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Module indicators"
+      "en": "Module indicators",
+      "kiche": "Taq retal rech we k'olb'al ri'",
+      "qeqchi": "Indicadores re li k'anjelob'aal",
+      "kaqchikel": "Taq retal richin re k'ojlib'äl re'"
      }
     },
     {
@@ -2895,7 +3405,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "About the platform"
+      "en": "About the platform",
+      "kiche": "Chrij ri plataforma",
+      "qeqchi": "Chirix li plataforma",
+      "kaqchikel": "Chi rij ri plataforma",
+      "mam": "Tqanil ti'j plataforma"
      }
     },
     {
@@ -2908,7 +3422,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "The"
+      "en": "The",
+      "kiche": "Ri",
+      "qeqchi": "Li",
+      "kaqchikel": "Ri"
      }
     },
     {
@@ -2921,7 +3438,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Directory of Access to the Executive"
+      "en": "Directory of Access to the Executive",
+      "kiche": "Directorio rech okib'al pa ri Ejecutivo",
+      "kaqchikel": "Directorio richin okib'äl pa ri Ejecutivo"
      }
     },
     {
@@ -2934,7 +3453,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "brings together key information on the units in charge of public information in the Executive Branch, to strengthen transparency and make it easier for citizens, journalists, civil society, the public sector and researchers to exercise their right of access to information."
+      "en": "brings together key information on the units in charge of public information in the Executive Branch, to strengthen transparency and make it easier for citizens, journalists, civil society, the public sector and researchers to exercise their right of access to information.",
+      "kiche": "kumol ri nimalaj tzijol rech ri taq patanib'al ri k'o pa kiq'ab' ri saqil tzijol pa ri Organismo Ejecutivo, rech kachuq'ab'ix ri saqilal xuquje' kaya' b'e chi kech ri winaq, ri aj tz'ib' rech tzijol, ri taq molaj, ri aj chak rech ri amaq' xuquje' ri ajtzukunel rech kakik'utuj ri tzijol.",
+      "qeqchi": "naxch'utub' li xb'eenil esil re li rochoch k'anjel li neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo, re xkawresinkil li saqenil ut re naq ch'aab'aq naq li tenamit, eb' li aj tz'iib'esil, li sociedad civil, li aj k'anjel chiru tenamit ut eb' li aj k'utunel teke'xk'ul li esil.",
+      "kaqchikel": "numol ri nïm rutzijol richin ri taq rochoch samaj ri k'o pa kiq'a' ri saqil rutzijol pa ri Organismo Ejecutivo, richin nichuq'ab'ïx ri saqilal chuqa' niya' b'ey chi ke ri winaqi', ri taq tz'ib'anela', ri taq molaj, ri taq samajela' richin ri amaq' chuqa' ri taq kanonela' richin nikik'utuj ri rutzijol."
      }
     },
     {
@@ -2947,7 +3469,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "What is the platform?"
+      "en": "What is the platform?",
+      "kiche": "¿Jas ri plataforma?",
+      "qeqchi": "K'a'ru li plataforma?",
+      "kaqchikel": "¿Achike ri plataforma?",
+      "mam": "¿Ti'tzan aju plataforma lu'?"
      }
     },
     {
@@ -2960,7 +3486,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "A centralized public lookup tool that brings together the contact details, locations and official channels for requesting access to public information in every unit and institution of Guatemala's Executive Branch."
+      "en": "A centralized public lookup tool that brings together the contact details, locations and official channels for requesting access to public information in every unit and institution of Guatemala's Executive Branch.",
+      "kiche": "Are jun chakub'al pa kematz'ib' chi kech ronojel ri kumol ri utzijol ch'awem, ri k'olib'al xuquje' ri taq b'e rech kak'utux ri saqil tzijol pa ronojel ri taq patanib'al rech ri Organismo Ejecutivo rech Guatemala.",
+      "qeqchi": "A'an jun k'anjelob'aal sa' internet re sik'ok li naxch'utub' sa' jun na'ajej li xteléfono, xna'aj ut li b'e re xpatz'b'al esil sa' chixjunil li rochoch k'anjel re li Organismo Ejecutivo re Guatemala.",
+      "kaqchikel": "Jun samajib'äl pa kematz'ib' richin ronojel ri numol ri rutzijol ch'ab'ej, ri k'ojlib'äl chuqa' ri taq b'ey richin nik'utüx ri saqil rutzijol pa ronojel ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala."
      }
     },
     {
@@ -2973,7 +3502,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Who can use it?"
+      "en": "Who can use it?",
+      "kiche": "¿Jachin kakwinik kok xuquje' kukoj?",
+      "qeqchi": "Ani naru neke'ok ut neke'roksi?",
+      "kaqchikel": "¿Achike nitikïr nok chuqa' nrokisaj?",
+      "mam": "¿Alkye jaku t-ajb'en?"
      }
     },
     {
@@ -2986,7 +3519,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "All citizens, students, researchers, journalists, public servants and anyone interested in looking up information or contacting government bodies. Access is completely free and public, with no registration or credentials required."
+      "en": "All citizens, students, researchers, journalists, public servants and anyone interested in looking up information or contacting government bodies. Access is completely free and public, with no registration or credentials required.",
+      "kiche": "Ronojel ri winaq, ri ajtijoxel, ri ajtzukunel, ri aj tz'ib' rech tzijol, ri aj chak rech ri amaq' xuquje' xab'achin kraj kutzukuj tzijol o kuch'ab'ej ri taq patanib'al rech ri Estado. Ri okib'al jaqal, rech ronojel xuquje' man kak'ayix taj, man rajawaxik ta katz'ib'ax ab'i'.",
+      "qeqchi": "Chixjunil li tenamit, eb' li tzolom, eb' li aj k'utunel, eb' li aj tz'iib'esil, eb' li aj k'anjel chiru tenamit ut k'a'ru chi poyanam li naraj xsik'b'al esil malaj xtz'iib'ankil chaq rik'in li rochoch k'anjel. Maak'a' xtz'ak, wank choq' re chixjunil, ut ink'a' tento taatz'iib'a aawib'.",
+      "kaqchikel": "Ronojel ri winaqi', ri taq tijoxela', ri taq kanonela', ri taq tz'ib'anela', ri taq samajela' richin ri amaq' chuqa' xab'achike nrajo' nukanoj rutzijol o yerutzijoj ri taq rochoch samaj richin ri Estado. Ri okib'äl jaqäl, richin ronojel chuqa' man nik'ayij ta, man k'atzinel ta nitz'ib'äx ab'i'."
      }
     },
     {
@@ -2999,7 +3535,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "What can you find here?"
+      "en": "What can you find here?",
+      "kiche": "¿Jas kariqo wawe'?",
+      "qeqchi": "K'a'ru naru taataw arin?",
+      "kaqchikel": "¿Achike nawïl wawe'?"
      }
     },
     {
@@ -3007,12 +3546,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "sobre",
      "etiqueta": "Acordeón 3 — Respuesta",
      "descripcion": "Respuesta de la tercera pregunta informativa.",
-     "porDefecto": "Encontrarás para cada entidad información relacionada con el electrónico institucional, número de teléfono, dirección y ubicación de la Unidad, enlace para poder realizar solicitudes en línea y para información pública de oficio de cada institución.",
+     "porDefecto": "Encontrarás para cada entidad información relacionada con el correo electrónico institucional, número de teléfono, dirección y ubicación de la Unidad, enlace para poder realizar solicitudes en línea y para información pública de oficio de cada institución.",
      "maximo": 500,
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "For each institution you will find its official email, phone number, the address and location of the Unit, a link for online requests and a link to its proactively published public information."
+      "en": "For each institution you will find its official email, phone number, the address and location of the Unit, a link for online requests and a link to its proactively published public information.",
+      "kiche": "Pa chi jujunal ri patanib'al kariqo ri ucorreo, ri ajilab'al rech teléfono, ri k'olib'al rech ri Unidad, ri enlace rech kab'an k'utunik pa internet xuquje' ri enlace rech ri saqil tzijol ri kaq'alajisax pa ujunal.",
+      "qeqchi": "Re li junjunq chi rochoch k'anjel taataw li xcorreo electrónico, xajlal li teléfono, xna'aj li Unidad, li enlace re xpatz'b'al esil sa' internet ut li enlace re li esil q'axb'il chiru tenamit.",
+      "kaqchikel": "Pa chikijununal ri rochoch samaj nawïl ri rucorreo, rajilab'al teléfono, ruk'ojlib'äl ri Unidad, ri enlace richin nb'an k'utunïk pa k'amaya'l chuqa' ri enlace richin ri saqil rutzijol ri niq'alajisäx pa ruyonil."
      }
     },
     {
@@ -3025,7 +3567,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "How do I use and navigate the directory?"
+      "en": "How do I use and navigate the directory?",
+      "kiche": "¿Jas kakoj xuquje' kab'in pa ri directorio?",
+      "qeqchi": "Chan ru roksinkil li directorio?",
+      "kaqchikel": "¿Achike rub'eyal nokisäx chuqa' nb'iyin pa ri directorio?"
      }
     },
     {
@@ -3038,7 +3583,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "You can search institutions by name or keyword, filter by government sector or by available services (online request or proactive publication), switch between card and list views, search by voice and download the consolidated information as PDF or Excel reports."
+      "en": "You can search institutions by name or keyword, filter by government sector or by available services (online request or proactive publication), switch between card and list views, search by voice and download the consolidated information as PDF or Excel reports.",
+      "kiche": "Kakwinik katzukuj taq patanib'al ruk' ub'i' o ruk' taq tzij, kakoj filtro jas uwach o jas patanijik k'o (k'utunik pa internet o tzijol pa ujunal), kak'ex ri rilik chi xo'l taq tarjeta o cholaj, katzukun ruk' ach'ab'al xuquje' kaqasaj ri tzijol pa PDF o Excel.",
+      "qeqchi": "Naru taasik' li rochoch k'anjel rik'in xk'ab'a' malaj rik'in aatin, taachaab'ilob'resi li sik'ok rik'in li xpaayil li rochoch k'anjel malaj rik'in li k'anjel wan (xpatz'b'al sa' internet malaj esil q'axb'il), taajal li rilb'al sa' tarjetas malaj sa' lista, taasik' rik'in xyaab' aatin ut taak'am li esil sa' PDF malaj Excel.",
+      "kaqchikel": "Yatikïr nakanoj taq rochoch samaj rik'in rub'i' o rik'in taq tzij, nawokisaj filtro achi'el ruwäch o achike samaj k'o (k'utunïk pa k'amaya'l o rutzijol pa ruyonil), najäl rutz'etik chi kikojol taq tarjeta o cholaj, yakanon rik'in ach'ab'äl chuqa' naqasaj ri rutzijol pa PDF o Excel."
      }
     },
     {
@@ -3051,7 +3599,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Key concepts"
+      "en": "Key concepts",
+      "kiche": "Nimaq taq tzij",
+      "qeqchi": "Xb'eenil aatin",
+      "kaqchikel": "Nima'q taq tzij"
      }
     },
     {
@@ -3064,7 +3615,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Glossary of terms"
+      "en": "Glossary of terms",
+      "kiche": "Cholb'al tzij",
+      "qeqchi": "Xch'olob'ankil li aatin",
+      "kaqchikel": "Soltzij",
+      "mam": "Tx'oltzij",
+      "tzutujil": "Soltzij"
      }
     },
     {
@@ -3077,7 +3633,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Access to public information"
+      "en": "Access to public information",
+      "kiche": "Okib'al pa ri saqil tzijol",
+      "qeqchi": "Xk'ulb'al li esil chiru tenamit",
+      "kaqchikel": "Okib'äl pa ri saqil rutzijol"
      }
     },
     {
@@ -3090,7 +3649,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "The right of every person to request and receive information produced by the State, except for the exceptions established by law."
+      "en": "The right of every person to request and receive information produced by the State, except for the exceptions established by law.",
+      "kiche": "Ri b'e k'o chi re chi jujunal winaq rech kuk'utuj xuquje' kuk'ul ri tzijol b'anom rumal ri Estado, xa we man are ta ri kub'ij ri ley.",
+      "qeqchi": "Xwankil li junjunq chi poyanam re xpatz'b'al ut xk'ulb'al li esil li naxyiib' li Estado, ka'ajwi' li ink'a' naxk'e li chaq'rab'.",
+      "kaqchikel": "Ri b'ey k'o chi re chikijununal winäq richin nuk'utuj chuqa' nuk'ül ri rutzijol b'anon ruma ri Estado, xa we man are ta ri nub'ij ri ley."
      }
     },
     {
@@ -3103,7 +3665,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Transparency"
+      "en": "Transparency",
+      "kiche": "Saqilal",
+      "qeqchi": "Saqenil",
+      "kaqchikel": "Saqilal",
+      "mam": "Saqtz'il pa ak'un",
+      "tzutujil": "Saqilal",
+      "poqomchi": "Saqilal"
      }
     },
     {
@@ -3116,7 +3684,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Principle that requires institutions to publish and give access to information about their management, promoting accountability."
+      "en": "Principle that requires institutions to publish and give access to information about their management, promoting accountability.",
+      "kiche": "Nab'e tzij ri kub'ij chi ri taq patanib'al kakiq'alajisaj xuquje' kakiya' b'e chi re ri tzijol chrij ri kichak, rech kaya' uchuq'ab' ri uq'alajisaxik ri chak.",
+      "qeqchi": "Na'leb' li naxye naq tento li rochoch k'anjel teke'xq'axtesi ut teke'xk'e li esil chirix li xk'anjel, re naq teke'xye chiru tenamit k'a'ru neke'xb'aanu rik'in li tumin.",
+      "kaqchikel": "Nab'ey tzij ri nub'ij chi ri taq rochoch samaj nikiq'alajisaj chuqa' nikiya' b'ey chi re ri rutzijol chi rij ri kisamaj, richin niya' ruchuq'a' ruq'alajisaxik ri samaj."
      }
     },
     {
@@ -3129,7 +3700,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Proactively published public information"
+      "en": "Proactively published public information",
+      "kiche": "Saqil tzijol kaq'alajisax pa ujunal",
+      "qeqchi": "Esil q'axb'il chiru tenamit (de Oficio)",
+      "kaqchikel": "Saqil rutzijol niq'alajisäx pa ruyonil"
      }
     },
     {
@@ -3142,7 +3716,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Information that bodies must publish proactively, without being asked, to guarantee transparency."
+      "en": "Information that bodies must publish proactively, without being asked, to guarantee transparency.",
+      "kiche": "Tzijol ri rajawaxik kakiq'alajisaj ri taq patanib'al pa kijununal, man rajawaxik ta kak'utux nab'e, rech kachajix ri saqilal.",
+      "qeqchi": "Esil li tento teke'xq'axtesi li rochoch k'anjel chi ink'a' naq tento patz'b'il, re xk'eeb'al li saqenil.",
+      "kaqchikel": "Rutzijol ri k'atzinel nikiq'alajisaj ri taq rochoch samaj pa kiyonil, man k'atzinel ta nik'utüx nab'ey, richin nichajïx ri saqilal."
      }
     },
     {
@@ -3155,7 +3732,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Information request"
+      "en": "Information request",
+      "kiche": "K'utunik tzijol",
+      "qeqchi": "Xpatz'b'al esil",
+      "kaqchikel": "K'utunïk rutzijol"
      }
     },
     {
@@ -3168,7 +3748,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Formal request made by a citizen to an institution to obtain public information through the available channels."
+      "en": "Formal request made by a citizen to an institution to obtain public information through the available channels.",
+      "kiche": "K'utunik ri kub'an jun winaq chi re jun patanib'al rech kuk'am saqil tzijol, pa ri taq b'e ya'om.",
+      "qeqchi": "Patz'om li naxb'aanu jun poyanam chiru jun rochoch k'anjel re xk'ulb'al esil, sa' li b'e li wankeb' re a'an.",
+      "kaqchikel": "K'utunïk ri nub'än jun winäq chi re jun rochoch samaj richin nuk'äm saqil rutzijol, pa ri taq b'ey ya'on."
      }
     },
     {
@@ -3194,7 +3777,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Branch of the State in charge of public administration, made up of ministries, secretariats and other units."
+      "en": "Branch of the State in charge of public administration, made up of ministries, secretariats and other units.",
+      "kiche": "Ujach ri Estado ri k'o pa uq'ab' ri chak rech ri amaq', kimolom ri ministerios, secretarías xuquje' nik'aj chik taq patanib'al.",
+      "qeqchi": "Xraqal li Estado li naxk'anjela li awab'ejil, wankeb' chi sa' li ministerios, secretarías ut jalan chik rochoch k'anjel.",
+      "kaqchikel": "Rujach ri Estado ri k'o pa ruq'a' ri samaj richin ri amaq', kimolon ri ministerios, secretarías chuqa' ch'aqa' chik taq rochoch samaj."
      }
     },
     {
@@ -3207,7 +3793,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Available services"
+      "en": "Available services",
+      "kiche": "Taq patanijik k'olik",
+      "qeqchi": "K'anjel li wan",
+      "kaqchikel": "Taq samaj e k'o"
      }
     },
     {
@@ -3220,7 +3809,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Mechanisms for accessing information"
+      "en": "Mechanisms for accessing information",
+      "kiche": "Taq b'e rech okib'al pa ri tzijol",
+      "qeqchi": "B'e re xk'ulb'al li esil",
+      "kaqchikel": "Taq b'ey richin okib'äl pa ri rutzijol"
      }
     },
     {
@@ -3233,7 +3825,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Each institution offers different channels to exercise your right to information."
+      "en": "Each institution offers different channels to exercise your right to information.",
+      "kiche": "Chi jujunal ri patanib'al kuya' jalajoj taq b'e rech kak'utuj ri tzijol k'o ab'e kawetamaj.",
+      "qeqchi": "Li junjunq chi rochoch k'anjel naxk'e jalan jalanq chi b'e re naq taak'ul laa wankil chirix li esil.",
+      "kaqchikel": "Chikijununal ri rochoch samaj nuya' jalajöj taq b'ey richin nak'utuj ri rutzijol k'o ab'ey natamaj."
      }
     },
     {
@@ -3272,7 +3867,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Online request"
+      "en": "Online request",
+      "kiche": "K'utunik pa internet",
+      "qeqchi": "Xpatz'b'al sa' internet",
+      "kaqchikel": "K'utunïk pa k'amaya'l"
      }
     },
     {
@@ -3285,7 +3883,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Proactively published information"
+      "en": "Proactively published information",
+      "kiche": "Tzijol kaq'alajisax pa ujunal",
+      "qeqchi": "Esil q'axb'il chiru tenamit",
+      "kaqchikel": "Rutzijol niq'alajisäx pa ruyonil"
      }
     },
     {
@@ -3298,7 +3899,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "In-person service"
+      "en": "In-person service",
+      "kiche": "Pa ri patanib'al",
+      "qeqchi": "K'ulb'al sa' li rochoch k'anjel",
+      "kaqchikel": "Pa rochoch samaj"
      }
     },
     {
@@ -3324,7 +3928,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Directory of Access to the Executive"
+      "en": "Directory of Access to the Executive",
+      "kiche": "Directorio rech okib'al pa ri Ejecutivo",
+      "kaqchikel": "Directorio richin okib'äl pa ri Ejecutivo"
      }
     },
     {
@@ -3337,7 +3943,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "The information shown was provided by the Public Information Access Units of the Executive Branch. Updates are reported by those Units and are made periodically."
+      "en": "The information shown was provided by the Public Information Access Units of the Executive Branch. Updates are reported by those Units and are made periodically.",
+      "kiche": "Ri tzijol kak'utun wawe' xkiya' ri Unidades de Acceso a la Información Pública rech ri Organismo Ejecutivo. Are ri taq Unidades kakib'ij ri uk'ak'arisaxik xuquje' kab'an jantaq.",
+      "qeqchi": "Li esil a'in kixk'e eb' li Unidades de Acceso a la Información Pública re li Organismo Ejecutivo. A'an eb' li Unidades neke'xye naq naak'ob'resiman li esil, ut naak'ob'resiman rajlal.",
+      "kaqchikel": "Ri rutzijol nk'ut wawe' xkiya' ri Unidades de Acceso a la Información Pública richin ri Organismo Ejecutivo. Are ri taq Unidades nikib'ij ruk'ak'a'risaxik chuqa' nb'an jantape'."
      }
     },
     {
@@ -3350,7 +3959,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Search filters"
+      "en": "Search filters",
+      "kiche": "Taq filtro rech utzukuxik",
+      "qeqchi": "Filtros re Sik'ok",
+      "kaqchikel": "Taq filtro richin kanoj",
+      "mam": "Chayb'il Kanub'il",
+      "tzutujil": "Chayub'al Tzukunem",
+      "poqomchi": "Chayleb'al"
      }
     },
     {
@@ -3363,7 +3978,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Frequently asked questions"
+      "en": "Frequently asked questions",
+      "kiche": "Taq k'otb'al chi'aj",
+      "qeqchi": "Patz'om li k'iila sut nake'patz'man",
+      "kaqchikel": "Taq k'utuj"
      }
     },
     {
@@ -3376,7 +3994,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "We answer your questions"
+      "en": "We answer your questions",
+      "kiche": "Kaqatzalij ri ak'otb'al chi'aj",
+      "qeqchi": "Naqasume laa patz'om",
+      "kaqchikel": "Niqatzolij ri ak'utuj"
      }
     },
     {
@@ -3389,7 +4010,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Answers to the most common questions about the directory and access to public information."
+      "en": "Answers to the most common questions about the directory and access to public information.",
+      "kiche": "Taq utzalijik ri k'otb'al chi'aj ri kak'utux jantaq chrij ri directorio xuquje' ri okib'al pa ri saqil tzijol.",
+      "qeqchi": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li directorio ut xk'ulb'al li esil chiru tenamit.",
+      "kaqchikel": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri directorio chuqa' ri okib'äl pa ri saqil rutzijol."
      }
     },
     {
@@ -3402,7 +4026,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "What is a request for access to public information?"
+      "en": "What is a request for access to public information?",
+      "kiche": "¿Jas ri k'utunik rech okib'al pa ri saqil tzijol?",
+      "qeqchi": "K'a'ru jun xpatz'b'al esil chiru tenamit?",
+      "kaqchikel": "¿Achike ri k'utunïk richin okïk pa ri saqil rutzijol?"
      }
     },
     {
@@ -3415,7 +4042,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "It is the right of every person, without having to justify their interest, to request and obtain information held by public institutions, as established in the Law on Access to Public Information (Decree 57-2008). The bodies concerned must provide the requested information, except for the exceptions expressly set out in the law."
+      "en": "It is the right of every person, without having to justify their interest, to request and obtain information held by public institutions, as established in the Law on Access to Public Information (Decree 57-2008). The bodies concerned must provide the requested information, except for the exceptions expressly set out in the law.",
+      "kiche": "Are ri b'e k'o chi re chi jujunal winaq, man rajawaxik ta kub'ij jas che, rech kuk'utuj xuquje' kuk'am ri tzijol k'o pa kiq'ab' ri taq patanib'al rech ri amaq', jas ri kub'ij ri Ley de Acceso a la Información Pública (Decreto 57-2008). Ri taq patanib'al rajawaxik kakiya' ri tzijol xk'utux, xa we man are ta ri kub'ij ri ley.",
+      "qeqchi": "A'an li xwankil li junjunq chi poyanam, chi ink'a' naq tixye k'a'ut, re xpatz'b'al ut xk'ulb'al li esil li wan rik'ineb' li rochoch k'anjel, jo' naxye li Ley de Acceso a la Información Pública (Decreto 57-2008). Li rochoch k'anjel tento teke'xk'e li esil patz'b'il, ka'ajwi' li ink'a' naxk'e li chaq'rab'.",
+      "kaqchikel": "Are ri b'ey k'o chi re chikijununal winäq, man k'atzinel ta nub'ij achike ruma, richin nuk'utuj chuqa' nuk'äm ri rutzijol k'o pa kiq'a' ri taq rochoch samaj richin ri amaq', achi'el nub'ij ri Ley de Acceso a la Información Pública (Decreto 57-2008). Ri taq rochoch samaj k'atzinel nikiya' ri rutzijol xk'utüx, xa we man are ta ri nub'ij ri ley."
      }
     },
     {
@@ -3428,7 +4058,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "What is proactively published public information?"
+      "en": "What is proactively published public information?",
+      "kiche": "¿Jas ri saqil tzijol ri kaq'alajisax pa ujunal?",
+      "qeqchi": "K'a'ru li Esil q'axb'il chiru tenamit (de Oficio)?",
+      "kaqchikel": "¿Achike ri saqil rutzijol ri niq'alajisäx pa ruyonil?"
      }
     },
     {
@@ -3441,7 +4074,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "It is the information that public institutions must publish and keep permanently up to date without any prior request. It includes organizational structure, directories of officials, budget, procurement, programs, management reports and other data defined in article 10 of the Law on Access to Public Information."
+      "en": "It is the information that public institutions must publish and keep permanently up to date without any prior request. It includes organizational structure, directories of officials, budget, procurement, programs, management reports and other data defined in article 10 of the Law on Access to Public Information.",
+      "kiche": "Are ri tzijol ri rajawaxik kakiq'alajisaj xuquje' kakik'ak'arisaj junelik ri taq patanib'al, man rajawaxik ta kak'utux nab'e. Ri tzijol ri' kuk'ut ri ucholajil ri patanib'al, ri kib'i' ri aj chak, ri pwaq, ri taq loq'oj, ri taq programa, ri taq wuj rech ri chak xuquje' nik'aj chik ri kub'ij ri artículo 10 rech ri Ley de Acceso a la Información Pública.",
+      "kaqchikel": "Are ri rutzijol ri k'atzinel nikiq'alajisaj chuqa' nikik'ak'a'risaj junelïk ri taq rochoch samaj, man k'atzinel ta nik'utüx nab'ey. Re rutzijol re' nuk'üt rucholajil ri rochoch samaj, ri kib'i' ri taq samajela', ri pwaq, ri taq loq'oj, ri taq programa, ri taq wuj richin ri samaj chuqa' ch'aqa' chik ri nub'ij ri artículo 10 richin ri Ley de Acceso a la Información Pública."
      }
     },
     {
@@ -3454,7 +4089,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "How do I find the institution I need?"
+      "en": "How do I find the institution I need?",
+      "kiche": "¿Jas kinb'an rech kinriq ri patanib'al kinwaj?",
+      "qeqchi": "Chan ru tintaw li rochoch k'anjel li tinraj?",
+      "kaqchikel": "¿Achike ninb'än richin ninwïl ri rochoch samaj ninwajo'?",
+      "mam": "¿Tza'n jaku tjyet ja te Kavil?"
      }
     },
     {
@@ -3467,7 +4106,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Use the search box and the filters in the directory to find the institution you are interested in. You can also browse by category, name or government sector until you find the right unit and check its contact and public information details."
+      "en": "Use the search box and the filters in the directory to find the institution you are interested in. You can also browse by category, name or government sector until you find the right unit and check its contact and public information details.",
+      "kiche": "Kakwinik kakoj ri tzukub'al xuquje' ri taq filtro k'o pa ri directorio rech kariqo ri patanib'al kawaj. Kakwinik xuquje' kab'in pa ri uwach, ub'i' o ujach ri Q'atb'al Tzij k'a kariqo ri patanib'al xuquje' katzukuj ri utzijol ch'awem xuquje' ri okib'al pa ri saqil tzijol.",
+      "qeqchi": "Naru taaroksi li sik'leb'aal ut li filtros sa' li directorio re xtawb'al li rochoch k'anjel li nakaj. Naru ajwi' taasik' rik'in xpaayil, rik'in xk'ab'a' malaj rik'in li xraqal li awab'ejil toj reetal taataw ut taawil b'ar naru taatz'iib'a ut chan ru taak'ul li esil.",
+      "kaqchikel": "Yatikïr nawokisaj ri kanob'äl chuqa' ri taq filtro e k'o pa ri directorio richin nawïl ri rochoch samaj nawajo'. Yatikïr chuqa' yatb'iyin pa ri ruwäch, rub'i' o rujach ri Q'atb'al Tzij k'a nawïl ri rochoch samaj chuqa' nakanoj ri rutzijol ch'ab'ej chuqa' ri okib'äl pa ri saqil rutzijol."
      }
     },
     {
@@ -3480,7 +4122,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Is the directory information up to date?"
+      "en": "Is the directory information up to date?",
+      "kiche": "¿La k'ak' ri tzijol pa ri directorio?",
+      "qeqchi": "Ma ak' li esil sa' li directorio?",
+      "kaqchikel": "¿La k'ak'a' ri rutzijol pa ri directorio?"
      }
     },
     {
@@ -3493,7 +4138,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "The information comes from each institution's official sources and is updated periodically. However, because of administrative, organizational or technological changes in public bodies, we recommend confirming directly with the institution any detail that needs immediate verification."
+      "en": "The information comes from each institution's official sources and is updated periodically. However, because of administrative, organizational or technological changes in public bodies, we recommend confirming directly with the institution any detail that needs immediate verification.",
+      "kiche": "Ri tzijol kel pa ri qas taq k'olb'al tzijol rech chi jujunal ri patanib'al xuquje' kak'ak'arisax jantaq. Are k'u, rumal taq k'exoj pa ri chak, pa ri ucholajil o pa ri kematz'ib' rech ri taq patanib'al, utz kachak'atisaj ruk' ri patanib'al xab'achike tzijol rajawaxik kanik'ox anim.",
+      "qeqchi": "Li esil nachal rik'in li junjunq chi rochoch k'anjel ut naak'ob'resiman rajlal. Ab'an, xb'aan naq naru nake'jalok li k'a'aq re ru sa' li rochoch k'anjel, us naq taawil chi tz'aqal rik'in li rochoch k'anjel wi tento taanaw jun esil anaqwan.",
+      "kaqchikel": "Ri rutzijol nel pa ri qitzij taq ruxe'el rutzijol richin chikijununal ri rochoch samaj chuqa' nk'ak'a'risäx jantape'. Xa k'u, ruma taq jaloj pa ri samaj, pa rucholajil o pa ri kematz'ib' richin ri taq rochoch samaj, ütz natz'ët rik'in ri rochoch samaj xab'achike rutzijol k'atzinel ninik'öx anin."
      }
     },
     {
@@ -3506,7 +4154,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "directorio",
      "traducciones": {
-      "en": "Can I submit requests directly from this platform?"
+      "en": "Can I submit requests directly from this platform?",
+      "kiche": "¿La kinkwinij kinb'an k'utunik pa we plataforma ri'?",
+      "qeqchi": "Ma naru tinpatz' esil arin sa' li plataforma?",
+      "kaqchikel": "¿Yitikïr ninb'än k'utunïk pa re plataforma re'?"
      }
     },
     {
@@ -3519,7 +4170,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "directorio",
      "traducciones": {
-      "en": "No. This platform is for information and lookup only. Its purpose is to make the contact details, links and official channels of public institutions easy to find. Requests for access to public information must be made directly to the Public Information Unit of the institution concerned, through the channels it provides (website, online form, email, in-person service or other official channels)."
+      "en": "No. This platform is for information and lookup only. Its purpose is to make the contact details, links and official channels of public institutions easy to find. Requests for access to public information must be made directly to the Public Information Unit of the institution concerned, through the channels it provides (website, online form, email, in-person service or other official channels).",
+      "kiche": "Man. We plataforma ri' xa rech kuya' tzijol xuquje' rech tzukunik. Urayib'al are kuya' b'e chi re ri utzijol ch'awem, ri taq enlace xuquje' ri kib'e ri taq patanib'al. Ri k'utunik rech saqil tzijol kab'an chuwach ri Unidad de Información Pública rech ri patanib'al, ruk' ri taq b'e ri k'o chi re (portal web, formulario, correo electrónico, pa ri patanib'al o nik'aj chik b'e).",
+      "kaqchikel": "Manäq. Re plataforma re' xa richin nuya' rutzijol chuqa' richin kanoj. Rurayib'al are nuya' b'ey chi re ri rutzijol ch'ab'ej, ri taq enlace chuqa' ri kib'ey ri taq rochoch samaj. Ri k'utunïk richin saqil rutzijol nb'an chuwäch ri Unidad de Información Pública richin ri rochoch samaj, rik'in ri taq b'ey e k'o chi re (portal web, formulario, correo electrónico, pa rochoch samaj o ch'aqa' chik b'ey)."
      }
     },
     {
@@ -3527,12 +4180,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "footer",
      "etiqueta": "Descripción del pie de página",
      "descripcion": "Párrafo debajo de los logotipos en la primera columna del pie de página.",
-     "porDefecto": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+     "porDefecto": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
      "maximo": 300,
      "multilinea": true,
      "espacio": "comun",
      "traducciones": {
-      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint."
+      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "kiche": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "qeqchi": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "kaqchikel": "Akuchi' k'o chajinïk, jub'a' ri itzelal. Ri jikomal pa ri Organismo Ejecutivo nitikir rik'in jun jikorisaxik ri ütz rub'ey."
      }
     },
     {
@@ -3545,7 +4201,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Chaq'alajisaj ri sachoj",
+      "qeqchi": "Yehok re li maak",
+      "kaqchikel": "Tajikorisaj ri sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -3558,7 +4218,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Explore data"
+      "en": "Explore data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Sik'ok esil",
+      "kaqchikel": "Tikanöx rutzijol",
+      "mam": "Kano'n tqanil",
+      "tzutujil": "Kanoj datos"
      }
     },
     {
@@ -3571,7 +4236,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access information"
+      "en": "Access information",
+      "kiche": "Chatok pa ri tzijol",
+      "qeqchi": "Okenk sa' li esil",
+      "kaqchikel": "Katok pa ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -3584,7 +4253,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Learn"
+      "en": "Learn",
+      "kiche": "Eta'manik",
+      "qeqchi": "Tz'olek",
+      "kaqchikel": "Etamab'al",
+      "mam": "Xnaq'tzb'il",
+      "tzutujil": "Etamab'al",
+      "poqomchi": "Na'lb'iik"
      }
     },
     {
@@ -3597,7 +4272,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Contact"
+      "en": "Contact",
+      "kiche": "Kojach'ab'ej",
+      "kaqchikel": "Tojach'ab'ej"
      }
     },
     {
@@ -3632,7 +4309,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "© Government of Guatemala 2025. Committed to public integrity."
+      "en": "© Government of Guatemala 2025. Committed to public integrity.",
+      "kiche": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq.",
+      "qeqchi": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "© Gobierno de Guatemala 2025. Niqaya' qi' richin ri jikomal pa ri samaj richin ri winaqi'."
      }
     }
    ]
@@ -3688,7 +4368,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -3758,7 +4441,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Transparency and Accountability"
+      "en": "Transparency and Accountability",
+      "kiche": "Saqilal xuquje' uq'alajisaxik ri chak",
+      "qeqchi": "Saqenil ut Xyeeb'al k'a'ru nab'aanuman",
+      "kaqchikel": "Saqilal chuqa' ruq'alajisaxik ri samaj"
      }
     },
     {
@@ -3771,7 +4457,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Explore"
+      "en": "Explore",
+      "kiche": "Qatinamit",
+      "kaqchikel": "Qatinamit",
+      "mam": "Ju Tnam",
+      "tzutujil": "Qatinamit"
      }
     },
     {
@@ -3784,7 +4474,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Tu Gobierno en Números"
+      "en": "Tu Gobierno en Números",
+      "kiche": "pa Ajlab'al",
+      "kaqchikel": "pa Ajlab'al",
+      "mam": "sa' Ajlab'il",
+      "tzutujil": "pa Ajlab'al"
      }
     },
     {
@@ -3797,7 +4491,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Accountability dashboards"
+      "en": "Accountability dashboards",
+      "kiche": "Taq tablero rech uq'alajisaxik ri chak",
+      "qeqchi": "Tableros re Xyeeb'al k'a'ru nab'aanuman",
+      "kaqchikel": "Taq tablero richin ruq'alajisaxik ri samaj"
      }
     },
     {
@@ -3805,12 +4502,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "hero",
      "etiqueta": "Subtítulo descriptivo (Hero)",
      "descripcion": "Párrafo introductorio debajo del lema en la portada.",
-     "porDefecto": "Son herramientas de prevención que busca favorecer la rendición de cuentas. Centraliza y publica de manera proactiva, información importante sobre la gestión de recursos en las instituciones que conforman el Organismo Ejecutivo.",
+     "porDefecto": "Son herramientas de prevención que buscan favorecer la rendición de cuentas. Centralizan y publican de manera proactiva, información importante sobre la gestión de recursos en las instituciones que conforman el Organismo Ejecutivo.",
      "maximo": 460,
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Prevention tools that promote accountability. They centralize and proactively publish key information on how resources are managed by the institutions of the Executive Branch."
+      "en": "Prevention tools that promote accountability. They centralize and proactively publish key information on how resources are managed by the institutions of the Executive Branch.",
+      "kiche": "Are taq chakub'al rech uq'atexik ri kakito' ri uq'alajisaxik ri chak. Kakimol xuquje' kakik'ut ri nimalaj tzijol chrij ri ukojik ri pwaq xuquje' ri taq b'itak pa ri taq patanib'al rech ri Organismo Ejecutivo.",
+      "qeqchi": "A'aneb' k'anjelob'aal re xramb'al li elq' li neke'xtenq'a xyeeb'al chiru tenamit k'a'ru nab'aanuman. Neke'xch'utub' ut neke'xq'axtesi chi xjuneseb' li xb'eenil esil chirix chan ru nake'roksiman li k'a'aq re ru re li tenamit sa' li rochoch k'anjel re li Organismo Ejecutivo.",
+      "kaqchikel": "Taq samajib'äl richin ruq'atexik ri nikito' ri ruq'alajisaxik ri samaj. Nikimol chuqa' nikik'üt ri nïm rutzijol chi rij rokisaxik ri pwaq chuqa' ri b'eyomal pa ri taq rochoch samaj richin ri Organismo Ejecutivo."
      }
     },
     {
@@ -3823,7 +4523,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Browse Dashboards"
+      "en": "Browse Dashboards",
+      "kiche": "Chatz'eta' ri taq tablero",
+      "qeqchi": "Rilb'al li Tableros",
+      "kaqchikel": "Kekanöx ri taq tablero",
+      "mam": "Q'ol Tzij toj tablero",
+      "tzutujil": "Tz'ononik pa tablero"
      }
     },
     {
@@ -3836,7 +4541,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Learn More"
+      "en": "Learn More",
+      "kiche": "Chawetamaj",
+      "kaqchikel": "Tawetamaj",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -3849,7 +4557,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Module indicators"
+      "en": "Module indicators",
+      "kiche": "Taq retal rech we k'olb'al ri'",
+      "qeqchi": "Indicadores re li k'anjelob'aal",
+      "kaqchikel": "Taq retal richin re k'ojlib'äl re'"
      }
     },
     {
@@ -3862,7 +4573,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "About the platform"
+      "en": "About the platform",
+      "kiche": "Chrij ri plataforma",
+      "qeqchi": "Chirix li plataforma",
+      "kaqchikel": "Chi rij ri plataforma",
+      "mam": "Tqanil ti'j plataforma"
      }
     },
     {
@@ -3875,7 +4590,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "About"
+      "en": "About",
+      "kiche": "Qatinamit",
+      "kaqchikel": "Qatinamit"
      }
     },
     {
@@ -3888,7 +4605,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Tu Gobierno en Números"
+      "en": "Tu Gobierno en Números",
+      "kiche": "pa Ajlab'al",
+      "kaqchikel": "pa Ajlab'al"
      }
     },
     {
@@ -3901,7 +4620,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "It makes government information easier to access through clear, accessible and easy-to-understand dashboards, strengthening transparency and accountability."
+      "en": "It makes government information easier to access through clear, accessible and easy-to-understand dashboards, strengthening transparency and accountability.",
+      "kiche": "Kuya' b'e chi re ri tzijol rech ri Q'atb'al Tzij ruk' taq tablero ri q'alaj xuquje' lew kach'ob'otaj, rech kachuq'ab'ix ri saqilal xuquje' ri uq'alajisaxik ri chak.",
+      "qeqchi": "Naxk'e re naq ch'aab'aq xk'ulb'al li esil re li awab'ejil rik'in tableros saqen ut ch'aab'aq xtawb'al ru, re xkawresinkil li saqenil ut xyeeb'al k'a'ru nab'aanuman.",
+      "kaqchikel": "Nuya' b'ey chi re ri rutzijol richin ri Q'atb'al Tzij rik'in taq tablero ri q'alaj chuqa' man k'ayew ta nich'ob'otäj, richin nichuq'ab'ïx ri saqilal chuqa' ri ruq'alajisaxik ri samaj."
      }
     },
     {
@@ -3914,7 +4636,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Aimed at citizens, journalists, organizations, academia and authorities who need clear, consolidated information to learn about, analyze and follow up on the management and use of the Executive Branch's public resources."
+      "en": "Aimed at citizens, journalists, organizations, academia and authorities who need clear, consolidated information to learn about, analyze and follow up on the management and use of the Executive Branch's public resources.",
+      "kiche": "Rech ri winaq, ri aj tz'ib' rech tzijol, ri taq molaj, ri aj tijonel xuquje' ri taq q'atb'al tzij ri kajawaxik chi ke jun q'alaj tzijol rech kakreta'maj, kakinik'oj xuquje' kakitzukuj ri ukojik ri pwaq rech ri amaq' pa ri Organismo Ejecutivo.",
+      "qeqchi": "Choq' re li tenamit, eb' li aj tz'iib'esil, eb' li molam, eb' li aj k'utunel ut eb' li awab'ej li neke'raj esil saqen ut ch'utub'anb'il re xnawb'al, rilb'al chi us ut xk'aak'alenkil chan ru nake'roksiman li k'a'aq re ru re li tenamit sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Richin ri winaqi', ri taq tz'ib'anela', ri taq molaj, ri taq tijonela' chuqa' ri taq q'atöy tzij ri nik'atzin chi ke jun q'alaj rutzijol richin nikitamaj, nikinik'oj chuqa' nikikanoj rokisaxik ri pwaq richin ri amaq' pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -3927,7 +4652,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Up-to-date data"
+      "en": "Up-to-date data",
+      "kiche": "K'ak' tzijol",
+      "qeqchi": "Ak' esil",
+      "kaqchikel": "K'ak'a' rutzijol"
      }
     },
     {
@@ -3940,7 +4668,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Share information"
+      "en": "Share information",
+      "kiche": "Chajacha' ri tzijol",
+      "qeqchi": "Taak'e re jalan li esil",
+      "kaqchikel": "Tikomonïx ri rutzijol"
      }
     },
     {
@@ -3953,7 +4684,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Export results"
+      "en": "Export results",
+      "kiche": "Chaqasaj ri xriqitaj",
+      "qeqchi": "Taak'am li k'a'ru xtawman",
+      "kaqchikel": "Tiqasäx ri xilitäj"
      }
     },
     {
@@ -3966,7 +4700,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Proactive transparency"
+      "en": "Proactive transparency",
+      "kiche": "Saqilal pa chak",
+      "qeqchi": "Saqenil",
+      "kaqchikel": "Saqilal pa samaj"
      }
     },
     {
@@ -3979,7 +4716,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Key concepts"
+      "en": "Key concepts",
+      "kiche": "Nimaq taq tzij",
+      "qeqchi": "Xb'eenil aatin",
+      "kaqchikel": "Nima'q taq tzij"
      }
     },
     {
@@ -3992,7 +4732,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Transparency and Accountability Glossary"
+      "en": "Transparency and Accountability Glossary",
+      "kiche": "Cholb'al tzij chrij ri saqilal xuquje' ri uq'alajisaxik ri chak",
+      "qeqchi": "Xch'olob'ankil li aatin re Saqenil ut Xyeeb'al k'a'ru nab'aanuman",
+      "kaqchikel": "Soltzij chi rij ri saqilal chuqa' ri ruq'alajisaxik ri samaj"
      }
     },
     {
@@ -4005,7 +4748,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Data and transparency"
+      "en": "Data and transparency",
+      "kiche": "Tzijol xuquje' saqilal",
+      "qeqchi": "Esil ut saqenil",
+      "kaqchikel": "Rutzijol chuqa' saqilal"
      }
     },
     {
@@ -4018,7 +4764,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Accountability Dashboards"
+      "en": "Accountability Dashboards",
+      "kiche": "Taq tablero rech uq'alajisaxik ri chak",
+      "qeqchi": "Tableros re Xyeeb'al k'a'ru nab'aanuman",
+      "kaqchikel": "Taq tablero richin ruq'alajisaxik ri samaj"
      }
     },
     {
@@ -4031,7 +4780,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "The information shown has been provided under the responsibility of the Executive Branch offices in charge of access to public information. Each institution is responsible for keeping its links and content up to date."
+      "en": "The information shown has been provided under the responsibility of the Executive Branch offices in charge of access to public information. Each institution is responsible for keeping its links and content up to date.",
+      "kiche": "Ri tzijol kak'utun wawe' xya' rumal ri taq patanib'al ri k'o pa kiq'ab' ri saqil tzijol pa ri Organismo Ejecutivo. Chi jujunal ri patanib'al k'o pa uq'ab' uk'ak'arisaxik ri taq enlace xuquje' ri utzijol.",
+      "qeqchi": "Li esil a'in kixk'e eb' li rochoch k'anjel li neke'xk'e li esil chiru tenamit sa' li Organismo Ejecutivo. Li junjunq chi rochoch k'anjel tento tixak'ob'resi li enlace ut li esil.",
+      "kaqchikel": "Ri rutzijol nk'ut wawe' xya' kuma ri taq rochoch samaj ri k'o pa kiq'a' ri saqil rutzijol pa ri Organismo Ejecutivo. Chikijununal ri rochoch samaj k'o pa ruq'a' ruk'ak'a'risaxik ri taq enlace chuqa' ri rutzijol."
      }
     },
     {
@@ -4044,7 +4796,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Search Filters"
+      "en": "Search Filters",
+      "kiche": "Taq filtro rech utzukuxik",
+      "qeqchi": "Filtros re Sik'ok",
+      "kaqchikel": "Taq filtro richin kanoj",
+      "mam": "Chayb'il Kanub'il",
+      "tzutujil": "Chayub'al Tzukunem",
+      "poqomchi": "Chayleb'al"
      }
     },
     {
@@ -4057,7 +4815,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Frequently asked questions"
+      "en": "Frequently asked questions",
+      "kiche": "Taq k'otb'al chi'aj",
+      "qeqchi": "Patz'om li k'iila sut nake'patz'man",
+      "kaqchikel": "Taq k'utuj"
      }
     },
     {
@@ -4070,7 +4831,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "We answer your questions"
+      "en": "We answer your questions",
+      "kiche": "Kaqatzalij ri ak'otb'al chi'aj",
+      "qeqchi": "Naqasume laa patz'om",
+      "kaqchikel": "Niqatzolij ri ak'utuj"
      }
     },
     {
@@ -4083,7 +4847,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Answers to the most common questions about the platform and the accountability dashboards."
+      "en": "Answers to the most common questions about the platform and the accountability dashboards.",
+      "kiche": "Taq utzalijik ri k'otb'al chi'aj ri kak'utux jantaq chrij ri plataforma xuquje' ri taq tablero.",
+      "qeqchi": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li plataforma ut li tableros.",
+      "kaqchikel": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri plataforma chuqa' ri taq tablero."
      }
     },
     {
@@ -4096,7 +4863,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "What information can I find?"
+      "en": "What information can I find?",
+      "kiche": "¿Jas tzijol kinkwinij kintzukuj?",
+      "qeqchi": "K'a'ru esil naru tinsik'?",
+      "kaqchikel": "¿Achike rutzijol yitikïr ninkanoj?",
+      "mam": "¿Ti' tqanil at?"
      }
     },
     {
@@ -4109,7 +4880,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Some dashboards show each institution's authorities, current and executed budget, salary payments, progress on priority projects, results or achievements, channels for suggestions and much more."
+      "en": "Some dashboards show each institution's authorities, current and executed budget, salary payments, progress on priority projects, results or achievements, channels for suggestions and much more.",
+      "kiche": "Pa jujun taq tablero kakwinik katzukuj ri taq q'atb'al tzij rech chi jujunal ri patanib'al, ri pwaq yo'om, ri pwaq kojom, ri utojik ri chak, ri ub'eyal ri nimaq taq proyecto, ri xb'an, ri k'olb'al rech ab'ixik xuquje' nik'aj chik.",
+      "qeqchi": "Sa' junjunq li tableros naru taawil ani li awab'ej re li junjunq chi rochoch k'anjel, li tumin k'eeb'il, li tumin roksimb'il, xtojb'al li k'anjel, chan ru yookeb' li xb'eenil k'anjel, li k'a'ru xtawman, b'ar naru taak'e laa na'leb' ut k'iila chik.",
+      "kaqchikel": "Pa jujun taq tablero yatikïr nakanoj ri taq q'atöy tzij richin chikijununal ri rochoch samaj, ri pwaq ya'on, ri pwaq okisan, rutojik ri samaj, rub'eyal ri nima'q taq proyecto, ri xb'an, ri k'ojlib'äl richin ab'ixik chuqa' ch'aqa' chik."
      }
     },
     {
@@ -4122,7 +4896,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Who updates the dashboards?"
+      "en": "Who updates the dashboards?",
+      "kiche": "¿Jachin kuk'ak'arisaj ri taq tablero?",
+      "qeqchi": "Ani naxak'ob'resi li tableros?",
+      "kaqchikel": "¿Achike nik'ak'a'risan ri taq tablero?"
      }
     },
     {
@@ -4135,7 +4912,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Each institution is responsible for updating its dashboard and for the quality of the information it publishes. The platform only links to the official sources."
+      "en": "Each institution is responsible for updating its dashboard and for the quality of the information it publishes. The platform only links to the official sources.",
+      "kiche": "Chi jujunal ri patanib'al k'o pa uq'ab' uk'ak'arisaxik xuquje' ri utzilal ri tzijol k'o pa ri utablero. Ri plataforma xa kuya' ri enlace chi ke ri qas taq k'olb'al tzijol.",
+      "qeqchi": "Li junjunq chi rochoch k'anjel tento tixak'ob'resi ut tixchaab'ilob'resi li esil sa' li xtablero. Li plataforma ka'ajwi' naxk'am toj sa' li esil re awab'ejil.",
+      "kaqchikel": "Chikijununal ri rochoch samaj k'o pa ruq'a' ruk'ak'a'risaxik chuqa' ri rutzil ri rutzijol k'o pa ri rutablero. Ri plataforma xa nuya' ri enlace chi ke ri qitzij taq ruxe'el rutzijol."
      }
     },
     {
@@ -4148,7 +4928,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Can I download information?"
+      "en": "Can I download information?",
+      "kiche": "¿La kinkwinij kinqasaj ri tzijol?",
+      "qeqchi": "Ma naru tink'am li esil?",
+      "kaqchikel": "¿Yitikïr ninqasaj ri rutzijol?"
      }
     },
     {
@@ -4161,7 +4944,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Yes, you can export the filtered results as PDF or Excel with the export buttons in the directory section."
+      "en": "Yes, you can export the filtered results as PDF or Excel with the export buttons in the directory section.",
+      "kiche": "Je', kakwinik kaqasaj ri xriqitaj ruk' filtro pa PDF o Excel ruk' ri taq botón k'o pa ri directorio.",
+      "qeqchi": "Relik chi yaal, naru taak'am li k'a'ru xtawman sa' PDF malaj Excel rik'in li botones wankeb' sa' li directorio.",
+      "kaqchikel": "Ja', yatikïr naqasaj ri xilitäj rik'in filtro pa PDF o Excel rik'in ri taq botón e k'o pa ri directorio."
      }
     },
     {
@@ -4174,7 +4960,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "How do I share a dashboard?"
+      "en": "How do I share a dashboard?",
+      "kiche": "¿Jas kinb'an rech kinjach jun tablero?",
+      "qeqchi": "Chan ru tink'e re jalan jun tablero?",
+      "kaqchikel": "¿Achike rub'eyal ninkomonij jun tablero?"
      }
     },
     {
@@ -4187,7 +4976,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Each card has a share button that builds a message with the institution's name and the dashboard link, ready to send by WhatsApp or copy to the clipboard."
+      "en": "Each card has a share button that builds a message with the institution's name and the dashboard link, ready to send by WhatsApp or copy to the clipboard.",
+      "kiche": "Chi jujunal ri tarjeta k'o jun botón rech ujachik ri kub'an jun tzijonem ruk' ub'i' ri patanib'al xuquje' ri enlace rech ri tablero, rech kataq pa WhatsApp o kawachib'ej.",
+      "qeqchi": "Li junjunq chi tarjeta wan xboton re xk'eeb'al re jalan, ut naxyiib' jun esil rik'in xk'ab'a' li rochoch k'anjel ut li enlace toj sa' li tablero, re xtaqlankil sa' WhatsApp malaj re xkopiankil.",
+      "kaqchikel": "Chikijununal ri tarjeta k'o jun botón richin rukomonixik ri nub'än jun tzijonem rik'in rub'i' ri rochoch samaj chuqa' ri enlace richin ri tablero, richin natäq pa WhatsApp o nawachib'ej."
      }
     },
     {
@@ -4200,7 +4992,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "tableros",
      "traducciones": {
-      "en": "Does the platform produce its own information?"
+      "en": "Does the platform produce its own information?",
+      "kiche": "¿La ri plataforma kub'an utzijol?",
+      "qeqchi": "Ma li plataforma naxyiib' xjunes li esil?",
+      "kaqchikel": "¿La ri plataforma nub'än rutzijol?"
      }
     },
     {
@@ -4213,7 +5008,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "tableros",
      "traducciones": {
-      "en": "No. The platform is a directory that links to each institution's official sources. It does not produce or change the published information."
+      "en": "No. The platform is a directory that links to each institution's official sources. It does not produce or change the published information.",
+      "kiche": "Man je' ta. Ri plataforma are jun directorio ri kuya' enlace chi ke ri qas taq k'olb'al tzijol rech chi jujunal ri patanib'al. Man kub'an ta xuquje' man kuk'ex ta ri tzijol.",
+      "qeqchi": "Ink'a'. Li plataforma jun directorio li naxk'am toj sa' li esil re li junjunq chi rochoch k'anjel. Ink'a' naxyiib' chi moko naxjal li esil q'axb'il.",
+      "kaqchikel": "Manäq. Ri plataforma jun directorio ri nuya' enlace chi ke ri qitzij taq ruxe'el rutzijol richin chikijununal ri rochoch samaj. Man nub'än ta chuqa' man nujal ta ri rutzijol."
      }
     },
     {
@@ -4221,12 +5019,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "footer",
      "etiqueta": "Descripción del pie de página",
      "descripcion": "Párrafo debajo de los logotipos en la primera columna del pie de página.",
-     "porDefecto": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+     "porDefecto": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
      "maximo": 300,
      "multilinea": true,
      "espacio": "comun",
      "traducciones": {
-      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint."
+      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "kiche": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "qeqchi": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "kaqchikel": "Akuchi' k'o chajinïk, jub'a' ri itzelal. Ri jikomal pa ri Organismo Ejecutivo nitikir rik'in jun jikorisaxik ri ütz rub'ey."
      }
     },
     {
@@ -4239,7 +5040,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Chaq'alajisaj ri sachoj",
+      "qeqchi": "Yehok re li maak",
+      "kaqchikel": "Tajikorisaj ri sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -4252,7 +5057,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Explore data"
+      "en": "Explore data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Sik'ok esil",
+      "kaqchikel": "Tikanöx rutzijol",
+      "mam": "Kano'n tqanil",
+      "tzutujil": "Kanoj datos"
      }
     },
     {
@@ -4265,7 +5075,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access information"
+      "en": "Access information",
+      "kiche": "Chatok pa ri tzijol",
+      "qeqchi": "Okenk sa' li esil",
+      "kaqchikel": "Katok pa ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -4278,7 +5092,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Learn"
+      "en": "Learn",
+      "kiche": "Eta'manik",
+      "qeqchi": "Tz'olek",
+      "kaqchikel": "Etamab'al",
+      "mam": "Xnaq'tzb'il",
+      "tzutujil": "Etamab'al",
+      "poqomchi": "Na'lb'iik"
      }
     },
     {
@@ -4291,7 +5111,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Contact"
+      "en": "Contact",
+      "kiche": "Kojach'ab'ej",
+      "kaqchikel": "Tojach'ab'ej"
      }
     },
     {
@@ -4326,7 +5148,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "© Government of Guatemala 2025. Committed to public integrity."
+      "en": "© Government of Guatemala 2025. Committed to public integrity.",
+      "kiche": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq.",
+      "qeqchi": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "© Gobierno de Guatemala 2025. Niqaya' qi' richin ri jikomal pa ri samaj richin ri winaqi'."
      }
     }
    ]
@@ -4392,7 +5217,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -4475,7 +5303,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Channels for"
+      "en": "Channels for",
+      "kiche": "B'e rech",
+      "kaqchikel": "B'ey richin",
+      "mam": "Be te",
+      "tzutujil": "B'ey rech"
      }
     },
     {
@@ -4488,7 +5320,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Integrity"
+      "en": "Integrity",
+      "kiche": "Jikomal",
+      "kaqchikel": "Jikomal",
+      "mam": "Jikomal",
+      "tzutujil": "Jikomal"
      }
     },
     {
@@ -4501,7 +5337,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Your voice strengthens integrity"
+      "en": "Your voice strengthens integrity",
+      "kiche": "Ri ach'ab'al kuchuq'ab'isaj ri jikomal",
+      "qeqchi": "Laa yaab' naxkawresi li tiikilal",
+      "kaqchikel": "Ri ach'ab'äl nuchuq'ab'isaj ri jikomal"
      }
     },
     {
@@ -4514,7 +5353,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Public, up-to-date list of administrative complaint channels of the Executive Branch. Easily find where and how to report possible irregularities."
+      "en": "Public, up-to-date list of administrative complaint channels of the Executive Branch. Easily find where and how to report possible irregularities.",
+      "kiche": "Ucholajil ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo, k'ak' xuquje' chi kech ronojel. Chawila' jawi' xuquje' jas kab'an rech kaq'alajisaj jun sachoj.",
+      "qeqchi": "Xtz'iib'il chiru tenamit, ak', re li b'e re denuncia administrativa re li Organismo Ejecutivo. Taataw chi ch'aab'aq b'ar ut chan ru taaye li maak.",
+      "kaqchikel": "Rucholajil ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo, k'ak'a' chuqa' richin ronojel. Tawila' akuchi' chuqa' achike rub'eyal najikorisaj jun sachoj."
      }
     },
     {
@@ -4527,7 +5369,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Browse channels"
+      "en": "Browse channels",
+      "kiche": "Chatz'eta' ri taq b'e",
+      "qeqchi": "Xsik'b'al li b'e",
+      "kaqchikel": "Ketz'et ri taq b'ey",
+      "mam": "Kano'n Be",
+      "tzutujil": "Chakanuj B'ey"
      }
     },
     {
@@ -4540,7 +5387,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "What is Channels for Integrity?"
+      "en": "What is Channels for Integrity?",
+      "kiche": "¿Jas ri B'e rech Jikomal?",
+      "qeqchi": "K'a'ru li Canales por la Integridad?",
+      "kaqchikel": "¿Achike ri B'ey richin Jikomal?",
+      "mam": "¿Ti'tzan ju Be te Jikomal?",
+      "tzutujil": "¿Achike ri B'ey rech Jikomal?"
      }
     },
     {
@@ -4553,7 +5405,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Secure and confidential handling:"
+      "en": "Secure and confidential handling:",
+      "kiche": "Chajinik xuquje' ewal:",
+      "qeqchi": "K'anjel chi kolb'il ut chi muqmu:",
+      "kaqchikel": "Chajinïk chuqa' ewäl:"
      }
     },
     {
@@ -4566,7 +5421,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Your identity is protected and every complaint report is handled confidentially."
+      "en": "Your identity is protected and every complaint report is handled confidentially.",
+      "kiche": "Kachajix ri ab'i' xuquje' pa ewal kachakux chi jujunal ri q'alajisanik.",
+      "qeqchi": "Kolb'il laa k'ab'a' ut muqmu nak'anjelaman li junjunq chi yehok maak.",
+      "kaqchikel": "Nichajïx ri ab'i' chuqa' pa ewäl nisamajïx chikijununal ri jikorisaxik."
      }
     },
     {
@@ -4579,7 +5437,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Module indicators"
+      "en": "Module indicators",
+      "kiche": "Taq retal rech we k'olb'al ri'",
+      "qeqchi": "Indicadores re li k'anjelob'aal",
+      "kaqchikel": "Taq retal richin re k'ojlib'äl re'"
      }
     },
     {
@@ -4592,7 +5453,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Complaint channels"
+      "en": "Complaint channels",
+      "kiche": "B'e rech Q'alajisanik",
+      "qeqchi": "B'e re Yehok Maak",
+      "kaqchikel": "B'ey richin Jikorisaxik",
+      "mam": "Be te Xpakyab'il",
+      "tzutujil": "B'ey rech Q'alajisanik",
+      "poqomchi": "B'e re Q'orb'al Maak"
      }
     },
     {
@@ -4605,7 +5472,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Complaint channels of the Executive Branch"
+      "en": "Complaint channels of the Executive Branch",
+      "kiche": "Ucholajil ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo",
+      "qeqchi": "Xtz'iib'il li B'e re Yehok Maak re li Organismo Ejecutivo",
+      "kaqchikel": "Rucholajil ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo",
+      "mam": "T-tx'olil Be te Xpakyab'il te Organismo Ejecutivo",
+      "tzutujil": "Cholaj B'ey rech Q'alajisanik rech Organismo Ejecutivo"
      }
     },
     {
@@ -4618,7 +5490,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Each institution may have one or more of the following channels enabled to receive only"
+      "en": "Each institution may have one or more of the following channels enabled to receive only",
+      "kiche": "Chi jujunal ri patanib'al kakwinik k'o jun o k'i chi ke we taq b'e ri' rech kuk'ul xa",
+      "qeqchi": "Li junjunq chi rochoch k'anjel naru wan jun malaj k'iila chi b'e reheb' li naxye a'in re xk'ulb'al ka'ajwi'",
+      "kaqchikel": "Chikijununal ri rochoch samaj nitikïr k'o jun o k'iy chi ke re taq b'ey re' richin nuk'ül xa"
      }
     },
     {
@@ -4631,7 +5506,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "administrative complaints about the Executive Branch"
+      "en": "administrative complaints about the Executive Branch",
+      "kiche": "q'alajisanik pa ri Organismo Ejecutivo",
+      "qeqchi": "denuncias administrativas re li Organismo Ejecutivo",
+      "kaqchikel": "jikorisaxik pa ri Organismo Ejecutivo"
      }
     },
     {
@@ -4644,7 +5522,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "(not for criminal complaints or for institutions outside the Executive Branch)."
+      "en": "(not for criminal complaints or for institutions outside the Executive Branch).",
+      "kiche": "(man rech ta denuncias penales, man rech ta taq patanib'al ri man k'o ta pa ri Organismo Ejecutivo).",
+      "qeqchi": "(moko re ta denuncias penales, moko re ta rochoch k'anjel li moko re ta li Organismo Ejecutivo).",
+      "kaqchikel": "(man richin ta denuncias penales, man richin ta taq rochoch samaj ri majun pa ri Organismo Ejecutivo)."
      }
     },
     {
@@ -4696,7 +5577,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "In person"
+      "en": "In person",
+      "kiche": "Pa ri patanib'al",
+      "qeqchi": "Sa' li rochoch k'anjel",
+      "kaqchikel": "Pa rochoch samaj"
      }
     },
     {
@@ -4709,7 +5593,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Other channel"
+      "en": "Other channel",
+      "kiche": "Jun chik b'e",
+      "qeqchi": "Jalan b'e",
+      "kaqchikel": "Jun chik b'ey",
+      "mam": "Txqantl be"
      }
     },
     {
@@ -4722,7 +5610,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Search filters"
+      "en": "Search filters",
+      "kiche": "Taq filtro rech utzukuxik",
+      "qeqchi": "Filtros re Sik'ok",
+      "kaqchikel": "Taq filtro richin kanoj",
+      "mam": "Chayb'il Kanub'il",
+      "tzutujil": "Chayub'al Tzukunem",
+      "poqomchi": "Chayleb'al"
      }
     },
     {
@@ -4735,7 +5629,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "About the platform"
+      "en": "About the platform",
+      "kiche": "Chrij ri plataforma",
+      "qeqchi": "Chirix li plataforma",
+      "kaqchikel": "Chi rij ri plataforma",
+      "mam": "Tqanil ti'j plataforma"
      }
     },
     {
@@ -4748,7 +5646,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "In Guatemala, public integrity is a commitment of"
+      "en": "In Guatemala, public integrity is a commitment of",
+      "kiche": "Pa Guatemala, ri jikomal are uchak",
+      "qeqchi": "Sa' Guatemala, li tiikilal sa' li k'anjel chiru tenamit a'an xk'anjel",
+      "kaqchikel": "Pa Guatemala, ri jikomal are kisamaj"
      }
     },
     {
@@ -4761,7 +5662,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "everyone"
+      "en": "everyone",
+      "kiche": "ronojel",
+      "qeqchi": "chixjunil",
+      "kaqchikel": "ronojel"
      }
     },
     {
@@ -4774,7 +5678,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": ". That is why Channels for Integrity was created."
+      "en": ". That is why Channels for Integrity was created.",
+      "kiche": ". Rumal ri' xpe ri B'e rech Jikomal.",
+      "qeqchi": ". Sa' xk'ab'a' a'an kiyo'la li Canales por la Integridad.",
+      "kaqchikel": ". Ruma ri' xpe ri B'ey richin Jikomal."
      }
     },
     {
@@ -4787,7 +5694,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "What is Channels for Integrity?"
+      "en": "What is Channels for Integrity?",
+      "kiche": "¿Jas ri B'e rech Jikomal?",
+      "qeqchi": "K'a'ru li Canales por la Integridad?",
+      "kaqchikel": "¿Achike ri B'ey richin Jikomal?",
+      "mam": "¿Ti'tzan ju Be te Jikomal?",
+      "tzutujil": "¿Achike ri B'ey rech Jikomal?"
      }
     },
     {
@@ -4800,7 +5712,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "An interactive list that brings together the administrative complaint channels of the Executive Branch."
+      "en": "An interactive list that brings together the administrative complaint channels of the Executive Branch.",
+      "kiche": "Ucholajil ri kumol ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo.",
+      "qeqchi": "Xtz'iib'il li naxch'utub' li b'e re denuncia administrativa re li Organismo Ejecutivo.",
+      "kaqchikel": "Rucholajil ri numol ri taq b'ey richin jikorisaxik pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -4813,7 +5728,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Why does it matter?"
+      "en": "Why does it matter?",
+      "kiche": "¿Jas che nim upatan?",
+      "qeqchi": "K'a'ut naq tento?",
+      "kaqchikel": "¿Achike ruma k'o rejqalem?"
      }
     },
     {
@@ -4826,7 +5744,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "It strengthens transparency and citizen participation in public accountability."
+      "en": "It strengthens transparency and citizen participation in public accountability.",
+      "kiche": "Kuchuq'ab'isaj ri saqilal xuquje' ri kik'oje'ik ri winaq pa ri uq'alajisaxik ri chak.",
+      "qeqchi": "Naxkawresi li saqenil ut xk'anjelak li tenamit sa' xyeeb'al k'a'ru nab'aanuman rik'in li k'a'aq re ru re li tenamit.",
+      "kaqchikel": "Nuchuq'ab'isaj ri saqilal chuqa' ri kik'oje'ik ri winaqi' pa ruq'alajisaxik ri samaj."
      }
     },
     {
@@ -4839,7 +5760,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Who is it for?"
+      "en": "Who is it for?",
+      "kiche": "¿Chi kech jachin?",
+      "qeqchi": "Choq' re ani?",
+      "kaqchikel": "¿Richin achike?"
      }
     },
     {
@@ -4852,7 +5776,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Everyone interested in reporting irregularities in the Executive Branch."
+      "en": "Everyone interested in reporting irregularities in the Executive Branch.",
+      "kiche": "Chi kech ronojel ri winaq xuquje' ri kakaj kakiq'alajisaj jun sachoj pa ri Organismo Ejecutivo.",
+      "qeqchi": "Choq' re chixjunil li tenamit ut chixjunil li neke'raj xyeeb'al li maak sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Richin ronojel ri winaqi' chuqa' ri nikajo' nikijikorisaj jun sachoj pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -4865,7 +5792,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Glossary"
+      "en": "Glossary",
+      "kiche": "Cholb'al tzij",
+      "qeqchi": "Xch'olob'ankil li aatin",
+      "kaqchikel": "Soltzij",
+      "mam": "Tx'oltzij",
+      "tzutujil": "Soltzij"
      }
     },
     {
@@ -4878,7 +5810,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Key definitions"
+      "en": "Key definitions",
+      "kiche": "Nimaq taq tzij",
+      "qeqchi": "Xb'eenil aatin",
+      "kaqchikel": "Nima'q taq tzij"
      }
     },
     {
@@ -4891,7 +5826,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Learn the basic concepts of administrative complaints and public integrity."
+      "en": "Learn the basic concepts of administrative complaints and public integrity.",
+      "kiche": "Chawetamaj ri nimaq taq tzij rech ri q'alajisanik xuquje' ri jikomal.",
+      "qeqchi": "Taanaw li xb'eenil na'leb' chirix li denuncia administrativa ut li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "Tawetamaj ri nima'q taq tzij richin ri jikorisaxik chuqa' ri jikomal."
      }
     },
     {
@@ -4904,7 +5842,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Administrative complaint"
+      "en": "Administrative complaint",
+      "kiche": "Q'alajisanik (denuncia administrativa)",
+      "kaqchikel": "Jikorisaxik (denuncia administrativa)",
+      "mam": "Xpakyab'il administrativa",
+      "tzutujil": "Q'alajisanik administrativa"
      }
     },
     {
@@ -4917,7 +5859,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "A formal notice about possible irregularities in State institutions that triggers internal investigation mechanisms."
+      "en": "A formal notice about possible irregularities in State institutions that triggers internal investigation mechanisms.",
+      "kiche": "Tzij ya'om chrij jun sachoj b'anom pa jun patanib'al rech ri Estado, ri kuchapleb'ej ri utzukuxik pa ri patanib'al.",
+      "qeqchi": "Esil li naq'axtesiman chirix jun maak li naru kib'aanuman sa' jun rochoch k'anjel re li Estado, ut naxtikib' li k'anjel re xsik'b'al ru.",
+      "kaqchikel": "Tzij ya'on chi rij jun sachoj b'anon pa jun rochoch samaj richin ri Estado, ri nutikirisaj rukanoxik pa ri rochoch samaj."
      }
     },
     {
@@ -4930,7 +5875,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Irregularity"
+      "en": "Irregularity",
+      "kiche": "Sachoj",
+      "qeqchi": "Maak sa' li k'anjel",
+      "kaqchikel": "Sachoj",
+      "mam": "Myaw ba'n"
      }
     },
     {
@@ -4943,7 +5892,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "An act or omission that departs from the rules, procedures or principles set by law."
+      "en": "An act or omission that departs from the rules, procedures or principles set by law.",
+      "kiche": "B'anoj o man b'anoj taj ri kel chuxe' ri taq pixab', ri taq b'eyal o ri nab'e taq tzij rech ri ley.",
+      "qeqchi": "K'a'ru nab'aanuman malaj ink'a' nab'aanuman li moko jo' ta naxye li chaq'rab' malaj li na'leb' k'eeb'il.",
+      "kaqchikel": "B'anob'äl o man b'anob'äl ta ri nel chi rij ri taq pixa', ri taq rub'eyal o ri nab'ey taq tzij richin ri ley."
      }
     },
     {
@@ -4956,7 +5908,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Ethical misconduct"
+      "en": "Ethical misconduct",
+      "kiche": "Itzel b'anoj pa ri chak",
+      "qeqchi": "Maak chiru li tiikilal",
+      "kaqchikel": "Itzel b'anob'äl pa samaj"
      }
     },
     {
@@ -4969,7 +5924,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Conduct contrary to the principles of integrity, honesty and transparency that govern public service."
+      "en": "Conduct contrary to the principles of integrity, honesty and transparency that govern public service.",
+      "kiche": "B'anoj ri man junam ta ruk' ri jikomal, ri qas tzij xuquje' ri saqilal ri kakoj pa ri chak rech ri amaq'.",
+      "qeqchi": "Na'leb' li ink'a' naxk'am rib' rik'in li tiikilal, li yaalil ut li saqenil li tento wank sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "B'anob'äl ri man junam ta rik'in ri jikomal, ri qitzij chuqa' ri saqilal ri nokisäx pa ri samaj richin ri amaq'."
      }
     },
     {
@@ -4982,7 +5940,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Act of corruption"
+      "en": "Act of corruption",
+      "kiche": "Itzelal",
+      "qeqchi": "Elq'",
+      "kaqchikel": "Itzelal",
+      "mam": "Myaw ba'n b'inchb'en",
+      "tzutujil": "Itzel b'anob'al"
      }
     },
     {
@@ -4995,7 +5958,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Misuse of office, public resources or influence to obtain benefits for oneself or others."
+      "en": "Misuse of office, public resources or influence to obtain benefits for oneself or others.",
+      "kiche": "Itzel ukojik ri k'ojlib'al, ri upwaq ri amaq' o ri uchuq'ab' rech kuk'am utzil chi re o chi kech nik'aj chik.",
+      "qeqchi": "Maak'a'us roksinkil li k'anjel, li k'a'aq re ru re li tenamit malaj li wankilal re xk'ulb'al chaab'ilal choq' re rib' malaj choq' re jalan.",
+      "kaqchikel": "Itzel rokisaxik ri k'ojlib'äl, ri rupwaq ri amaq' o ri ruchuq'a' richin nuk'äm utzil chi re o chi ke ch'aqa' chik."
      }
     },
     {
@@ -5008,7 +5974,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Complaint channel"
+      "en": "Complaint channel",
+      "kiche": "B'e rech q'alajisanik",
+      "qeqchi": "B'e re yehok maak",
+      "kaqchikel": "B'ey richin jikorisaxik",
+      "mam": "Be te Xpakyab'il",
+      "tzutujil": "B'ey rech Q'alajisanik"
      }
     },
     {
@@ -5021,7 +5992,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "An official mechanism set up by Executive Branch institutions to receive reports of administrative irregularities, promoting transparency and accountability."
+      "en": "An official mechanism set up by Executive Branch institutions to receive reports of administrative irregularities, promoting transparency and accountability.",
+      "kiche": "B'e ya'om kumal ri taq patanib'al rech ri Organismo Ejecutivo rech kakik'ul ri tzijol chrij ri taq sachoj, rech kaya' uchuq'ab' ri saqilal xuquje' ri uq'alajisaxik ri chak.",
+      "qeqchi": "B'e k'eeb'il xb'aan li rochoch k'anjel re li Organismo Ejecutivo re xk'ulb'al li esil chirix li maak sa' li k'anjel, re xkawresinkil li saqenil ut xyeeb'al k'a'ru nab'aanuman.",
+      "kaqchikel": "B'ey ya'on kuma ri taq rochoch samaj richin ri Organismo Ejecutivo richin nikik'ül ri rutzijol chi rij ri taq sachoj, richin niya' ruchuq'a' ri saqilal chuqa' ruq'alajisaxik ri samaj."
      }
     },
     {
@@ -5034,7 +6008,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Transparency and indicators"
+      "en": "Transparency and indicators",
+      "kiche": "Saqilal xuquje' taq retal",
+      "qeqchi": "Saqenil ut Indicadores",
+      "kaqchikel": "Saqilal chuqa' taq retal"
      }
     },
     {
@@ -5047,7 +6024,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "CNC Protocol Compliance Dashboard"
+      "en": "CNC Protocol Compliance Dashboard",
+      "kiche": "Tablero rech utz'aqatisaxik ri Protocolo CNC",
+      "kaqchikel": "Tablero richin rutz'aqatisaxik ri Protocolo CNC",
+      "mam": "Wachb'alil T-k'ulb'en Be CNC",
+      "tzutujil": "Wachbalil Tz'aqat Samaj CNC",
+      "poqomchi": "Xcha'alil K'anjelil CNC"
      }
     },
     {
@@ -5060,7 +6042,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Real-time monitoring of how widely the standard protocol of the National Commission Against Corruption (CNC) has been adopted in the Executive Branch."
+      "en": "Real-time monitoring of how widely the standard protocol of the National Commission Against Corruption (CNC) has been adopted in the Executive Branch.",
+      "kiche": "Uchajixik pa ri ramaj k'o wi jas uk'amik ri protocolo rech ri Comisión Nacional contra la Corrupción (CNC) pa ri Organismo Ejecutivo.",
+      "qeqchi": "Rilb'al sa' li hoonal a'an jo' k'iha xk'ulman li protocolo re li Comisión Nacional contra la Corrupción (CNC) sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Ruchajixik pa ri ramaj k'o wi achike ruk'amik ri protocolo richin ri Comisión Nacional contra la Corrupción (CNC) pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -5073,7 +6058,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Click to show or hide the compliance statistics and metrics"
+      "en": "Click to show or hide the compliance statistics and metrics",
+      "kiche": "Chapitz'a' rech kak'ut o kewaj ri taq ajilab'al rech utz'aqatisaxik",
+      "qeqchi": "Taach'e' arin re xk'utb'al malaj xmuqb'al li ajl re xtz'aqob'resinkil",
+      "kaqchikel": "Tapitz'a' richin nk'ut o niwäx ri taq ajilab'äl richin rutz'aqatisaxik"
      }
     },
     {
@@ -5086,7 +6074,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Adoption detail by institution"
+      "en": "Adoption detail by institution",
+      "kiche": "Uk'amik ri protocolo pa chi jujunal ri patanib'al",
+      "qeqchi": "Chan ru xk'ul li junjunq chi rochoch k'anjel",
+      "kaqchikel": "Ruk'amik ri protocolo pa chikijununal ri rochoch samaj"
      }
     },
     {
@@ -5099,7 +6090,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Verified status of each agency according to the standards of the National Commission Against Corruption"
+      "en": "Verified status of each agency according to the standards of the National Commission Against Corruption",
+      "kiche": "Ub'anik chi jujunal ri patanib'al nik'om jas ri kub'ij ri Comisión Nacional contra la Corrupción",
+      "qeqchi": "Chan ru wan li junjunq chi rochoch k'anjel jo' naxye li Comisión Nacional contra la Corrupción",
+      "kaqchikel": "Rub'anik chikijununal ri rochoch samaj nik'on achi'el nub'ij ri Comisión Nacional contra la Corrupción"
      }
     },
     {
@@ -5112,7 +6106,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Official complaints platform"
+      "en": "Official complaints platform",
+      "kiche": "Plataforma rech q'alajisanik",
+      "qeqchi": "Plataforma re Yehok Maak re Awab'ejil",
+      "kaqchikel": "Plataforma richin jikorisaxik"
      }
     },
     {
@@ -5125,7 +6122,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Did you spot an"
+      "en": "Did you spot an",
+      "kiche": "¿La xawil",
+      "qeqchi": "Ma xawil jun",
+      "kaqchikel": "¿La xawilo'"
      }
     },
     {
@@ -5138,7 +6138,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "irregularity?"
+      "en": "irregularity?",
+      "kiche": "jun sachoj?",
+      "qeqchi": "maak?",
+      "kaqchikel": "jun sachoj?"
      }
     },
     {
@@ -5151,7 +6154,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Report it"
+      "en": "Report it",
+      "kiche": "Chaq'alajisaj",
+      "qeqchi": "Taaye",
+      "kaqchikel": "Tajikorisaj",
+      "mam": "Xpakyab'il",
+      "tzutujil": "Q'alajisanik"
      }
     },
     {
@@ -5164,7 +6172,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "online"
+      "en": "online",
+      "kiche": "pa internet",
+      "qeqchi": "sa' internet",
+      "kaqchikel": "pa k'amaya'l",
+      "mam": "toj internet",
+      "tzutujil": "pa internet"
      }
     },
     {
@@ -5188,7 +6201,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "is the official channel of the Government of Guatemala to receive and manage administrative complaints 24 hours a day. Learn what you can report, how the platform works and the tools available to you."
+      "en": "is the official channel of the Government of Guatemala to receive and manage administrative complaints 24 hours a day. Learn what you can report, how the platform works and the tools available to you.",
+      "kiche": "are ri ub'e ri Gobierno de Guatemala rech kuk'ul xuquje' kuchakuj ri taq q'alajisanik pa ronojel q'ij (24 ramaj). Chawetamaj jas kakwinik kaq'alajisaj, jas kachakun ri plataforma xuquje' ri taq chakub'al k'o chawe.",
+      "qeqchi": "a'an li b'e re li Gobierno de Guatemala re xk'ulb'al ut xk'anjelankil li denuncias administrativas sa' 24 hoonal. Taanaw k'a'ru naru taaye, chan ru nak'anjelak li plataforma ut li k'anjelob'aal wankeb' choq' aawe.",
+      "kaqchikel": "are ri rub'ey ri Gobierno de Guatemala richin nuk'ül chuqa' nusamajij ri taq jikorisaxik ronojel q'ij (24 ramaj). Tawetamaj achike yatikïr najikorisaj, achike rub'eyal nsamäj ri plataforma chuqa' ri taq samajib'äl e k'o chawe."
      }
     },
     {
@@ -5201,7 +6217,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Go to report"
+      "en": "Go to report",
+      "kiche": "Chaq'alajisaj",
+      "qeqchi": "Xik re xyeeb'al li maak",
+      "kaqchikel": "Tajikorisaj",
+      "mam": "Xpakyab'il"
      }
     },
     {
@@ -5214,7 +6234,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Learn more"
+      "en": "Learn more",
+      "kiche": "Chawetamaj",
+      "qeqchi": "Taanaw chik",
+      "kaqchikel": "Tawetamaj",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -5227,7 +6251,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "100% Confidential"
+      "en": "100% Confidential",
+      "kiche": "100% pa ewal",
+      "qeqchi": "100% Muqmu",
+      "kaqchikel": "100% pa ewäl"
      }
     },
     {
@@ -5240,7 +6267,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Available 24/7"
+      "en": "Available 24/7",
+      "kiche": "K'o ronojel q'ij (24/7)",
+      "qeqchi": "Wank 24/7",
+      "kaqchikel": "K'o ronojel q'ij (24/7)",
+      "mam": "At tkyaqil q'ij (24/7)"
      }
     },
     {
@@ -5253,7 +6284,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "File your complaint at any time, from any device."
+      "en": "File your complaint at any time, from any device.",
+      "kiche": "Chab'ana' ri aq'alajisanik pa xab'achike ramaj, pa xab'achike dispositivo.",
+      "qeqchi": "Taaye laa maak sa' k'a'ru hoonal, chalen sa' k'a'ru k'anjelob'aal.",
+      "kaqchikel": "Tab'ana' ri ajikorisaxik pa xab'achike ramaj, pa xab'achike dispositivo."
      }
     },
     {
@@ -5266,7 +6300,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Whistleblower protection"
+      "en": "Whistleblower protection",
+      "kiche": "Chajinik chi re ri aj q'alajisanel",
+      "qeqchi": "Xkolb'al li naxye li maak",
+      "kaqchikel": "Ruchajixik ri nijikorisan",
+      "mam": "T-kolil ajxpakyal"
      }
     },
     {
@@ -5279,7 +6317,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Your identity and personal data are protected by law."
+      "en": "Your identity and personal data are protected by law.",
+      "kiche": "Ri ab'i' xuquje' ri atzijol chajim jas ri kub'ij ri pixab'.",
+      "qeqchi": "Laa k'ab'a' ut laa esil kolb'ileb' jo' naxye li chaq'rab'.",
+      "kaqchikel": "Ri ab'i' chuqa' ri atzijol chajin achi'el nub'ij ri pixa'."
      }
     },
     {
@@ -5292,7 +6333,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Online follow-up"
+      "en": "Online follow-up",
+      "kiche": "Utzukuxik pa internet",
+      "qeqchi": "Rilb'al sa' internet",
+      "kaqchikel": "Rukanoxik pa k'amaya'l"
      }
     },
     {
@@ -5305,7 +6349,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Check the status of your complaint directly on the platform."
+      "en": "Check the status of your complaint directly on the platform.",
+      "kiche": "Chatz'eta' jas ub'anik ri aq'alajisanik pa ri plataforma.",
+      "qeqchi": "Taawil chan ru wan laa yehok maak sa' li plataforma.",
+      "kaqchikel": "Titz'et achike rub'anik ri ajikorisaxik pa ri plataforma."
      }
     },
     {
@@ -5318,7 +6365,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Institutional handling"
+      "en": "Institutional handling",
+      "kiche": "Uchak ri patanib'al",
+      "qeqchi": "K'anjel sa' li rochoch k'anjel",
+      "kaqchikel": "Rusamaj ri rochoch samaj"
      }
     },
     {
@@ -5331,7 +6381,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Each complaint is received by the corresponding Probity Office."
+      "en": "Each complaint is received by the corresponding Probity Office.",
+      "kiche": "Chi jujunal ri q'alajisanik kuk'ul ri Instancia de Probidad ri k'o pa uq'ab'.",
+      "qeqchi": "Li junjunq chi yehok maak naxk'ul li Instancia de Probidad li tento tixk'ul.",
+      "kaqchikel": "Chikijununal ri jikorisaxik nuk'ül ri Instancia de Probidad ri k'o pa ruq'a'."
      }
     },
     {
@@ -5344,7 +6397,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Frequently asked questions"
+      "en": "Frequently asked questions",
+      "kiche": "Taq k'otb'al chi'aj",
+      "qeqchi": "Patz'om li k'iila sut nake'patz'man",
+      "kaqchikel": "Taq k'utuj"
      }
     },
     {
@@ -5357,7 +6413,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "We answer your questions"
+      "en": "We answer your questions",
+      "kiche": "Kaqatzalij ri ak'otb'al chi'aj",
+      "qeqchi": "Naqasume laa patz'om",
+      "kaqchikel": "Niqatzolij ri ak'utuj"
      }
     },
     {
@@ -5370,7 +6429,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Answers to the most common questions about the platform."
+      "en": "Answers to the most common questions about the platform.",
+      "kiche": "Taq utzalijik ri k'otb'al chi'aj ri kak'utux jantaq chrij ri plataforma.",
+      "qeqchi": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li plataforma.",
+      "kaqchikel": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri plataforma."
      }
     },
     {
@@ -5383,7 +6445,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Can I browse the channels without filing a complaint?"
+      "en": "Can I browse the channels without filing a complaint?",
+      "kiche": "¿La kinkwinij kintzukuj ri taq b'e we man kinb'an ta jun q'alajisanik?",
+      "qeqchi": "Ma naru tinsik' li b'e chi ink'a' tinye jun maak?",
+      "kaqchikel": "¿Yitikïr ninkanoj ri taq b'ey we man ninb'än ta jun jikorisaxik?"
      }
     },
     {
@@ -5396,7 +6461,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Yes. The platform lets you freely explore all enabled channels without entering personal data."
+      "en": "Yes. The platform lets you freely explore all enabled channels without entering personal data.",
+      "kiche": "Je'. Ri plataforma kuya' b'e kawil ronojel ri taq b'e, man rajawaxik ta kaya' ri atzijol.",
+      "qeqchi": "Relik chi yaal. Sa' li plataforma naru taawil chixjunil li b'e chi ink'a' taatz'iib'a laa k'ab'a' malaj laa esil.",
+      "kaqchikel": "Ja'. Ri plataforma nuya' b'ey nawïl ronojel ri taq b'ey, man k'atzinel ta naya' ri atzijol."
      }
     },
     {
@@ -5409,7 +6477,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "What can I report?"
+      "en": "What can I report?",
+      "kiche": "¿Jas kinkwinij kinq'alajisaj?",
+      "qeqchi": "K'a'ru maak naru tinye?",
+      "kaqchikel": "¿Achike yitikïr ninjikorisaj?"
      }
     },
     {
@@ -5422,7 +6493,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Acts that constitute ethical misconduct, corruption, abuse of authority or administrative irregularities in the Executive Branch."
+      "en": "Acts that constitute ethical misconduct, corruption, abuse of authority or administrative irregularities in the Executive Branch.",
+      "kiche": "Itzel b'anoj pa ri chak, itzelal, ukojik itzel ri uchuq'ab' ri q'atb'al tzij o taq sachoj pa ri Organismo Ejecutivo.",
+      "qeqchi": "Li k'a'ru nab'aanuman chiru li tiikilal, li elq', xmaak'a'us roksinkil li wankilal malaj li maak sa' li k'anjel sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Itzel b'anob'äl pa samaj, itzelal, itzel rokisaxik ruchuq'a' ri q'atöy tzij o taq sachoj pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -5435,7 +6509,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Who receives the complaint?"
+      "en": "Who receives the complaint?",
+      "kiche": "¿Jachin kuk'ul ri q'alajisanik?",
+      "qeqchi": "Ani naxk'ul li yehok maak?",
+      "kaqchikel": "¿Achike nuk'ül ri jikorisaxik?",
+      "mam": "¿Alkye nk'ulin xpakyab'il?"
      }
     },
     {
@@ -5448,7 +6526,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "The Probity Affairs Office of each institution is responsible for receiving and processing administrative complaints."
+      "en": "The Probity Affairs Office of each institution is responsible for receiving and processing administrative complaints.",
+      "kiche": "Ri Instancia de Asuntos de Probidad rech chi jujunal ri patanib'al are kuk'ul xuquje' kuchakuj ri taq q'alajisanik.",
+      "qeqchi": "Li Instancia de Asuntos de Probidad re li junjunq chi rochoch k'anjel naxk'ul ut naxk'anjela li denuncias administrativas.",
+      "kaqchikel": "Ri Instancia de Asuntos de Probidad richin chikijununal ri rochoch samaj are nuk'ül chuqa' nusamajij ri taq jikorisaxik."
      }
     },
     {
@@ -5461,7 +6542,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Do all institutions have channels?"
+      "en": "Do all institutions have channels?",
+      "kiche": "¿La ronojel ri taq patanib'al k'o kib'e?",
+      "qeqchi": "Ma chixjunil li rochoch k'anjel wankeb' xb'e?",
+      "kaqchikel": "¿La ronojel ri taq rochoch samaj k'o kib'ey?",
+      "mam": "¿At be te xpakyab'il kye kykyaqil ja te Kavil?"
      }
     },
     {
@@ -5474,7 +6559,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "canales",
      "traducciones": {
-      "en": "Not all yet, but the platform is updated constantly as institutions enable their mechanisms."
+      "en": "Not all yet, but the platform is updated constantly as institutions enable their mechanisms.",
+      "kiche": "Man konojel taj, are k'u ri plataforma junelik kak'ak'arisax jas kakiya' ri kib'e ri taq patanib'al.",
+      "qeqchi": "Toj ink'a' chixjunil, ab'an li plataforma naak'ob'resiman rajlal naq li rochoch k'anjel neke'xk'e li xb'e.",
+      "kaqchikel": "Man konojel ta, xa k'u ri plataforma junelïk nk'ak'a'risäx achi'el nikiya' ri kib'ey ri taq rochoch samaj."
      }
     },
     {
@@ -5487,7 +6575,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "What if my institution is not listed?"
+      "en": "What if my institution is not listed?",
+      "kiche": "¿Jas kinb'an we ri wapatanib'al man k'o ta wawe'?",
+      "qeqchi": "K'a'ru tinb'aanu wi ink'a' nak'utun li rochoch k'anjel inre?",
+      "kaqchikel": "¿Achike ninb'än we ri nurochoch samaj majun wawe'?"
      }
     },
     {
@@ -5500,7 +6591,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "Write to us at"
+      "en": "Write to us at",
+      "kiche": "Chatz'ib'aj chi qe pa",
+      "qeqchi": "Taatz'iib'a chaq qe sa'",
+      "kaqchikel": "Tatz'ib'aj chi qe pa"
      }
     },
     {
@@ -5513,7 +6607,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "canales",
      "traducciones": {
-      "en": "and we will arrange for it to be added."
+      "en": "and we will arrange for it to be added.",
+      "kiche": "xuquje' kaqab'an rech kok wawe'.",
+      "qeqchi": "ut taqak'e sa' li xtz'iib'il.",
+      "kaqchikel": "chuqa' niqab'än richin nok wawe'."
      }
     },
     {
@@ -5521,12 +6618,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "footer",
      "etiqueta": "Descripción del pie de página",
      "descripcion": "Párrafo debajo de los logotipos en la primera columna del pie de página.",
-     "porDefecto": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+     "porDefecto": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
      "maximo": 300,
      "multilinea": true,
      "espacio": "comun",
      "traducciones": {
-      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint."
+      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "kiche": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "qeqchi": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "kaqchikel": "Akuchi' k'o chajinïk, jub'a' ri itzelal. Ri jikomal pa ri Organismo Ejecutivo nitikir rik'in jun jikorisaxik ri ütz rub'ey."
      }
     },
     {
@@ -5539,7 +6639,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Chaq'alajisaj ri sachoj",
+      "qeqchi": "Yehok re li maak",
+      "kaqchikel": "Tajikorisaj ri sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -5552,7 +6656,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Explore data"
+      "en": "Explore data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Sik'ok esil",
+      "kaqchikel": "Tikanöx rutzijol",
+      "mam": "Kano'n tqanil",
+      "tzutujil": "Kanoj datos"
      }
     },
     {
@@ -5565,7 +6674,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access information"
+      "en": "Access information",
+      "kiche": "Chatok pa ri tzijol",
+      "qeqchi": "Okenk sa' li esil",
+      "kaqchikel": "Katok pa ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -5578,7 +6691,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Learn"
+      "en": "Learn",
+      "kiche": "Eta'manik",
+      "qeqchi": "Tz'olek",
+      "kaqchikel": "Etamab'al",
+      "mam": "Xnaq'tzb'il",
+      "tzutujil": "Etamab'al",
+      "poqomchi": "Na'lb'iik"
      }
     },
     {
@@ -5591,7 +6710,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Contact"
+      "en": "Contact",
+      "kiche": "Kojach'ab'ej",
+      "kaqchikel": "Tojach'ab'ej"
      }
     },
     {
@@ -5626,7 +6747,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "© Government of Guatemala 2025. Committed to public integrity."
+      "en": "© Government of Guatemala 2025. Committed to public integrity.",
+      "kiche": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq.",
+      "qeqchi": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "© Gobierno de Guatemala 2025. Niqaya' qi' richin ri jikomal pa ri samaj richin ri winaqi'."
      }
     }
    ]
@@ -5697,7 +6821,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access"
+      "en": "Access",
+      "kiche": "Okib'al",
+      "qeqchi": "Okenk",
+      "kaqchikel": "Okib'äl"
      }
     },
     {
@@ -5767,7 +6894,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Risk Management - Government of Guatemala · Executive Branch"
+      "en": "Risk Management - Government of Guatemala · Executive Branch",
+      "kiche": "Uq'atexik ri k'ayewal - Gobierno de Guatemala · Organismo Ejecutivo",
+      "kaqchikel": "Ruq'atexik ri k'ayewal - Gobierno de Guatemala · Organismo Ejecutivo"
      }
     },
     {
@@ -5780,7 +6909,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Risk identification, analysis and presentation to the highest authority"
+      "en": "Risk identification, analysis and presentation to the highest authority",
+      "kiche": "Uriqik ri k'ayewal, unik'oxik xuquje' uk'utik chuwach ri nimalaj q'atb'al tzij",
+      "qeqchi": "Xtawb'al li riesgos, rilb'al chi us ut xk'utb'al chiru li xnimal awab'ej",
+      "kaqchikel": "Rilik ri k'ayewal, runik'oxik chuqa' ruk'utik chuwäch ri nïm q'atöy tzij"
      }
     },
     {
@@ -5793,7 +6925,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Public monitoring of proper corruption risk management (CRM) in the institutions of Guatemala's Executive Branch, covering risks that may affect the integrity, transparency and sound management of public resources."
+      "en": "Public monitoring of proper corruption risk management (CRM) in the institutions of Guatemala's Executive Branch, covering risks that may affect the integrity, transparency and sound management of public resources.",
+      "kiche": "Uchajixik chi kiwach ronojel ri utzilaj uq'atexik ri k'ayewal rech itzelal (GRC) pa ri taq patanib'al rech ri Organismo Ejecutivo rech Guatemala, ri kakwinik kakiyojo ri jikomal, ri saqilal xuquje' ri utzilaj ukojik ri upwaq ri amaq'.",
+      "qeqchi": "Rilb'al chiru tenamit ma chaab'il nake'k'anjelaman li riesgos re Elq' (GRC) sa' li rochoch k'anjel re li Organismo Ejecutivo re Guatemala, li naru neke'xk'ojob' li tiikilal, li saqenil ut chaab'il roksinkil li k'a'aq re ru re li tenamit.",
+      "kaqchikel": "Ruchajixik chi kiwäch ronojel ri ütz ruq'atexik ri k'ayewal richin itzelal (GRC) pa ri taq rochoch samaj richin ri Organismo Ejecutivo richin Guatemala, ri nitikïr nikiyüj ri jikomal, ri saqilal chuqa' ri ütz rokisaxik ri rupwaq ri amaq'."
      }
     },
     {
@@ -5806,7 +6941,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Identification"
+      "en": "Identification",
+      "kiche": "Uriqik",
+      "qeqchi": "Xtawb'al",
+      "kaqchikel": "Rilik"
      }
     },
     {
@@ -5819,7 +6957,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Analysis and assessment"
+      "en": "Analysis and assessment",
+      "kiche": "Unik'oxik",
+      "qeqchi": "Rilb'al chi us",
+      "kaqchikel": "Runik'oxik"
      }
     },
     {
@@ -5832,7 +6973,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Treatment"
+      "en": "Treatment",
+      "kiche": "Uq'atexik",
+      "qeqchi": "Xk'anjelankil",
+      "kaqchikel": "Ruq'atexik"
      }
     },
     {
@@ -5845,7 +6989,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Monitoring"
+      "en": "Monitoring",
+      "kiche": "Uchajixik",
+      "qeqchi": "K'aak'alenk",
+      "kaqchikel": "Ruchajixik"
      }
     },
     {
@@ -5858,7 +7005,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "See catalog"
+      "en": "See catalog",
+      "kiche": "Chatz'eta' ri cholajil",
+      "qeqchi": "Rilb'al li xtz'iib'il",
+      "kaqchikel": "Titz'et ri cholajil",
+      "mam": "Ka'yin catálogo"
      }
     },
     {
@@ -5871,7 +7022,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "See data"
+      "en": "See data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Rilb'al li esil",
+      "kaqchikel": "Titz'et ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -5884,7 +7039,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Compliance status"
+      "en": "Compliance status",
+      "kiche": "Ub'anik ri utz'aqatisaxik",
+      "qeqchi": "Chan ru wan xtz'aqob'resinkil",
+      "kaqchikel": "Rub'anik ri rutz'aqatisaxik"
      }
     },
     {
@@ -5897,7 +7055,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Compliant"
+      "en": "Compliant",
+      "kiche": "Kekitz'aqatisaj",
+      "qeqchi": "Neke'xtz'aqob'resi",
+      "kaqchikel": "Nikitz'aqatisaj",
+      "mam": "B'ant"
      }
     },
     {
@@ -5910,7 +7072,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Partial"
+      "en": "Partial",
+      "kiche": "Nik'aj",
+      "qeqchi": "Ink'a' tz'aqal",
+      "kaqchikel": "Nik'aj"
      }
     },
     {
@@ -5923,7 +7088,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "In progress"
+      "en": "In progress",
+      "kiche": "Kab'an na",
+      "qeqchi": "Yoo chi b'aanunk",
+      "kaqchikel": "Nb'an na",
+      "mam": "N-b'ant"
      }
     },
     {
@@ -5936,7 +7105,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Total institutions"
+      "en": "Total institutions",
+      "kiche": "Ronojel ri taq patanib'al",
+      "qeqchi": "Chixjunil li rochoch k'anjel",
+      "kaqchikel": "Ronojel ri taq rochoch samaj",
+      "mam": "Kykyaqil ja te Kavil"
      }
     },
     {
@@ -5949,7 +7122,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Adoption of CRM good practices"
+      "en": "Adoption of CRM good practices",
+      "kiche": "Ukojik utzilaj taq b'anikil GRC",
+      "qeqchi": "Chaab'il k'anjel re GRC",
+      "kaqchikel": "Rokisaxik ütz taq b'anob'äl GRC"
      }
     },
     {
@@ -5962,7 +7138,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Advanced level"
+      "en": "Advanced level",
+      "kiche": "Naj k'o wi",
+      "kaqchikel": "Näj k'o wi"
      }
     },
     {
@@ -5975,7 +7153,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Data verified by the CNC"
+      "en": "Data verified by the CNC",
+      "kiche": "Tzijol nik'om rumal ri CNC",
+      "qeqchi": "Esil ilb'il xb'aan li CNC",
+      "kaqchikel": "Rutzijol nik'on ruma ri CNC"
      }
     },
     {
@@ -5988,7 +7169,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Module indicators"
+      "en": "Module indicators",
+      "kiche": "Taq retal rech we k'olb'al ri'",
+      "qeqchi": "Indicadores re li k'anjelob'aal",
+      "kaqchikel": "Taq retal richin re k'ojlib'äl re'"
      }
     },
     {
@@ -6001,7 +7185,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "The system"
+      "en": "The system",
+      "kiche": "Ri chakub'al",
+      "qeqchi": "Li k'anjel",
+      "kaqchikel": "Ri samajib'äl"
      }
     },
     {
@@ -6014,7 +7201,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "What does this system measure?"
+      "en": "What does this system measure?",
+      "kiche": "¿Jas kuk'ex we chakub'al ri'?",
+      "qeqchi": "K'a'ru naxk'aak'ale li k'anjel a'in?",
+      "kaqchikel": "¿Achike nuchüp re samajib'äl re'?"
      }
     },
     {
@@ -6027,7 +7217,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Learn exactly what the platform does and does not assess, keeping the methodology objective."
+      "en": "Learn exactly what the platform does and does not assess, keeping the methodology objective.",
+      "kiche": "Chawetamaj jas kunik'oj xuquje' jas man kunik'oj taj ri plataforma, rech jikom ri ub'eyal.",
+      "qeqchi": "Taanaw chi tz'aqal k'a'ru narilman ut k'a'ru ink'a' narilman sa' li plataforma, re naq tiik li rilb'al.",
+      "kaqchikel": "Tawetamaj achike nunik'oj chuqa' achike man nunik'oj ta ri plataforma, richin jikïl ri rub'eyal."
      }
     },
     {
@@ -6040,7 +7233,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "✅ What it DOES measure"
+      "en": "✅ What it DOES measure",
+      "kiche": "✅ Ri KUNIK'OJ",
+      "qeqchi": "✅ K'a'ru NARILMAN",
+      "kaqchikel": "✅ Ri NUNIK'OJ"
      }
     },
     {
@@ -6053,7 +7249,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Each Executive Branch entity must complete the methodology internally, which consists of the"
+      "en": "Each Executive Branch entity must complete the methodology internally, which consists of the",
+      "kiche": "Chi jujunal ri patanib'al rech ri Organismo Ejecutivo rajawaxik kutz'aqatisaj ri ub'eyal chupam, ri are ri",
+      "qeqchi": "Li junjunq chi rochoch k'anjel re li Organismo Ejecutivo tento tixb'aanu chixjunil li k'anjel sa' xyanq, a'an li",
+      "kaqchikel": "Chikijununal ri rochoch samaj richin ri Organismo Ejecutivo k'atzinel nutz'aqatisaj ri rub'eyal chupam, ri are ri"
      }
     },
     {
@@ -6066,7 +7265,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "identification, analysis and presentation"
+      "en": "identification, analysis and presentation",
+      "kiche": "uriqik, unik'oxik xuquje' uk'utik",
+      "qeqchi": "xtawb'al, rilb'al chi us ut xk'utb'al",
+      "kaqchikel": "rilik, runik'oxik chuqa' ruk'utik"
      }
     },
     {
@@ -6079,7 +7281,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "to the highest authority; the latter is what the National Commission against Corruption verifies."
+      "en": "to the highest authority; the latter is what the National Commission against Corruption verifies.",
+      "kiche": "chuwach ri nimalaj q'atb'al tzij; we k'isb'al ri' are kunik'oj ri Comisión Nacional contra la Corrupción.",
+      "qeqchi": "chiru li xnimal awab'ej; a'in osoq' a'an li narilman xb'aan li Comisión Nacional contra la Corrupción.",
+      "kaqchikel": "chuwäch ri nïm q'atöy tzij; re ruk'isib'äl re' are nunik'oj ri Comisión Nacional contra la Corrupción."
      }
     },
     {
@@ -6092,7 +7297,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "🚫 What it does NOT measure"
+      "en": "🚫 What it does NOT measure",
+      "kiche": "🚫 Ri MAN KUNIK'OJ TAJ",
+      "qeqchi": "🚫 K'a'ru INK'A' NARILMAN",
+      "kaqchikel": "🚫 Ri MAN NUNIK'OJ TA"
      }
     },
     {
@@ -6105,7 +7313,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "The implementation of specific internal controls. Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises."
+      "en": "The implementation of specific internal controls. Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises.",
+      "kiche": "Ub'anik ri taq chajinik chupam ri patanib'al. Ri taq wuj rech unik'oxik ri k'ayewal xa rech ri patanib'al kakoj wi, rech kachajix ri jikomal rech ri chak xuquje' man xa ta kab'an rech kab'ix chi xtz'aqatisax.",
+      "qeqchi": "Chan ru nake'k'anjelaman li controles sa' xyanq li rochoch k'anjel. Li hu re rilb'al li riesgos re xjunes li junjunq chi rochoch k'anjel, re naq tiik li k'anjel ut re naq moko xaq ta re xtz'aqob'resinkil li hu.",
+      "kaqchikel": "Rub'anik ri taq chajinïk chupam ri rochoch samaj. Ri taq wuj richin runik'oxik ri k'ayewal xa richin ri rochoch samaj nokisäx wi, richin nichajïx ri jikomal richin ri samaj chuqa' man xa ta nb'an richin nib'ix chi xtz'aqatisäx."
      }
     },
     {
@@ -6118,7 +7329,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Process"
+      "en": "Process",
+      "kiche": "Ub'eyal",
+      "qeqchi": "Li b'e",
+      "kaqchikel": "Rub'eyal"
      }
     },
     {
@@ -6131,7 +7345,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "What does compliance mean?"
+      "en": "What does compliance mean?",
+      "kiche": "¿Jas kel kub'ij utz'aqatisaxik?",
+      "qeqchi": "K'a'ru naxye xtz'aqob'resinkil?",
+      "kaqchikel": "¿Achike nub'ij rutz'aqatisaxik?"
      }
     },
     {
@@ -6144,7 +7361,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Three verified steps define compliance with the corruption risk management guideline."
+      "en": "Three verified steps define compliance with the corruption risk management guideline.",
+      "kiche": "Oxib' retal nik'om ri kakib'ij we kutz'aqatisaj ri lineamiento rech uq'atexik ri k'ayewal rech itzelal.",
+      "qeqchi": "Oxib' b'e ilb'il li neke'xk'ut ma naxtz'aqob'resi li lineamiento re riesgos re elq'.",
+      "kaqchikel": "Oxi' retal nik'on ri nikib'ij we nutz'aqatisaj ri lineamiento richin ruq'atexik ri k'ayewal richin itzelal."
      }
     },
     {
@@ -6157,7 +7377,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Risk identification"
+      "en": "Risk identification",
+      "kiche": "Uriqik ri k'ayewal",
+      "qeqchi": "Xtawb'al li riesgos",
+      "kaqchikel": "Rilik ri k'ayewal"
      }
     },
     {
@@ -6170,7 +7393,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "A catalog of potential corruption events specific to the institution, by process and critical area."
+      "en": "A catalog of potential corruption events specific to the institution, by process and critical area.",
+      "kiche": "Ub'anik jun cholajil rech ri taq itzelal ri kakwinik kab'antaj pa ri patanib'al, pa chi jujunal chak xuquje' pa ri taq k'olb'al k'o k'ayewal.",
+      "qeqchi": "Xtz'iib'ankil li maak re elq' li naru te'k'ulmanq sa' li rochoch k'anjel, sa' li junjunq chi k'anjel ut sa' li na'ajej b'ar wan xnimal riesgo.",
+      "kaqchikel": "Rub'anik jun cholajil richin ri taq itzelal ri nitikïr nib'anatäj pa ri rochoch samaj, pa chikijununal samaj chuqa' pa ri taq k'ojlib'äl k'o k'ayewal."
      }
     },
     {
@@ -6183,7 +7409,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Core step"
+      "en": "Core step",
+      "kiche": "Nimalaj retal",
+      "qeqchi": "Xb'eenil b'e",
+      "kaqchikel": "Nïm retal"
      }
     },
     {
@@ -6196,7 +7425,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Risk analysis"
+      "en": "Risk analysis",
+      "kiche": "Unik'oxik ri k'ayewal",
+      "qeqchi": "Rilb'al chi us li riesgos",
+      "kaqchikel": "Runik'oxik ri k'ayewal"
      }
     },
     {
@@ -6209,7 +7441,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Assessment of the likelihood and impact of each identified risk to prioritize and focus mitigation efforts."
+      "en": "Assessment of the likelihood and impact of each identified risk to prioritize and focus mitigation efforts.",
+      "kiche": "Unik'oxik we kakwinik kub'an chi jujunal ri k'ayewal xuquje' janipa ri uk'ayewal, rech kacha' jas nab'e kab'an rech kaq'atex.",
+      "qeqchi": "Rilb'al jo' k'iha naru tixk'ulman ut jo' nim li xyajel li junjunq chi riesgo, re xnawb'al k'a'ru tento xb'een tab'aanumanq.",
+      "kaqchikel": "Runik'oxik we nitikïr nub'än chikijununal ri k'ayewal chuqa' jarupe' ri ruk'ayewal, richin nicha' achike nab'ey nb'an richin niq'atëx."
      }
     },
     {
@@ -6222,7 +7457,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Prioritization"
+      "en": "Prioritization",
+      "kiche": "Ri nab'e",
+      "qeqchi": "K'a'ru xb'een",
+      "kaqchikel": "Ri nab'ey"
      }
     },
     {
@@ -6235,7 +7473,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Presentation to the highest authority"
+      "en": "Presentation to the highest authority",
+      "kiche": "Uk'utik chuwach ri nimalaj q'atb'al tzij",
+      "qeqchi": "Xk'utb'al chiru li xnimal awab'ej",
+      "kaqchikel": "Ruk'utik chuwäch ri nïm q'atöy tzij"
      }
     },
     {
@@ -6248,7 +7489,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Formal validation before the institution's highest authority, verified by the CNC through documented minutes."
+      "en": "Formal validation before the institution's highest authority, verified by the CNC through documented minutes.",
+      "kiche": "Uk'amik chuwach ri nimalaj q'atb'al tzij rech ri patanib'al, nik'om rumal ri CNC ruk' jun acta.",
+      "qeqchi": "Xk'eeb'al xwankil xb'aan li xnimal awab'ej sa' li rochoch k'anjel, ilb'il xb'aan li CNC rik'in jun acta.",
+      "kaqchikel": "Ruk'amik chuwäch ri nïm q'atöy tzij richin ri rochoch samaj, nik'on ruma ri CNC rik'in jun acta."
      }
     },
     {
@@ -6261,7 +7505,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Verified by the CNC"
+      "en": "Verified by the CNC",
+      "kiche": "Nik'om rumal ri CNC",
+      "qeqchi": "Ilb'il xb'aan li CNC",
+      "kaqchikel": "Nik'on ruma ri CNC"
      }
     },
     {
@@ -6274,7 +7521,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises."
+      "en": "Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises.",
+      "kiche": "Ri taq wuj rech unik'oxik ri k'ayewal xa rech ri patanib'al kakoj wi, rech kachajix ri jikomal rech ri chak xuquje' man xa ta kab'an rech kab'ix chi xtz'aqatisax.",
+      "qeqchi": "Li hu re rilb'al li riesgos re xjunes li junjunq chi rochoch k'anjel, re naq tiik li k'anjel ut re naq moko xaq ta re xtz'aqob'resinkil li hu.",
+      "kaqchikel": "Ri taq wuj richin runik'oxik ri k'ayewal xa richin ri rochoch samaj nokisäx wi, richin nichajïx ri jikomal richin ri samaj chuqa' man xa ta nb'an richin nib'ix chi xtz'aqatisäx."
      }
     },
     {
@@ -6287,7 +7537,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Context"
+      "en": "Context",
+      "kiche": "Ri k'o chi uxo'l",
+      "qeqchi": "Xch'olob'ankil",
+      "kaqchikel": "Ri k'o chi rij"
      }
     },
     {
@@ -6300,7 +7553,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Most frequent corruption risks"
+      "en": "Most frequent corruption risks",
+      "kiche": "Ri taq k'ayewal rech itzelal ri kab'antaj jantaq",
+      "qeqchi": "Li riesgos re elq' li k'iila sut nake'k'ulman",
+      "kaqchikel": "Ri taq k'ayewal richin itzelal ri nb'anatäj jantape'"
      }
     },
     {
@@ -6313,7 +7569,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Corruption patterns identified by the CNC in the Executive Branch. Click \"See more\" for details."
+      "en": "Corruption patterns identified by the CNC in the Executive Branch. Click \"See more\" for details.",
+      "kiche": "Taq b'eyal rech itzelal xeriqitaj rumal ri CNC pa ri Organismo Ejecutivo. Chapitz'a' \"Nik'aj chik\" rech kawetamaj ronojel.",
+      "qeqchi": "Chan ru nab'aanuman li elq' jo' xtaw li CNC sa' li Organismo Ejecutivo. Taach'e' \"Rilb'al chik\" re xnawb'al chi tz'aqal.",
+      "kaqchikel": "Taq rub'eyal itzelal xe'ilitäj ruma ri CNC pa ri Organismo Ejecutivo. Tapitz'a' \"Ch'aqa' chik\" richin natamaj ronojel."
      }
     },
     {
@@ -6326,7 +7585,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "These patterns are updated periodically based on reported acts of corruption and complaint trends."
+      "en": "These patterns are updated periodically based on reported acts of corruption and complaint trends.",
+      "kiche": "We taq b'eyal ri' kak'ak'arisax jantaq rumal ri taq itzelal xq'alajisax xuquje' ri kib'e ri taq q'alajisanik.",
+      "qeqchi": "A'in naak'ob'resiman rajlal jo' naxye li elq' yeeb'il ut chan ru yookeb' li yehok maak.",
+      "kaqchikel": "Re taq rub'eyal re' nek'ak'a'risäx jantape' ruma ri taq itzelal xjikorisäx chuqa' ri kib'ey ri taq jikorisaxik."
      }
     },
     {
@@ -6339,7 +7601,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Indicators"
+      "en": "Indicators",
+      "kiche": "Taq retal",
+      "kaqchikel": "Taq retal"
      }
     },
     {
@@ -6352,7 +7616,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "📊 Management data"
+      "en": "📊 Management data",
+      "kiche": "📊 Ri tzijol",
+      "qeqchi": "📊 Esil re li k'anjel",
+      "kaqchikel": "📊 Ri rutzijol"
      }
     },
     {
@@ -6365,7 +7632,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Summary of the compliance status of the current cycle, verified against the current guideline."
+      "en": "Summary of the compliance status of the current cycle, verified against the current guideline.",
+      "kiche": "Uch'utinik ri utz'aqatisaxik rech ri junab' kab'an kamik, nik'om jas ri lineamiento k'o kamik.",
+      "qeqchi": "Chan ru wan xtz'aqob'resinkil sa' li chihab' a'in, ilb'il jo' naxye li lineamiento.",
+      "kaqchikel": "Ruch'utinik ri rutz'aqatisaxik richin ri juna' nb'an wakami, nik'on achi'el ri lineamiento k'o wakami."
      }
     },
     {
@@ -6391,7 +7661,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Institution catalog"
+      "en": "Institution catalog",
+      "kiche": "Ucholajil taq patanib'al",
+      "qeqchi": "Xtz'iib'il li rochoch k'anjel",
+      "kaqchikel": "Rucholajil taq rochoch samaj",
+      "mam": "Catálogo te ja te Kavil"
      }
     },
     {
@@ -6404,7 +7678,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Corruption risk management compliance status by institution, sector and adoption level."
+      "en": "Corruption risk management compliance status by institution, sector and adoption level.",
+      "kiche": "Utz'aqatisaxik ri uq'atexik ri k'ayewal rech itzelal pa chi jujunal patanib'al, sector xuquje' upaj.",
+      "qeqchi": "Chan ru wan xtz'aqob'resinkil xk'anjelankil li riesgos re elq' rik'in rochoch k'anjel, sector ut nivel.",
+      "kaqchikel": "Rutz'aqatisaxik ri ruq'atexik ri k'ayewal richin itzelal pa chikijununal rochoch samaj, sector chuqa' rupaj."
      }
     },
     {
@@ -6417,7 +7694,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "\"Adoption of Corruption Risk Management (CRM) good practices\" and \"CGC findings verification\" are additional, non-mandatory indicators."
+      "en": "\"Adoption of Corruption Risk Management (CRM) good practices\" and \"CGC findings verification\" are additional, non-mandatory indicators.",
+      "kiche": "\"Ukojik utzilaj taq b'anikil rech Gestión de Riesgos de Corrupción GRC\" xuquje' \"Unik'oxik ri xuriq ri CGC\" are nik'aj chik taq retal ri man rajawaxik taj.",
+      "kaqchikel": "\"Rokisaxik ütz taq b'anob'äl richin Gestión de Riesgos de Corrupción GRC\" chuqa' \"Runik'oxik ri xril ri CGC\" ch'aqa' chik taq retal ri man k'atzinel ta."
      }
     },
     {
@@ -6430,7 +7709,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Visualization"
+      "en": "Visualization",
+      "kiche": "Rilik",
+      "qeqchi": "Rilb'al",
+      "kaqchikel": "Rutz'etik"
      }
     },
     {
@@ -6443,7 +7725,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "📋 Compliance level by institution"
+      "en": "📋 Compliance level by institution",
+      "kiche": "📋 Upaj ri utz'aqatisaxik pa chi jujunal patanib'al",
+      "qeqchi": "📋 Jo' k'iha naxtz'aqob'resi li junjunq chi rochoch k'anjel",
+      "kaqchikel": "📋 Rupaj ri rutz'aqatisaxik pa chikijununal rochoch samaj"
      }
     },
     {
@@ -6456,7 +7741,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Compare compliance across years. Choose the chart type: bars, lines, areas or pie."
+      "en": "Compare compliance across years. Choose the chart type: bars, lines, areas or pie.",
+      "kiche": "Chajunamaj ri utz'aqatisaxik chi kixo'l ri taq junab'. Chacha' uwach ri wachib'al: barras, líneas, áreas o pastel.",
+      "qeqchi": "Taajuntaq'eeta xtz'aqob'resinkil sa' jalan jalanq chi chihab'. Taasik' ru li gráfico: barras, líneas, áreas malaj pastel.",
+      "kaqchikel": "Tajunamaj ri rutz'aqatisaxik chi kikojol ri taq juna'. Tacha' ruwäch ri wachib'äl: barras, líneas, áreas o pastel."
      }
     },
     {
@@ -6469,7 +7757,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "For bar/line/area charts: select up to 3 years and use the pagination. The pie chart shows the distribution for the first selected year."
+      "en": "For bar/line/area charts: select up to 3 years and use the pagination. The pie chart shows the distribution for the first selected year.",
+      "kiche": "Rech barras/líneas/áreas: chacha' k'a 3 junab' xuquje' chakoj ri taq uxaq. Rech pastel: kak'ut ri ujachik ri nab'e junab' xacha'.",
+      "qeqchi": "Re li gráfico re barras/líneas/áreas: taasik' toj 3 chihab' ut taaroksi li páginas. Re li gráfico re pastel: nak'utun li xb'een chihab' xasik'.",
+      "kaqchikel": "Richin barras/líneas/áreas: tacha' k'a 3 juna' chuqa' tawokisaj ri taq ruxaq. Richin pastel: nk'ut rujachik ri nab'ey juna' xacha'."
      }
     },
     {
@@ -6482,7 +7773,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Methodology"
+      "en": "Methodology",
+      "kiche": "Ub'eyal",
+      "qeqchi": "Chan ru nak'anjelak",
+      "kaqchikel": "Rub'eyal"
      }
     },
     {
@@ -6495,7 +7789,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Technical approach"
+      "en": "Technical approach",
+      "kiche": "Ub'eyal ri chak",
+      "qeqchi": "Xk'anjelankil",
+      "kaqchikel": "Rub'eyal ri samaj"
      }
     },
     {
@@ -6508,7 +7805,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "The CNC verifies the presentation to the highest authority without disclosing sensitive analytical content, ensuring objectivity and methodological rigor."
+      "en": "The CNC verifies the presentation to the highest authority without disclosing sensitive analytical content, ensuring objectivity and methodological rigor.",
+      "kiche": "Ri CNC kunik'oj ri uk'utik chuwach ri nimalaj q'atb'al tzij man kuq'alajisaj ta ri tzijol k'o uk'ayewal, rech jikom xuquje' kow ri ub'eyal.",
+      "qeqchi": "Li CNC naril naq xk'utman chiru li xnimal awab'ej chi ink'a' naxq'axtesi li esil li tento muqmu, re naq tiik ut kaw li k'anjel.",
+      "kaqchikel": "Ri CNC nunik'oj ruk'utik chuwäch ri nïm q'atöy tzij man nuq'alajisaj ta ri rutzijol k'o ruk'ayewal, richin jikïl chuqa' ko ri rub'eyal."
      }
     },
     {
@@ -6521,7 +7821,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Current guideline"
+      "en": "Current guideline",
+      "kiche": "Lineamiento k'o kamik",
+      "qeqchi": "Lineamiento anaqwan",
+      "kaqchikel": "Lineamiento k'o wakami"
      }
     },
     {
@@ -6534,7 +7837,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Updated regulatory framework for corruption risk management in the Executive Branch."
+      "en": "Updated regulatory framework for corruption risk management in the Executive Branch.",
+      "kiche": "Taq pixab' k'ak'arisam rech uq'atexik ri k'ayewal rech itzelal pa ri Organismo Ejecutivo.",
+      "qeqchi": "Chaq'rab' ak' re xk'anjelankil li riesgos re elq' sa' li Organismo Ejecutivo.",
+      "kaqchikel": "Taq pixa' k'ak'a'risan richin ruq'atexik ri k'ayewal richin itzelal pa ri Organismo Ejecutivo."
      }
     },
     {
@@ -6547,7 +7853,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Methodological guide"
+      "en": "Methodological guide",
+      "kiche": "Wuj rech ub'eyal",
+      "qeqchi": "Guía re li k'anjel",
+      "kaqchikel": "Wuj richin rub'eyal"
      }
     },
     {
@@ -6560,7 +7869,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Technical document to identify, analyze and prioritize risks with verifiable criteria."
+      "en": "Technical document to identify, analyze and prioritize risks with verifiable criteria.",
+      "kiche": "Wuj rech kariqitaj, kanik'ox xuquje' kacha' ri nab'e taq k'ayewal ruk' criterios ri kakwinik kanik'ox.",
+      "qeqchi": "Hu re xtawb'al, rilb'al ut xk'eeb'al sa' xk'ojob'ankil li riesgos rik'in criterios li naru nake'ilman.",
+      "kaqchikel": "Wuj richin nilitäj, ninik'öx chuqa' nicha' ri nab'ey taq k'ayewal rik'in criterios ri nitikïr ninik'öx."
      }
     },
     {
@@ -6573,7 +7885,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "CNC verification"
+      "en": "CNC verification",
+      "kiche": "Unik'oxik rumal ri CNC",
+      "qeqchi": "Rilb'al xb'aan li CNC",
+      "kaqchikel": "Runik'oxik ruma ri CNC"
      }
     },
     {
@@ -6586,7 +7901,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "The CNC validates, through minutes, the formal presentation to the institution's highest authority."
+      "en": "The CNC validates, through minutes, the formal presentation to the institution's highest authority.",
+      "kiche": "Ri CNC kunik'oj ruk' taq acta ri uk'utik chuwach ri nimalaj q'atb'al tzij rech ri patanib'al.",
+      "qeqchi": "Li CNC naxk'e xwankil rik'in actas naq xk'utman chiru li xnimal awab'ej sa' li rochoch k'anjel.",
+      "kaqchikel": "Ri CNC nunik'oj rik'in taq acta ruk'utik chuwäch ri nïm q'atöy tzij richin ri rochoch samaj."
      }
     },
     {
@@ -6599,7 +7917,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Corruption patterns"
+      "en": "Corruption patterns",
+      "kiche": "Taq b'eyal rech itzelal",
+      "qeqchi": "Chan ru nab'aanuman li elq'",
+      "kaqchikel": "Taq rub'eyal itzelal"
      }
     },
     {
@@ -6612,7 +7933,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": true,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "Analysis of historical complaint data to produce early warnings and trends."
+      "en": "Analysis of historical complaint data to produce early warnings and trends.",
+      "kiche": "Unik'oxik ri ojer taq q'alajisanik rech kel nab'e taq retal xuquje' kilitaj ri kib'e.",
+      "qeqchi": "Rilb'al li esil re li yehok maak xnume' re xk'eeb'al eetalil sa' xhoonalil ut xnawb'al chan ru yoo.",
+      "kaqchikel": "Runik'oxik ri ojer taq jikorisaxik richin yel nab'ey taq retal chuqa' nitz'et ri kib'ey."
      }
     },
     {
@@ -6625,7 +7949,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "riesgo",
      "traducciones": {
-      "en": "\"We publish corruption risk management compliance and explain the method.\""
+      "en": "\"We publish corruption risk management compliance and explain the method.\"",
+      "kiche": "\"Kaqaq'alajisaj ri utz'aqatisaxik ri uq'atexik ri k'ayewal rech itzelal xuquje' kaqab'ij ri ub'eyal.\"",
+      "qeqchi": "\"Naqaq'axtesi chiru tenamit xtz'aqob'resinkil xk'anjelankil li riesgos re elq' ut naqach'olob' chan ru nab'aanuman.\"",
+      "kaqchikel": "\"Niqaq'alajisaj rutz'aqatisaxik ri ruq'atexik ri k'ayewal richin itzelal chuqa' niqab'ij ri rub'eyal.\""
      }
     },
     {
@@ -6633,12 +7960,15 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "seccion": "footer",
      "etiqueta": "Descripción del pie de página",
      "descripcion": "Párrafo debajo de los logotipos en la primera columna del pie de página.",
-     "porDefecto": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+     "porDefecto": "Donde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
      "maximo": 300,
      "multilinea": true,
      "espacio": "comun",
      "traducciones": {
-      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint."
+      "en": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "kiche": "Jawi' k'o chajinik, xa jub'iq ri itzelal. Ri jikomal pa ri Organismo Ejecutivo kamajtaj ruk' jun q'alajisanik ri utz ub'e.",
+      "qeqchi": "B'ar wan li k'aak'alenk, ch'inaq li elq'. Li tiikilal sa' li Organismo Ejecutivo naxtikib' rik'in jun yehok maak chaab'il k'ameb'il.",
+      "kaqchikel": "Akuchi' k'o chajinïk, jub'a' ri itzelal. Ri jikomal pa ri Organismo Ejecutivo nitikir rik'in jun jikorisaxik ri ütz rub'ey."
      }
     },
     {
@@ -6651,7 +7981,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Report irregularities"
+      "en": "Report irregularities",
+      "kiche": "Chaq'alajisaj ri sachoj",
+      "qeqchi": "Yehok re li maak",
+      "kaqchikel": "Tajikorisaj ri sachoj",
+      "mam": "Xpakyab'il ti'j myaw ba'n"
      }
     },
     {
@@ -6664,7 +7998,12 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Explore data"
+      "en": "Explore data",
+      "kiche": "Chatz'eta' ri tzijol",
+      "qeqchi": "Sik'ok esil",
+      "kaqchikel": "Tikanöx rutzijol",
+      "mam": "Kano'n tqanil",
+      "tzutujil": "Kanoj datos"
      }
     },
     {
@@ -6677,7 +8016,11 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Access information"
+      "en": "Access information",
+      "kiche": "Chatok pa ri tzijol",
+      "qeqchi": "Okenk sa' li esil",
+      "kaqchikel": "Katok pa ri rutzijol",
+      "mam": "Ka'yin tqanil"
      }
     },
     {
@@ -6690,7 +8033,13 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Learn"
+      "en": "Learn",
+      "kiche": "Eta'manik",
+      "qeqchi": "Tz'olek",
+      "kaqchikel": "Etamab'al",
+      "mam": "Xnaq'tzb'il",
+      "tzutujil": "Etamab'al",
+      "poqomchi": "Na'lb'iik"
      }
     },
     {
@@ -6703,7 +8052,9 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "Contact"
+      "en": "Contact",
+      "kiche": "Kojach'ab'ej",
+      "kaqchikel": "Tojach'ab'ej"
      }
     },
     {
@@ -6738,7 +8089,10 @@ export const CATALOGO_TEXTOS: CatalogoTextosGenerado = /* DATOS */ {
      "multilinea": false,
      "espacio": "comun",
      "traducciones": {
-      "en": "© Government of Guatemala 2025. Committed to public integrity."
+      "en": "© Government of Guatemala 2025. Committed to public integrity.",
+      "kiche": "© Gobierno de Guatemala 2025. Kaqaya' qib' rech ri jikomal pa ri patanijik chi kech ri winaq.",
+      "qeqchi": "© Gobierno de Guatemala 2025. Xqakuy qib' chirix li tiikilal sa' li k'anjel chiru tenamit.",
+      "kaqchikel": "© Gobierno de Guatemala 2025. Niqaya' qi' richin ri jikomal pa ri samaj richin ri winaqi'."
      }
     }
    ]

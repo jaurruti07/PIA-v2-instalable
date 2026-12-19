@@ -30,3 +30,9 @@ export const CONFIG_ADMIN: ConfigAdminFirebase = {
   firebaseConfig: leerConfig(),
   emulador: USA_EMULADOR ? { host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099 } : false
 };
+
+/**
+ * Origen del sitio público de este entorno (scripts/firebase/entornos/<entorno>.config.js →
+ * `urlSitioPublico`; emulador: 127.0.0.1:5050 o PIA_URL_PUBLICA). '' = sin enlace.
+ */
+export const URL_SITIO_PUBLICO = process.env.PIA_URL_PUBLICA ?? '';

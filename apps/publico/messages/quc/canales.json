@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "titulo": "B'e rech Jikomal | Portal de Integridad Activa",
+    "descripcion": "Ucholajil ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo rech Guatemala, k'ak' xuquje' chi kech ronojel: teléfono, correo, formulario web, pa ri patanib'al xuquje' nik'aj chik b'e."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "B'e rech",
+      "title_highlight": "Jikomal",
+      "lema": "Ri ach'ab'al kuchuq'ab'isaj ri jikomal",
+      "sub": "Ucholajil ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo, k'ak' xuquje' chi kech ronojel. Chawila' jawi' xuquje' jas kab'an rech kaq'alajisaj jun sachoj.",
+      "cta_primary": "Chatz'eta' ri taq b'e",
+      "cta_secondary": "¿Jas ri B'e rech Jikomal?",
+      "security_label": "Chajinik xuquje' ewal:",
+      "security_text": "Kachajix ri ab'i' xuquje' pa ewal kachakux chi jujunal ri q'alajisanik."
+    },
+    "stats": {
+      "ribbon_tag": "Taq retal rech we k'olb'al ri'"
+    },
+    "listado": {
+      "tag": "B'e rech Q'alajisanik",
+      "title": "Ucholajil ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo",
+      "sub_prefix": "Chi jujunal ri patanib'al kakwinik k'o jun o k'i chi ke we taq b'e ri' rech kuk'ul xa",
+      "sub_emphasis": "q'alajisanik pa ri Organismo Ejecutivo",
+      "sub_suffix": "(man rech ta denuncias penales, man rech ta taq patanib'al ri man k'o ta pa ri Organismo Ejecutivo).",
+      "filters_title": "Taq filtro rech utzukuxik",
+      "pill1": "Teléfono",
+      "pill2": "Correo electrónico",
+      "pill3": "Formulario web",
+      "pill4": "Pa ri patanib'al",
+      "pill5": "Jun chik b'e"
+    },
+    "sobre": {
+      "tag": "Chrij ri plataforma",
+      "lead_prefix": "Pa Guatemala, ri jikomal are uchak",
+      "lead_emphasis": "ronojel",
+      "lead_suffix": ". Rumal ri' xpe ri B'e rech Jikomal.",
+      "acc1_q": "¿Jas ri B'e rech Jikomal?",
+      "acc1_a": "Ucholajil ri kumol ri taq b'e rech q'alajisanik pa ri Organismo Ejecutivo.",
+      "acc2_q": "¿Jas che nim upatan?",
+      "acc2_a": "Kuchuq'ab'isaj ri saqilal xuquje' ri kik'oje'ik ri winaq pa ri uq'alajisaxik ri chak.",
+      "acc3_q": "¿Chi kech jachin?",
+      "acc3_a": "Chi kech ronojel ri winaq xuquje' ri kakaj kakiq'alajisaj jun sachoj pa ri Organismo Ejecutivo."
+    },
+    "definiciones": {
+      "tag": "Cholb'al tzij",
+      "title": "Nimaq taq tzij",
+      "sub": "Chawetamaj ri nimaq taq tzij rech ri q'alajisanik xuquje' ri jikomal.",
+      "def1_title": "Q'alajisanik (denuncia administrativa)",
+      "def1_desc": "Tzij ya'om chrij jun sachoj b'anom pa jun patanib'al rech ri Estado, ri kuchapleb'ej ri utzukuxik pa ri patanib'al.",
+      "def2_title": "Sachoj",
+      "def2_desc": "B'anoj o man b'anoj taj ri kel chuxe' ri taq pixab', ri taq b'eyal o ri nab'e taq tzij rech ri ley.",
+      "def3_title": "Itzel b'anoj pa ri chak",
+      "def3_desc": "B'anoj ri man junam ta ruk' ri jikomal, ri qas tzij xuquje' ri saqilal ri kakoj pa ri chak rech ri amaq'.",
+      "def4_title": "Itzelal",
+      "def4_desc": "Itzel ukojik ri k'ojlib'al, ri upwaq ri amaq' o ri uchuq'ab' rech kuk'am utzil chi re o chi kech nik'aj chik.",
+      "def5_title": "B'e rech q'alajisanik",
+      "def5_desc": "B'e ya'om kumal ri taq patanib'al rech ri Organismo Ejecutivo rech kakik'ul ri tzijol chrij ri taq sachoj, rech kaya' uchuq'ab' ri saqilal xuquje' ri uq'alajisaxik ri chak."
+    },
+    "dashboard": {
+      "tag": "Saqilal xuquje' taq retal",
+      "title": "Tablero rech utz'aqatisaxik ri Protocolo CNC",
+      "sub": "Uchajixik pa ri ramaj k'o wi jas uk'amik ri protocolo rech ri Comisión Nacional contra la Corrupción (CNC) pa ri Organismo Ejecutivo.",
+      "toggle_hint": "Chapitz'a' rech kak'ut o kewaj ri taq ajilab'al rech utz'aqatisaxik",
+      "table_title": "Uk'amik ri protocolo pa chi jujunal ri patanib'al",
+      "table_sub": "Ub'anik chi jujunal ri patanib'al nik'om jas ri kub'ij ri Comisión Nacional contra la Corrupción"
+    },
+    "vigilando": {
+      "eyebrow": "Plataforma rech q'alajisanik",
+      "title_line1": "¿La xawil",
+      "title_line2": "jun sachoj?",
+      "title_em1": "Chaq'alajisaj",
+      "title_em2": "pa internet",
+      "desc_brand": "Vigilando la Integridad",
+      "desc_body": "are ri ub'e ri Gobierno de Guatemala rech kuk'ul xuquje' kuchakuj ri taq q'alajisanik pa ronojel q'ij (24 ramaj). Chawetamaj jas kakwinik kaq'alajisaj, jas kachakun ri plataforma xuquje' ri taq chakub'al k'o chawe.",
+      "cta_primary": "Chaq'alajisaj",
+      "cta_secondary": "Chawetamaj",
+      "badge": "100% pa ewal",
+      "feat1_title": "K'o ronojel q'ij (24/7)",
+      "feat1_desc": "Chab'ana' ri aq'alajisanik pa xab'achike ramaj, pa xab'achike dispositivo.",
+      "feat2_title": "Chajinik chi re ri aj q'alajisanel",
+      "feat2_desc": "Ri ab'i' xuquje' ri atzijol chajim jas ri kub'ij ri pixab'.",
+      "feat3_title": "Utzukuxik pa internet",
+      "feat3_desc": "Chatz'eta' jas ub'anik ri aq'alajisanik pa ri plataforma.",
+      "feat4_title": "Uchak ri patanib'al",
+      "feat4_desc": "Chi jujunal ri q'alajisanik kuk'ul ri Instancia de Probidad ri k'o pa uq'ab'."
+    },
+    "faq": {
+      "tag": "Taq k'otb'al chi'aj",
+      "title": "Kaqatzalij ri ak'otb'al chi'aj",
+      "sub": "Taq utzalijik ri k'otb'al chi'aj ri kak'utux jantaq chrij ri plataforma.",
+      "q1": "¿La kinkwinij kintzukuj ri taq b'e we man kinb'an ta jun q'alajisanik?",
+      "a1": "Je'. Ri plataforma kuya' b'e kawil ronojel ri taq b'e, man rajawaxik ta kaya' ri atzijol.",
+      "q2": "¿Jas kinkwinij kinq'alajisaj?",
+      "a2": "Itzel b'anoj pa ri chak, itzelal, ukojik itzel ri uchuq'ab' ri q'atb'al tzij o taq sachoj pa ri Organismo Ejecutivo.",
+      "q3": "¿Jachin kuk'ul ri q'alajisanik?",
+      "a3": "Ri Instancia de Asuntos de Probidad rech chi jujunal ri patanib'al are kuk'ul xuquje' kuchakuj ri taq q'alajisanik.",
+      "q4": "¿La ronojel ri taq patanib'al k'o kib'e?",
+      "a4": "Man konojel taj, are k'u ri plataforma junelik kak'ak'arisax jas kakiya' ri kib'e ri taq patanib'al.",
+      "q5": "¿Jas kinb'an we ri wapatanib'al man k'o ta wawe'?",
+      "a5_prefix": "Chatz'ib'aj chi qe pa",
+      "a5_suffix": "xuquje' kaqab'an rech kok wawe'."
+    }
+  },
+  "cinta": {
+    "ayuda": "Tzijol chrij {titulo}",
+    "kpi": {
+      "totalCanales": {
+        "titulo": "Taq b'e k'olik",
+        "descripcion": "Ronojel ri taq b'e ya'om kumal ri taq patanib'al rech ri Organismo Ejecutivo rech kakik'ul ri taq q'alajisanik."
+      },
+      "totalInstituciones": {
+        "titulo": "Taq patanib'al",
+        "descripcion": "Ajilab'al ronojel ri taq patanib'al rech ri Organismo Ejecutivo tz'ib'am pa we directorio ri'."
+      },
+      "totalProtocolos": {
+        "titulo": "Taq patanib'al ruk' Protocolo de actuación",
+        "descripcion": "Taq patanib'al rech ri Organismo Ejecutivo ri k'o jun kipixab' rech kakichakuj ri taq q'alajisanik."
+      },
+      "accesoContinuo": {
+        "titulo": "Junelik jaqal",
+        "descripcion": "Ri portal k'o pa internet ri 24 ramaj, ri 7 q'ij rech ri semana, rech katzukux ri taq b'e rech q'alajisanik."
+      },
+      "segura": {
+        "titulo": "Chajim",
+        "descripcion": "Tzukunik man rajawaxik ta katz'ib'ax ab'i', xuquje' okib'al pa ri kib'e ri taq patanib'al pa ewal."
+      },
+      "actualizada": {
+        "titulo": "K'ak'arisam",
+        "descripcion": "Directorio ri junelik kanik'ox jas kakib'ij ri taq patanib'al ri taq k'exoj pa ri kib'e."
+      },
+      "validada": {
+        "titulo": "Tzijol nik'om rumal ri CNC",
+        "descripcion": "Tzijol nik'om rumal ri Comisión Nacional contra la Corrupción ruk' ri Instancias de Asuntos de Probidad."
+      }
+    }
+  },
+  "listado": {
+    "cargando": "Chawoyeb'ej, kel ulok ri taq b'e…",
+    "errorCarga": "Man xel ta ulok ri taq b'e rech q'alajisanik.",
+    "errorCargaDetalle": "Chatz'eta' ri internet xuquje' chatojtob'ej jumul chik pa jun ch'uti ramaj.",
+    "vacio": "Majun patanib'al xriqitaj.",
+    "vacioLista": "Majun patanib'al ruk' taq b'e xriqitaj.",
+    "resultados": "{total, plural, =0 {Majun patanib'al kuk'am uwach ri taq filtro} one {# patanib'al xriqitaj} other {# taq patanib'al xeriqitaj}}",
+    "vista": {
+      "grupo": "Ub'eyal rilik",
+      "tarjetas": "Taq tarjeta",
+      "lista": "Cholaj",
+      "ayuda": "Tzijol chrij ucha'ik ri rilik",
+      "ayudaTexto": "Chak'exa' chi xo'l ri Taq tarjeta (carrusel ruk' ch'uti ficha) xuquje' ri Cholaj (tabla ruk' 10 patanib'al pa chi jujun uxaq)."
+    },
+    "tema": {
+      "boton": "Chak'exa' ri b'onil",
+      "oscuro": "Xk'ex ri b'onil: q'equ'm",
+      "claro": "Xk'ex ri b'onil: saq",
+      "ayuda": "Tzijol chrij uk'exik ri b'onil",
+      "ayudaTexto": "Chak'exa' ri ub'onil ri directorio chi xo'l saq xuquje' q'equ'm rech lew kasik'ix jas ri kawaj."
+    }
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# filtro kachakun} other {# taq filtro kechakun}}",
+    "ayuda": "Tzijol chrij ri filtro",
+    "tipo": "Uwach patanib'al",
+    "tipoAyuda": "Chacha' ri taq patanib'al jas ri kiwach: Ministerios, Secretarías, Gobernaciones Departamentales o nik'aj chik.",
+    "todosTipos": "Ronojel uwach patanib'al",
+    "nombre": "B'i'aj",
+    "nombreAyuda": "Chacha' jun patanib'al pa ri cholaj rech xa kakil ri ub'e rech ch'awem xuquje' q'alajisanik.",
+    "todasInstituciones": "Ronojel ri taq patanib'al",
+    "busqueda": "Tzukunik",
+    "busquedaAyuda": "Chatz'ib'aj taq tzij rech kariqitaj ri taq patanib'al ruk' ub'i', uk'olib'al, uteléfono o ucorreo.",
+    "busquedaMarcador": "B'i'aj, correo, k'olib'al…",
+    "limpiarTexto": "Chesaj ri tz'ib'",
+    "restablecer": "Chesaj ri taq filtro",
+    "buscar": "Chatzukuj",
+    "pendientes": "Chapitz'a' «Chatzukuj» o Enter rech kechakun ri taq filtro.",
+    "quitar": "Chesaj ri filtro: {filtro}",
+    "chipsEtiqueta": "Taq filtro kechakun"
+  },
+  "voz": {
+    "buscar": "Chatzukuj ruk' ach'ab'al",
+    "detener": "Chaq'ata' ri tzukunik ruk' ch'ab'al",
+    "escuchando": "Kinta'… chatch'awoq kamik",
+    "buscando": "Katzukux ruk' ch'ab'al: «{texto}»",
+    "error": "Man xinta' ta ri ach'ab'al. Chatojtob'ej jumul chik.",
+    "sinPermiso": "Ri navegador man xuya' ta b'e rech kakoj ri micrófono."
+  },
+  "contadores": {
+    "etiqueta": "Taq retal rech ri xriqitaj",
+    "instituciones": "Taq patanib'al",
+    "institucionesAyuda": "Ajilab'al ri taq patanib'al rech ri Organismo Ejecutivo ri kekik'am uwach ri taq filtro xacha'.",
+    "canales": "Taq b'e kechakun",
+    "canalesAyuda": "Ronojel ri taq b'e ya'om kumal ri taq patanib'al kak'utun wawe' rech kakik'ul ri taq q'alajisanik (teléfono, correo, formulario web, pa ri patanib'al o jun chik).",
+    "protocolos": "Ruk' Protocolo de actuación",
+    "protocolosAyuda": "Ajilab'al ri taq patanib'al ri k'o jun Protocolo de actuación rech kakichakuj ri taq q'alajisanik.",
+    "ayuda": "Tzijol chrij {titulo}",
+    "ocultar": "Chewaj ri taq retal",
+    "mostrar": "Chak'utu' ri taq retal"
+  },
+  "comun": {
+    "activo": "Kachakun",
+    "nd": "N/D",
+    "noDisponible": "Majun",
+    "noEspecificada": "Man b'im taj",
+    "canalesN": "{total, plural, one {# b'e} other {# taq b'e}}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "correoCorto": "Correo",
+    "formulario": "Formulario web",
+    "presencial": "Pa ri patanib'al",
+    "atencionPresencial": "Pa ri patanib'al",
+    "otro": "Jun chik b'e",
+    "direccion": "K'olib'al",
+    "horario": "Ramaj",
+    "horarioAtencion": "Ramaj",
+    "abrirFormulario": "Chajaqa' ri formulario ↗",
+    "abrirFormularioOficial": "Chajaqa' ri formulario",
+    "abrirEnlace": "Chajaqa' ri enlace ↗",
+    "protocolo": "Protocolo de actuación",
+    "protocoloEmitido": "Protocolo de actuación - Ya'om",
+    "protocoloProceso": "Protocolo de actuación - Kab'an na",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Chajaqa' pa Waze",
+    "compartir": "Chajacha'",
+    "compartirDe": "Chajacha' ri kib'e {nombre}",
+    "pdf": "PDF",
+    "pdfDe": "Chaqasaj ri ficha PDF rech {nombre}",
+    "favorito": "Chatz'aqatisaj pa ri utz awach",
+    "favoritoQuitar": "Chesaj pa ri utz awach",
+    "favoritoDe": "Chatz'aqatisaj {nombre} pa ri utz awach",
+    "favoritoAgregado": "⭐ Xok pa ri utz awach",
+    "favoritoQuitado": "Xesax pa ri utz awach",
+    "nuevaVentana": "(kajaqataj pa jun k'ak' ventana)",
+    "si": "Je'",
+    "no": "Man"
+  },
+  "tarjeta": {
+    "carrusel": "Taq patanib'al xuquje' ri kib'e rech q'alajisanik",
+    "anterior": "Ri nab'e taq patanib'al",
+    "siguiente": "Nik'aj chik taq patanib'al",
+    "ampliar": "Chanimarisaj",
+    "ampliarDe": "Chatz'eta' ronojel ri ficha rech {nombre}"
+  },
+  "lista": {
+    "canalesDisponibles": "Taq b'e k'olik",
+    "enActualizacion": "Taq b'e kak'ak'arisax na",
+    "detalles": "Ronojel utzijol",
+    "detallesDe": "Chatz'eta' ronojel utzijol {nombre}"
+  },
+  "paginacion": {
+    "etiqueta": "Taq uxaq rech ri cholaj b'e",
+    "resumen": "Kak'utun <b>{desde}</b> - <b>{hasta}</b> chi ke ri <b>{total}</b> taq patanib'al <span>(10 pa chi jujun uxaq · Uxaq {pagina} rech {paginas})</span>",
+    "anterior": "Ri nab'e uxaq",
+    "siguiente": "Ri jun chik uxaq",
+    "pagina": "Jat pa ri uxaq {numero}"
+  },
+  "leyenda": {
+    "titulo": "Ub'ixik ri taq retal: taq b'e rech q'alajisanik k'o pa ri directorio",
+    "telefono": "Ajilab'al rech teléfono o extensión rech ri patanib'al",
+    "correo": "Correo rech ri patanib'al rech kuk'ul ri taq q'alajisanik",
+    "formulario": "Enlace rech plataforma o portal rech katz'ib'ax pa internet",
+    "presencial": "K'ulanem pa ri patanib'al o pa ri oficina rech probidad",
+    "otro": "Buzón, WhatsApp o jun chik b'e"
+  },
+  "exportar": {
+    "pdf": "Chaqasaj PDF",
+    "excel": "Chaqasaj Excel",
+    "generando": "Kab'an…",
+    "sinDatos": "Majun tzijol rech kaqasax.",
+    "excelListo": "Xqasax ri archivo Excel",
+    "error": "Man xb'an ta ri archivo. Chatojtob'ej jumul chik.",
+    "archivo": "Directorio_Canales",
+    "hoja": "Directorio",
+    "tituloPdf": "B'e rech Jikomal - Gobierno de Guatemala",
+    "generado": "B'anom: {fecha}",
+    "pagina": "Uxaq {pagina} rech {total}",
+    "columnas": {
+      "institucion": "Patanib'al",
+      "tipo": "Uwach patanib'al",
+      "canales": "Taq b'e",
+      "protocolo": "Protocolo de actuación",
+      "protocoloCorto": "Protocolo",
+      "telefono": "Teléfono",
+      "correo": "Correo",
+      "formulario": "Formulario Web",
+      "otro": "Jun chik b'e",
+      "tipocom": "Uwach ch'awem",
+      "direccion": "K'olib'al",
+      "horario": "Ramaj"
+    }
+  },
+  "ficha": {
+    "cerrar": "Chatz'apij",
+    "pestanas": "Taq ujach ri ficha",
+    "canales": "Taq b'e",
+    "detalles": "Ronojel utzijol",
+    "ubicacion": "K'olib'al",
+    "datosGenerales": "Ronojel tzijol",
+    "datosContacto": "Tzijol rech ch'awem",
+    "tipo": "Uwach patanib'al",
+    "canalesHabilitados": "Taq b'e kechakun",
+    "tipoComunicacion": "Uwach ch'awem",
+    "compartirWhatsapp": "Chajacha' pa WhatsApp",
+    "exportarPdf": "Chaqasaj ri ficha pa PDF",
+    "direccionCompleta": "Ronojel ri k'olib'al",
+    "mapaNoDisponible": "Majun mapa rech we patanib'al ri'.",
+    "mapaNota": "Chajaqa' ri k'olib'al pa Waze o Google Maps (kajaqataj pa jun chik ventana)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOBIERNO DE GUATEMALA",
+    "subtitulo": "Portal rech B'e rech Jikomal — Ficha rech ri patanib'al",
+    "tipo": "Uwach patanib'al: {valor}",
+    "canales": "Taq b'e kechakun: {valor}",
+    "protocolo": "Protocolo de actuación: {valor}",
+    "protocoloSi": "Je' (K'o protocolo)",
+    "protocoloNo": "Man tz'ib'am taj",
+    "horario": "Ramaj: {valor}",
+    "resumenProtocolo": "UCH'UTINIK RI JIKOMAL XUQUJE' RI PROTOCOLO DE ACTUACIÓN",
+    "resumen": "UCH'UTINIK RI JIKOMAL PA RI PATANIB'AL",
+    "canalesTitulo": "TAQ B'E RECH Q'ALAJISANIK XUQUJE' K'ULANEM",
+    "telefono": "Teléfono rech q'alajisanik",
+    "correo": "Correo Electrónico",
+    "formulario": "Formulario Web",
+    "presencial": "Pa ri patanib'al",
+    "presencialPorDefecto": "Unidad de Acceso a la Información Pública",
+    "otros": "Nik'aj chik taq b'e",
+    "noEspecificado": "Man b'im taj",
+    "ubicacion": "K'OLIB'AL XUQUJE' DIRECCIÓN",
+    "pie": "Comisión Nacional contra la Corrupción — Wuj b'anom pa {fecha}",
+    "pagina": "Uxaq {pagina} rech {total}",
+    "archivo": "Ficha_Integridad"
+  },
+  "compartir": {
+    "titulo": "B'e rech q'alajisanik — {nombre}",
+    "telefono": "Teléfono",
+    "correo": "Correo electrónico",
+    "formulario": "Formulario web",
+    "presencial": "Pa ri patanib'al",
+    "otro": "Jun chik b'e",
+    "horario": "Ramaj",
+    "direccion": "K'olib'al",
+    "protocolo": "Protocolo actuación",
+    "pie": "B'e rech Jikomal · pia.gob.gt",
+    "copiado": "Xwachib'ex ri tzijol",
+    "error": "Man xkwinitaj ta xjach ri tzijol."
+  },
+  "definiciones": {
+    "carrusel": "Nimaq taq tzij",
+    "anterior": "Ri nab'e taq tzij",
+    "siguiente": "Nik'aj chik taq tzij"
+  },
+  "tablero": {
+    "mostrar": "Chak'utu' ri tablero rech utz'aqatisaxik CNC",
+    "ocultar": "Chewaj ri tablero rech utz'aqatisaxik CNC",
+    "adopcion": "Uk'amik ri protocolo",
+    "adopcionTexto": "{con} chi ke ri {total} taq patanib'al xkik'am ri protocolo",
+    "registradas": "Taq patanib'al tz'ib'am",
+    "organismo": "Organismo Ejecutivo de Guatemala",
+    "canalesHabilitados": "Taq b'e kechakun",
+    "canalesTipos": "Teléfono, web, correo xuquje' pa ri patanib'al",
+    "cobertura": "Pa kematz'ib' 24/7",
+    "coberturaTexto": "Uk'ulik q'alajisanik pa internet",
+    "donutTitulo": "Uk'amik ri Protocolo CNC",
+    "donutSub": "Janipa ri taq patanib'al rech ri Ejecutivo k'o kiprotocolo nik'om",
+    "donutDescripcion": "{emitido}: {con} ({porcentaje} %). {proceso}: {sin}.",
+    "barrasTitulo": "Utz'aqatisaxik jas uwach ri patanib'al",
+    "barrasSub": "Ujachik ri porcentaje rech uk'amik pa Ministerios, Secretarías xuquje' OND",
+    "barraSector": "{sector}: {porcentaje} % ({con} rech {total})",
+    "catalogo": "Filtro ruk' ri cholajil patanib'al",
+    "todasCatalogo": "Ronojel ri taq patanib'al (Ronojel ri cholajil: {total})",
+    "filtroEstado": "Filtro ruk' ub'anik ri protocolo",
+    "todas": "Ronojel",
+    "emitido": "Protocolo ya'om",
+    "proceso": "Kab'an na",
+    "colInstitucion": "Patanib'al",
+    "colTipo": "Uwach patanib'al",
+    "colCanales": "Taq b'e kechakun",
+    "colEstado": "Ub'anik ri Protocolo CNC",
+    "sinResultados": "Majun patanib'al xriqitaj ruk' ri filtro.",
+    "otrasDependencias": "Nik'aj chik taq patanib'al"
+  },
+  "vigilando": {
+    "nuevaVentana": "(kajaqataj pa jun k'ak' ventana)"
+  },
+  "sobre": {
+    "imagenAlt": "B'e rech Jikomal"
+  },
+  "faq": {
+    "correo": "info@pia.gob.gt"
+  }
+}

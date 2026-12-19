@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "titulo": "Saqilal rech Ch'ich' | Portal de Integridad Activa",
+    "descripcion": "Tikanöx ri saqil rutzijol richin jun ch'ich' richin Q'atb'al Tzij pa ri Organismo Ejecutivo rik'in ri retal, chuqa' we ri rochoch samaj nutz'aqatisaj ri normativa 2024."
+  },
+  "heroe": {
+    "insignia": "Rukanoxik jun ch'ich' richin Q'atb'al Tzij",
+    "tituloInicio": "Saqilal",
+    "tituloEnfasis": "rech Ch'ich'",
+    "subtitulo": "Tikanöx ri saqil rutzijol richin jun ch'ich' richin Q'atb'al Tzij rik'in ri retal. Titz'et we nutz'aqatisaj ri normativa 2024."
+  },
+  "busqueda": {
+    "etiqueta": "Retal ch'ich'",
+    "placeholder": "Tatz'ib'aj ri retal ch'ich', achi'el: O-123ABC",
+    "consultar": "Tikanöx",
+    "consultando": "Nkanöx...",
+    "tomarFoto": "Tawelesaj ruwachib'äl ri retal ch'ich'",
+    "tomarFotoTitulo": "Tawelesaj ruwachib'äl ri retal ch'ich' (rik'in kajtz'uk)",
+    "subirImagen": "Titaq ruwachib'äl ri retal ch'ich'",
+    "subirImagenTitulo": "Titaq ruwachib'äl ri retal ch'ich' (OCR)",
+    "voz": "Tikanöx rik'in ach'ab'äl",
+    "vozEscuchando": "Nink'axaj… tab'ij ri retal ch'ich'",
+    "vozNoSoportada": "Ri anavegador man retam ta ri ch'ab'äl.",
+    "vozError": "Man xtikïr ta xokisäx ri micrófono. Titz'et ri b'ey pa ri anavegador.",
+    "formatoInvalido": "Man ütz ta ri retal ch'ich'. Tatz'ib'aj ri ruwäch ri retal, k'a ri' 3 ajilab'äl chuqa' 3 tz'ib', achi'el <b>O-123ABC</b> o <b>TC-901STU</b>.",
+    "ejemplos": "Achi'el:",
+    "buscarEjemplo": "Tikanöx ri retal achi'el {placa}"
+  },
+  "resultado": {
+    "region": "Ri xilitäj",
+    "placaOficial": "· Retal richin Q'atb'al Tzij",
+    "vehiculoOficial": "Ch'ich' richin Q'atb'al Tzij",
+    "resuelta": "Xkanöx {buscada}; tz'ib'an achi'el {registrada} (ri kanoj nuch'ob' ri M chuqa' ri MO achi'el jun ajilab'äl).",
+    "campos": {
+      "institucion": "Rochoch samaj",
+      "tipoInstitucion": "Ruwäch rochoch samaj",
+      "marca": "Marca",
+      "modelo": "Modelo",
+      "color": "B'onil",
+      "anio": "Juna'",
+      "tipoPlaca": "Ruwäch retal",
+      "usoAutorizado": "Rokisaxik ya'on q'ij",
+      "tipoVehiculo": "Ruwäch ch'ich'",
+      "unidadEjecutora": "Unidad ejecutora",
+      "ultimaActualizacion": "Ruk'isib'äl k'ak'a'risaxïk"
+    },
+    "anioNoIndicado": "Man b'in ta",
+    "pie": {
+      "placa": "Retal: {placa} ({tipo})",
+      "actualizacion": "Ruk'isib'äl k'ak'a'risaxïk: {fecha}"
+    },
+    "reportar": "Tajikorisaj jun sachoj",
+    "noEncontrado": {
+      "sufijo": "· Man xilitäj ta",
+      "insignia": "Man tz'ib'an ta",
+      "titulo": "Majun rutzijol xilitäj richin ri retal: {placa}",
+      "intro": "Ri retal xatz'ib'aj majun pa ri cholajil ruma jun chi ke re taq achike re':",
+      "razon1": "Man richin ta jun rochoch samaj richin ri Organismo Ejecutivo.",
+      "razon2": "Jun ch'ich' ri man nitikïr ta niq'alajisäx rutzijol ruma chajinïk.",
+      "razon3": "Man ütz ta xtz'ib'äx ri retal ch'ich'."
+    },
+    "error": {
+      "sufijo": "· Majun k'amaya'l",
+      "insignia": "Man nb'an ta ri kanoj",
+      "titulo": "Man xtikïr ta xkanöx ri retal wakami.",
+      "detalle": "Titz'et ri k'amaya'l chuqa' titojtob'ëx chik pa jun ch'utin ramaj."
+    },
+    "cerrar": "Titz'apïx",
+    "nota": "Ch'ob'onïk"
+  },
+  "cumplimiento": {
+    "etiqueta": "Rutz'aqatisaxik richin ri rochoch samaj",
+    "titulo": "Oxi' b'onil richin rutz'aqatisaxik",
+    "descripcion": "Chikijununal ri rochoch samaj ninik'öx achi'el ri taq pixa' richin rutzil rokisaxik ri taq ch'ich' richin Q'atb'al Tzij. Ri oxi' b'onil nuk'üt achike rutz'aqatisaxik ri rochoch samaj.",
+    "kpi": {
+      "cumple": "Nutz'aqatisaj (7/7)",
+      "proceso": "Nb'an na (1-6)",
+      "nocumple": "Man nutz'aqatisaj ta (0/7)"
+    },
+    "leyendaCumple": "<b>Nutz'aqatisaj:</b> Taq rochoch samaj ri nikitz'aqatisaj ri 7 criterios (100.00%).",
+    "leyendaProceso": "<b>Nb'an na:</b> Taq rochoch samaj ri k'o criterios nb'an na o xa nik'aj kitz'aqatisan (chi kikojol 1 chuqa' 6 criterios).",
+    "leyendaNoCumple": "<b>Man nutz'aqatisaj ta:</b> Taq rochoch samaj ri majun criterio kitz'aqatisan (0/7).",
+    "general": "Rutz'aqatisaxik richin chikijununal ri rochoch samaj richin ri Organismo Ejecutivo.",
+    "barra": "Ri taq rochoch samaj: {cumple} nikitz'aqatisaj, {proceso} nb'an na chuqa' {nocumple} man nikitz'aqatisaj ta."
+  },
+  "catalogo": {
+    "etiqueta": "Rucholajil ri taq rochoch samaj",
+    "tituloInicio": "Rucholajil",
+    "tituloEnfasis": "taq Rochoch Samaj",
+    "descripcion": "Rucholajil ronojel ri taq rochoch samaj richin ri Estado rik'in ri kiretal richin rutz'aqatisaxik achi'el ri normativa 2024.",
+    "cargando": "Tawoyob'ej, npe ri cholajil…",
+    "errorCarga": "Man xpe ta ri cholajil richin ri taq rochoch samaj. Ri kanoj rik'in retal ch'ich' k'o na.",
+    "buscar": "Tikanöx rochoch samaj o rusigla...",
+    "buscarEtiqueta": "Tikanöx rochoch samaj",
+    "limpiarBusqueda": "Tiyuj ri kanoj",
+    "filtros": {
+      "sector": "Ruwäch rochoch samaj",
+      "sectorTodos": "Ronojel ruwäch rochoch samaj",
+      "institucion": "Tacha' rochoch samaj",
+      "institucionTodas": "Ronojel ri taq rochoch samaj ({total})",
+      "registro": "Cholajil richin ch'ich'",
+      "registroTodos": "Cholajil: Ronojel",
+      "registroPublicado": "Cholajil tz'ib'an",
+      "registroPendiente": "Cholajil man tz'ib'an ta",
+      "documentos": "Taq wuj richin ri winaqi'",
+      "documentosTodos": "Taq wuj: Ronojel",
+      "conDocumentos": "K'o taq wuj tz'ib'an",
+      "sinDocumentos": "Majun wuj tz'ib'an",
+      "nivel": "Rutz'aqatisaxik",
+      "nivelTodos": "Rutz'aqatisaxik",
+      "nivelCumple": "Nutz'aqatisaj 100%",
+      "nivelProceso": "Nb'an na",
+      "nivelNoCumple": "Man nutz'aqatisaj ta",
+      "criterio": "Criterio nik'on",
+      "criterioTodos": "Criterio nik'on"
+    },
+    "contador": "{visibles} chi kij ri {total} taq rochoch samaj",
+    "limpiarFiltros": "Keyuj ronojel ri taq filtro",
+    "quitarFiltro": "Tiyuj ri filtro: {filtro}",
+    "exportar": {
+      "pdf": "Wuj PDF",
+      "excel": "Excel",
+      "csv": "CSV",
+      "generando": "Nb'an ri archivo…"
+    },
+    "columnas": {
+      "institucion": "Rochoch samaj",
+      "siglas": "Siglas",
+      "sector": "Ruwäch rochoch samaj",
+      "cumplidos": "Criterios tz'aqatisan",
+      "pendientes": "Criterios man tz'aqatisan ta",
+      "vehiculos": "Taq ch'ich'",
+      "porcentaje": "Rutz'aqatisaxik %",
+      "ficha": "Ficha"
+    },
+    "ordenar": "Ticholajïx rik'in {columna}",
+    "verFicha": "Titz'et ri ficha",
+    "verFichaDe": "Titz'et ri ficha richin {institucion}",
+    "sinResultados": "Majun rochoch samaj xilitäj rik'in ri taq filtro.",
+    "paginacion": "Taq ruxaq richin ri cholajil",
+    "tabla": "Rucholajil ri taq rochoch samaj chuqa' ri kitz'aqatisaxik",
+    "estadoFila": {
+      "cumple": "100.00% Nutz'aqatisaj",
+      "proceso": "{porcentaje}% Nb'an na",
+      "nocumple": "0.00% Man nutz'aqatisaj ta"
+    },
+    "exportarError": "Man xb'an ta ri archivo."
+  },
+  "criterios": {
+    "procedimiento_asignacion": {
+      "titulo": "Rub'eyal ruya'ik chuqa' rokisaxik ri taq ch'ich'",
+      "descripcion": "Pixa' o rub'eyal richin ruya'ik chuqa' rokisaxik ri taq ch'ich' pa ri rochoch samaj."
+    },
+    "registro_interno": {
+      "titulo": "Rucholajil ri taq ch'ich' pa ri rochoch samaj",
+      "descripcion": "Rajilab'al ri taq ch'ich' e k'o pa ri rochoch samaj."
+    },
+    "publicacion_registro": {
+      "titulo": "Ruq'alajisaxik ri rucholajil ri rochoch samaj",
+      "descripcion": "Ri rucholajil ri rochoch samaj k'o richin nikikanoj ri winaqi'."
+    },
+    "canal_auditoria": {
+      "titulo": "B'ey richin auditoría social",
+      "descripcion": "Taq b'ey richin rujikorisaxik ri taq sachoj."
+    },
+    "identificacion_logotipo": {
+      "titulo": "Retal rik'in ri logotipo richin Q'atb'al Tzij",
+      "descripcion": "Ruk'ojik ri logotipo pa ri ruxkut chuqa' pa ri rij ri taq ch'ich'."
+    },
+    "disposicion_excepcional": {
+      "titulo": "Pixa' richin rokisaxik ri man achi'el ta ri ya'on q'ij",
+      "descripcion": "Pixa' ri nuk'üt ruxe' rokisaxik ri retal “USO EXCEPCIONAL AUTORIZADO”."
+    },
+    "justificacion_seguridad": {
+      "titulo": "Pixa' richin nuk'üt ruxe' ri taq man junam ta ruma chajinïk",
+      "descripcion": "Pixa' ri nuk'üt ruxe' we man nik'oje' ta ri logotipo ruma chajinïk."
+    }
+  },
+  "estados": {
+    "cumple": "Nutz'aqatisaj",
+    "proceso": "Nb'an na",
+    "nocumple": "Man nutz'aqatisaj ta"
+  },
+  "ficha": {
+    "titulo": "Ficha richin {institucion}",
+    "cerrar": "Titz'apïx ri ficha",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "vehiculos": "Taq ch'ich' tz'ib'an: <b>{total}</b>",
+    "notaVehiculos": "Chikijununal ri ch'ich' nikanöx rik'in ri retal.",
+    "cumplimiento": "Rutz'aqatisaxik criterios ({cumplidos}/7)",
+    "pestanas": "Taq rujach ri ficha",
+    "pestanaCriterios": "Criterios nik'on (7)",
+    "pestanaDocumentos": "Taq wuj richin ri winaqi'",
+    "criteriosTitulo": "Rub'anik ri 7 criterios richin ri Lineamiento Técnico",
+    "criteriosCuenta": "{cumplidos}/7 Criterios tz'aqatisan",
+    "consultarDocumento": "Titz'et ri wuj",
+    "consultarDocumentoDe": "Titz'et ri wuj: {documento}",
+    "sinDocumento": "Majun wuj",
+    "documentosTitulo": "Taq wuj richin Q'atb'al Tzij",
+    "documentosDescripcion": "Taq wuj tz'ib'an pa ri kiportal ri rochoch samaj chi rij ruya'ik chuqa' rokisaxik ri taq ch'ich'.",
+    "documentoTipoPorDefecto": "Wuj",
+    "documentoTituloPorDefecto": "Wuj richin ruk'utik",
+    "abrirPortal": "Tijaq pa ri portal",
+    "sinDocumentos": "Majun enlace richin wuj tz'ib'an richin re rochoch samaj re'.",
+    "notaTitulo": "Ch'ob'onïk chi rij ri saqilal:",
+    "nota": "Re rutzijol re' richin ronojel ri winaqi'. Man nk'ut ta ri rutzijol ri xtaq pa ri rochoch samaj richin runik'oxik; ronojel ri taq enlace yeb'e pa ri kiportal ri taq rochoch samaj akuchi' tz'ib'an wi.",
+    "denunciar": "Tajikorisaj ri itzel rokisaxik pa B'ey richin Jikomal",
+    "fichaPdf": "Ficha PDF",
+    "excel": "Excel",
+    "siglas": "SIGLAS: {siglas}",
+    "portalInformacion": "Portal de Información Pública"
+  },
+  "legal": {
+    "etiqueta": "Pixa' richin ri Estado",
+    "titulo": "Taq pixa' ri nikib'ij achike rub'eyal nokisäx chuqa' niya' ri taq ch'ich'",
+    "descripcion": "Pa ri juna' 2024 xjal ri ley de Tránsito rik'in ri Decreto 33-2024, ri nub'ij achike ruretal ri taq ch'ich' richin Q'atb'al Tzij; chuqa' xel ri Oficio Circular No. 02-2024 richin ri Señor Presidente “Directrices Presidenciales aplicables a la asignación y uso de vehículos oficiales del Organismo Ejecutivo”. Ruma ri', xb'an ri Lineamiento técnico richin nichuq'ab'ïx rub'anik ri taq pixa' chi rij ruya'ik chuqa' rokisaxik ri taq ch'ich' richin ri Organismo Ejecutivo. Ri taq criterios junam pa re taq wuj re'.",
+    "tarjetas": {
+      "uso": {
+        "titulo": "Xa richin rusamaj ri rochoch samaj",
+        "texto": "Ri taq ch'ich' richin ri Estado xa richin ri samaj ya'on chi re chikijununal ri rochoch samaj nokisäx wi, pa taq ramaj chuqa' pa taq b'ey ri k'o kixe'."
+      },
+      "identificacion": {
+        "titulo": "Retal ri nitz'et",
+        "texto": "Chikijununal ri ch'ich' k'atzinel k'o ri rulogotipo ri rochoch samaj, ri retal richin Q'atb'al Tzij chuqa' tz'ib'an pa ri rucholajil ri rochoch samaj."
+      },
+      "bitacora": {
+        "titulo": "Wuj richin b'iyin chuqa' chajinïk",
+        "texto": "Chikijununal ri ch'ich' k'o ruwuj akuchi' nitz'ib'äx ri rub'iyin, chuqa' we nik'atzin, jun GPS ri nsamäj."
+      },
+      "cgc": {
+        "titulo": "Runik'oxik ruma ri CGC",
+        "texto": "Ri Contraloría General de Cuentas nub'än taq auditoría chi rij rutz'aqatisaxik re taq pixa' re' chuqa' nuq'alajisaj ri xril."
+      }
+    },
+    "presentarDenuncia": "Tab'ana' jun jikorisaxik"
+  },
+  "auditoria": {
+    "etiqueta": "Auditoría Social",
+    "tituloInicio": "Ri xatz'ët, k'a pa ri jikorisaxik,",
+    "tituloEnfasis": "pa kaji' taqim",
+    "descripcion": "Saqilal rech Ch'ich' nuk'waj ri kitz'etonik ri winaqi' k'a pa ri jikorisaxik pa ri B'ey richin Jikomal richin ri Presidencia de la República.",
+    "pasos": {
+      "p1": {
+        "titulo": "Tatz'eta' chuqa' tatz'ib'aj",
+        "texto": "Tatz'ib'aj ri retal ch'ich', ri q'ij, ri ramaj chuqa' ri k'ojlib'äl. We nitikïr, tawelesaj jun wachib'äl ri nuk'üt ri retal ch'ich'."
+      },
+      "p2": {
+        "titulo": "Tikanöx pa Saqilal rech Ch'ich'",
+        "texto": "Tatz'ib'aj ri retal ch'ich' pa ri kanob'äl. Titz'et achike rochoch samaj richin, achike k'o pa ruq'a' chuqa' achike rokisaxik ya'on q'ij achi'el ri normativa k'o wakami."
+      },
+      "p3": {
+        "titulo": "Tajunamaj rik'in ri normativa 2024",
+        "texto": "Titz'et we rokisaxik xawilo' majun pa rusamaj ri rochoch samaj, pa ri ramaj ya'on o pa ri rurayib'al ri ch'ich'."
+      },
+      "p4": {
+        "titulo": "Tajikorisaj pa B'ey richin Jikomal",
+        "texto": "Tab'ana' ri ajikorisaxik rik'in ri xamol pa ri plataforma richin ri Presidencia. Ri ajikorisaxik niya' chi re ri q'atöy tzij ri k'o pa ruq'a'."
+      }
+    },
+    "irCanales": "Jät pa B'ey richin Jikomal"
+  },
+  "denuncia": {
+    "etiqueta": "Plataforma richin jikorisaxik",
+    "tituloInicio": "¿La xawilo' jun sachoj?",
+    "tituloEnfasis": "Tajikorisaj pa k'amaya'l",
+    "descripcion": "<b>Vigilando la Integridad</b> are ri rub'ey ri Gobierno de Guatemala richin nuk'ül chuqa' nusamajij ri taq jikorisaxik ronojel q'ij (24 ramaj). Tawetamaj achike yatikïr najikorisaj, achike rub'eyal nsamäj ri plataforma chuqa' ri taq samajib'äl e k'o chawe.",
+    "tarjetas": {
+      "disponible": {
+        "titulo": "K'o ronojel q'ij (24/7)",
+        "texto": "Tab'ana' ri ajikorisaxik pa xab'achike ramaj, pa xab'achike dispositivo."
+      },
+      "proteccion": {
+        "titulo": "Ruchajixik ri nijikorisan",
+        "texto": "Ri ab'i' chuqa' ri atzijol chajin achi'el nub'ij ri pixa'."
+      },
+      "seguimiento": {
+        "titulo": "Rukanoxik pa k'amaya'l",
+        "texto": "Titz'et achike rub'anik ri ajikorisaxik pa ri plataforma."
+      },
+      "gestion": {
+        "titulo": "Rusamaj ri rochoch samaj",
+        "texto": "Chikijununal ri jikorisaxik nuk'ül ri Instancia de Probidad ri k'o pa ruq'a'."
+      }
+    },
+    "irDenunciar": "Tajikorisaj",
+    "conoceMas": "Tawetamaj"
+  },
+  "faq": {
+    "etiqueta": "Taq k'utuj",
+    "tituloEnfasis": "Niqatzolij",
+    "tituloFin": "ri ak'utuj",
+    "descripcion": "Taq rutzolin tzij ri k'utuj ri yek'utüx jantape' chi rij ri portal Saqilal rech Ch'ich' chuqa' chi rij ri jikorisaxik.",
+    "preguntas": {
+      "q1": {
+        "pregunta": "¿Achike rutzijol yitikïr ninkanoj chi rij jun ch'ich' richin Q'atb'al Tzij?",
+        "respuesta": "Yatikïr nakanoj ri retal ch'ich', ri ruwäch ri retal, ri rochoch samaj akuchi' k'o wi, ri ruwäch ri rochoch samaj, ri marca, ri modelo, ri rub'onil, ri rujuna', rokisaxik ya'on q'ij chuqa' ri q'ij xk'ak'a'risäx."
+      },
+      "q2": {
+        "pregunta": "¿Achike rub'eyal ninik'öx ri oxi' b'onil richin rutz'aqatisaxik?",
+        "respuesta": "Ri oxi' b'onil nuk'üt achike nutz'aqatisaj chikijununal ri rochoch samaj ri 7 criterios richin ri lineamiento técnico chi rij ruya'ik chuqa' rokisaxik ri taq ch'ich' richin Q'atb'al Tzij: Rax (Nutz'aqatisaj 7/7), Q'än (Nb'an na 1-6) chuqa' Käq (Man nutz'aqatisaj ta 0/7)."
+      },
+      "q3": {
+        "pregunta": "¿Yitikïr ninjikorisaj jun ch'ich' ri man ütz ta o itzel nokisäx?",
+        "respuesta": "Ja', pa ri ficha richin ri retal ch'ich' chuqa' pa ri k'ojlib'äl richin jikorisaxik nawïl ri b'ey k'a pa B'ey richin Jikomal chuqa' Vigilando PIA, akuchi' yatikïr nab'än ri ajikorisaxik pa chajinïk chuqa' pa ewäl."
+      },
+      "q4": {
+        "pregunta": "¿Achike rub'eyal nitz'ib'äx ri q'ij richin ri ruk'isib'äl k'ak'a'risaxïk?",
+        "respuesta": "Ri q'ij richin ri ruk'isib'äl k'ak'a'risaxïk nel pa ruyonil chi jujun mul nitz'ib'äx o nk'ak'a'risäx ri rutzijol jun ch'ich' pa ri plataforma."
+      }
+    }
+  }
+}

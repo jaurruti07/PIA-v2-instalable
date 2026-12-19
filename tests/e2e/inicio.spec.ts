@@ -46,8 +46,9 @@ test('muestra todas las secciones de la portada', async ({ page }) => {
   // Cuatro métricas (paquete `portal` o valores por defecto) y el valor completo para lectores de pantalla.
   await expect(page.locator('.stat-cell')).toHaveCount(4);
   await expect(page.getByText('Instancias de Asuntos de Probidad')).toBeVisible();
-  // Edición del panel (`texts_portal`, sembrada en el emulador) sobre el catálogo.
-  await expect(page.locator('.portal-band-text .lead')).toContainText('al servicio de la población o de la ciudadanía');
+  // La semilla trae una edición heredada en `texts_portal`, que el sitio ya no lee (se migra con
+  // `npm run migrar:textos`, ver docs/traducciones.md): sin migrar, se ve el catálogo.
+  await expect(page.locator('.portal-band-text .lead')).toContainText('al servicio del Organismo Ejecutivo');
   // El enlace de denuncia es externo, en otra ventana y sin opener.
   const denuncia = page.getByRole('link', { name: /Presentar denuncia administrativa/ });
   await expect(denuncia).toHaveAttribute('href', 'https://vigilando.pia.gob.gt/#/inicio');
@@ -126,17 +127,21 @@ test('herramientas de accesibilidad: alto contraste y tamaño de texto se recuer
   await page.evaluate(() => localStorage.removeItem('pia_accesibilidad'));
 });
 
-test('cambio de idioma: inglés completo y maya con respaldo en español', async ({ page }) => {
+test('cambio de idioma: inglés completo; un idioma maya se sirve con su atributo lang', async ({ page }) => {
   await page.goto(PAGINA);
   await page.getByRole('combobox', { name: 'Cambiar idioma' }).selectOption('en');
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.getByRole('heading', { level: 1, name: /Active\s*Integrity Portal/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Our platforms', exact: true })).toBeVisible();
 
+  // Sin depender del contenido de los catálogos mayas (borradores que cambian): el idioma, el selector
+  // y la estructura. El orden de respaldo (idioma → español) lo prueban test/textos-i18n.test.ts y
+  // tests/e2e/textos-idiomas.spec.ts con ediciones propias.
   await page.goto('/quc/');
-  // Términos con traducción exacta del diccionario; el resto queda en español.
-  await expect(page.locator('.cta-item h3').nth(1)).toHaveText("Tz'etonik");
-  await expect(page.getByRole('heading', { level: 2, name: 'Todo comienza aquí' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'quc');
+  await expect(page.locator('.selector-idioma select')).toHaveValue('quc');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('.cta-item h3').first()).not.toBeEmpty();
 });
 
 test('carrusel en profundidad: flechas y teclado cambian la tarjeta activa', async ({ page }) => {

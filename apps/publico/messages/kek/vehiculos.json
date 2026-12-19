@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "titulo": "Saqenil re li B'eleb'aal Ch'iich' | Portal de Integridad Activa",
+    "descripcion": "Taasik' li esil re jun b'eleb'aal ch'iich' re li Organismo Ejecutivo rik'in xajlal li placa, ut chan ru naxtz'aqob'resi li rochoch k'anjel li normativa 2024."
+  },
+  "heroe": {
+    "insignia": "Xsik'b'al jun B'eleb'aal Ch'iich' re Awab'ejil",
+    "tituloInicio": "Saqenil",
+    "tituloEnfasis": "re li B'eleb'aal Ch'iich'",
+    "subtitulo": "Taasik' li esil re jun b'eleb'aal ch'iich' re awab'ejil rik'in xtz'iib'ankil xajlal li placa. Taawil ma naxtz'aqob'resi li normativa 2024."
+  },
+  "busqueda": {
+    "etiqueta": "Xajlal li placa",
+    "placeholder": "Taatz'iib'a xajlal li placa, jo' O-123ABC",
+    "consultar": "Sik'ok",
+    "consultando": "Yoo chi sik'ok...",
+    "tomarFoto": "Xlesinkil xjalam u li placa",
+    "tomarFotoTitulo": "Xlesinkil xjalam u li placa (rik'in xmarco re xk'eeb'al sa' xyi)",
+    "subirImagen": "Xtaqsinkil xjalam u li placa",
+    "subirImagenTitulo": "Xtaqsinkil xjalam u li placa (OCR)",
+    "voz": "Sik'ok rik'in xyaab' aatin",
+    "vozEscuchando": "Yoo chi ab'ink… taaye xajlal li placa",
+    "vozNoSoportada": "Laa navegador ink'a' naxtaw ru li xyaab' aatin.",
+    "vozError": "Ink'a' xru roksinkil li micrófono. Taawil li xk'eeb'al wanjik sa' li navegador.",
+    "formatoInvalido": "Ink'a' chaab'il li placa. Taatz'iib'a xpaayil li placa, chirix 3 ajl ut 3 letra, jo' <b>O-123ABC</b> malaj <b>TC-901STU</b>.",
+    "ejemplos": "Eetalil re sik'ok:",
+    "buscarEjemplo": "Xsik'b'al li eetalil placa {placa}"
+  },
+  "resultado": {
+    "region": "Li k'a'ru xtawman",
+    "placaOficial": "· Placa re awab'ejil",
+    "vehiculoOficial": "B'eleb'aal Ch'iich' re Awab'ejil",
+    "resuelta": "Xsik'man {buscada}; tz'iib'anb'il jo' {registrada} (sa' li sik'ok, li M ut li MO juntaq'eet xajlal).",
+    "campos": {
+      "institucion": "Rochoch k'anjel",
+      "tipoInstitucion": "Xpaayil li rochoch k'anjel",
+      "marca": "Marca",
+      "modelo": "Modelo",
+      "color": "Xb'onil",
+      "anio": "Chihab'",
+      "tipoPlaca": "Xpaayil li placa",
+      "usoAutorizado": "K'anjel li k'eeb'il xwankil",
+      "tipoVehiculo": "Xpaayil li b'eleb'aal ch'iich'",
+      "unidadEjecutora": "Unidad ejecutora",
+      "ultimaActualizacion": "Xak'ob'resinkil"
+    },
+    "anioNoIndicado": "Ink'a' yeeb'il",
+    "pie": {
+      "placa": "Placa: {placa} ({tipo})",
+      "actualizacion": "Xak'ob'resinkil: {fecha}"
+    },
+    "reportar": "Xyeeb'al li maak",
+    "noEncontrado": {
+      "sufijo": "· Ink'a' xtawman",
+      "insignia": "Ink'a' tz'iib'anb'il",
+      "titulo": "Ink'a' xtawman li esil re li placa: {placa}",
+      "intro": "Li placa xatz'iib'a ink'a' wan sa' li tz'iib'anb'il esil, sa' xk'ab'a' jun reheb' li naxye a'in:",
+      "razon1": "Moko re ta jun rochoch k'anjel re li Organismo Ejecutivo.",
+      "razon2": "Re jun b'eleb'aal ch'iich' li ink'a' naru naq'axman xesil chiru tenamit sa' xk'ab'a' xkolb'al.",
+      "razon3": "Ink'a' tz'aqal xtz'iib'aman xajlal li placa."
+    },
+    "error": {
+      "sufijo": "· Maak'a' internet",
+      "insignia": "Ink'a' naru xsik'b'al",
+      "titulo": "Anaqwan ink'a' naru xsik'b'al li placa.",
+      "detalle": "Taawil laa internet ut taayal wi' chik chi ch'inaq chik."
+    },
+    "cerrar": "Xtz'apb'al",
+    "nota": "Eetalil"
+  },
+  "cumplimiento": {
+    "etiqueta": "Xtz'aqob'resinkil xb'aan li rochoch k'anjel",
+    "titulo": "Semáforo re xtz'aqob'resinkil",
+    "descripcion": "Li junjunq chi rochoch k'anjel naq'axman chi ilok jo' naxye li lineamientos re chaab'il roksinkil li b'eleb'aal ch'iich' re awab'ejil. Li semáforo naxk'ut jo' k'iha naxtz'aqob'resi li rochoch k'anjel.",
+    "kpi": {
+      "cumple": "Naxtz'aqob'resi (7/7)",
+      "proceso": "Yoo chi b'aanunk (1-6)",
+      "nocumple": "Ink'a' naxtz'aqob'resi (0/7)"
+    },
+    "leyendaCumple": "<b>Naxtz'aqob'resi:</b> Rochoch k'anjel li neke'xtz'aqob'resi li 7 criterios (100.00%).",
+    "leyendaProceso": "<b>Yoo chi b'aanunk:</b> Rochoch k'anjel li wankeb' criterios yookeb' chi b'aanunk malaj ink'a' tz'aqal (chiru 1 ut 6 criterios).",
+    "leyendaNoCumple": "<b>Ink'a' naxtz'aqob'resi:</b> Rochoch k'anjel li maak'a' criterio xe'xtz'aqob'resi (0/7).",
+    "general": "Xtz'aqob'resinkil xb'aan li junjunq chi rochoch k'anjel re li Organismo Ejecutivo.",
+    "barra": "Xjachb'al li rochoch k'anjel: {cumple} neke'xtz'aqob'resi, {proceso} yookeb' ut {nocumple} ink'a' neke'xtz'aqob'resi."
+  },
+  "catalogo": {
+    "etiqueta": "Xtz'iib'il li rochoch k'anjel",
+    "tituloInicio": "Xtz'iib'il eb' li",
+    "tituloEnfasis": "Rochoch K'anjel",
+    "descripcion": "Chixjunil eb' li rochoch k'anjel re li Estado rik'in li xindicadores re xtz'aqob'resinkil jo' naxye li normativa 2024.",
+    "cargando": "Yoo chi k'ulmank li xtz'iib'il li rochoch k'anjel…",
+    "errorCarga": "Ink'a' xru xk'ulb'al li xtz'iib'il li rochoch k'anjel. Toj naru taasik' jun placa.",
+    "buscar": "Taasik' rochoch k'anjel malaj sigla...",
+    "buscarEtiqueta": "Xsik'b'al rochoch k'anjel",
+    "limpiarBusqueda": "Risinkil li sik'ok",
+    "filtros": {
+      "sector": "Xpaayil li rochoch k'anjel",
+      "sectorTodos": "Chixjunil li xpaayil rochoch k'anjel",
+      "institucion": "Xsik'b'al ru jun rochoch k'anjel",
+      "institucionTodas": "Chixjunil li rochoch k'anjel ({total})",
+      "registro": "Xtz'iib'il li b'eleb'aal ch'iich'",
+      "registroTodos": "Xtz'iib'il: Chixjunil",
+      "registroPublicado": "Xtz'iib'il q'axb'il chiru tenamit",
+      "registroPendiente": "Xtz'iib'il toj ink'a'",
+      "documentos": "Hu chiru tenamit",
+      "documentosTodos": "Hu: Chixjunil",
+      "conDocumentos": "Wank hu q'axb'il chiru tenamit",
+      "sinDocumentos": "Maak'a' hu q'axb'il chiru tenamit",
+      "nivel": "Jo' k'iha naxtz'aqob'resi",
+      "nivelTodos": "Jo' k'iha naxtz'aqob'resi",
+      "nivelCumple": "Naxtz'aqob'resi 100%",
+      "nivelProceso": "Yoo chi b'aanunk",
+      "nivelNoCumple": "Ink'a' naxtz'aqob'resi",
+      "criterio": "Criterio evaluado",
+      "criterioTodos": "Criterio ilb'il"
+    },
+    "contador": "{visibles} sa' xyanqeb' {total} rochoch k'anjel",
+    "limpiarFiltros": "Risinkil chixjunil li filtros",
+    "quitarFiltro": "Risinkil li filtro: {filtro}",
+    "exportar": {
+      "pdf": "Reporte PDF",
+      "excel": "Excel",
+      "csv": "CSV",
+      "generando": "Yoo chi yiib'ank li archivo…"
+    },
+    "columnas": {
+      "institucion": "Rochoch k'anjel",
+      "siglas": "Siglas",
+      "sector": "Xpaayil",
+      "cumplidos": "Criterios tz'aqob'resinb'ileb'",
+      "pendientes": "Criterios toj ink'a'",
+      "vehiculos": "B'eleb'aal ch'iich'",
+      "porcentaje": "Xtz'aqob'resinkil %",
+      "ficha": "Ficha"
+    },
+    "ordenar": "Xk'eeb'al sa' xk'ojob'ankil rik'in {columna}",
+    "verFicha": "Rilb'al li ficha",
+    "verFichaDe": "Rilb'al li ficha re {institucion}",
+    "sinResultados": "Maak'a' rochoch k'anjel xtawman rik'in li filtros xasik'.",
+    "paginacion": "Paginación del catálogo",
+    "tabla": "Xtz'iib'il li rochoch k'anjel ut chan ru neke'xtz'aqob'resi",
+    "estadoFila": {
+      "cumple": "100.00% Naxtz'aqob'resi",
+      "proceso": "{porcentaje}% Yoo chi b'aanunk",
+      "nocumple": "0.00% Ink'a' naxtz'aqob'resi"
+    },
+    "exportarError": "Ink'a' xru xyiib'ankil li archivo."
+  },
+  "criterios": {
+    "procedimiento_asignacion": {
+      "titulo": "B'e re xk'eeb'al ut roksinkil li b'eleb'aal ch'iich'",
+      "descripcion": "Reglamento malaj b'e re xk'eeb'al ut roksinkil li b'eleb'aal ch'iich' sa' li rochoch k'anjel."
+    },
+    "registro_interno": {
+      "titulo": "Xtz'iib'il li b'eleb'aal ch'iich' sa' li rochoch k'anjel",
+      "descripcion": "Xtz'iib'il chixjunil li b'eleb'aal ch'iich' sa' li rochoch k'anjel."
+    },
+    "publicacion_registro": {
+      "titulo": "Xq'axb'al chiru tenamit li xtz'iib'il",
+      "descripcion": "Naru narilman li xtz'iib'il xb'aan li tenamit."
+    },
+    "canal_auditoria": {
+      "titulo": "B'e re auditoría social",
+      "descripcion": "B'e re xyeeb'al li maak sa' denuncia administrativa."
+    },
+    "identificacion_logotipo": {
+      "titulo": "Xnawb'al rik'in xlogo li awab'ejil",
+      "descripcion": "Xk'eeb'al xlogo li awab'ejil sa' xk'atq ut sa' xvidrio chirix li b'eleb'aal ch'iich'."
+    },
+    "disposicion_excepcional": {
+      "titulo": "Disposición para el uso excepción al autorizado",
+      "descripcion": "Disposición que justifica el uso del distintivo de “USO EXCEPCIONAL AUTORIZADO”."
+    },
+    "justificacion_seguridad": {
+      "titulo": "Disposición para justificar excepciones por motivos de seguridad",
+      "descripcion": "Disposición que justifica la no identificación mediante logotipo oficial por motivos de seguridad."
+    }
+  },
+  "estados": {
+    "cumple": "Naxtz'aqob'resi",
+    "proceso": "Yoo chi b'aanunk",
+    "nocumple": "Ink'a' naxtz'aqob'resi"
+  },
+  "ficha": {
+    "titulo": "Xficha li rochoch k'anjel {institucion}",
+    "cerrar": "Xtz'apb'al li ficha",
+    "sectorPorDefecto": "Organismo Ejecutivo",
+    "vehiculos": "B'eleb'aal ch'iich' tz'iib'anb'il: <b>{total}</b>",
+    "notaVehiculos": "Li junjunq chi b'eleb'aal ch'iich' naru nasik'man xjunes rik'in xajlal li placa.",
+    "cumplimiento": "Xtz'aqob'resinkil li Criterios ({cumplidos}/7)",
+    "pestanas": "Xraqal li ficha",
+    "pestanaCriterios": "Criterios li xe'ilman (7)",
+    "pestanaDocumentos": "Hu chiru Tenamit",
+    "criteriosTitulo": "Chan ru wankeb' li 7 Criterios re li Lineamiento Técnico",
+    "criteriosCuenta": "{cumplidos}/7 Criterios tz'aqob'resinb'ileb'",
+    "consultarDocumento": "Rilb'al li hu",
+    "consultarDocumentoDe": "Rilb'al li hu: {documento}",
+    "sinDocumento": "Maak'a' hu",
+    "documentosTitulo": "Hu re Awab'ejil chiru Tenamit",
+    "documentosDescripcion": "Hu q'axb'il sa' li portales re li rochoch k'anjel chirix xk'eeb'al ut roksinkil li b'eleb'aal ch'iich'.",
+    "documentoTipoPorDefecto": "Hu",
+    "documentoTituloPorDefecto": "Hu re xk'utb'al li yaal",
+    "abrirPortal": "Xteeb'al sa' li Portal re Awab'ejil",
+    "sinDocumentos": "Maak'a' enlace re hu tz'iib'anb'il re li rochoch k'anjel a'in.",
+    "notaTitulo": "Eetalil chirix li Saqenil:",
+    "nota": "Li esil a'in re chixjunil li tenamit. Ink'a' naq'axman li esil li xtaqlaman sa' xyanq li k'anjel re rilb'al; chixjunil li enlace neke'xk'am toj sa' li portales re li rochoch k'anjel b'ar wan q'axb'il.",
+    "denunciar": "Xyeeb'al li maak'a'us roksinkil sa' Canales por la Integridad",
+    "fichaPdf": "Ficha PDF",
+    "excel": "Excel",
+    "siglas": "SIGLAS: {siglas}",
+    "portalInformacion": "Portal de Información Pública"
+  },
+  "legal": {
+    "etiqueta": "Chaq'rab'",
+    "titulo": "Chaq'rab' ut lineamientos re roksinkil ut xk'eeb'al li b'eleb'aal ch'iich'",
+    "descripcion": "En 2024 se realizó una reforma a la ley de Tránsito, el Decreto 33-2024 donde regula aspectos específicos sobre la identificación de vehículos gubernamentales, asimismo, publicó el Oficio Circular No. 02-2024 del Señor Presidente “Directrices Presidenciales aplicables a la asignación y uso de vehículos oficiales del Organismo Ejecutivo”, derivado de esto se creó el Lineamiento técnico para fortalecer la implementación de las disposiciones relativas a la asignación y uso de vehículos pertenecientes al Organismo Ejecutivo. Los criterios en común en esos documentos.",
+    "tarjetas": {
+      "uso": {
+        "titulo": "Xjunes re xk'anjel li rochoch k'anjel",
+        "texto": "Li b'eleb'aal ch'iich' re li Estado tento roksinkil xjunes sa' li k'anjel k'eeb'il re li junjunq chi rochoch k'anjel, sa' hoonal ut sa' b'e li naru xch'olob'ankil."
+      },
+      "identificacion": {
+        "titulo": "Naru nanawman",
+        "texto": "Li junjunq chi b'eleb'aal ch'iich' tento wank xlogo li rochoch k'anjel, placa re awab'ejil ut tz'iib'anb'il sa' li xtz'iib'il li rochoch k'anjel chiru tenamit."
+      },
+      "bitacora": {
+        "titulo": "Bitácora ut k'aak'alenk",
+        "texto": "Li junjunq chi b'eleb'aal ch'iich' wan xbitácora re li b'e naxb'eeni, ut, wi tento, wan xGPS re k'aak'alenk."
+      },
+      "cgc": {
+        "titulo": "Rilb'al xb'aan li CGC",
+        "texto": "Li Contraloría General de Cuentas naxb'aanu auditorías rajlal chirix li xtz'aqob'resinkil li chaq'rab' a'in ut naxq'axtesi chiru tenamit li k'a'ru naxtaw."
+      }
+    },
+    "presentarDenuncia": "Xyeeb'al li maak"
+  },
+  "auditoria": {
+    "etiqueta": "Auditoría Social",
+    "tituloInicio": "Chalen naq nakatz'il toj naq nakaye li maak,",
+    "tituloEnfasis": "sa' kaahib' b'e",
+    "descripcion": "Saqenil re li B'eleb'aal Ch'iich' naxch'utub' li k'aak'alenk xb'aan li tenamit rik'in li yehok maak sa' li Canales por la Integridad re li Presidencia de la República.",
+    "pasos": {
+      "p1": {
+        "titulo": "Taawil ut taatz'iib'a",
+        "texto": "Taatz'iib'a li placa, li kutan, li hoonal ut li na'ajej. Wi naru, taalesi xjalam u li placa re xk'utb'al li maak'a'us roksinkil."
+      },
+      "p2": {
+        "titulo": "Taasik' sa' Saqenil re li B'eleb'aal Ch'iich'",
+        "texto": "Taatz'iib'a li placa sa' li sik'leb'aal. Taawil re k'a' rochoch k'anjel, ani k'eeb'il re, ut k'a'ru li k'anjel k'eeb'il xwankil jo' naxye li normativa."
+      },
+      "p3": {
+        "titulo": "Taajuntaq'eeta rik'in li normativa 2024",
+        "texto": "Taawil ma li roksinkil xawil moko re ta li xk'anjel li rochoch k'anjel, moko sa' ta li hoonal k'eeb'il, malaj moko re ta li k'a'ru k'eeb'il wi' li b'eleb'aal ch'iich'."
+      },
+      "p4": {
+        "titulo": "Taaye li maak sa' Canales por la Integridad",
+        "texto": "Taaq'axtesi laa reporte rik'in li eetalil xach'utub' sa' li plataforma re li Presidencia. Laa yehok maak naxik rik'in li awab'ej li tento tixk'ul."
+      }
+    },
+    "irCanales": "Xik sa' Canales por la Integridad"
+  },
+  "denuncia": {
+    "etiqueta": "Plataforma re Yehok Maak re Awab'ejil",
+    "tituloInicio": "Ma xawil jun maak?",
+    "tituloEnfasis": "Taaye sa' internet",
+    "descripcion": "<b>Vigilando la Integridad</b> a'an li b'e re li Gobierno de Guatemala re xk'ulb'al ut xk'anjelankil li denuncias administrativas sa' 24 hoonal. Taanaw k'a'ru naru taaye, chan ru nak'anjelak li plataforma ut li k'anjelob'aal wankeb' choq' aawe.",
+    "tarjetas": {
+      "disponible": {
+        "titulo": "Wank rajlal 24/7",
+        "texto": "Taaye laa maak sa' k'a'ru hoonal, chalen sa' k'a'ru k'anjelob'aal."
+      },
+      "proteccion": {
+        "titulo": "Xkolb'al li naxye li maak",
+        "texto": "Laa k'ab'a' ut laa esil kolb'ileb' jo' naxye li chaq'rab'."
+      },
+      "seguimiento": {
+        "titulo": "Rilb'al sa' internet",
+        "texto": "Taawil chan ru wan laa yehok maak sa' li plataforma."
+      },
+      "gestion": {
+        "titulo": "K'anjel sa' li rochoch k'anjel",
+        "texto": "Li junjunq chi yehok maak naxk'ul li Instancia de Probidad li tento tixk'ul."
+      }
+    },
+    "irDenunciar": "Xik re xyeeb'al li maak",
+    "conoceMas": "Taanaw chik"
+  },
+  "faq": {
+    "etiqueta": "Patz'om li k'iila sut nake'patz'man",
+    "tituloEnfasis": "Naqasume",
+    "tituloFin": "laa patz'om",
+    "descripcion": "Xsumenkil li patz'om li k'iila sut nake'patz'man chirix li portal Transparencia Vehicular ut chirix li yehok maak.",
+    "preguntas": {
+      "q1": {
+        "pregunta": "K'a'ru esil naru tinsik' chirix jun b'eleb'aal ch'iich' re awab'ejil?",
+        "respuesta": "Naru taasik' xajlal li placa, xpaayil li placa, li rochoch k'anjel k'eeb'il wi', xpaayil li rochoch k'anjel, marca, modelo, xb'onil, chihab', li k'anjel k'eeb'il xwankil ut li kutan naq kiak'ob'resiman."
+      },
+      "q2": {
+        "pregunta": "Chan ru narilman li semáforo re xtz'aqob'resinkil?",
+        "respuesta": "Li semáforo naxk'ut jo' k'iha naxtz'aqob'resi li junjunq chi rochoch k'anjel li 7 criterios re li lineamiento técnico re xk'eeb'al ut roksinkil li b'eleb'aal ch'iich' re awab'ejil: Rax (Naxtz'aqob'resi 7/7), Q'an (Yoo chi b'aanunk 1-6) ut Kaq (Ink'a' naxtz'aqob'resi 0/7)."
+      },
+      "q3": {
+        "pregunta": "Ma naru tinye jun b'eleb'aal ch'iich' li ink'a' chaab'il wan malaj maak'a'us roksinkil?",
+        "respuesta": "Relik chi yaal, sa' li ficha re xsik'b'al li placa ut sa' li xraqal re yehok maak taataw li b'e toj sa' Canales por la Integridad ut Vigilando PIA, b'ar naru taaye laa reporte chi kolb'il ut chi muqmu."
+      },
+      "q4": {
+        "pregunta": "Chan ru natz'iib'aman li kutan re xak'ob'resinkil?",
+        "respuesta": "Li kutan re xak'ob'resinkil naxk'e rib' xjunes rajlal naq natz'iib'aman malaj naq naak'ob'resiman li xesil jun b'eleb'aal ch'iich' sa' li plataforma."
+      }
+    }
+  }
+}

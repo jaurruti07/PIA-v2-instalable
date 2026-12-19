@@ -5,11 +5,9 @@ import { useId } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { IDIOMAS, INFO_IDIOMAS, esIdioma } from '@/i18n/idiomas';
+import { useInfoTraduccion } from '@/i18n/InfoTraduccion';
 
 export const CLAVE_IDIOMA_GUARDADO = 'pia_idioma';
-
-/** Idiomas con catálogos completos; en los demás se avisa que parte del texto sigue en español. */
-const IDIOMAS_COMPLETOS: readonly string[] = ['es', 'en'];
 
 export function SelectorIdioma() {
   const t = useTranslations('comun.idioma');
@@ -18,7 +16,11 @@ export function SelectorIdioma() {
   const router = useRouter();
   const id = useId();
   const idAviso = useId();
-  const parcial = !IDIOMAS_COMPLETOS.includes(idioma);
+  // Cobertura real del idioma (catálogo + ediciones del panel): por debajo del 100 % se avisa que
+  // parte del texto se muestra en español.
+  const { porcentaje } = useInfoTraduccion();
+  const parcial = porcentaje < 100;
+  const aviso = t('avisoParcial', { porcentaje });
 
   return (
     <div className="selector-idioma">
@@ -29,7 +31,7 @@ export function SelectorIdioma() {
       <select
         id={id}
         aria-describedby={parcial ? idAviso : undefined}
-        title={parcial ? t('avisoMaya') : undefined}
+        title={parcial ? aviso : undefined}
         value={idioma}
         onChange={(e) => {
           const nuevo = e.target.value;
@@ -44,7 +46,7 @@ export function SelectorIdioma() {
           </option>
         ))}
       </select>
-      {parcial && <span id={idAviso} className="sr-only">{t('avisoMaya')}</span>}
+      {parcial && <span id={idAviso} className="sr-only">{aviso}</span>}
     </div>
   );
 }

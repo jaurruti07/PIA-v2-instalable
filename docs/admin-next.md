@@ -101,6 +101,7 @@ Todas las escrituras validan con las mismas reglas que `firestore.rules`, devuel
 | Riesgo en la Mira (módulo `riesgo`) | `listarCiclosRiesgo()`, `crearCicloRiesgo(anio, estado)`, `actualizarCicloRiesgo(anio, estado, version)`, `listarInstitucionesRiesgo(anio)`, `crearInstitucionRiesgo(anio, e)`, `actualizarInstitucionRiesgo(anio, id, e, version)`, `eliminarInstitucionRiesgo(anio, id, version)`, `listarRiesgosFrecuentes()` |
 | Métricas del portal (módulo `portal`) | `leerMetricasPortal()`, `crearMetricaPortal(e, version)`, `actualizarMetricaPortal(id, e, version)`, `cambiarVisibilidadMetricaPortal(id, activo, version)`, `reordenarMetricasPortal(ids, version)`, `eliminarMetricaPortal(id, version)` |
 | Publicación | `publicar(claves)`, `republicarTodo()` (admin), `exportarTodo()`, `pendientes()`, `alCambiarPendientes(fn)` |
+| Textos e idiomas (`traducciones.ts`; módulo de la página para el español, `multilingual-guide` para los demás idiomas) | `leerTextosIdioma(idioma)` (vista con filas, totales, idiomas/páginas editables), `guardarTexto(cambio)` (concurrencia por texto: escribe sobrescritura + paquete + resumen en una transacción, más bitácora), `aplicarCambiosTextos(cambios, descripcion, progreso)` (lotes de 100, una bitácora `IMPORTACIÓN`), `republicarTextos(claves)`. Excel: `hojasExportacion`, `escribirExcelTextos`, `leerExcelTextos`, `analizarImportacion`, `informeRechazos` (`traducciones-excel.ts`) |
 
 Sesión (`SesionAdmin`, de `@pia/datos/admin/firebase` vía `@/lib/datos`): `estado()`, `suscribir(fn)`,
 `iniciar(correo, contrasena)`, `cerrar(motivo?)`, `restablecer(correo)`, `cambiarContrasena(actual, nueva)`,
@@ -300,7 +301,16 @@ en `src/admin/firebase/{textos,ui-config,multilingue}.ts`, cargados bajo demanda
 emuladores en `test/admin/textos-ui-multilingue.integracion.test.ts`; e2e en
 `tests/e2e/admin/{textos,ui-config,multilingue}.spec.ts`; `CLAVES_HEREDADAS` queda vacía).
 
-- **Catálogo de textos editables**: sale de los catálogos del sitio público nuevo
+- **«Textos e idiomas» reemplaza a «Textos del sitio»** (misma ruta `/textos/`): todos los textos de los
+  8 idiomas, estados de revisión, Excel, enlace «Ver en el sitio público». Modelo, permisos, Excel,
+  apóstrofos ICU y migración en **`docs/traducciones.md`**; e2e en `tests/e2e/admin/textos.spec.ts`. El
+  código de `pia_site_texts`/`texts_*` de abajo (`textos.ts`, `firebase/textos.ts`) se conserva con sus
+  pruebas pero ninguna pantalla lo usa; el sitio público ya no lee `texts_*`. La pantalla es visible para
+  los módulos `portal`, `directorio`, `tableros`, `canales`, `riesgo`, `vehiculos` y `multilingual-guide`.
+  Tras cada guardado el panel dice cuándo lo verá el visitante (`CUANDO_SE_VE` en `src/lib/sitioPublico.ts`).
+  El generador de catálogos escribe además `packages/datos/src/admin/i18n/<idioma>.generado.ts` (todos
+  los mensajes, contexto en español), que el panel carga bajo demanda al abrir un idioma.
+- **Catálogo de textos editables** (pantalla anterior): sale de los catálogos del sitio público nuevo
   (`apps/publico/messages/<idioma>/<espacio>.json`, nodo `editables`, más `comun` para encabezado y pie).
   El panel no importa archivos de `apps/publico`: `node scripts/admin/generar-catalogos-admin.mjs` escribe
   `packages/datos/src/admin/*.generado.ts` (catálogo de textos con su texto original, límite y

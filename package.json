@@ -29,7 +29,9 @@
     "test:emulador": "npm run verificar:semilla && { npm run test:emulador --workspace @pia/datos; r=$?; npm run verificar:semilla && exit $r; }",
     "deploy:dev": "npm run build:publico -- --entorno dev && npm run build:admin -- --entorno dev && firebase deploy --only hosting,firestore --project pia-dev-6ffaa",
     "test:ci:emulador": "firebase emulators:exec --only firestore,auth --project demo-pia \"bash scripts/ci/pruebas-emulador.sh\"",
-    "verificar:compilacion": "node scripts/ci/verificar-compilacion.mjs"
+    "verificar:compilacion": "node scripts/ci/verificar-compilacion.mjs",
+    "catalogos:admin": "node scripts/admin/generar-catalogos-admin.mjs",
+    "migrar:textos": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 GCLOUD_PROJECT=demo-pia node scripts/firebase/migrar-textos-i18n.mjs"
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
