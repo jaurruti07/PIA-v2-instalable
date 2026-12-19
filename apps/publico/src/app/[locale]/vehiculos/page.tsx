@@ -4,7 +4,8 @@
 // Los textos visibles los pinta CuerpoVehiculos (cliente) para que reflejen los textos editados.
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { IDIOMAS, idiomaDe } from '@/i18n/idiomas';
+import { idiomaDe } from '@/i18n/idiomas';
+import { alternativas } from '@/i18n/metadatos';
 import { CuerpoVehiculos } from '@/features/vehiculos/CuerpoVehiculos';
 import '@/features/vehiculos/vehiculos.css';
 import { ProveedorTextos } from '@/i18n/ProveedorTextos';
@@ -17,10 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t('titulo'),
     description: t('descripcion'),
-    alternates: {
-      canonical: `/${locale}/vehiculos/`,
-      languages: Object.fromEntries(IDIOMAS.map((i) => [i, `/${i}/vehiculos/`]))
-    }
+    alternates: alternativas(locale, 'vehiculos/')
   };
 }
 

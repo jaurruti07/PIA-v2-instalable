@@ -1,8 +1,8 @@
 'use client';
 // Riesgo en la Mira: monitoreo público de la gestión de riesgos de corrupción en el Organismo
 // Ejecutivo. El HTML se genera al compilar (uno por idioma); el paquete `riesgo` se lee en el
-// navegador a través de @/lib/datos (ProveedorRiesgo). Los textos de `editables` los puede
-// reemplazar el panel (texts_riesgo).
+// navegador a través de @/lib/datos (ProveedorRiesgo). Los textos los puede editar
+// el panel («Textos e idiomas»).
 // Cuerpo de la página: componente de cliente para que sus textos salgan del NextIntlClientProvider
 // y reflejen los textos editados desde el panel (los que se leen en el servidor quedan fijos en el
 // HTML compilado).
@@ -20,7 +20,7 @@ import { RiesgosFrecuentes } from '@/features/riesgo/RiesgosFrecuentes';
 
 // Fondos por defecto (los mismos del sitio heredado); el panel los reemplaza con `ui_config`.
 const FONDOS: readonly Fondo[] = [
-  // gestion-de-riesgo.png se omite: el archivo está dañado en el repositorio (ver scripts/optimizar-imagenes.mjs).
+  // gestion-de-riesgo.png (fondo de la semilla) no existe: el archivo estaba dañado y se borró.
   { url: '/img/riesgo.png', titulo: '' },
   { url: '/img/riesgo2.png', titulo: '' },
   { url: '/img/riesgo3.jpg', titulo: '' }
@@ -46,9 +46,9 @@ const ABORDAJE = [
   { n: 4, icono: 'fa-chart-pie' }
 ] as const;
 
-/** Texto editable de esta página (catálogo `riesgo.editables` + texts_riesgo). */
+/** Texto editable de esta página (catálogo `riesgo.editables`). */
 function E({ clave }: { clave: string }) {
-  return <TextoEditable espacio="riesgo" paquete="texts_riesgo" clave={clave} />;
+  return <TextoEditable espacio="riesgo" clave={clave} />;
 }
 
 /** Encabezado de sección (etiqueta, título y subtítulo editables). */

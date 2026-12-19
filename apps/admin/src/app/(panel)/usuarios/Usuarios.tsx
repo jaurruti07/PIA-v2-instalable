@@ -29,7 +29,7 @@ export function Usuarios() {
   const uidPropio = sesionActual.tipo === 'activo' ? sesionActual.perfil.uid : '';
   const { valor: lista, error, recargar } = useCarga<UsuarioAdmin[]>(useCallback(() => datos().listarUsuarios(), []));
   const [dialogo, setDialogo] = useState<{ usuario: UsuarioAdmin | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
 
   const abrir = (usuario: UsuarioAdmin | null) => {
@@ -37,7 +37,7 @@ export function Usuarios() {
     setDialogo({ usuario, clave: Date.now() });
   };
 
-  const tratarConflicto = async (e: unknown) => {
+  const tratarConflicto = (e: unknown) => {
     avisar(mensajeError(e), 'error');
     recargar();
   };
@@ -58,7 +58,7 @@ export function Usuarios() {
     } catch (e) {
       if (esConflicto(e)) {
         setDialogo(null);
-        await tratarConflicto(e);
+        tratarConflicto(e);
       } else {
         setErrorForm({ mensaje: mensajeError(e), campos: camposError(e) });
       }
@@ -83,7 +83,7 @@ export function Usuarios() {
       avisar(texto, tipo);
       recargar();
     } catch (e) {
-      await tratarConflicto(e);
+      tratarConflicto(e);
     }
   };
 
@@ -112,7 +112,7 @@ export function Usuarios() {
       avisar(texto, tipo);
       recargar();
     } catch (e) {
-      await tratarConflicto(e);
+      tratarConflicto(e);
     }
   };
 

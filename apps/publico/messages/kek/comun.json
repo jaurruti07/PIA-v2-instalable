@@ -25,22 +25,13 @@
     "inicioPia": "Xik sa' xtiklajik li Portal de Integridad Activa"
   },
   "idioma": {
-    "etiqueta": "Aatinob'aal",
-    "cambiar": "Xjalb'al li aatinob'aal",
-    "avisoMaya": "Ink'a' tz'aqal xjalman: li ink'a' jalb'il naq'axok sa' kaxlan aatin."
+    "cambiar": "Xjalb'al li aatinob'aal"
   },
   "pie": {
     "logoPia": "Portal Integridad Activa",
     "logoVehicular": "Saqenil li B'eleba'aal",
     "redes": "Redes sociales re li Gobierno de Guatemala",
     "logoGobierno": "Xlogo li awab'ejil"
-  },
-  "acciones": {
-    "cerrar": "Xtz'apb'al",
-    "limpiar": "Risinkil",
-    "anterior": "Li xnume'",
-    "siguiente": "Li jun chik",
-    "pagina": "Página {numero}"
   },
   "heroe": {
     "diapositiva": "Diapositiva {numero}",

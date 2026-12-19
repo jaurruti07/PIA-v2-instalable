@@ -21,7 +21,7 @@ Documentos relacionados:
 | Encabezados y TLS de los sitios desplegados (`pia-dev-6ffaa.web.app`, `pia-dev-6ffaa-admin.web.app`) | `curl` y DAST de Fluid Attacks (solo comprobaciones pasivas, pocas solicitudes) |
 | Dependencias | `npm audit` y SCA de Fluid Attacks |
 | Secretos | Búsqueda en el árbol y en las 37 confirmaciones del historial de git |
-| Sitio heredado en la raíz (`index.html`, `js/`, `admin/`, …) | SAST informativo; mapa de lo que todavía depende de él (sección final) |
+| Sitio heredado en la raíz (`index.html`, `js/`, `admin/`, …), hoy borrado | SAST informativo en su momento; ver «Retiro del sitio heredado» (sección final) |
 
 No se probó: la consola de Firebase de los proyectos reales (no hay acceso; ver
 [configuracion-firebase.md](configuracion-firebase.md)), ni ataques de volumen contra los sitios
@@ -50,7 +50,7 @@ después. Los cambios de encabezados de `firebase.json` se aplican al desplegar.
 | A03-01 | A03 | Dependencias vulnerables: 3 en producción (websocket-driver crítica, protobufjs moderada, minimatch baja) y 18 en total | Alta (en papel) | **Corregido** en producción (`npm audit fix`, 0 restantes). Quedan 16 en herramientas de desarrollo bajo `firebase-tools` 15 |
 | A03-02 | A03 | 222 entradas de `package-lock.json` sin `resolved`/`integrity` | Media | Abierto |
 | A03-03 | A03 | Sin actualizaciones automáticas ni escaneo continuo de dependencias | Media | **Corregido**: `.github/dependabot.yml` y `.github/workflows/seguridad.yml` |
-| A03-04 | A03 | Sitio heredado: recursos de CDN sin SRI (40 casos) | Media (solo heredado) | Abierto; el heredado ya no se despliega (verificado: `/js/firebase/model.js` y `/admin/` dan 404) |
+| A03-04 | A03 | Sitio heredado: recursos de CDN sin SRI (40 casos) | Media (solo heredado) | **Cerrado**: el sitio heredado se borró del repositorio (ver «Retiro del sitio heredado») |
 | A04-01 | A04 | Clave de API web de Firebase en el historial | Info | Pública por diseño; restringirla por referer (consola) |
 | A05-01 | A05 | Fórmulas CSV: `protegerCelda` no cubre un `=` precedido de espacios | Baja | Abierto |
 | A07-01 | A07 | Política de contraseñas, protección contra enumeración de correos y MFA dependen de la consola | Media | Abierto (consola) |
@@ -276,35 +276,27 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
   reales automatizados), alertas de uso y, en producción, un plan de pago con presupuesto y tope.
   Paquetes públicos: una lectura por página, también cuentan.
 
-## Dependencias del sitio heredado (no eliminado)
+## Retiro del sitio heredado
 
-El sitio heredado de la raíz (`index.html`, `directorio/`, `canales-por-la-integridad/`,
-`gobierno_en_numeros/`, `riesgo/`, `vehiculos/`, `admin/`, `js/`, `css/`) ya no se despliega
-(`firebase.json` publica `dist/publico` y `dist-admin`, y el sitio de pruebas devuelve 404 para
-`/admin/` y `/js/firebase/model.js`), pero sigue en el repositorio. Es superficie de ataque si alguien
-lo vuelve a publicar y ruido en los escáneres (43 hallazgos SAST: 40 de CDN sin SRI, 2 de campos
-sensibles en caché y 1 sumidero HTML, todos en el heredado). Lo que todavía depende de él:
+En la fecha de la auditoría, el sitio heredado de la raíz (`index.html`, `directorio/`,
+`canales-por-la-integridad/`, `gobierno_en_numeros/`, `riesgo/`, `vehiculos/`, `admin/`, `js/`) ya no se
+desplegaba, pero seguía en el repositorio: era superficie de ataque si alguien lo volvía a publicar y
+ruido en los escáneres (43 hallazgos SAST: 40 de CDN sin SRI, 2 de campos sensibles en caché y 1
+sumidero HTML, todos en el heredado). Después se **borró del repositorio**, junto con lo que dependía
+de él:
 
-| Dependiente | De qué depende | Uso |
-|---|---|---|
-| `packages/datos/src/admin/heredado.ts` | `js/firebase/model.js` | **Código de producción del panel nuevo**: regenera los paquetes que aún no tienen port en TypeScript y la exportación JSON |
-| `packages/datos/test/firebase-modelo.test.ts`, `placa.test.ts`, `admin/paridad.test.ts`, `admin/directorio-canales.test.ts`, `admin/tableros-riesgo-metricas.test.ts`, `admin/textos-ui-multilingue.test.ts` | `js/firebase/model.js` (y `placa.test.ts` también `js/pia-data.js`) | Pruebas de paridad entre el port y el original |
-| `tests/unit/placa.test.mjs` | `js/firebase/model.js`, `js/pia-data.js` | Paridad de `normalizePlate`/`plateCandidates` |
-| `tests/rules/firestore.rules.test.mjs` | `js/firebase/model.js` | Construye documentos de prueba |
-| `scripts/firebase/seed.mjs`, `verificar-semilla.mjs`, `cargar-vehiculos.mjs` | `js/firebase/model.js` | Semilla, verificación y carga de la flota real |
-| `scripts/firebase/build.mjs` (`npm run build`) | `index.html`, `admin/index.html`, `admin/css`, `admin/js`, `js/`, `css/`, carpetas de páginas | Arma el `dist/` heredado; ya no lo usan los flujos de CI ni de despliegue (usan `build:publico` y `build:admin`) |
-| `scripts/lint.mjs` | `js/`, `admin/js/` | Revisión de sintaxis (`node --check`) |
-| `apps/publico/scripts/optimizar-imagenes.mjs` | `img/` de la raíz | Fuente de las imágenes WebP del sitio nuevo |
-| `apps/publico/scripts/sincronizar-recursos.mjs` | `favicon.ico` de la raíz | Copia el favicon |
-| `scripts/admin/generar-catalogos-admin.mjs` | `admin/js/catalogs/` (si existe) | Conserva catálogos generados si ya no existe |
+| Antes | Ahora |
+|---|---|
+| `packages/datos/src/admin/heredado.ts` (puente a `js/firebase/model.js` en el panel) | Borrado: el panel usa solo las conversiones en TypeScript de `@pia/datos/admin` (`conjuntos.ts` y vecinos) |
+| Pruebas de paridad de `packages/datos/test` que importaban `js/firebase/model.js` (y `js/pia-data.js`) | `test/oraculo-heredado.ts` devuelve las salidas congeladas del modelo heredado (`test/fixtures/modelo-heredado.json`). Para volver a grabarlas: `git show 374cfe3:js/firebase/model.js > js/firebase/model.js`, Vitest con `PIA_GRABAR_HEREDADO=1` y borrar el archivo otra vez |
+| `tests/unit/placa.test.mjs` | Borrado (la paridad de placas queda en Vitest) |
+| `tests/rules/*.test.mjs`, `scripts/firebase/seed.mjs`, `verificar-semilla.mjs`, `cargar-vehiculos.mjs` con `js/firebase/model.js` | Usan `@pia/datos/admin` (`conjuntosADocs`, `paquetesDeConjuntos`, `deduplicarVehiculos`, `vehiculoADoc`, `usuarioADoc`…) a través de `tsx`; se comprobó con volcados del emulador idénticos byte a byte antes y después |
+| `scripts/firebase/build.mjs` (`npm run build`) y `scripts/lint.mjs` | Borrados; no hay `npm run build` ni `npm run deploy`. `npm run lint` es `eslint .` (un solo `eslint.config.mjs`) + `npm run typecheck` |
+| `img/` y `favicon.ico` de la raíz | Movidos a `apps/publico/recursos/` |
+| `.fluidattacks/sast-heredado.yaml` y el trabajo `sast-heredado` de `seguridad.yml` | Borrados |
 
 Muchos archivos de `packages/datos/src` y `apps/*/src` citan `model.js` o `pia-ui-runtime.js` solo en
 comentarios (procedencia del port); no son dependencias.
-
-Para retirar el heredado: portar a TypeScript lo que queda en `heredado.ts`, mover `model.js` (o su
-port) a `packages/datos` para la semilla y las pruebas, mover `img/` y `favicon.ico` a
-`apps/publico`, y quitar `npm run build` y `scripts/lint.mjs`. Mientras tanto, el SAST lo escanea
-aparte y sin bloquear (`.fluidattacks/sast-heredado.yaml`).
 
 ## Pruebas nuevas o cambiadas
 

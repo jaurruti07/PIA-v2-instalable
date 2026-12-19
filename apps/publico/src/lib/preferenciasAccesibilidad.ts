@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from 'react';
 
 export const TAMANOS_TEXTO = [90, 100, 110, 120, 130, 140] as const;
-export type TamanoTexto = (typeof TAMANOS_TEXTO)[number];
+type TamanoTexto = (typeof TAMANOS_TEXTO)[number];
 
 export interface PreferenciasAccesibilidad {
   altoContraste: boolean;

@@ -2,7 +2,7 @@
 // Port del sitio heredado: estiramiento de contraste 2–98 %, enfoque 3×3 y binarización
 // (Otsu, adaptativa por media local o invertida), más el recorte del marco guía.
 
-export type ModoProcesado = 'contrast' | 'otsu' | 'adaptive' | 'inverted';
+type ModoProcesado = 'contrast' | 'otsu' | 'adaptive' | 'inverted';
 
 export interface OpcionesProcesado {
   cropTop?: number;

@@ -7,7 +7,7 @@
 // - dev: `next dev` en 127.0.0.1:3100; sin --entorno usa `emulador`.
 //
 // La elección llega a Next por variables de proceso (PIA_ENTORNO, PIA_EMULADOR,
-// PIA_FIREBASE_CONFIG_JSON) que next.config.ts copia a `env` (se incrustan en el JavaScript al
+// PIA_FIREBASE_CONFIG_JSON, PIA_URL_PUBLICA) que next.config.ts copia a `env` (se incrustan en el JavaScript al
 // compilar). No hay archivos .env.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -45,7 +45,8 @@ const env = {
   ...process.env,
   PIA_ENTORNO: entorno.nombre,
   PIA_EMULADOR: entorno.emulador ? '1' : '0',
-  PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig)
+  PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig),
+  PIA_URL_PUBLICA: entorno.urlSitioPublico
 };
 
 if (!entorno.nombre) {

@@ -6,9 +6,8 @@
 //    proyecto no los admite).
 // 3. Verifica que cada página lleve <meta name="robots" content="noindex, nofollow"> y que el
 //    JavaScript no contenga claves privadas, la configuración de la semilla ni el proyecto personal.
-// 4. Copia el resultado a dist-admin/ en la raíz del repositorio. NO va dentro de dist/: dist/ es la
-//    carpeta pública del sitio heredado (su `npm run build` la borra entera y dist/admin/ es el panel
-//    heredado), y el panel nuevo no debe publicarse por accidente en el sitio público.
+// 4. Copia el resultado a dist-admin/ en la raíz del repositorio. NO va dentro de dist/: dist/publico
+//    es el sitio público (otro sitio de Hosting) y el panel no debe publicarse por accidente en él.
 //
 // Las directivas que una <meta> no admite (frame-ancestors) y los demás encabezados van en la
 // configuración del hosting (docs/admin-next.md).

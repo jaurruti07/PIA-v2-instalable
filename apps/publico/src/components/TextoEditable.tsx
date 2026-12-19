@@ -4,12 +4,9 @@
 // Uso: <TextoEditable espacio="tableros" clave="hero.eyebrow" />
 import { useTranslations } from 'next-intl';
 import type { Espacio } from '@/i18n/catalogos';
-import type { PaqueteTextos } from '@/lib/useTextosEditables';
 
 interface Props {
   espacio: Espacio;
-  /** Obsoleto (paquetes texts_* del sitio heredado): se ignora. */
-  paquete?: PaqueteTextos;
   /** Clave dentro de `<espacio>.editables` (sin variables ni etiquetas). */
   clave: string;
 }

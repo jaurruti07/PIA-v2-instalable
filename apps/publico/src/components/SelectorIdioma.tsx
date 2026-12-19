@@ -7,7 +7,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { IDIOMAS, INFO_IDIOMAS, esIdioma } from '@/i18n/idiomas';
 import { useInfoTraduccion } from '@/i18n/InfoTraduccion';
 
-export const CLAVE_IDIOMA_GUARDADO = 'pia_idioma';
+const CLAVE_IDIOMA_GUARDADO = 'pia_idioma';
 
 export function SelectorIdioma() {
   const t = useTranslations('comun.idioma');

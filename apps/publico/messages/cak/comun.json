@@ -25,22 +25,13 @@
     "inicioPia": "Katzolin pa ri nab'ey ruxaq richin ri Portal de Integridad Activa"
   },
   "idioma": {
-    "etiqueta": "Ch'ab'äl",
-    "cambiar": "Tijal ri ch'ab'äl",
-    "avisoMaya": "Man tz'aqät ta ri rujalik: ri man jalon ta nk'ut pa kaxlan ch'ab'äl."
+    "cambiar": "Tijal ri ch'ab'äl"
   },
   "pie": {
     "logoPia": "Portal Integridad Activa",
     "logoVehicular": "Transparencia Vehicular",
     "redes": "Redes sociales richin ri Gobierno de Guatemala",
     "logoGobierno": "Retal ri Gobierno"
-  },
-  "acciones": {
-    "cerrar": "Titz'apïx",
-    "limpiar": "Tiyuj",
-    "anterior": "Ri nab'ey",
-    "siguiente": "Jun chik",
-    "pagina": "Ruxaq {numero}"
   },
   "heroe": {
     "diapositiva": "Wachib'äl {numero}",

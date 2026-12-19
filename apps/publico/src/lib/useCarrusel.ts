@@ -6,21 +6,22 @@
 // si se pide menos movimiento o si la persona lo pausa.
 import { useCallback, useEffect, useState, type FocusEvent, type RefObject } from 'react';
 
+// Funciones como propiedades (no métodos): se pasan sueltas a onClick sin perder `this`.
 export interface Carrusel {
   /** Posiciones posibles (tarjetas - visibles + 1, mínimo 1). */
   posiciones: number;
   actual: number;
-  ir(i: number): void;
-  siguiente(): void;
-  anterior(): void;
+  ir: (i: number) => void;
+  siguiente: () => void;
+  anterior: () => void;
   pausado: boolean;
-  alternarPausa(): void;
+  alternarPausa: () => void;
   /** Manejadores para el contenedor (pausa con puntero o foco dentro). */
   manejadores: {
-    onMouseEnter(): void;
-    onMouseLeave(): void;
-    onFocus(): void;
-    onBlur(e: FocusEvent): void;
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+    onFocus: () => void;
+    onBlur: (e: FocusEvent) => void;
   };
 }
 
@@ -102,7 +103,7 @@ export function useCarrusel(pistaRef: RefObject<HTMLUListElement | null>, cantid
       onMouseLeave: () => setEncima(false),
       onFocus: () => setConFoco(true),
       onBlur: (e: FocusEvent) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setConFoco(false);
+        if (!e.currentTarget.contains(e.relatedTarget)) setConFoco(false);
       }
     }
   };

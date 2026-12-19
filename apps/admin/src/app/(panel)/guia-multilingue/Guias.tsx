@@ -24,7 +24,7 @@ function useGuardado(seccion: SeccionMultilingue, { estado, fijar, recargar }: P
   const avisar = useAvisos();
   const confirmar = useConfirmar();
   const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [error, setError] = useState({ mensaje: '', campos: {} });
 
   const ejecutar = async (op: () => Promise<ResultadoEscritura<EstadoMultilingue>>, exito: string): Promise<boolean> => {
     setOcupado(true);

@@ -28,7 +28,7 @@ export function Metricas() {
   const { valor: estado, error, recargar, fijar } = useCarga<EstadoMetricasPortal>(useCallback(() => datos().leerMetricasPortal(), []));
   const [filtro, setFiltro] = useState('');
   const [dialogo, setDialogo] = useState<{ registro: MetricaPortal | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [ocupado, setOcupado] = useState(false);
 
   /** Ejecuta una operación sobre la versión vigente; con conflicto recarga y avisa. */

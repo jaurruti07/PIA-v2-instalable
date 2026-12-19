@@ -14,7 +14,7 @@ const AUTOMATICOS = ['totalInstituciones', 'pctCumplen', 'pctEnProceso', 'pctBue
 export function IndicadoresRiesgo() {
   const t = useTranslations('riesgo.indicadores');
   const tEditables = useTranslations('riesgo.editables') as unknown as (clave: string) => string;
-  const te = useTextosEditables(tEditables, { espacio: 'riesgo', prefijo: 'editables', paquete: 'texts_riesgo' });
+  const te = useTextosEditables(tEditables, { espacio: 'riesgo', prefijo: 'editables' });
   const { estado, datos, anio, instituciones } = useRiesgo();
 
   // cicloActivo es texto ('2025'): la cinta acepta números o texto.

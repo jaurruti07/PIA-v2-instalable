@@ -1,5 +1,5 @@
-/* Cinta de indicadores (KPI) de los módulos: equivalente a .stats-ribbon + estilos de
-   js/pia-ui-runtime.js (variante "ribbon"). Sin Swiper: el carrusel es desplazamiento con scroll-snap
+/* Cinta de indicadores (KPI) de los módulos: equivalente a .stats-ribbon + estilos del
+   sitio heredado (variante "ribbon"). Sin Swiper: el carrusel es desplazamiento con scroll-snap
    movido por useCarrusel (avance automático, puntos y pausa). */
 .cinta-indicadores {
     background: var(--navy);

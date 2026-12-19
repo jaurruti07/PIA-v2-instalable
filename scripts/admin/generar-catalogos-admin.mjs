@@ -13,9 +13,9 @@
 // - Guía por voz de la portada por defecto: apps/publico/src/features/inicio/guia-portal.json.
 // - Guía de Canales, diccionario e interfaz (KPIs/fondos) por defecto: la semilla
 //   scripts/firebase/datos-iniciales/ (idéntica a los valores por defecto del panel heredado).
-// - Solo metadatos para el operador (etiqueta, descripción, sección, largo máximo, multilínea): los
-//   catálogos del panel heredado (admin/js/catalogs/). Si ya no existen, se conservan los del
-//   archivo generado anterior; una clave sin metadatos recibe valores neutros.
+// - Solo metadatos para el operador (etiqueta, descripción, sección, largo máximo, multilínea): se
+//   conservan los del archivo generado anterior (salieron de los catálogos del panel heredado, ya
+//   borrado); una clave sin metadatos recibe valores neutros.
 //
 // test/admin/catalogos-generados.test.ts (en @pia/datos) vuelve a generar en memoria y falla si los
 // archivos del repositorio no coinciden: así un cambio en un catálogo público no pasa sin regenerar.
@@ -94,21 +94,6 @@ function editables(idioma, espacio) {
   return new Map(aplanar(leerJson(ruta).editables ?? {}));
 }
 
-async function metadatosHeredados() {
-  const dir = path.join(RAIZ, 'admin', 'js', 'catalogs');
-  const portal = path.join(dir, 'portalTextsCatalog.js');
-  const modulos = path.join(dir, 'moduleTextsCatalog.js');
-  if (!fs.existsSync(portal) || !fs.existsSync(modulos)) return null;
-  const p = await import(pathToFileURL(portal).href);
-  const m = await import(pathToFileURL(modulos).href);
-  const out = { portal: { secciones: p.PORTAL_TEXT_SECTIONS, entradas: p.PORTAL_TEXT_CATALOG } };
-  for (const k of ['directorio', 'tableros', 'canales', 'riesgo']) {
-    const d = m.MODULE_TEXT_DEFINITIONS[k];
-    out[k] = { secciones: d.sections, entradas: d.catalog };
-  }
-  return out;
-}
-
 async function metadatosAnteriores() {
   if (!fs.existsSync(ARCHIVOS.textos)) return null;
   const fuente = fs.readFileSync(ARCHIVOS.textos, 'utf8');
@@ -130,7 +115,7 @@ function seccionDeClave(clave) {
 }
 
 async function generarTextos(idiomas) {
-  const meta = (await metadatosHeredados()) ?? (await metadatosAnteriores()) ?? {};
+  const meta = (await metadatosAnteriores()) ?? {};
   const comunEs = editables('es', 'comun');
   const otros = idiomas.filter((i) => i.codigo !== 'es');
   const comunOtros = Object.fromEntries(otros.map((i) => [i.codigo, editables(i.codigo, 'comun')]));
@@ -245,7 +230,7 @@ function estadoCatalogo(idioma) {
 
 /** Contexto legible de cada clave: página + etiqueta del panel (textos editables) o sección. */
 async function contextos(catEs) {
-  const meta = (await metadatosHeredados()) ?? (await metadatosAnteriores()) ?? {};
+  const meta = (await metadatosAnteriores()) ?? {};
   const etiquetas = new Map();
   for (const [mod, def] of Object.entries(meta)) {
     for (const e of def.entradas ?? []) etiquetas.set(`${mod}:${e.key}`, [e.label, e.description].filter(Boolean).join(': '));

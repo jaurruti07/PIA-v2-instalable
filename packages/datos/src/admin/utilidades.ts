@@ -33,28 +33,10 @@ export function versionDe(datos: unknown, marcaTiempo = ''): string {
 }
 
 // ---------------------------------------------------------------------------
-// CSV (misma regla que apps/publico/src/features/vehiculos/exportar/texto.ts; se duplica aquí
-// porque el panel no puede importar del sitio público. Si se unifica, mover ambos a @pia/datos.)
+// CSV (regla compartida con el sitio público: ../csv.ts)
 // ---------------------------------------------------------------------------
 
-const INICIO_FORMULA = /^[=+\-@\t\r]/;
-
-/** Neutraliza la inyección de fórmulas (OWASP «CSV Injection») anteponiendo un apóstrofo. */
-export function protegerCelda(valor: string): string {
-  return INICIO_FORMULA.test(valor) ? `'${valor}` : valor;
-}
-
-export type ValorCelda = string | number;
-
-function celdaCsv(valor: ValorCelda): string {
-  const t = typeof valor === 'number' ? String(valor) : protegerCelda(valor);
-  return `"${t.replace(/"/g, '""')}"`;
-}
-
-/** CSV con BOM UTF-8, comas, CRLF y todas las celdas entre comillas y protegidas. */
-export function construirCsv(filas: readonly (readonly ValorCelda[])[], encabezados: readonly string[]): string {
-  return `\uFEFF${[encabezados, ...filas].map((f) => f.map(celdaCsv).join(',')).join('\r\n')}\r\n`;
-}
+export { construirCsv, protegerCelda, type ValorCelda } from '../csv';
 
 /** Nombre de archivo seguro `<partes>_<AAAA-MM-DD>.<ext>` (solo [a-z0-9_-]). */
 export function nombreArchivo(partes: readonly string[], extension: string, fecha: Date = new Date()): string {

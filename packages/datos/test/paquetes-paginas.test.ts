@@ -31,7 +31,7 @@ describe('paquetes de páginas por coerceBundle', () => {
       const storage = memoryStorage();
       const primera = await createPortalData(backend, { storage }).getBundle(clave);
       expect(primera).not.toBeNull();
-      // Lo guardado es el payload crudo, igual que js/pia-data.js con el mismo prefijo.
+      // Lo guardado es el payload crudo, igual que lo guardaba el sitio heredado con el mismo prefijo.
       const guardado = JSON.parse(storage.map.get(STORAGE_PREFIX + clave) ?? 'null') as { v: unknown };
       expect(guardado.v).toEqual(CRUDOS[clave]);
       // Otra instancia (otra página) la toma de sessionStorage y la valida igual.

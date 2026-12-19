@@ -111,7 +111,8 @@ export default function EscanerPlaca({ abierto, modo: modoInicial, onCerrar, onP
   useEffect(() => {
     if (!abierto || modo !== 'camera') return;
     let cancelado = false;
-    (async () => {
+    // Los errores se manejan dentro (catch); la limpieza la hace el return del efecto.
+    void (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setSinCamara('sinSoporte'); return; }
       try {
         let flujo: MediaStream;
@@ -138,6 +139,13 @@ export default function EscanerPlaca({ abierto, modo: modoInicial, onCerrar, onP
     })();
     return () => { cancelado = true; detenerCamara(); setSinCamara(null); };
   }, [abierto, modo, camaraFrontal, detenerCamara]);
+
+  // Zoom y desplazamiento de la imagen: se aplican por el DOM (CSSOM), no con el atributo `style`,
+  // que la CSP estricta del sitio no admite en el HTML.
+  useEffect(() => {
+    const img = imagenRef.current;
+    if (img) img.style.transform = `translate(${transformacion.panX}px, ${transformacion.panY}px) scale(${transformacion.zoom})`;
+  }, [transformacion, imagenUrl]);
 
   // Al desmontar: liberar imagen y OCR.
   useEffect(() => () => { void liberarOcr(); }, []);
@@ -384,7 +392,6 @@ export default function EscanerPlaca({ abierto, modo: modoInicial, onCerrar, onP
               onPointerMove={moverArrastre}
               onPointerUp={terminarArrastre}
               onPointerCancel={terminarArrastre}
-              style={{ transform: `translate(${transformacion.panX}px, ${transformacion.panY}px) scale(${transformacion.zoom})` }}
             />
           ) : null}
           <div className="plate-reticle-layer" aria-hidden="true">

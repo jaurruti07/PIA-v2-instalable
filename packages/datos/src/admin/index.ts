@@ -18,6 +18,7 @@ export * from './ui-config';
 export * from './multilingue';
 export * from './traducciones';
 export * from './traducciones-excel';
+export * from './conjuntos';
 export {
   vehiculoADoc, institucionADocs, hijosInstitucionADocs, docAInstitucion, docsACatalogo, resolverInstitucionVehiculo,
   visibilidadADocs, docsAVisibilidad, usuarioADoc, docAPerfil, bitacoraADoc, docABitacora, paqueteADoc,

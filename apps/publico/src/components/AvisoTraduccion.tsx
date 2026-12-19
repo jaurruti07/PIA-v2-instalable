@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useInfoTraduccion } from '@/i18n/InfoTraduccion';
 import { useAlmacenLocal } from '@/lib/useAlmacenLocal';
 
-export const AVISO_ES = 'Traducción preliminar automática, pendiente de revisión por hablantes nativos.';
+const AVISO_ES = 'Traducción preliminar automática, pendiente de revisión por hablantes nativos.';
 
 export function AvisoTraduccion() {
   const t = useTranslations('comun.avisoTraduccion');

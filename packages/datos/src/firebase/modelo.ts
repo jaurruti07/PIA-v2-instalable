@@ -1,7 +1,7 @@
 // Conversión de documentos de Firestore a la forma JSON pública. Port en TypeScript de las
-// funciones equivalentes de js/firebase/model.js (parseBundleDoc, vehicleDocToJson,
-// sectorMapFromInstitutions, normalizeSector, toSafeDocId). Mantener ambas iguales mientras el
-// panel heredado siga usando model.js.
+// funciones equivalentes del modelo heredado (js/firebase/model.js, ya borrado: parseBundleDoc,
+// vehicleDocToJson, sectorMapFromInstitutions, normalizeSector, toSafeDocId). Las pruebas las
+// comparan con sus resultados congelados (test/oraculo-heredado.ts).
 
 import { toText } from '../texto';
 import type { InstitucionVehicular } from '../tipos';
@@ -55,7 +55,7 @@ export function sectorMapFromInstitutions(catalog: readonly Pick<InstitucionVehi
 }
 
 /** Documento `pia_vehiculos/veh_{PLACA}` -> forma JSON pública (sin chasis ni motor). */
-export function vehicleDocToJson(d: Record<string, unknown>, sectorByInstDocId: Map<string, string> = new Map()) {
+export function vehicleDocToJson(d: Record<string, unknown>, sectorByInstDocId = new Map<string, string>()) {
   const plate = str(d.plate);
   const year = Number.parseInt(str(d.year), 10);
   return {

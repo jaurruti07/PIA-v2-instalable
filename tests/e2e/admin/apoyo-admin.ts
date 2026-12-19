@@ -33,7 +33,7 @@ const uids: string[] = [];
 const respaldos = new Map<string, FirebaseFirestore.DocumentData | null>();
 const vehiculos: string[] = [];
 
-export const correo = (nombre: string) => `${nombre}-${sufijo}@pruebas.invalid`;
+const correo = (nombre: string) => `${nombre}-${sufijo}@pruebas.invalid`;
 
 /**
  * Crea una cuenta con rol en pia_users_roles. `inicial = true` deja la contraseña inicial (el panel

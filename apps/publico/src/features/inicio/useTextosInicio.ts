@@ -1,6 +1,6 @@
 'use client';
-// Textos de la portada: catálogo `inicio.editables` + ediciones del panel (`texts_portal`, con las
-// mismas claves que data-pia-text de la portada heredada) + diccionario multilingüe del panel.
+// Textos de la portada: catálogo `inicio.editables` (con las ediciones de «Textos e idiomas» ya
+// aplicadas) + diccionario multilingüe del panel para los datos en español.
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useTextosEditables, type ClavesDe } from '@/lib/useTextosEditables';
@@ -12,7 +12,7 @@ export type ClaveFijaInicio = ClavesDe<(typeof catalogo)['ui']>;
 export function useTextosInicio() {
   const t = useTranslations('inicio.editables');
   const traducir = useCallback((c: ClaveEditableInicio) => t(c), [t]);
-  return useTextosEditables(traducir, { espacio: 'inicio', prefijo: 'editables', paquete: 'texts_portal' });
+  return useTextosEditables(traducir, { espacio: 'inicio', prefijo: 'editables' });
 }
 
 /** Textos fijos de la portada (no editables en el panel) con el diccionario multilingüe encima. */

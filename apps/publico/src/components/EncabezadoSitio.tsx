@@ -15,7 +15,7 @@ type Elemento =
   | { tipo: 'pagina'; clave: Exclude<ClavePagina, 'inicio'>; icono: string }
   | { tipo: 'externo'; clave: 'codede' | 'radiografia' | 'acadeti' | 'vigilando'; icono: string };
 
-const GRUPOS: ReadonlyArray<{ clave: 'accede' | 'explora' | 'aprende' | 'reporta'; texto: `header.nav_${'accede' | 'explora' | 'aprende' | 'reporta'}`; elementos: Elemento[] }> = [
+const GRUPOS: readonly { clave: 'accede' | 'explora' | 'aprende' | 'reporta'; texto: `header.nav_${'accede' | 'explora' | 'aprende' | 'reporta'}`; elementos: Elemento[] }[] = [
   { clave: 'accede', texto: 'header.nav_accede', elementos: [
     { tipo: 'pagina', clave: 'directorio', icono: 'fa-folder-open' },
     { tipo: 'pagina', clave: 'vehiculos', icono: 'fa-car-side' }
@@ -100,6 +100,7 @@ export function EncabezadoSitio() {
               const abierto = grupoAbierto === grupo.clave;
               const submenuId = `${menuId}-${grupo.clave}`;
               return (
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- cerrar el submenú al salir con el ratón; con teclado lo abre y cierra el botón del grupo
                 <li
                   key={grupo.clave}
                   className={`menu-group${abierto ? ' open' : ''}`}

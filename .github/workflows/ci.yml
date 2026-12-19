@@ -24,7 +24,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "22"
   JAVA_VERSION: "21"
   NEXT_TELEMETRY_DISABLED: "1"
   FIREBASE_CLI_DISABLE_UPDATE_CHECK: "true"
@@ -42,17 +41,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Node.js ${{ env.NODE_VERSION }}
+      - name: Node.js (versión de .nvmrc)
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Instalar dependencias (npm ci)
         run: npm ci
 
-      - name: Lint y tipos (npm run lint)
+      - name: Lint y tipos (npm run lint = ESLint + tsc en cada espacio de trabajo)
         run: npm run lint
+
+      - name: Código, exportaciones y dependencias sin uso (npm run knip)
+        run: npm run knip
+
+      # Bloquea por cualquier aviso en lo que llega al navegador (dependencias de producción).
+      - name: Auditoría de dependencias de producción (npm audit --omit=dev)
+        run: npm audit --omit=dev
 
       - name: Pruebas unitarias (npm run test:unit)
         run: npm run test:unit
@@ -79,10 +85,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Node.js ${{ env.NODE_VERSION }}
+      - name: Node.js (versión de .nvmrc)
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       # Los emuladores de firebase-tools 15 necesitan Java 21.

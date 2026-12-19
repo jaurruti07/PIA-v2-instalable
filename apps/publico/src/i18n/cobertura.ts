@@ -3,7 +3,7 @@
 // estado declarado en messages/<idioma>/_estado.json. En el navegador, si el panel publicó ediciones
 // del idioma, el resumen del paquete i18n_<idioma> reemplaza estos números (ver InfoTraduccion.tsx).
 import { aplanarMensajes, coerceEstadoCatalogo, resumenCatalogo, ESTADO_CATALOGO_ES, type EstadoCatalogo, type ResumenCobertura } from '@pia/datos';
-import { ESPACIOS, type Espacio, type Mensajes } from './catalogos';
+import { ESPACIOS, type Espacio } from './catalogos';
 import { IDIOMAS, type Idioma } from './idiomas';
 
 export interface CoberturaIdioma {
@@ -21,7 +21,7 @@ async function json(idioma: Idioma, archivo: string): Promise<unknown> {
 
 async function plano(idioma: Idioma): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  for (const e of ESPACIOS as readonly Espacio[]) aplanarMensajes((await json(idioma, e)) as Mensajes | null, e, out);
+  for (const e of ESPACIOS as readonly Espacio[]) aplanarMensajes((await json(idioma, e)), e, out);
   return out;
 }
 

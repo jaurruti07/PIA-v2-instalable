@@ -1,7 +1,7 @@
-// Paridad del port en TypeScript (src/admin/modelo.ts) con js/firebase/model.js, que siguen usando
-// el panel heredado, la semilla y el cargador de vehículos. Si una regla cambia en un lado, falla.
+// Paridad del port en TypeScript (src/admin/modelo.ts) con el modelo heredado (js/firebase/model.js,
+// ya borrado), por medio de sus resultados congelados (../oraculo-heredado.ts).
 import { describe, expect, it } from 'vitest';
-import * as legado from '../../../../js/firebase/model.js';
+import { heredado } from '../oraculo-heredado';
 import {
   COLECCIONES, MODULOS, MODULOS_DE_PAQUETE, bitacoraADoc, docABitacora, docAPerfil, docsACatalogo, docsAVisibilidad,
   institucionADocs, paqueteADoc, puedeGestionar, usuarioADoc, vehiculoADoc, visibilidadADocs, type PerfilOperador
@@ -24,7 +24,7 @@ const vehiculos = [
 
 describe('vehiculoADoc = vehicleToDoc', () => {
   it.each(vehiculos.map((v, i) => [i, v] as const))('caso %i', (_i, v) => {
-    expect(vehiculoADoc(v, instituciones)).toEqual(legado.vehicleToDoc(v, instituciones));
+    expect(vehiculoADoc(v, instituciones)).toEqual(heredado('vehicleToDoc', v, instituciones));
   });
 });
 
@@ -45,15 +45,15 @@ const catalogo = [
 
 describe('institucionADocs y docsACatalogo = vehiculoInstitucionToDocs / docsToVehiculosInstituciones', () => {
   it.each(catalogo.map((c, i) => [i, c] as const))('documentos del caso %i', (i, c) => {
-    expect(institucionADocs(c, i)).toEqual(legado.vehiculoInstitucionToDocs(c, i));
+    expect(institucionADocs(c, i)).toEqual(heredado('vehiculoInstitucionToDocs', c, i));
   });
 
   it('ida y vuelta con totales', () => {
-    const docs = catalogo.flatMap((c, i) => legado.vehiculoInstitucionToDocs(c, i) as { collection: string; data: Record<string, unknown> }[]);
+    const docs = catalogo.flatMap((c, i) => heredado('vehiculoInstitucionToDocs', c, i) as { collection: string; data: Record<string, unknown> }[]);
     const de = (col: string) => docs.filter((d) => d.collection === col).map((d) => d.data);
     const totales = { vinst_Ministerio_de_Educacion: 12 };
     const nuevo = docsACatalogo(de(COLECCIONES.vehiculosInstituciones), de(COLECCIONES.vehiculosCriterios), de(COLECCIONES.vehiculosDocumentos), totales);
-    const viejo = legado.docsToVehiculosInstituciones(de(COLECCIONES.vehiculosInstituciones), de(COLECCIONES.vehiculosCriterios), de(COLECCIONES.vehiculosDocumentos), totales);
+    const viejo = heredado('docsToVehiculosInstituciones', de(COLECCIONES.vehiculosInstituciones), de(COLECCIONES.vehiculosCriterios), de(COLECCIONES.vehiculosDocumentos), totales);
     expect(nuevo).toEqual(viejo);
   });
 });
@@ -66,9 +66,9 @@ describe('visibilidad = pagesVisibilityToDocs / docsToPagesVisibility', () => {
   ];
   it.each(casos.map((c, i) => [i, c] as const))('caso %i', (_i, c) => {
     const nuevos = visibilidadADocs(c);
-    expect(nuevos).toEqual(legado.pagesVisibilityToDocs(c));
+    expect(nuevos).toEqual(heredado('pagesVisibilityToDocs', c));
     const datos = nuevos.map((d) => ({ ...d.data }));
-    expect(docsAVisibilidad(datos)).toEqual(legado.docsToPagesVisibility(datos));
+    expect(docsAVisibilidad(datos)).toEqual(heredado('docsToPagesVisibility', datos));
   });
 });
 
@@ -79,8 +79,8 @@ describe('usuarios = userRoleToDoc / userRoleDocToJson / userCanManage', () => {
   ];
   it.each(casos.map((c, i) => [i, c] as const))('caso %i', (_i, c) => {
     const nuevo = usuarioADoc('uid_1', c);
-    expect(nuevo).toEqual(legado.userRoleToDoc('uid_1', c as Parameters<typeof legado.userRoleToDoc>[1]));
-    const viejo = legado.userRoleDocToJson(nuevo.data) as { uid: string; email: string; displayName: string; role: string; modules: string[]; status: string; operatorIndex: number };
+    expect(nuevo).toEqual(heredado('userRoleToDoc', 'uid_1', c));
+    const viejo = heredado('userRoleDocToJson', nuevo.data) as { uid: string; email: string; displayName: string; role: string; modules: string[]; status: string; operatorIndex: number };
     expect(docAPerfil({ ...nuevo.data })).toEqual({
       uid: viejo.uid, email: viejo.email, nombre: viejo.displayName, rol: viejo.role, modulos: viejo.modules,
       estado: viejo.status, indiceOperador: viejo.operatorIndex
@@ -96,7 +96,7 @@ describe('usuarios = userRoleToDoc / userRoleDocToJson / userCanManage', () => {
     ];
     for (const p of perfiles) {
       const json = { role: p.rol, modules: p.modulos, status: p.estado };
-      for (const m of MODULOS) expect(puedeGestionar(p, m)).toBe(legado.userCanManage(json, [m]));
+      for (const m of MODULOS) expect(puedeGestionar(p, m)).toBe(heredado('userCanManage', json, [m]));
     }
   });
 });
@@ -105,17 +105,17 @@ describe('bitácora = auditLogToDoc / auditLogDocToJson', () => {
   it('mismo documento con id y fecha fijos', () => {
     const e = { uid: 'u1', email: 'a@b.gt', role: 'admin', action: 'CREACIÓN', module: 'vehiculos', target: 't', recordId: 'O-123ABC', details: 'd'.repeat(2000), timestampIso: '2026-12-18T00:00:00.000Z', logId: '1_abc' };
     const nuevo = bitacoraADoc(e);
-    expect(nuevo).toEqual(legado.auditLogToDoc(e));
-    expect(docABitacora({ ...nuevo.data })).toEqual(legado.auditLogDocToJson(nuevo.data));
+    expect(nuevo).toEqual(heredado('auditLogToDoc', e));
+    expect(docABitacora({ ...nuevo.data })).toEqual(heredado('auditLogDocToJson', nuevo.data));
   });
 });
 
 describe('paquetes = makeBundleDoc', () => {
-  it('mismas claves y módulos que model.js', () => {
-    expect([...BUNDLE_KEYS]).toEqual([...(legado.BUNDLE_KEYS as string[])]);
-    expect(MODULOS_DE_PAQUETE).toEqual(legado.BUNDLE_MODULES);
-    expect([...MODULOS]).toEqual([...(legado.MODULE_KEYS as string[])]);
-    for (const [k, v] of Object.entries(COLECCIONES)) expect((legado.COLLECTIONS as Record<string, string>)[k]).toBe(v);
+  it('mismas claves y módulos que el modelo heredado', () => {
+    expect([...BUNDLE_KEYS]).toEqual([...(heredado('BUNDLE_KEYS') as string[])]);
+    expect(MODULOS_DE_PAQUETE).toEqual(heredado('BUNDLE_MODULES'));
+    expect([...MODULOS]).toEqual([...(heredado('MODULE_KEYS') as string[])]);
+    for (const [k, v] of Object.entries(COLECCIONES)) expect((heredado('COLLECTIONS') as Record<string, string>)[k]).toBe(v);
   });
 
   it.each([
@@ -125,6 +125,6 @@ describe('paquetes = makeBundleDoc', () => {
     ['canales', [{ a: 1 }, { updatedBy: 'y' }]],
     ['texts_portal', { 'hero.title': 'Hola' }]
   ] as const)('%s', (clave, payload) => {
-    expect(paqueteADoc(clave, payload)).toEqual(legado.makeBundleDoc(clave, payload));
+    expect(paqueteADoc(clave, payload)).toEqual(heredado('makeBundleDoc', clave, payload));
   });
 });

@@ -40,7 +40,7 @@ function leerFavoritos(): readonly string[] {
   return lista;
 }
 
-export function useFavoritos(): { favoritos: ReadonlySet<string>; alternar: (nombre: string) => boolean } {
+function useFavoritos(): { favoritos: ReadonlySet<string>; alternar: (nombre: string) => boolean } {
   const lista = useSyncExternalStore(
     (f) => { oyentes.add(f); window.addEventListener('storage', f); return () => { oyentes.delete(f); window.removeEventListener('storage', f); }; },
     leerFavoritos,

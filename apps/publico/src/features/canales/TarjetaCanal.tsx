@@ -17,7 +17,7 @@ interface Props {
   onPdf: (i: CanalInstitucion) => void;
 }
 
-export function InsigniaProtocolo({ si }: { si: boolean }) {
+function InsigniaProtocolo({ si }: { si: boolean }) {
   const t = useTranslations('canales.comun');
   return (
     <span className={`protocolo-badge${si ? '' : ' no'}`}>

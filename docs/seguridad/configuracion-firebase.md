@@ -98,5 +98,6 @@ Firebase Authentication o solo la del servicio; comprobarlo al activarlos. La bi
    y `upgrade-insecure-requests`, `Cross-Origin-Resource-Policy: same-origin` y `Cache-Control:
    public, max-age=0, must-revalidate`.
 2. `curl -sI https://<sitio>/vendor/tesseract/worker.min.js` muestra su propia CSP.
-3. `/admin/`, `/js/firebase/model.js` y `/firestore.rules` responden 404.
+3. En el sitio público, `/admin/` y `/firestore.rules` responden 404 (el panel solo se sirve en su propio
+   sitio; el antiguo `/js/firebase/model.js` ya no existe en el repositorio).
 4. Correr el DAST (`workflow_dispatch` con «dast») solo contra pruebas.

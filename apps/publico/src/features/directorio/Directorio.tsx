@@ -31,7 +31,7 @@ type Tema = 'light' | 'dark';
 export function Directorio({ servicios }: { servicios: ReactNode }) {
   const t = useTranslations('directorio');
   const ted = useTranslations('directorio.editables') as unknown as (clave: string) => string;
-  const te = useTextosEditables(ted, { espacio: 'directorio', prefijo: 'editables', paquete: 'texts_directorio' });
+  const te = useTextosEditables(ted, { espacio: 'directorio', prefijo: 'editables' });
   const idioma = useLocale();
   const avisar = useAvisos();
   const { estado, instituciones } = useDirectorio();

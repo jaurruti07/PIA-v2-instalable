@@ -1,13 +1,12 @@
 // Formato de fechas y números según el idioma de la página. Intl no tiene datos para los idiomas
 // mayas: en esos casos se usa el formato de Guatemala en español.
-import type { Idioma } from '@/i18n/idiomas';
 
-export function localeFormato(idioma: string): string {
+function localeFormato(idioma: string): string {
   return idioma === 'en' ? 'en' : 'es-GT';
 }
 
 /** Fecha y hora de una marca ISO, o '—' si no hay; si no es una fecha válida se muestra tal cual. */
-export function formatearFechaHora(iso: string, idioma: Idioma | string): string {
+export function formatearFechaHora(iso: string, idioma: string): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

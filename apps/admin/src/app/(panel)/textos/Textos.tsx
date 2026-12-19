@@ -42,7 +42,7 @@ export function Textos() {
   const [ocupado, setOcupado] = useState(false);
   const [sinGuardar, setSinGuardar] = useState(0);
 
-  const actual = vista && vista.idioma === idioma ? vista : null;
+  const actual = vista?.idioma === idioma ? vista : null;
   const filas = useMemo(() => (actual ? filtrarFilas(actual.filas, filtro) : []), [actual, filtro]);
   const paginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
   const visibles = filas.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);

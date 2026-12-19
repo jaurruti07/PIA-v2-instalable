@@ -25,14 +25,14 @@ function leerConfig(): FirebaseOptions {
   const json = process.env.PIA_FIREBASE_CONFIG_JSON;
   if (!json) return DEMO;
   const v: unknown = JSON.parse(json);
-  return typeof v === 'object' && v !== null ? (v as FirebaseOptions) : DEMO;
+  return typeof v === 'object' && v !== null ? (v) : DEMO;
 }
 
-/** Nombre del entorno de la compilación ('' = sin entorno, 'emulador', 'dev'…). */
-export const ENTORNO = process.env.PIA_ENTORNO ?? '';
-
 /** true solo en compilaciones con `--entorno emulador`. */
-export const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
+const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
+
+/** Origen público del entorno (urlSitioPublico de scripts/firebase/entornos; '' sin entorno). */
+export const URL_SITIO_PUBLICO = process.env.PIA_URL_PUBLICA ?? '';
 
 export const FIREBASE_CONFIG: FirebaseDataConfig = {
   firebaseConfig: leerConfig(),

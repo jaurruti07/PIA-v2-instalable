@@ -112,10 +112,10 @@ export function DirectorioTableros() {
     <section className={`section${oscuro ? ' theme-dark' : ''}`} id="directorio" aria-labelledby="tableros-titulo">
       <div className="section-header directorio-cabecera">
         <div>
-          <div className="section-tag"><TextoEditable espacio="tableros" paquete="texts_tableros" clave="tableros.tag" /></div>
-          <h2 id="tableros-titulo" className="section-title"><TextoEditable espacio="tableros" paquete="texts_tableros" clave="tableros.title" /></h2>
+          <div className="section-tag"><TextoEditable espacio="tableros" clave="tableros.tag" /></div>
+          <h2 id="tableros-titulo" className="section-title"><TextoEditable espacio="tableros" clave="tableros.title" /></h2>
           <p className="directorio-aviso">
-            <i className="fas fa-info-circle" aria-hidden="true" /> <TextoEditable espacio="tableros" paquete="texts_tableros" clave="tableros.disclaimer" />
+            <i className="fas fa-info-circle" aria-hidden="true" /> <TextoEditable espacio="tableros" clave="tableros.disclaimer" />
           </p>
         </div>
         <div className="directorio-acciones">
@@ -135,7 +135,7 @@ export function DirectorioTableros() {
       <div className="filter-bar">
         <div className="filter-bar-header">
           <div className="filter-bar-title">
-            <i className="fas fa-sliders-h icono-cian" aria-hidden="true" /> <TextoEditable espacio="tableros" paquete="texts_tableros" clave="tableros.filters_title" />
+            <i className="fas fa-sliders-h icono-cian" aria-hidden="true" /> <TextoEditable espacio="tableros" clave="tableros.filters_title" />
           </div>
           {chips.length > 0 ? (
             <div className="filter-active-count"><i className="fas fa-filter" aria-hidden="true" /> {t('filtros.activos', { total: chips.length })}</div>

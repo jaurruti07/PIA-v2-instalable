@@ -4,7 +4,7 @@
 
 import { safeHref } from './seguridad';
 
-/** Un tablero de rendición de cuentas (forma de tableroDocToJson en js/firebase/model.js). */
+/** Un tablero de rendición de cuentas (forma de tableroDocToJson en el modelo heredado). */
 export interface Tablero {
   id: number;
   nombre_institucion: string;

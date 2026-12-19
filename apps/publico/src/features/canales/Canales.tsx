@@ -43,7 +43,7 @@ type Tema = 'light' | 'dark';
 export function Canales() {
   const t = useTranslations('canales');
   const ted = useTranslations('canales.editables') as unknown as (clave: string) => string;
-  const te = useTextosEditables(ted, { espacio: 'canales', prefijo: 'editables', paquete: 'texts_canales' });
+  const te = useTextosEditables(ted, { espacio: 'canales', prefijo: 'editables' });
   const idioma = useLocale();
   const avisar = useAvisos();
   const { estado, instituciones, ajustes } = useCanales();

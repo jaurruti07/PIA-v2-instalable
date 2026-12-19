@@ -27,7 +27,7 @@ export function Vehiculos() {
   const [filtro, setFiltro] = useState({ placa: '', institucion: '' });
   const [cursores, setCursores] = useState<(string | null)[]>([null]);
   const [dialogo, setDialogo] = useState<{ vehiculo: VehiculoAdmin | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
 
   const cursor = cursores[cursores.length - 1] ?? null;

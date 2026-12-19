@@ -10,7 +10,7 @@ gratuitos y sin cuenta (<https://docs.fluidattacks.com/find-fix/use-cli/overview
 
 | Escáner | Qué revisa | Cómo se usa aquí |
 |---|---|---|
-| SAST (`fluidattacks/sast`) | Código fuente | Imagen Docker, `.fluidattacks/sast.yaml` (código nuevo) y `sast-heredado.yaml` (sitio heredado, informativo) |
+| SAST (`fluidattacks/sast`) | Código fuente | Imagen Docker, `.fluidattacks/sast.yaml` |
 | SCA (`fluidattacks/sca`) | Dependencias con vulnerabilidades conocidas | Imagen Docker, `.fluidattacks/sca.yaml` |
 | SS | Secretos en el código | `fluidattacks/ss-action` en GitHub Actions, `.fluidattacks/ss.yaml` |
 | DAST (`fluidattacks/dast`) | Sitio desplegado: encabezados, CSP, TLS, certificado | Imagen Docker, `.fluidattacks/dast.yaml` |
@@ -37,7 +37,6 @@ Requiere Docker. Desde la raíz del repositorio; los resultados quedan en `resul
 ```bash
 mkdir -p resultados-fluid
 docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sast:latest sast scan /repo/.fluidattacks/sast.yaml
-docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sast:latest sast scan /repo/.fluidattacks/sast-heredado.yaml
 docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sca:latest  sca scan  /repo/.fluidattacks/sca.yaml
 # DAST: solo contra el sitio de PRUEBAS. Hace pocas solicitudes, pero cada página cuenta en la cuota.
 docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/dast:latest dast scan /repo/.fluidattacks/dast.yaml
@@ -48,24 +47,26 @@ excluyen y `strictness_threshold: high`: el escáner sale con código 1 solo si 
 severidad alta o crítica; los demás quedan en el SARIF. Referencia de claves:
 <https://docs.fluidattacks.com/find-fix/use-cli/use-configuration-file>.
 
-El SAST del código nuevo excluye lo generado (`dist*`, `apps/*/out`, `.next`), los recursos de
-terceros copiados (`apps/publico/public/vendor/`, Tesseract) y el sitio heredado, que tiene su propia
-configuración.
+El SAST excluye lo generado (`dist*`, `apps/*/out`, `.next`), los recursos de terceros copiados
+(`apps/publico/public/vendor/`, Tesseract), imágenes y las salidas congeladas de las pruebas
+(`packages/datos/test/fixtures/`). El sitio heredado ya se borró del repositorio, y con él su
+configuración y su trabajo de SAST aparte (`sast-heredado`).
 
 ## En GitHub Actions
 
 `.github/workflows/seguridad.yml`:
 
-- En cada pull request, en cada push a `main`/`firebase` y cada lunes: SAST, SAST heredado
-  (informativo, no bloquea), SCA, secretos y `npm audit` (bloquea con alta o crítica en dependencias
+- En cada pull request, en cada push a `main`/`firebase` y cada lunes: SAST, SCA, secretos y
+  `npm audit` (bloquea con alta o crítica en dependencias
   de producción; las de desarrollo son informativas).
 - DAST: solo el lunes programado o a mano (`workflow_dispatch` con la casilla «dast»), y solo contra
   `pia-dev-6ffaa`. Nunca en pull requests: no debe dispararlo código sin revisar ni gastar cuota.
 - Permisos mínimos: `permissions: {}` global; cada trabajo pide `contents: read` y, si sube SARIF,
   `security-events: write`. `persist-credentials: false` en el checkout.
-- Acciones fijadas por SHA de commit (`actions/checkout` v5.1.0, `actions/upload-artifact` v7.0.2,
-  `actions/setup-node` v6.5.0, `github/codeql-action/upload-sarif` v4.39.7, `fluidattacks/ss-action`
-  1.0.0). Dependabot las actualiza.
+- Acciones fijadas por SHA de commit (`actions/checkout` v7.0.1, `actions/upload-artifact` v7.0.2,
+  `actions/setup-node` v7.2.0, `github/codeql-action/upload-sarif` v4.39.7, `fluidattacks/ss-action`
+  1.0.0); checkout y setup-node con los mismos SHA que los demás flujos (comprobados contra las
+  etiquetas de GitHub el 2026-12-19). Node sale de `.nvmrc`. Dependabot las actualiza.
 - Los SARIF se suben siempre como artefacto (30 días). También se intentan subir a la pestaña
   Security (code scanning), que en repositorios privados exige GitHub Advanced Security; ese paso
   tiene `continue-on-error` para no romper el flujo si no está disponible.
@@ -87,12 +88,13 @@ agregó un archivo canario temporal con `innerHTML`, `eval` y `md5`: reportó F3
 (algoritmo inseguro), con código de salida 0 porque son de severidad menor a 7,0. `eval` no lo marcó
 aparte. El archivo se borró y el escaneo volvió a 0.
 
-### SAST, sitio heredado (informativo)
+### SAST, sitio heredado (informativo; ya retirado)
 
-43 hallazgos, ninguno alto: F086 recursos de CDN sin SRI (40: `admin` 1, `canales…` 7, `directorio`
+En la auditoría, 43 hallazgos, ninguno alto: F086 recursos de CDN sin SRI (40: `admin` 1, `canales…` 7, `directorio`
 6, `gobierno_en_numeros` 7, `index.html` 4, `riesgo` 7, `vehiculos` 8), F065 campos sensibles en
-caché (2, `admin`) y F371 sumidero HTML (1, `admin`). No se corrigen: el heredado no se despliega y
-se va a retirar (ver «Dependencias del sitio heredado» en owasp-top10.md).
+caché (2, `admin`) y F371 sumidero HTML (1, `admin`). No se corrigieron: el heredado no se
+desplegaba y después se borró del repositorio (ver «Retiro del sitio heredado» en owasp-top10.md), con
+lo que estos hallazgos desaparecen.
 
 ### SCA
 

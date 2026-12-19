@@ -21,7 +21,7 @@ export function Instituciones() {
   const { valor: lista, error, recargar, fijar } = useCarga<InstitucionAdmin[]>(useCallback(() => datos().listarInstituciones(), []));
   const [filtro, setFiltro] = useState('');
   const [dialogo, setDialogo] = useState<{ institucion: InstitucionAdmin | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
 
   const abrir = (institucion: InstitucionAdmin | null) => {

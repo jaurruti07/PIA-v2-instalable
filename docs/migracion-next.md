@@ -2,8 +2,9 @@
 
 Estado al 18 de diciembre de 2026: las **seis** páginas públicas están migradas (portada, vehículos,
 directorio, gobierno en números, riesgo y canales; `migrada: true` en `src/lib/rutas.ts`). El sitio
-heredado (`index.html`, `directorio/`…) sigue en el repositorio y se sirve desde `dist/` con
-`npm run build` hasta el corte. El panel nuevo se construye aparte en `apps/admin`.
+heredado (`index.html`, `directorio/`…, `js/`, `admin/`) ya se borró del repositorio: Firebase Hosting
+publica `dist/publico` (este sitio) y `dist-admin` (el panel nuevo, que se construye aparte en
+`apps/admin`). Las menciones al «heredado» que quedan abajo son referencias históricas.
 
 Este documento es la guía de convenciones del sitio nuevo (y de cómo migrar o agregar una página).
 
@@ -22,12 +23,14 @@ packages/datos/            @pia/datos: tipos, reglas de placa, validación, cach
   src/guia-multilingue.ts  guía por voz del portal (`multilingual.portal`) sobre los textos por defecto
   src/textos-editables.ts  reglas de texts_* + diccionario multilingüe (resolverTexto)
   src/cache.ts             createPortalData: caché por TTL, deduplicación, tiempo límite
-  src/firebase/            PortalBackend de Firestore (lite) + port de js/firebase/model.js
-  test/                    Vitest (incluye paridad con js/firebase/model.js y js/pia-data.js)
+  src/firebase/            PortalBackend de Firestore (lite) + port del antiguo js/firebase/model.js
+  src/admin/               escritura del panel y conversiones a documentos (semilla, carga de vehículos)
+  test/                    Vitest (paridad con salidas congeladas del modelo heredado: oraculo-heredado.ts)
 apps/publico/              sitio público Next (exportación estática)
   messages/<idioma>/<espacio>.json   catálogos de textos
   scripts/                 compilar.mjs (entorno + next), entorno.mjs, csp.mjs, postbuild.mjs (CSP,
                            puentes), sincronizar-recursos.mjs y optimizar-imagenes.mjs (WebP, tesseract)
+  recursos/                img/ y favicon.ico de origen (se copian u optimizan al compilar)
   src/app/[locale]/        rutas; layout.tsx = encabezado, pie, proveedor de textos
   src/components/          piezas compartidas (encabezado, pie, panel de accesibilidad, cinta de
                            indicadores, diálogo, avisos, enlace externo…)
@@ -37,7 +40,7 @@ apps/publico/              sitio público Next (exportación estática)
                            useBusquedaPorVoz, useTextosSitio, imagenes (urlImagen), exportar/ (PDF,
                            Excel, CSV y descarga, comunes a todas las páginas)
   src/styles/base.css      estilos compartidos (variables, encabezado, pie, botones, utilidades)
-apps/admin/                panel nuevo (otro equipo; no se documenta aquí)
+apps/admin/                panel nuevo (ver docs/admin-next.md)
 tests/e2e/                 Playwright contra los emuladores y la exportación ya compilada
 ```
 
@@ -47,17 +50,18 @@ tests/e2e/                 Playwright contra los emuladores y la exportación ya
 |---|---|
 | `npm run dev:publico` | servidor de desarrollo en http://127.0.0.1:3100 contra los emuladores (el 3000 lo usa Docker) |
 | `npm run build:publico -- --entorno <nombre>` | exportación estática en `apps/publico/out` y copia a `dist/publico` (ver «Entornos») |
-| `npm run test:unit` | pruebas heredadas (`node --test`) + Vitest de `@pia/datos` |
+| `npm run test:unit` | pruebas de CSP (`node --test tests/unit/*.test.mjs`) + Vitest de `@pia/datos` |
 | `npm run test:e2e` | compila con `--entorno emulador` y corre Playwright (servidor estático en el puerto 3200) |
 | `npm run test:e2e:solo` | corre Playwright sin recompilar |
-| `npm run lint` | sintaxis heredada, reglas, ESLint y verificación de tipos de los paquetes y de `tests/e2e` |
+| `npm run lint` | `eslint .` (un solo `eslint.config.mjs` en la raíz, incluye `firestore.rules`) + `npm run typecheck` (`tsc` de cada espacio de trabajo, de `tests/e2e` y del `tsconfig.json` raíz); reglas en `docs/convenciones.md` |
+| `npm run knip` | archivos, exportaciones y dependencias sin uso (`knip.jsonc`) |
 
 Las pruebas e2e requieren los emuladores en marcha y cargados (`npm run emulators`, `npm run seed`,
 `npm run cargar:vehiculos`). Usan el Google Chrome instalado; en CI se define `CI=1` y se instala Chromium
 con `npm run test:e2e:instalar`. No correr `npm run test:rules` con los emuladores arriba (choque de puertos).
 
-**Cuidado:** `npm run build` (sitio heredado) borra `dist/` completo, incluido `dist/publico`. Compile el
-sitio heredado primero y el nuevo después.
+No hay `npm run build` ni `npm run deploy` generales: el sitio público se compila con `build:publico`, el
+panel con `build:admin`, y `npm run deploy:dev` compila ambos y los publica en pia-dev-6ffaa.
 
 ## Entornos
 
@@ -71,8 +75,12 @@ código (`src/config/firebase.ts`).
 | `npm run build:publico -- --entorno emulador` / `npm run dev:publico` | `demo-pia` | sí (127.0.0.1:8085) | `'self' http://127.0.0.1:8085` |
 | `npm run build:publico -- --entorno dev` | `scripts/firebase/entornos/dev.config.js` (pia-dev-6ffaa) | no | `'self' https://firestore.googleapis.com` |
 
-- Cualquier otro nombre lee `scripts/firebase/entornos/<nombre>.config.js` (los mismos archivos del sitio
-  heredado). Se rechaza el proyecto `pia-portal-integridad`.
+- Cualquier otro nombre lee `scripts/firebase/entornos/<nombre>.config.js`. Se rechaza el proyecto
+  `pia-portal-integridad`.
+- El origen público del entorno (`urlSitioPublico` del mismo archivo; `http://127.0.0.1:5050` con
+  `--entorno emulador`; ninguno sin entorno) llega como `PIA_URL_PUBLICA` y fija `metadataBase` en
+  `generateMetadata` del diseño. Las páginas emiten alternativas `hreflang` por idioma más `x-default`
+  (español) con `src/i18n/metadatos.ts`.
 - Solo la compilación `emulador` conecta con los emuladores y solo ella pone `127.0.0.1:8085` en la CSP.
   La variable antigua `PIA_CSP_EMULADOR` ya no existe: si está definida, la compilación falla.
 - El SDK de Firebase (lite, ~100 KB) se carga bajo demanda en la primera lectura (`src/lib/datos.ts`); el
@@ -82,8 +90,8 @@ código (`src/config/firebase.ts`).
 
 - Toda página vive bajo un prefijo de idioma: `/es/vehiculos/`, `/en/vehiculos/`, `/quc/vehiculos/`…
   Idiomas: `es` (por defecto), `en`, `quc` (K'iche'), `kek` (Q'eqchi'), `cak` (Kaqchikel), `mam`,
-  `tzj` (Tz'utujil), `poh` (Poqomchi'). La lista está en `src/i18n/idiomas.ts`, con la clave heredada de
-  `js/pia-i18n.js` de cada uno (`kiche`, `qeqchi`…).
+  `tzj` (Tz'utujil), `poh` (Poqomchi'). La lista está en `src/i18n/idiomas.ts`, con la clave heredada del
+  antiguo `js/pia-i18n.js` de cada uno (`kiche`, `qeqchi`…).
 - Barra final obligatoria (`trailingSlash: true`), igual que el sitio heredado.
 - La URL heredada (`/vehiculos/`) es una página puente estática generada por `postbuild.mjs`
   (`RUTAS_PUENTE`): redirige a `/<idioma>/vehiculos/` con el idioma guardado en `localStorage`
@@ -93,8 +101,8 @@ código (`src/config/firebase.ts`).
   En el servidor de desarrollo `/` no existe (solo en la exportación).
 - El selector de idioma guarda la elección en `pia_idioma` y cambia el prefijo de la URL. No hay cookies
   ni detección por el navegador (`localeCookie: false`, `localeDetection: false`).
-- Al publicar, conviene además una redirección 301 de Firebase Hosting por cada ruta migrada (ver
-  «Corte en Firebase Hosting»).
+- `firebase.json` no define redirecciones 301: las URL heredadas las resuelven las páginas puente (ver
+  «Firebase Hosting»).
 
 ## Acceso a datos: `PortalData`
 
@@ -146,8 +154,9 @@ interface PortalData {
 6. **Textos:** `messages/es/<espacio>.json` y agregue el espacio a `ESPACIOS` en `src/i18n/catalogos.ts`.
    Las claves quedan tipadas: un `t('clave')` inexistente no compila.
 7. **Pruebas:** `tests/e2e/<pagina>.spec.ts` con el patrón de `vehiculos.spec.ts` (ver «Pruebas»).
-8. **Verificar:** `npm run lint`, `npm run test:unit`, `npm run test:e2e`, y comparar lado a lado con la
-   página heredada (http://127.0.0.1:5050/<ruta>/ con los emuladores).
+8. **Verificar:** `npm run lint`, `npm run knip`, `npm run test:unit`, `npm run test:e2e`. (La
+   comparación lado a lado con la página heredada ya no es posible: el sitio heredado se borró del
+   repositorio.)
 
 ## Textos e idiomas
 
@@ -202,8 +211,9 @@ te.dato(metrica.titulo, 'metricas.x'); // dato en español de un paquete, traduc
 ```
 
 - Los textos editables de una página van en su catálogo bajo un objeto propio (`editables`) con **las
-  mismas claves que usa el panel** (las de `data-pia-text` del HTML heredado; catálogo del panel en
-  `admin/js/catalogs/*TextsCatalog.js`). Así la clave de `texts_<módulo>` es la clave del catálogo.
+  mismas claves que usa el panel** (las de `data-pia-text` del HTML heredado; el catálogo del panel, antes
+  `admin/js/catalogs/*TextsCatalog.js`, hoy se genera en `packages/datos/src/admin/textos-catalogo.generado.ts`
+  con `npm run catalogos:admin`). Así la clave de `texts_<módulo>` es la clave del catálogo.
   Tipar las claves: `ClavesDe<typeof catalogo.editables>` (exportado por el mismo archivo).
 - Reglas (`resolverTexto` en `@pia/datos`, `textos-editables.ts`, con pruebas):
   - Español: la edición del panel si existe; si no, el catálogo.
@@ -224,7 +234,7 @@ Funciones multilingües y de audio del sitio heredado (pendientes de migrar con 
 | Función | Dónde | Estado |
 |---|---|---|
 | Traducción por diccionario del DOM (`pia-i18n.js`, `EXACT_DICTIONARY`, 45 términos × 8 idiomas) | todas las páginas salvo vehículos (que fuerza español) | reemplazada por catálogos; solo el menú está sembrado en idiomas mayas |
-| Guía multilingüe (`multilingual_guide.json`: `portal.<idioma>.{langName, ttsLang, modules}`, `canales`, `i18n`), editable en `admin/js/multilingual-guide-manager.js` | portada y Canales | `portal`: migrada en la portada (`features/inicio/GuiaInclusion.tsx`; textos por defecto en `guia-portal.json`, mezcla con `mezclarGuiaPortal`); `i18n`: aplicado por `useTextosEditables`; `canales`: pendiente |
+| Guía multilingüe (`multilingual_guide.json`: `portal.<idioma>.{langName, ttsLang, modules}`, `canales`, `i18n`), editable en el panel | portada y Canales | `portal`: migrada en la portada (`features/inicio/GuiaInclusion.tsx`; textos por defecto en `guia-portal.json`, mezcla con `mezclarGuiaPortal`); `i18n`: aplicado por `useTextosEditables`; `canales`: pendiente |
 | Lectura en voz alta (`speechSynthesis`) | portada, Canales, `pia-i18n.js` | compartida: `useLecturaVoz` + `BotonLeerEnVoz`; en la guía de la portada y en el panel de accesibilidad del encabezado (todas las páginas) |
 | Alto contraste y tamaño de texto | portada (guía), barra superior heredada sin uso | compartida: `HerramientasAccesibilidad`, en el panel de accesibilidad del encabezado (todas las páginas); preferencia en `pia_accesibilidad` |
 | Búsqueda por voz (`SpeechRecognition`) | vehículos, directorio, tableros, Canales | migrada en las cuatro (`src/lib/useBusquedaPorVoz.ts`, `es-ES`/`en`) |
@@ -245,9 +255,9 @@ Funciones multilingües y de audio del sitio heredado (pendientes de migrar con 
   - `style-src 'self'` impide atributos `style=""` en el HTML prerenderizado. Use clases; para anchos
     dinámicos, `ref.current.style` (CSSOM) en un efecto. `postbuild.mjs` falla si encuentra manejadores
     `on…=` en línea y avisa si encuentra `style=`.
-  - Lo que una `<meta>` no puede hacer y debe ir en cabeceras HTTP de Firebase Hosting al hacer el corte:
-    `frame-ancestors 'none'`, `report-to`, y la CSP del *worker* de tesseract (un worker dedicado no
-    hereda la `<meta>` del documento).
+  - Lo que una `<meta>` no puede hacer va en cabeceras HTTP de Firebase Hosting (`firebase.json`):
+    `frame-ancestors 'none'` y la CSP del *worker* de tesseract (un worker dedicado no hereda la `<meta>`
+    del documento). `report-to` no está configurado.
 - Prohibido: `dangerouslySetInnerHTML`, manejadores en línea, `eval`/`new Function`, scripts de CDN
   (ESLint: `react/no-danger`, `no-eval`, `no-implied-eval`, `no-new-func`, `no-script-url`).
 - Toda URL que venga de Firestore pasa por `safeHref` / `safeImageUrl` (solo `http(s)` o rutas del sitio).
@@ -290,8 +300,12 @@ Piezas compartidas de accesibilidad y voz:
 
 ## Pruebas
 
-- Lógica en `packages/datos/test/*.test.ts` (Vitest). La prueba de placas compara `placa.ts` con
-  `js/firebase/model.js` y `js/pia-data.js`: si cambia la regla en un lado, falla.
+- Lógica en `packages/datos/test/*.test.ts` (Vitest). Las pruebas de paridad (placas, modelo, panel)
+  ya no importan el antiguo `js/firebase/model.js` (borrado): `test/oraculo-heredado.ts` devuelve sus
+  salidas congeladas en `test/fixtures/modelo-heredado.json`, así que un cambio de regla en el port hace
+  fallar la prueba. Para volver a grabarlas (solo si hiciera falta): restaurar el archivo con
+  `git show 374cfe3:js/firebase/model.js > js/firebase/model.js`, correr Vitest con
+  `PIA_GRABAR_HEREDADO=1` y volver a borrarlo.
 - Flujos en `tests/e2e/*.spec.ts` (Playwright, un solo proceso):
   - `apoyo.ts`: `fijarVisibilidad({...})` cambia `pages_visibility` con firebase-admin y devuelve la
     función que lo restaura (llamarla siempre en `finally`/`afterAll`); `registrarFirestore(page)`
@@ -302,32 +316,31 @@ Piezas compartidas de accesibilidad y voz:
 
 ## Qué hacer y qué no
 
-- Imágenes: `public/img` se genera con `scripts/optimizar-imagenes.mjs` (sharp): solo las listadas en
-  `IMAGENES`, en WebP (logos ≤ 640 px, fotos ≤ 1920 px). En el código se escribe la ruta original
+- Imágenes: `public/img` se genera con `scripts/optimizar-imagenes.mjs` (sharp) a partir de
+  `recursos/img/`: solo las listadas en `IMAGENES`, en WebP (logos ≤ 640 px, fotos ≤ 1920 px). En el código se escribe la ruta original
   (`/img/x.png`, también la que guarda el panel) y se pasa por `urlImagen()` (`src/lib/imagenes.ts`).
   Una imagen nueva se agrega a `IMAGENES`. Los PDF usan `logo-gobierno-pdf.png` sin convertir (jsPDF no lee
   WebP). OCR: solo se publican los núcleos `tesseract-core-lstm` y `-simd-lstm`; `ocr.ts` elige uno.
 - Sí: lógica en `@pia/datos` con pruebas; textos en catálogos; clases CSS; componentes de servidor por
   defecto y `'use client'` solo donde hay interacción; imports dinámicos para lo pesado (OCR, PDF, Excel).
 - No: importar Firebase en componentes; leer colecciones completas; `style=""` o HTML crudo; nuevas
-  dependencias de CDN; tocar `js/firebase/model.js`, las reglas o el modelo de datos sin decisión
+  dependencias de CDN; tocar las conversiones de `@pia/datos`, las reglas o el modelo de datos sin decisión
   explícita; `next/image` (necesita optimizador y escribe estilos en línea; se usa `<img>`).
 - Exportación estática (`output: 'export'`): no hay SSR, rutas de API, middleware, *server actions* ni
   optimizador de imágenes. Todo dato se lee en el navegador.
 
-## Corte en Firebase Hosting (pendiente, no aplicado)
+## Firebase Hosting
 
-`firebase.json` sigue sirviendo el sitio heredado (`dist/`). Para publicar el sitio nuevo:
+El corte ya está aplicado: `firebase.json` define dos sitios, el destino `publico` (`dist/publico`, este
+sitio) y el destino `admin` (`dist-admin`, el panel). `npm run deploy:dev` compila ambos con
+`--entorno dev` y los publica en pia-dev-6ffaa (junto con las reglas de Firestore). Para otro proyecto:
 
 1. Compilar con `npm run build:publico -- --entorno <proyecto>` (archivo
    `scripts/firebase/entornos/<proyecto>.config.js`; ver «Entornos»). Comprobar que la CSP de
    `dist/publico/es/index.html` no contiene `127.0.0.1`.
-2. Servir `dist/publico` (o copiar su contenido a la raíz pública) y agregar en `firebase.json`:
-   - `redirects` 301: `/vehiculos/` → `/es/vehiculos/` (y las demás páginas migradas).
-   - `headers` para `**`: `Content-Security-Policy: frame-ancestors 'none'` (más `report-to` si se
-     quiere), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-     `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`; para
-     `/vendor/tesseract/**`, la misma CSP de las páginas (el *worker* no la hereda).
-   - Caché larga e inmutable para `/_next/static/**`.
-3. Mientras el sitio heredado siga sirviendo `dist/`, `dist/publico` queda expuesto en `/publico/…`:
-   no publicar en ese estado.
+2. Cabeceras del destino `publico` en `firebase.json`: para `**`, CSP con `frame-ancestors 'none'`,
+   `X-Frame-Options`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+   `Permissions-Policy: camera=(self), microphone=(self), geolocation=()…`, HSTS y COOP/CORP; para
+   `/vendor/tesseract/**`, una CSP propia para el *worker*; caché larga e inmutable para `/_next/static/**`.
+3. No hay `redirects` 301: las URL heredadas (`/vehiculos/`…) y la raíz `/` las resuelven las páginas
+   puente de `postbuild.mjs`.

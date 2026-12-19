@@ -50,7 +50,7 @@ export function Apariencia() {
   const cargar = useCallback(() => (activo ? datos().leerUiModulo(activo) : Promise.resolve(null)), [activo]);
   const { valor: estado, error, recargar, fijar } = useCarga<EstadoUiModulo | null>(cargar);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [ocupado, setOcupado] = useState(false);
   const [seccionBorrador, setSeccionBorrador] = useState<Record<string, string>>({});
   const [errorSeccion, setErrorSeccion] = useState<Record<string, string>>({});

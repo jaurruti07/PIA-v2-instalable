@@ -36,7 +36,7 @@ export function Directorio() {
   const { valor: lista, error, recargar, fijar } = useCarga<RegistroDirectorioAdmin[]>(useCallback(() => datos().listarDirectorio(), []));
   const [filtro, setFiltro] = useState('');
   const [dialogo, setDialogo] = useState<{ registro: RegistroDirectorioAdmin | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
 
   const abrir = (registro: RegistroDirectorioAdmin | null) => {

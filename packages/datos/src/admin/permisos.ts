@@ -21,11 +21,11 @@ export interface PerfilOperador {
 }
 
 /**
- * Port de userCanManage (js/firebase/model.js) y de canManageAny (firestore.rules): administrador,
+ * Port de userCanManage (modelo heredado) y de canManageAny (firestore.rules): administrador,
  * o operador activo con la lista vacía o con alguno de los módulos.
  */
 export function puedeGestionar(perfil: PerfilOperador | null | undefined, claves: ClaveModulo | readonly ClaveModulo[]): boolean {
-  if (!perfil || perfil.estado !== 'active') return false;
+  if (perfil?.estado !== 'active') return false;
   if (perfil.rol === 'admin') return true;
   if (perfil.rol !== 'data_operator') return false;
   const lista: readonly string[] = typeof claves === 'string' ? [claves] : claves;
@@ -33,7 +33,7 @@ export function puedeGestionar(perfil: PerfilOperador | null | undefined, claves
 }
 
 export function esAdmin(perfil: PerfilOperador | null | undefined): boolean {
-  return Boolean(perfil && perfil.estado === 'active' && perfil.rol === 'admin');
+  return perfil?.estado === 'active' && perfil.rol === 'admin';
 }
 
 /** Pantallas del panel nuevo. Cada pantalla declara su clave y el menú se filtra con ella. */
@@ -57,7 +57,7 @@ export type Pantalla =
 
 /** Port de hasAccessToModule (admin/js/app.js) para las pantallas de este panel. */
 export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pantalla: Pantalla): boolean {
-  if (!perfil || perfil.estado !== 'active') return false;
+  if (perfil?.estado !== 'active') return false;
   switch (pantalla) {
     case 'tablero':
     case 'cuenta':

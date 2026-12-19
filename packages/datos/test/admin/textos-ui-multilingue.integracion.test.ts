@@ -103,77 +103,30 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
     await deleteApp(adminApp);
   }, 60_000);
 
-  it('textos: editar, conflicto por clave, rechazo de HTML, permisos y restaurar; paquete sin editor', async () => {
+  it('textos: lectura con permisos por módulo', async () => {
     const a = await entrar('dir-a', correos.directorio!);
-    const b = await entrar('dir-b', correos.directorio!);
-    const resumen = await a.resumenTextos();
-    expect(resumen.map((r) => r.modulo)).toEqual(['directorio']);
     const e = await a.leerTextos('directorio');
-    const lema = e.textos.find((t) => t.clave === 'hero.lema')!;
-    const eyebrow = e.textos.find((t) => t.clave === 'hero.eyebrow')!;
-    const nuevo = `Lema de prueba ${sufijo}`;
-
-    // b lee antes de que a guarde: su versión de hero.lema queda vieja, la de hero.eyebrow no.
-    const eb = await b.leerTextos('directorio');
-    const r = await a.guardarTextos('directorio', [{ clave: 'hero.lema', valor: `  ${nuevo}\n`, version: lema.version }]);
-    expect(r.publicacionPendiente).toEqual([]);
-    expect(r.bitacoraFallida).toBe(false);
-    expect(r.valor.textos.find((t) => t.clave === 'hero.lema')).toMatchObject({ actual: nuevo, modificado: true });
-    expect(await paquete<Record<string, string>>('texts_directorio')).toMatchObject({ 'hero.lema': nuevo });
-    expect(await paqueteCrudo('texts_directorio')).not.toContain(correos.directorio);
-
-    const vieja = eb.textos.find((t) => t.clave === 'hero.lema')!;
-    let conflicto: unknown;
-    try { await b.guardarTextos('directorio', [{ clave: 'hero.lema', valor: 'Otro', version: vieja.version }]); } catch (err) { conflicto = err; }
-    expect(conflicto).toBeInstanceOf(ErrorDatos);
-    expect((conflicto as ErrorDatos).codigo).toBe('conflicto');
-    expect(Object.keys((conflicto as ErrorDatos).campos)).toEqual(['hero.lema']);
-    // Otra clave con la versión de b sí se guarda (el cambio de a no estorba).
-    const r2 = await b.guardarTextos('directorio', [{ clave: 'hero.eyebrow', valor: `Ceja ${sufijo}`, version: eyebrow.version }]);
-    expect(r2.valor.textos.filter((t) => t.modificado).map((t) => t.clave).sort()).toEqual(['hero.eyebrow', 'hero.lema']);
-
-    expect(await codigoDe(a.guardarTextos('directorio', [{ clave: 'hero.lema', valor: '<b>x</b>', version: '' }]))).toBe('validacion');
-    expect(await codigoDe(a.guardarTextos('portal', [{ clave: 'hero.eyebrow', valor: 'x', version: '' }]))).toBe('permiso');
+    expect(e.textos.some((t) => t.clave === 'hero.lema')).toBe(true);
     expect(await codigoDe(a.leerTextos('portal'))).toBe('permiso');
-
-    // Guardar el texto por defecto quita la edición (como el panel heredado).
-    const e3 = await a.leerTextos('directorio');
-    const ey = e3.textos.find((t) => t.clave === 'hero.eyebrow')!;
-    await a.guardarTextos('directorio', [{ clave: 'hero.eyebrow', valor: ey.porDefecto, version: ey.version }]);
-    const sinEyebrow = await paquete<Record<string, string>>('texts_directorio');
-    expect(sinEyebrow).not.toHaveProperty('hero.eyebrow');
-
-    const e4 = await a.leerTextos('directorio');
-    const versiones = Object.fromEntries(e4.textos.filter((t) => t.modificado).map((t) => [t.clave, t.version]));
-    const rest = await a.restaurarTextos('directorio', { tipo: 'todo' }, versiones);
-    expect(rest.valor.textos.some((t) => t.modificado)).toBe(false);
-    expect(await paquete('texts_directorio')).toEqual({});
-
-    const log = await bitacoraDe(correos.directorio!);
-    expect(log.some((l) => l.action === 'ACTUALIZACIÓN' && l.module === 'directorio' && l.details.includes('hero.lema'))).toBe(true);
-    expect(log.some((l) => l.action === 'RESTAURACIÓN' && l.module === 'directorio')).toBe(true);
   }, 60_000);
 
-  it('de punta a punta: texto en español y su traducción por diccionario en otro idioma', async () => {
+  it('de punta a punta: dato en español y su traducción por diccionario en otro idioma', async () => {
     const portal = await entrar('portal', correos.portal!);
     const e = await portal.leerTextos('portal');
     const t = e.textos.find((x) => x.clave === 'hero.eyebrow')!;
-    // (No depende de si el catálogo k'iche' la traduce: los catálogos mayas son borradores que cambian;
-    // abajo se pasa el español como «traducido» para probar solo el diccionario.)
+    // Un dato en español distinto del catálogo (p. ej. el título de una métrica cambiado en el panel):
+    // fuera del español se muestra con la traducción del diccionario.
     const es = `Transparencia de prueba ${sufijo}`;
     const quc = `Q'alajinik ${sufijo}`;
-    await portal.guardarTextos('portal', [{ clave: 'hero.eyebrow', valor: es, version: t.version }]);
     const m = await portal.leerMultilingue();
     expect(m.diccionario.kiche?.terminos[es]).toBeUndefined();
     await portal.guardarDiccionario('kiche', [{ termino: es, traduccion: quc, base: null }]);
 
-    const textos = await paquete<Record<string, string>>('texts_portal');
     const multi = await paquete<{ i18n: Record<string, Record<string, string>> }>('multilingual');
-    expect(textos['hero.eyebrow']).toBe(es);
     expect(multi.i18n.kiche?.[es]).toBe(quc);
     expect(await paqueteCrudo('multilingual')).not.toContain(correos.portal);
-    // Lo que mostraría el sitio público con esos paquetes (misma función que usa apps/publico).
-    const fuentes = { es: t.porDefecto, traducido: t.porDefecto, editadoEs: textos['hero.eyebrow'] };
+    // Lo que mostraría el sitio público con ese paquete (misma función que usa apps/publico).
+    const fuentes = { es: t.porDefecto, traducido: t.porDefecto, editadoEs: es };
     expect(resolverTexto({ ...fuentes, idioma: 'es' })).toBe(es);
     expect(resolverTexto({ ...fuentes, idioma: 'quc', diccionario: multi.i18n.kiche })).toBe(quc);
     expect(resolverTexto({ ...fuentes, idioma: 'mam', diccionario: multi.i18n.mam })).toBe(es);

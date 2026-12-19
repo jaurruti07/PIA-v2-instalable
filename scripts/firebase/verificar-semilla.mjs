@@ -5,10 +5,10 @@
 // falla de inmediato con un mensaje claro, en lugar de romper después las pruebas del sitio público.
 //
 // Qué compara:
-//   - Cada colección que escribe la semilla (datos-iniciales/ convertidos con model.datasetsToDocs):
+//   - Cada colección que escribe la semilla (datos-iniciales/ convertidos con conjuntosADocs):
 //     mismos IDs y mismo contenido, sin contar `updatedAt`.
 //   - Los paquetes públicos `published_data/*`: mismo payload (JSON equivalente) e itemCount que
-//     model.buildBundles sobre la semilla.
+//     paquetesDeConjuntos sobre la semilla.
 //   - Vehículos: o bien exactamente las placas de demostración de la semilla, o bien exactamente las
 //     placas canónicas de la exportación real (`npm run cargar:vehiculos`); el paquete
 //     `vehiculos_instituciones` debe tener los totales que salen de los vehículos que hay.
@@ -30,7 +30,11 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import * as model from '../../js/firebase/model.js';
+import { BUNDLE_KEYS, normalizePlate, vehicleDocId } from '@pia/datos';
+import { parseBundleDoc } from '@pia/datos/firebase';
+import {
+  COLECCIONES, conjuntosADocs, contarVehiculosPorInstitucion, docsAVisibilidad, paqueteADoc, paqueteDeConjuntos
+} from '@pia/datos/admin';
 import { leerDatosSemilla } from './datos-semilla.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -89,14 +93,14 @@ const lista = (xs) => xs.slice(0, MAX_LISTA).join(', ') + (xs.length > MAX_LISTA
 // Esperado: la semilla
 // ----------------------------------------------------------------------------
 const datasets = leerDatosSemilla((m) => console.warn(`[verificar-semilla] Aviso: ${m}`));
-const esperados = model.datasetsToDocs(datasets);
+const esperados = conjuntosADocs(datasets);
 const porColeccion = new Map();
 for (const d of esperados) {
   if (!porColeccion.has(d.collection)) porColeccion.set(d.collection, new Map());
   porColeccion.get(d.collection).set(d.id, d.data);
 }
-const COL_VEH = model.COLLECTIONS.vehiculos;
-const COL_VIS = model.COLLECTIONS.pagesVisibility;
+const COL_VEH = COLECCIONES.vehiculos;
+const COL_VIS = COLECCIONES.pagesVisibility;
 
 const app = initializeApp({ projectId }, 'verificar-semilla');
 const db = getFirestore(app);
@@ -153,7 +157,7 @@ if (placasActuales.size === placasSemilla.size && [...placasSemilla].every((id) 
     const esperadas = new Set();
     for (const v of exp.vehiculos ?? []) {
       const p = String(v.placa ?? '');
-      if (p && model.normalizePlate(p) === p) esperadas.add(model.vehicleDocId(p));
+      if (p && normalizePlate(p) === p) esperadas.add(vehicleDocId(p));
     }
     return { ruta, exp, esperadas };
   });
@@ -177,20 +181,20 @@ if (placasActuales.size === placasSemilla.size && [...placasSemilla].every((id) 
 // 3. Paquetes públicos
 // ----------------------------------------------------------------------------
 const paquetes = await leerColeccion('published_data');
-const contadores = model.countVehiclesByInstitution([...vehiculos.values()]);
-const visibilidadActual = model.docsToPagesVisibility([...(await leerColeccion(COL_VIS)).values()]);
-const sobranPaquetes = [...paquetes.keys()].filter((k) => !model.BUNDLE_KEYS.includes(k));
+const contadores = contarVehiculosPorInstitucion([...vehiculos.values()]);
+const visibilidadActual = docsAVisibilidad([...(await leerColeccion(COL_VIS)).values()]);
+const sobranPaquetes = [...paquetes.keys()].filter((k) => !BUNDLE_KEYS.includes(k));
 if (sobranPaquetes.length) avisar(`published_data: paquetes que la semilla no escribe (restos de pruebas de «Textos e idiomas» si son i18n_*): ${lista(sobranPaquetes)}`);
 const resumenPaquetes = [];
-for (const clave of model.BUNDLE_KEYS) {
+for (const clave of BUNDLE_KEYS) {
   const actual = paquetes.get(clave);
   if (!actual) { avisar(`published_data/${clave}: no existe.`); continue; }
-  let esperado = model.buildBundle(clave, { ...datasets, vehicleCounts: contadores });
+  let esperado = paqueteDeConjuntos(clave, { ...datasets, vehicleCounts: contadores });
   if (clave === 'pages_visibility') {
     // El paquete debe reflejar la colección; fuera de `vehiculos`, la colección ya se comparó con la semilla.
-    esperado = model.makeBundleDoc(clave, visibilidadActual);
+    esperado = paqueteADoc(clave, visibilidadActual);
   }
-  const payloadActual = model.parseBundleDoc(actual);
+  const payloadActual = parseBundleDoc(actual);
   const payloadEsperado = JSON.parse(esperado.data.payload);
   resumenPaquetes.push(`${clave} ${actual.itemCount}`);
   if (actual.itemCount !== esperado.data.itemCount) {
@@ -209,17 +213,17 @@ for (const clave of model.BUNDLE_KEYS) {
 // ----------------------------------------------------------------------------
 // 4. Restos de pruebas
 // ----------------------------------------------------------------------------
-const roles = await leerColeccion(model.COLLECTIONS.usersRoles);
+const roles = await leerColeccion(COLECCIONES.usersRoles);
 const rolesPrueba = [...roles].filter(([, d]) => String(d.email ?? '').endsWith(DOMINIO_PRUEBAS)).map(([id, d]) => `${id} (${d.email})`);
-if (rolesPrueba.length) avisar(`${model.COLLECTIONS.usersRoles}: ${rolesPrueba.length} rol(es) de cuentas de prueba: ${lista(rolesPrueba)}`);
+if (rolesPrueba.length) avisar(`${COLECCIONES.usersRoles}: ${rolesPrueba.length} rol(es) de cuentas de prueba: ${lista(rolesPrueba)}`);
 
-const bitacora = await db.collection(model.COLLECTIONS.auditLogs).get();
+const bitacora = await db.collection(COLECCIONES.auditLogs).get();
 const logsPrueba = bitacora.docs.filter((d) => String(d.get('user_email') ?? '').endsWith(DOMINIO_PRUEBAS));
-if (logsPrueba.length) avisar(`${model.COLLECTIONS.auditLogs}: ${logsPrueba.length} entrada(s) de cuentas de prueba.`);
+if (logsPrueba.length) avisar(`${COLECCIONES.auditLogs}: ${logsPrueba.length} entrada(s) de cuentas de prueba.`);
 
 // «Textos e idiomas» (pia_textos_i18n + paquetes i18n_*): la semilla no deja ninguna edición; los
 // paquetes i18n_* que queden aparecen arriba como «paquetes desconocidos».
-for (const col of [model.COLLECTIONS.uiMediaAssets, model.COLLECTIONS.storageMigrations, 'pia_textos_i18n']) {
+for (const col of [COLECCIONES.uiMediaAssets, COLECCIONES.storageMigrations, 'pia_textos_i18n']) {
   const n = (await db.collection(col).select().get()).size;
   if (n && !porColeccion.has(col)) avisar(`${col}: ${n} documento(s); la semilla no escribe ninguno.`);
 }

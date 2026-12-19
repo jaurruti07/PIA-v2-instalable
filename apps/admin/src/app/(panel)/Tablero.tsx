@@ -54,7 +54,7 @@ export function Tablero() {
     }
   };
 
-  const tarjetas: { titulo: string; valor: number | null | undefined; enlace?: string }[] = resumen ? [
+  const tarjetas: { titulo: string; valor: number | null | undefined; enlace?: string | undefined }[] = resumen ? [
     { titulo: 'Vehículos registrados', valor: resumen.vehiculos, enlace: puedeGestionar(perfil, 'vehiculos') ? '/vehiculos/' : undefined },
     { titulo: 'Instituciones vehiculares', valor: resumen.institucionesVehiculos, enlace: puedeGestionar(perfil, 'vehiculos') ? '/vehiculos/instituciones/' : undefined },
     { titulo: 'Directorio (instituciones)', valor: resumen.instituciones },

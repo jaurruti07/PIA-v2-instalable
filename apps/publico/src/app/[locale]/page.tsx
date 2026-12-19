@@ -3,7 +3,8 @@
 // por sección). La portada no está en `pages_visibility`: siempre visible.
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { IDIOMAS, idiomaDe } from '@/i18n/idiomas';
+import { idiomaDe } from '@/i18n/idiomas';
+import { alternativas } from '@/i18n/metadatos';
 import { HeroeInicio } from '@/features/inicio/HeroeInicio';
 import { CintaMetricas } from '@/features/inicio/CintaMetricas';
 import { SeccionPortal } from '@/features/inicio/SeccionPortal';
@@ -21,10 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t('titulo'),
     description: t('descripcion'),
-    alternates: {
-      canonical: `/${locale}/`,
-      languages: Object.fromEntries(IDIOMAS.map((i) => [i, `/${i}/`]))
-    }
+    alternates: alternativas(locale, '')
   };
 }
 

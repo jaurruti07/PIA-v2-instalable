@@ -17,7 +17,7 @@ const ICONOS: Record<Automatico, string> = {
 export function IndicadoresTableros() {
   const t = useTranslations('tableros.indicadores');
   const tEditables = useTranslations('tableros.editables') as unknown as (clave: string) => string;
-  const te = useTextosEditables(tEditables, { espacio: 'tableros', prefijo: 'editables', paquete: 'texts_tableros' });
+  const te = useTextosEditables(tEditables, { espacio: 'tableros', prefijo: 'editables' });
   const { estado, tableros } = useTableros();
   const valores = useMemo(() => (estado === 'listo' ? valoresKpiTableros(tableros) : undefined), [estado, tableros]);
   // Las mismas cinco celdas que el HTML heredado, mientras el panel no configure otras.

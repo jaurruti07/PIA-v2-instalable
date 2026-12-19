@@ -4,8 +4,8 @@
 // rol (el registro está abierto por diseño), operador inactivo, operador limitado a un módulo que
 // intenta escalar, falsificación de la bitácora, enumeración de vehículos y documentos malformados.
 //
-// No depende del modelo heredado (js/firebase/model.js): los documentos se escriben a mano, tal como
-// los mandaría un atacante con la configuración web pública y su propio token.
+// No usa las funciones de conversión del panel: los documentos se escriben a mano, tal como los
+// mandaría un atacante con la configuración web pública y su propio token.
 //
 // Dos formas de ejecutarlo:
 //   - En la CI, junto con las demás pruebas de reglas: `npm run test:rules` (emuladores nuevos).

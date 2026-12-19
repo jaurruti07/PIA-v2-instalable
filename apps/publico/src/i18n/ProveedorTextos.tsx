@@ -15,7 +15,7 @@ import { ProveedorTextosCliente } from './ProveedorTextosCliente';
 export async function ProveedorTextos({ espacios = [], children }: { espacios?: readonly Espacio[]; children: ReactNode }) {
   const todos = (await getMessages()) as Mensajes;
   const lista = ['comun', ...espacios] as Espacio[];
-  const elegidos = Object.fromEntries(lista.map((e) => [e, todos[e] ?? {}])) as Mensajes;
+  const elegidos: Mensajes = Object.fromEntries(lista.map((e) => [e, todos[e] ?? {}]));
   return (
     <ProveedorTextosCliente idioma={idiomaDe(await getLocale())} espacios={lista} mensajes={elegidos} titulo={espacios.length > 0}>
       {children}

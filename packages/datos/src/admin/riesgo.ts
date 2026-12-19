@@ -1,7 +1,7 @@
 // Riesgo en la Mira (pia_riesgo_ciclos, pia_riesgo_instituciones, pia_riesgo_frecuentes; paquete
 // `riesgo`): conversión, validación y la parte de AdminData del módulo `riesgo`.
 //
-// La conversión es port de js/firebase/model.js (riesgoCicloToDoc, riesgoInstitucionToDoc,
+// La conversión es port del modelo heredado (riesgoCicloToDoc, riesgoInstitucionToDoc,
 // riesgoFrecuenteToDoc, riesgoToDocs, docsToRiesgo). La cinta de cifras del ciclo (ribbonStats) se
 // recalcula como riesgoRibbon de admin/js/api-local/handlers/modules.js cada vez que cambian las
 // instituciones del ciclo. Las pruebas de paridad están en test/admin/tableros-riesgo-metricas.test.ts.

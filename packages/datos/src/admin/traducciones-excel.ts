@@ -220,7 +220,7 @@ export function analizarImportacion(hojas: readonly HojaLeida[], ctx: ContextoIm
     if (nombres.length > LIMITES_IMPORTACION.columnas) throw new ErrorArchivo(`La hoja «${h.hoja}» tiene más de ${LIMITES_IMPORTACION.columnas} columnas.`);
     const iEspacio = nombres.indexOf('Espacio');
     const iClave = nombres.indexOf('Clave');
-    const iEs = nombres.findIndex((n) => /\(es\)$/.test(n));
+    const iEs = nombres.findIndex((n) => n.endsWith("(es)"));
     if (iEspacio < 0 || iClave < 0) {
       vista.avisos.push(`Hoja «${h.hoja}» ignorada: no tiene las columnas Espacio y Clave.`);
       continue;

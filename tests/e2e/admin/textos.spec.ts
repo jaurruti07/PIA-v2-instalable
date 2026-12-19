@@ -172,7 +172,7 @@ test('Excel: exportar, editar, importar con vista previa (rechazos incluidos) y 
   const editado = path.join(dir, 'editado.xlsx');
   await writeXlsxFile([{
     sheet: comun!.hoja,
-    data: filas.map((r) => r.map((v) => ({ type: String, value: v === null || v === undefined ? '' : String(v) })))
+    data: filas.map((r) => r.map((v) => ({ type: String, value: typeof v === 'string' ? v : v == null ? '' : JSON.stringify(v) })))
   }]).toFile(editado);
 
   await page.locator('[data-prueba="importar-excel"]').setInputFiles(editado);

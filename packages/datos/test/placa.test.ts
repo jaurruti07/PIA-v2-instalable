@@ -1,38 +1,14 @@
-// Las reglas de placas tienen tres implementaciones mientras dure la migración:
-//   - packages/datos/src/placa.ts       (fuente única del sitio nuevo)
-//   - js/firebase/model.js              (panel de administración heredado)
-//   - js/pia-data.js                    (páginas heredadas, script clásico)
-// Esta prueba verifica que las tres den exactamente el mismo resultado.
+// Reglas de placas: packages/datos/src/placa.ts es la única implementación. Las tablas fijan el
+// resultado esperado; además se compara con el modelo heredado (js/firebase/model.js, ya borrado) por
+// medio de sus resultados congelados (./oraculo-heredado.ts). La copia síncrona de js/pia-data.js daba
+// lo mismo que model.js en toda la tabla (comprobado hasta su borrado, el 2026-12-18).
 
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { formatPlateInput, normalizePlate, plateCandidates, vehicleDocId } from '../src/placa';
-import { normalizePlate as normalizeModel, plateCandidates as candidatesModel } from '../../../js/firebase/model.js';
+import { heredado } from './oraculo-heredado';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-
-interface LegacyPiaData {
-  normalizePlate(raw: unknown): string;
-  plateCandidates(raw: unknown): string[];
-}
-
-function loadLegacyPiaData(): LegacyPiaData {
-  const window: { sessionStorage: Storage | Record<string, unknown>; PIA_DATA?: LegacyPiaData } = { sessionStorage: {} };
-  const context = vm.createContext({ window, setTimeout, clearTimeout, Promise, Map, JSON, Date, String, Object, Error });
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'pia-data.js'), 'utf8'), context, { filename: 'js/pia-data.js' });
-  if (!window.PIA_DATA) throw new Error('js/pia-data.js no definió window.PIA_DATA');
-  return window.PIA_DATA;
-}
-
-const legacy = loadLegacyPiaData();
-const modelNormalize = normalizeModel as (raw: unknown) => string;
-const modelCandidates = candidatesModel as (raw: unknown) => string[];
-
-// [entrada, resultado esperado] (misma tabla que tests/unit/placa.test.mjs)
-const CASOS: Array<[unknown, string]> = [
+// [entrada, resultado esperado]
+const CASOS: [unknown, string][] = [
   // Formato vigente: tipo + 3 dígitos + 3 letras.
   ['O-123ABC', 'O-123ABC'],
   ['P-648BCB', 'P-648BCB'],
@@ -82,14 +58,13 @@ const CASOS: Array<[unknown, string]> = [
 ];
 
 describe('normalizePlate', () => {
-  it.each(CASOS)('%j -> %j (igual en las tres implementaciones)', (entrada, esperado) => {
+  it.each(CASOS)('%j -> %j (igual que el modelo heredado)', (entrada, esperado) => {
     expect(normalizePlate(entrada)).toBe(esperado);
-    expect(modelNormalize(entrada)).toBe(esperado);
-    expect(legacy.normalizePlate(entrada)).toBe(esperado);
+    expect(heredado('normalizePlate', entrada)).toBe(esperado);
   });
 });
 
-const CANDIDATAS: Array<[unknown, string[]]> = [
+const CANDIDATAS: [unknown, string[]][] = [
   ['O-123ABC', ['O-123ABC']],
   ['O0-648BCB', ['O-648BCB']],
   ['M-358FBQ', ['M-358FBQ', 'MO-358FBQ']],
@@ -107,16 +82,15 @@ const CANDIDATAS: Array<[unknown, string[]]> = [
 ];
 
 describe('plateCandidates', () => {
-  it.each(CANDIDATAS)('%j -> %j (igual en las tres implementaciones)', (entrada, esperado) => {
+  it.each(CANDIDATAS)('%j -> %j (igual que el modelo heredado)', (entrada, esperado) => {
     expect(plateCandidates(entrada)).toEqual(esperado);
-    expect(modelCandidates(entrada)).toEqual(esperado);
-    expect(JSON.parse(JSON.stringify(legacy.plateCandidates(entrada)))).toEqual(esperado);
+    expect(heredado('plateCandidates', entrada)).toEqual(esperado);
   });
 
   it('coincide en toda la tabla de normalizePlate', () => {
     for (const [entrada] of CASOS) {
       const nuevo = plateCandidates(entrada);
-      expect(nuevo).toEqual(modelCandidates(entrada));
+      expect(nuevo).toEqual(heredado('plateCandidates', entrada));
       expect(nuevo.length).toBeLessThanOrEqual(2);
       if (nuevo.length) expect(nuevo[0]).toBe(normalizePlate(entrada));
     }

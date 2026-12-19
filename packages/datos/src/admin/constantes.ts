@@ -1,10 +1,10 @@
 // Constantes del panel de administración: colecciones, módulos asignables, paquetes públicos y
-// catálogo de páginas. Deben coincidir con js/firebase/model.js y firestore.rules (las pruebas de
-// test/admin/paridad.test.ts lo verifican contra model.js).
+// catálogo de páginas. Deben coincidir con firestore.rules (test/admin/paridad.test.ts las compara
+// además con los valores congelados del modelo heredado).
 
 import type { BundleKey, PageKey } from '../tipos';
 
-/** Colecciones relacionales que usa el panel (nombres de js/firebase/model.js, COLLECTIONS). */
+/** Colecciones relacionales que usa el panel (los mismos de COLLECTIONS en el modelo heredado). */
 export const COLECCIONES = Object.freeze({
   canales: 'pia_canales_integridad',
   directorio: 'pia_directorio_acceso',
@@ -26,7 +26,13 @@ export const COLECCIONES = Object.freeze({
   siteTexts: 'pia_site_texts',
   multilingualGuide: 'pia_multilingual_guide',
   usersRoles: 'pia_users_roles',
-  auditLogs: 'pia_audit_logs'
+  auditLogs: 'pia_audit_logs',
+  // Sin pantalla en el panel: el asistente Lupita está apagado (sus datos se conservan en la semilla)
+  // y las otras dos solo las revisa la guardia del emulador.
+  chatbotKnowledge: 'pia_chatbot_knowledge',
+  chatbotSettings: 'pia_chatbot_settings',
+  uiMediaAssets: 'pia_ui_media_assets',
+  storageMigrations: 'pia_storage_migrations'
 } as const);
 
 export type NombreColeccion = (typeof COLECCIONES)[keyof typeof COLECCIONES];
@@ -43,7 +49,7 @@ export const MAX_CARACTERES_PAQUETE = 900000;
 /** Las reglas exigen `limit <= 500` en todo listado. */
 export const TAMANO_PAGINA_MAXIMO = 500;
 
-/** Claves de módulo que se pueden asignar a un operador (MODULE_KEYS de model.js). */
+/** Claves de módulo que se pueden asignar a un operador (MODULE_KEYS del modelo heredado). */
 export const MODULOS = Object.freeze([
   'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos', 'page-visibility', 'portal',
   'visits', 'chatbot', 'users', 'audit', 'database', 'multilingual-guide', 'guide'
@@ -68,7 +74,7 @@ export const MODULOS_ASIGNABLES: readonly { clave: ClaveModulo; etiqueta: string
   { clave: 'guide', etiqueta: 'Guía Técnica del Sistema' }
 ]);
 
-/** Módulos que pueden regenerar cada paquete público (BUNDLE_MODULES de model.js y firestore.rules). */
+/** Módulos que pueden regenerar cada paquete público (BUNDLE_MODULES del modelo heredado y firestore.rules). */
 export const MODULOS_DE_PAQUETE: Readonly<Record<BundleKey, readonly ClaveModulo[]>> = Object.freeze({
   canales: ['canales'],
   directorio: ['directorio'],
@@ -116,7 +122,7 @@ export const PAGINAS_PORTAL: readonly PaginaPortal[] = Object.freeze([
   { clave: 'canales', titulo: 'Canales por la Integridad', ruta: '/canales-por-la-integridad/', seccion: 'Reporta', descripcion: 'Directorio interactivo de canales oficiales de denuncia administrativa del Organismo Ejecutivo.', modulo: 'canales', visiblePorDefecto: true }
 ]);
 
-/** Estados válidos de un criterio vehicular (CRITERIO_ESTADOS de model.js). */
+/** Estados válidos de un criterio vehicular (CRITERIO_ESTADOS del modelo heredado). */
 export const ESTADOS_CRITERIO = Object.freeze(['', 'cumple', 'proceso', 'nocumple'] as const);
 
 /** Títulos de los 7 criterios del lineamiento (mismos textos que el sitio público). */

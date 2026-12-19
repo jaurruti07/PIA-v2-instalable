@@ -4,7 +4,7 @@
 // (diálogos) del directorio y de canales con las clases del sitio heredado (.modal-tab/.modal-panel).
 import { useId, type ReactNode } from 'react';
 
-export interface Pestana<K extends string> { clave: K; titulo: string; icono: string; contenido: ReactNode }
+interface Pestana<K extends string> { clave: K; titulo: string; icono: string; contenido: ReactNode }
 
 interface Props<K extends string> {
   pestanas: readonly Pestana<K>[];
@@ -56,6 +56,7 @@ export function Pestanas<K extends string>({ pestanas, activa, onCambiar, etique
       </div>
       {actual ? (
         <div className="modal-body">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- tabpanel enfocable, como indica el patrón de pestañas WAI-ARIA */}
           <div className="modal-panel active" role="tabpanel" id={idPanel(actual.clave)} aria-labelledby={idTab(actual.clave)} tabIndex={0}>
             {actual.contenido}
           </div>

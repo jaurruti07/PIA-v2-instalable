@@ -1,5 +1,5 @@
 'use client';
-// Secciones de contenido fijo de la portada (textos del catálogo + ediciones de `texts_portal`):
+// Secciones de contenido fijo de la portada (textos del catálogo con las ediciones de «Textos e idiomas»):
 // "Todo comienza aquí", "¿Qué obtienes?", "Así funciona PIA" y "Principios y metodología".
 import { useTextosFijosInicio, useTextosInicio } from './useTextosInicio';
 import { Aparecer } from './Aparecer';

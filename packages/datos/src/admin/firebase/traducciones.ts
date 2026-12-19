@@ -30,7 +30,7 @@ type Obj = Record<string, unknown>;
 const LOTE = 100;
 
 /** Documento de published_data para un paquete i18n (misma forma que paqueteADoc). */
-export function paqueteI18nADoc(clave: ClaveI18n, payload: PaqueteI18n): Obj {
+function paqueteI18nADoc(clave: ClaveI18n, payload: PaqueteI18n): Obj {
   const texto = JSON.stringify(payload);
   if (texto.length > MAX_CARACTERES_PAQUETE) throw new Error(`El paquete "${clave}" excede ${MAX_CARACTERES_PAQUETE} caracteres.`);
   const itemCount = Object.values(payload.textos).reduce((n, t) => n + Object.keys(t ?? {}).length, 0);
@@ -207,8 +207,11 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
       }
       if (res.aplicados) {
         const idiomas = [...new Set(cambios.map((c) => c.idioma))].map((i) => NOMBRES_IDIOMA_TEXTOS[i]).join(', ');
+        // res.aplicados > 0 implica al menos un cambio.
+        const primero = cambios[0];
+        const modulo = cambios.some((c) => c.idioma !== 'es') || !primero ? 'multilingual-guide' : moduloTextos('es', primero.espacio);
         const r = await ctx.terminar(null, () => Promise.resolve([]), {
-          action: 'IMPORTACIÓN', module: cambios.some((c) => c.idioma !== 'es') ? 'multilingual-guide' : moduloTextos('es', cambios[0]!.espacio),
+          action: 'IMPORTACIÓN', module: modulo,
           target: `${COLECCION_TEXTOS_I18N} (FIREBASE)`, recordId: 'batch_textos_i18n',
           details: `${descripcion}: ${res.aplicados} textos aplicados (${idiomas})${res.conflictos.length ? `, ${res.conflictos.length} con conflicto` : ''}${res.fallidos.length ? `, ${res.fallidos.length} fallidos` : ''} por ${ctx.firma(p)}`.slice(0, 1500)
         });

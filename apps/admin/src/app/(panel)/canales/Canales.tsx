@@ -39,7 +39,7 @@ export function Canales() {
   const [filtro, setFiltro] = useState('');
   const [dialogo, setDialogo] = useState<{ registro: RegistroCanalAdmin | null; clave: number } | null>(null);
   const [verAuditoria, setVerAuditoria] = useState(false);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
   const observaciones = lista ? auditarCanales(lista) : [];
 

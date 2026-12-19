@@ -5,14 +5,14 @@
 //   nuevo la mezcla sobre sus textos por defecto (mezclarGuiaPortal); los por defecto del panel son
 //   los mismos del sitio (generados desde apps/publico/src/features/inicio/guia-portal.json).
 // - canales: guía de denuncia segura de Canales en 8 idiomas. El sitio nuevo todavía NO la muestra
-//   (pendiente de migrar con la guía de Canales); se sigue editando para el sitio heredado.
+//   (pendiente de migrar con la guía de Canales); el panel la sigue editando.
 // - i18n: diccionario «texto en español» -> traducción por idioma. El sitio nuevo lo aplica a los
 //   textos editables fuera del español (resolverTexto). Aquí se pueden agregar términos nuevos (en el
 //   panel heredado solo existían los 45 términos fijos de js/pia-i18n.js).
 //
 // Límites del modelo que el panel respeta (no se corrige en silencio: se rechaza):
 // - firestore.rules: `payload.size() <= 80` por documento -> como máximo 80 términos por idioma.
-// - js/firebase/model.js (multilingualToDocs, que usan la semilla y el panel heredado) recorta cada
+// - El modelo heredado (multilingualToDocs, del modelo heredado, ya borrado) recortaba cada
 //   clave a 64 caracteres -> un término en español de más de 64 caracteres no se puede guardar.
 //
 // multilingueADocs / docsAMultilingue: port de multilingualToDocs / docsToMultilingual (paridad en
@@ -28,14 +28,14 @@ import type { DocPia } from './modelo';
 import { MENSAJE_SOLO_TEXTO, type EntradaTexto, type IdiomaCatalogo } from './textos';
 import { huella, jsonEstable } from './utilidades';
 import { DICCIONARIO_PREDETERMINADO, GUIA_CANALES_PREDETERMINADA, GUIA_PORTAL_PREDETERMINADA } from './multilingue-predeterminados.generado';
+import { esObjeto, str, type Obj } from './conversion';
 
 export const SECCIONES_MULTILINGUE = Object.freeze(['portal', 'canales', 'i18n'] as const);
 export type SeccionMultilingue = (typeof SECCIONES_MULTILINGUE)[number];
 
 export const IDIOMAS_PORTAL: readonly string[] = IDIOMAS_GUIA;
+/** Idiomas de la guía de Canales y del diccionario (son los mismos). */
 export const IDIOMAS_CANALES: readonly string[] = Object.freeze(['es', 'en', 'kiche', 'qeqchi', 'kaqchikel', 'mam', 'tzutujil', 'poqomchi']);
-/** Idiomas del diccionario (los mismos de Canales; 'es' solo lo usaba el sitio heredado). */
-export const IDIOMAS_DICCIONARIO: readonly string[] = IDIOMAS_CANALES;
 
 export const NOMBRES_IDIOMA: Readonly<Record<string, string>> = Object.freeze({
   es: 'Español', en: 'Inglés', kiche: "K'iche'", qeqchi: "Q'eqchi'", kaqchikel: 'Kaqchikel', mam: 'Mam',
@@ -52,7 +52,7 @@ export const NOMBRES_MODULO_GUIA: Readonly<Record<string, string>> = Object.free
 
 /** Límite de las reglas (`payload.size() <= 80`). */
 export const MAX_TERMINOS_POR_IDIOMA = 80;
-/** model.js recorta las claves del payload a 64 caracteres. */
+/** El modelo heredado recortaba las claves del payload a 64 caracteres. */
 export const MAX_LARGO_TERMINO = 64;
 export const MAX_LARGO_TRADUCCION = 300;
 
@@ -77,26 +77,15 @@ export type GuiaCanalesPorIdioma = Record<string, GuiaCanalesIdioma>;
 export type DiccionarioPorIdioma = Record<string, Record<string, string>>;
 
 // ---------------------------------------------------------------------------
-// Port de multilingualToDocs / docsToMultilingual (js/firebase/model.js)
+// Port de multilingualToDocs / docsToMultilingual (modelo heredado)
 // ---------------------------------------------------------------------------
 
-type Obj = Record<string, unknown>;
 const PROHIBIDAS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
-
-function str(v: unknown, max = 4000): string {
-  if (v === null || v === undefined) return '';
-  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- misma conversión que model.js
-  return String(v).slice(0, max);
-}
-
-function esObjeto(v: unknown): v is Obj {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
 
 /** Array.isArray sin estrechar el tipo (con listas `readonly` el guardia deja los elementos como any). */
 const esLista = (v: unknown): boolean => Array.isArray(v);
 
-/** Copia profunda apta para Firestore, sin claves peligrosas (cleanJson de model.js). */
+/** Copia profunda apta para Firestore, sin claves peligrosas (cleanJson del modelo heredado). */
 export function copiaLimpia<T>(valor: T): T {
   if (valor === undefined) return null as T;
   return JSON.parse(JSON.stringify(valor, (k, v: unknown) => (PROHIBIDAS.has(k) ? undefined : v))) as T;
@@ -277,7 +266,7 @@ export interface CambioTermino {
 
 /** Valida los cambios del diccionario de un idioma; errores por término en `campos`. */
 export function validarCambiosDiccionario(idioma: string, cambios: readonly CambioTermino[]): { termino: string; traduccion: string | null; base: string | null }[] {
-  if (!IDIOMAS_DICCIONARIO.includes(idioma)) throw new ErrorDatos('validacion', 'Idioma no válido para el diccionario.');
+  if (!IDIOMAS_CANALES.includes(idioma)) throw new ErrorDatos('validacion', 'Idioma no válido para el diccionario.');
   if (!esLista(cambios) || cambios.length === 0) throw new ErrorDatos('validacion', 'No hay cambios para guardar.');
   if (cambios.length > 200) throw new ErrorDatos('validacion', 'Demasiados cambios en una sola operación.');
   const campos: Record<string, string> = {};
@@ -379,7 +368,7 @@ export function estadoMultilingue(docs: readonly Obj[]): EstadoMultilingue {
     const d = canales.get(l);
     out.canales[l] = { guia: guiaCanalesEfectiva(l, d?.payload), version: versionPayload(d?.payload ?? null), guardada: Boolean(d) };
   }
-  for (const l of IDIOMAS_DICCIONARIO) {
+  for (const l of IDIOMAS_CANALES) {
     const d = i18n.get(l);
     out.diccionario[l] = { terminos: diccionarioGuardado(d?.payload), version: versionPayload(d?.payload ?? null) };
   }

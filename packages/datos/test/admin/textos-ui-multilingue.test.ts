@@ -1,17 +1,15 @@
 // Paridad del port en TypeScript de textos del sitio, KPIs/imágenes de fondo y guía multilingüe con
-// js/firebase/model.js (semilla y panel heredado), equivalencia de los paquetes públicos con los datos
+// el modelo heredado (resultados congelados en ../oraculo-heredado.ts), equivalencia de los paquetes públicos con los datos
 // semilla, catálogos generados al día y validación.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import * as legado from '../../../../js/firebase/model.js';
+import { heredado } from '../oraculo-heredado';
+import { conjuntosExportacion } from '../../src/admin/conjuntos';
 import {
-  CLAVES_HEREDADAS, conjuntosExportacion
-} from '../../src/admin/heredado';
-import {
-  COLECCIONES, ErrorDatos, IDIOMAS_DICCIONARIO, MODULOS_TEXTOS, catalogoTextos, clavesARestaurar, docsAMultilingue, docsATextos,
-  docsAUiConfig, estadoImagen, estadoMultilingue, estadoTextos, estadoUiModulo, guiaPortalEfectiva, limpiarTextoEditable,
+  COLECCIONES, ErrorDatos, IDIOMAS_CANALES, MODULOS_TEXTOS, catalogoTextos, docsAMultilingue, docsATextos,
+  docsAUiConfig, estadoImagen, estadoMultilingue, estadoTextos, estadoUiModulo, guiaPortalEfectiva,
   multilingueADocs, normalizarFondos, normalizarKpis, paqueteADoc, payloadTextos, textosADocs, traduccionVisible,
-  uiConfigADocs, validarCambiosDiccionario, validarCambiosTextos, validarFondos, validarGuiaPortal, validarImagenSeccion,
+  uiConfigADocs, validarCambiosDiccionario, validarFondos, validarGuiaPortal, validarImagenSeccion,
   validarKpis, versionTexto
 } from '../../src/admin';
 import { mezclarGuiaPortal } from '../../src/guia-multilingue';
@@ -38,7 +36,7 @@ const ds = {
 };
 
 /** Documentos que deja la semilla (datasetsToDocs del heredado). */
-const docsSemilla = legado.datasetsToDocs(ds) as { collection: string; id: string; data: Obj }[];
+const docsSemilla = heredado('datasetsToDocs', ds) as { collection: string; id: string; data: Obj }[];
 const docsDe = (col: string): Obj[] => docsSemilla.filter((d) => d.collection === col).map((d) => d.data);
 
 function errorDe(fn: () => unknown): ErrorDatos {
@@ -70,25 +68,25 @@ describe('catálogos generados', () => {
   });
 });
 
-describe('textos: paridad con model.js', () => {
+describe('textos: paridad con el modelo heredado', () => {
   it.each(MODULOS_TEXTOS.map((m) => [m]))('textosADocs = siteTextsToDocs (%s)', (m) => {
     const t = (ds.texts as Record<string, unknown>)[m];
-    expect(textosADocs(m, t as Obj)).toEqual(legado.siteTextsToDocs(m, t as never));
+    expect(textosADocs(m, t as Obj)).toEqual(heredado('siteTextsToDocs', m, t));
   });
 
   it('docsATextos = docsToSiteTexts (semilla y casos raros)', () => {
     const docs = docsDe(COLECCIONES.siteTexts);
-    expect(docsATextos(docs)).toEqual(legado.docsToSiteTexts(docs));
+    expect(docsATextos(docs)).toEqual(heredado('docsToSiteTexts', docs));
     const raros = [
       { module_key: 'portal', text_key: 'b', text_value: 2, updated_at_iso: '2026-01-02', updated_by: 'x' },
       { module_key: 'portal', text_key: 'a', text_value: null, updated_at_iso: '2026-01-01', updated_by: 'y' },
       { module_key: 'otro', text_key: 'z', text_value: 'n' }
     ];
-    expect(docsATextos(raros)).toEqual(legado.docsToSiteTexts(raros));
+    expect(docsATextos(raros)).toEqual(heredado('docsToSiteTexts', raros));
   });
 
   it.each(MODULOS_TEXTOS.map((m) => [m]))('paquete texts_%s = buildBundlePayload', (m) => {
-    expect(payloadTextos(m, docsDe(COLECCIONES.siteTexts))).toEqual(legado.buildBundlePayload(`texts_${m}`, ds));
+    expect(payloadTextos(m, docsDe(COLECCIONES.siteTexts))).toEqual(heredado('buildBundlePayload', `texts_${m}`, ds));
   });
 
   it('el paquete no lleva quién editó y las claves peligrosas no contaminan', () => {
@@ -105,56 +103,31 @@ describe('textos: paridad con model.js', () => {
   });
 });
 
-describe('textos: validación y estado', () => {
-  const entrada = catalogoTextos('portal').entradas.find((e) => !e.multilinea && e.maximo >= 100)!;
-  const v = (valor: string, clave = entrada.clave) => validarCambiosTextos('portal', [{ clave, valor, version: '' }]);
-
-  it('rechaza HTML y esquemas peligrosos con error del campo, sin limpiarlos', () => {
-    for (const malo of ['<b>hola</b>', 'ver javascript:alert(1)', 'x onclick=1', '<script', 'data: text/html,x']) {
-      const e = errorDe(() => v(malo));
-      expect(e.codigo).toBe('validacion');
-      expect(e.campos?.[entrada.clave]).toMatch(/texto plano/);
-    }
-    expect(v('Precio < 5 y > 2').cambios[0]?.valor).toBe('Precio < 5 y > 2');
-  });
-
-  it('limpia saltos y controles, exige no vacío, largo máximo y clave del catálogo', () => {
-    expect(limpiarTextoEditable('  a\r\nb\u0007 ', false)).toBe('a b');
-    expect(limpiarTextoEditable('a\r\nb', true)).toBe('a\nb');
-    expect(errorDe(() => v('   ')).campos?.[entrada.clave]).toMatch(/vacío/);
-    expect(errorDe(() => v('x'.repeat(entrada.maximo + 1))).campos?.[entrada.clave]).toMatch(/máximo/);
-    expect(errorDe(() => v('x', 'no.existe')).campos?.['no.existe']).toMatch(/catálogo/);
-    expect(errorDe(() => v('x', '__proto__')).campos?.['(clave no permitida)']).toMatch(/catálogo/);
-    expect(errorDe(() => validarCambiosTextos('otro', [])).codigo).toBe('validacion');
-  });
-
-  it('estado: texto actual, modificado, huérfanos y alcance de restaurar', () => {
+describe('textos: estado', () => {
+  it('texto actual, modificado y ediciones huérfanas', () => {
     const e = estadoTextos('portal', { overrides: { 'porque.lead_intro': 'Nuevo', 'vieja.clave': 'x' }, updatedAt: '', updatedBy: '' });
     const t = e.textos.find((x) => x.clave === 'porque.lead_intro')!;
     expect(t).toMatchObject({ actual: 'Nuevo', modificado: true, version: versionTexto('Nuevo') });
     expect(e.huerfanos.map((h) => h.clave)).toEqual(['vieja.clave']);
-    expect(clavesARestaurar(e, { tipo: 'todo' })).toEqual(['porque.lead_intro']);
-    expect(clavesARestaurar(e, { tipo: 'seccion', seccion: t.seccion })).toEqual(['porque.lead_intro']);
-    expect(clavesARestaurar(e, { tipo: 'huerfanos' })).toEqual(['vieja.clave']);
   });
 });
 
-describe('KPIs e imágenes: paridad con model.js', () => {
+describe('KPIs e imágenes: paridad con el modelo heredado', () => {
   it('uiConfigADocs = uiConfigToDocs (semilla y casos raros)', () => {
-    expect(uiConfigADocs(ds.uiConfig as Obj)).toEqual(legado.uiConfigToDocs(ds.uiConfig));
+    expect(uiConfigADocs(ds.uiConfig as Obj)).toEqual(heredado('uiConfigToDocs', ds.uiConfig));
     const raro = {
       kpis: { canales: [{ id: 'x', modo: 'auto', autoKey: 'totalCanales', valor: null, orden: 900, requires_config_flag: 'f' }, null] },
       backgrounds: { riesgo: [{ url: '', activo: false }, {}] },
       sectionImages: { portal: { porqueExiste: { url: '/img/a.png' }, vacia: '' }, canales: '/img/b.png' },
       updatedBy: 'a@b.gt'
     };
-    expect(uiConfigADocs(raro as never)).toEqual(legado.uiConfigToDocs(raro));
+    expect(uiConfigADocs(raro as never)).toEqual(heredado('uiConfigToDocs', raro));
   });
 
   it('paquete ui_config = buildBundlePayload y docsAUiConfig = docsToUiConfig', () => {
     const k = docsDe(COLECCIONES.uiKpis); const b = docsDe(COLECCIONES.uiBackgrounds); const s = docsDe(COLECCIONES.uiSectionImages);
-    expect(docsAUiConfig(k, b, s)).toEqual(legado.docsToUiConfig(k, b, s));
-    expect(docsAUiConfig(k, b, s)).toEqual(legado.buildBundlePayload('ui_config', ds));
+    expect(docsAUiConfig(k, b, s)).toEqual(heredado('docsToUiConfig', k, b, s));
+    expect(docsAUiConfig(k, b, s)).toEqual(heredado('buildBundlePayload', 'ui_config', ds));
   });
 
   it('el paquete no lleva updated_by de las imágenes de sección', () => {
@@ -202,18 +175,18 @@ describe('KPIs e imágenes: imágenes y validación', () => {
   });
 });
 
-describe('guía multilingüe: paridad con model.js', () => {
+describe('guía multilingüe: paridad con el modelo heredado', () => {
   it('multilingueADocs = multilingualToDocs y docsAMultilingue = docsToMultilingual', () => {
-    expect(multilingueADocs(ds.multilingual as Obj)).toEqual(legado.multilingualToDocs(ds.multilingual));
+    expect(multilingueADocs(ds.multilingual as Obj)).toEqual(heredado('multilingualToDocs', ds.multilingual));
     const docs = docsDe(COLECCIONES.multilingualGuide);
-    expect(docsAMultilingue(docs)).toEqual(legado.docsToMultilingual(docs));
-    expect(docsAMultilingue(docs)).toEqual(legado.buildBundlePayload('multilingual', ds));
+    expect(docsAMultilingue(docs)).toEqual(heredado('docsToMultilingual', docs));
+    expect(docsAMultilingue(docs)).toEqual(heredado('buildBundlePayload', 'multilingual', ds));
   });
 
   it('casos raros: claves largas, nulos y claves peligrosas', () => {
     const raro = JSON.parse(`{"i18n":{"en":{"${'x'.repeat(70)}":"y","n":null,"__proto__":"p","ok":"v"},"__proto__":{}},"updatedBy":"a@b.gt","sectionUpdatedAt":{"i18n":"2026"}}`) as Obj;
     // Única diferencia buscada: model.js crea un documento para el «idioma» __proto__; el port lo omite.
-    const viejo = (legado.multilingualToDocs(raro) as { data: Obj }[]).filter((d) => d.data.lang_key !== '__proto__');
+    const viejo = (heredado('multilingualToDocs', raro) as { data: Obj }[]).filter((d) => d.data.lang_key !== '__proto__');
     expect(multilingueADocs(raro)).toEqual(viejo);
     const payload = docsAMultilingue(multilingueADocs(raro).map((d) => d.data as unknown as Obj));
     expect(Object.keys(payload.i18n.en ?? {})).toEqual(['x'.repeat(64), 'ok']);
@@ -246,7 +219,7 @@ describe('guía multilingüe: validación y traducciones visibles', () => {
     expect(errorDe(() => validarCambiosDiccionario('en', [{ termino: '__proto__', traduccion: 'y', base: null }])).campos?.['(término no permitido)']).toBeTruthy();
     expect(errorDe(() => validarCambiosDiccionario('en', [{ termino: 'a', traduccion: '<i>b</i>', base: null }])).campos?.a).toMatch(/texto plano/);
     expect(errorDe(() => validarCambiosDiccionario('fr', [{ termino: 'a', traduccion: 'b', base: null }])).codigo).toBe('validacion');
-    expect(IDIOMAS_DICCIONARIO).toContain('poqomchi');
+    expect(IDIOMAS_CANALES).toContain('poqomchi');
   });
 
   it('guía de la portada: código de voz y campos obligatorios', () => {
@@ -265,16 +238,12 @@ describe('guía multilingüe: validación y traducciones visibles', () => {
   });
 });
 
-describe('puente heredado', () => {
-  it('ya no hay paquetes regenerados con model.js', () => {
-    expect(CLAVES_HEREDADAS).toEqual([]);
-  });
-
+describe('«Exportar todo»', () => {
   it('«Exportar todo» arma texts, uiConfig y multilingual igual que docsToDatasets', () => {
     const porColeccion: Record<string, Obj[]> = {};
     for (const d of docsSemilla) (porColeccion[d.collection] ??= []).push(d.data);
     const nuevo = conjuntosExportacion(porColeccion, ['texts', 'uiConfig', 'multilingual']);
-    const viejo = legado.docsToDatasets(porColeccion) as Obj;
+    const viejo = heredado('docsToDatasets', porColeccion) as Obj;
     expect(nuevo).toEqual({ texts: viejo.texts, uiConfig: viejo.uiConfig, multilingual: viejo.multilingual });
   });
 });

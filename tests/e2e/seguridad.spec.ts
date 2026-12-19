@@ -63,7 +63,7 @@ test.beforeAll(async () => {
   }));
 
   restauradores.push(await fijarPaquete('ui_config', (previo) => {
-    const p = { ...previo } as Obj;
+    const p = { ...previo };
     const fondos = { ...(p.backgrounds as Obj | undefined) };
     fondos.portal = URLS_MALAS.map((url, i) => ({ id: 900 + i, url, titulo: HTML(40), activo: true, orden: i }));
     const kpis = { ...(p.kpis as Obj | undefined) };
@@ -107,7 +107,7 @@ async function sinEjecucion(page: Page): Promise<void> {
     return {
       xss: w.__piaXss ?? null,
       contaminado: ({} as Obj).contaminado ?? null,
-      enlacesMalos: enlaces.filter((h) => /^\s*(javascript|data|vbscript):/i.test(h) || /^\s*\/[/\\]/.test(h) || /evil\.example/.test(h)),
+      enlacesMalos: enlaces.filter((h) => /^\s*(javascript|data|vbscript):/i.test(h) || /^\s*\/[/\\]/.test(h) || h.includes('evil.example')),
       imagenesMalas: imagenes.filter((s) => !/^(\/|https:|blob:|data:image\/)/.test(s) || /["<>]/.test(s)),
       atributosOn,
       clasesRaras

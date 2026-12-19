@@ -1,6 +1,6 @@
 'use client';
 // Cinta de indicadores (KPI) bajo el encabezado de una página de módulo, configurable desde el panel
-// (`ui_config.kpis.<módulo>`). Reemplaza a renderKpis() de js/pia-ui-runtime.js (variante 'ribbon').
+// (`ui_config.kpis.<módulo>`). Reemplaza a renderKpis() del sitio heredado (variante 'ribbon').
 // La usan directorio, canales, tableros y riesgo; la portada tiene su propia cinta con los datos del
 // paquete `portal` (features/inicio/CintaMetricas.tsx) con el mismo carrusel (useCarrusel).
 //
@@ -27,7 +27,7 @@ import './cinta-indicadores.css';
 export interface TextoKpi { titulo: string; descripcion?: string }
 
 /** Intervalo del avance automático (el mismo `autoplay.delay` del Swiper heredado). */
-export const INTERVALO_CINTA_MS = 3600;
+const INTERVALO_CINTA_MS = 3600;
 
 interface Props {
   /** Clave del módulo en `ui_config.kpis` (p. ej. 'directorio'). */

@@ -19,7 +19,7 @@ function casillas(lista: readonly string[]): string[] {
   return Array.from({ length: MAX_ENLACES_DIRECTORIO }, (_, i) => lista[i] ?? '');
 }
 
-export function entradaDirectorio(r: RegistroDirectorioAdmin | null): EntradaDirectorio & { enlaces_solicitud: string[]; enlaces_oficio: string[] } {
+function entradaDirectorio(r: RegistroDirectorioAdmin | null): EntradaDirectorio & { enlaces_solicitud: string[]; enlaces_oficio: string[] } {
   return {
     nombre_institucion: r?.nombre_institucion ?? '',
     siglas: r?.siglas ?? '',

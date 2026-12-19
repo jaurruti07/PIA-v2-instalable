@@ -21,7 +21,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 }
 
 /** Minutos sin actividad antes de cerrar la sesión (equipos compartidos en oficinas). */
-export const MINUTOS_INACTIVIDAD = 30;
+const MINUTOS_INACTIVIDAD = 30;
 const AVISO_ANTES_MS = 2 * 60_000;
 const EVENTOS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 

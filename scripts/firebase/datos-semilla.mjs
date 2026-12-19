@@ -19,7 +19,7 @@ function readJson(name, fallback, avisar) {
 }
 
 /**
- * Conjuntos JSON de la semilla, con la forma que reciben model.datasetsToDocs y model.buildBundles.
+ * Conjuntos JSON de la semilla, con la forma que reciben conjuntosADocs y paquetesDeConjuntos (@pia/datos/admin).
  * @param {(msg: string) => void} [avisar] recibe los avisos de archivos ausentes
  */
 export function leerDatosSemilla(avisar = () => {}) {

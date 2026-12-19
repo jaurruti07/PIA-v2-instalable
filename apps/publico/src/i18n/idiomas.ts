@@ -11,7 +11,7 @@ export const IDIOMA_POR_DEFECTO: Idioma = 'es';
 export interface InfoIdioma {
   /** Nombre en el propio idioma, para el selector. */
   nombre: string;
-  /** Clave que usa el sitio heredado (js/pia-i18n.js y el paquete `multilingual`). */
+  /** Clave de idioma del paquete `multilingual` (la del sitio heredado: es, en, kiche…). */
   claveHeredada: string;
   /** Etiqueta BCP 47 para el atributo lang y la síntesis/reconocimiento de voz. */
   lang: string;

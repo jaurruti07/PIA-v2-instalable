@@ -1,8 +1,8 @@
 'use client';
 // Directorio: Acceso al Ejecutivo. Unidades de Acceso a la Información Pública del Organismo
 // Ejecutivo con filtros, búsqueda por voz, ficha por institución y exportación. Los textos del
-// encabezado y de las secciones informativas se pueden editar desde el panel (`texts_directorio`,
-// solo en español); los datos se leen en el navegador (paquete `directorio`).
+// encabezado y de las secciones informativas se pueden editar desde el panel («Textos e idiomas», paquetes
+// i18n_*); los datos se leen en el navegador (paquete `directorio`).
 // Cuerpo de la página: componente de cliente para que sus textos salgan del NextIntlClientProvider
 // y reflejen los textos editados desde el panel (los que se leen en el servidor quedan fijos en el
 // HTML compilado).
@@ -29,7 +29,7 @@ const GLOSARIO = [
 ] as const;
 
 function Editable({ clave }: { clave: string }) {
-  return <TextoEditable espacio="directorio" paquete="texts_directorio" clave={clave} />;
+  return <TextoEditable espacio="directorio" clave={clave} />;
 }
 
 export function CuerpoDirectorio() {

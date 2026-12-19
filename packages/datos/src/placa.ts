@@ -1,10 +1,9 @@
 import { toText } from './texto';
 
-// Reglas de placas guatemaltecas: FUENTE ÚNICA para el sitio nuevo.
+// Reglas de placas guatemaltecas: FUENTE ÚNICA (sitio público, panel, semilla y cargador).
 //
-// js/firebase/model.js (panel de administración heredado) y js/pia-data.js (páginas heredadas)
-// conservan sus copias en JavaScript; test/placa.test.ts verifica que las tres den el mismo
-// resultado. Al cambiar una regla aquí, cambiarla también allá hasta que el panel se migre.
+// test/placa.test.ts fija la tabla de casos y la compara con los resultados congelados del modelo
+// heredado (test/oraculo-heredado.ts). Un cambio deliberado de regla obliga a actualizar esa tabla.
 
 /**
  * Placa canónica en mayúsculas: `TIPO-123ABC` (estándar) o `TIPO-1234` (formato numérico antiguo).

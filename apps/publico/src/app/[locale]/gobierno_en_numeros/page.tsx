@@ -1,11 +1,12 @@
 // Tu Gobierno en Números: directorio de tableros de rendición de cuentas del Organismo Ejecutivo.
 // El HTML se genera al compilar (uno por idioma); el paquete `tableros` se lee en el navegador a
-// través de @/lib/datos. Los textos de `editables` los puede reemplazar el panel (texts_tableros).
+// través de @/lib/datos. Los textos los puede editar el panel («Textos e idiomas»).
 // Los tableros se enlazan (se abren en otra ventana); no se incrustan.
 // Los textos visibles los pinta CuerpoTableros (cliente) para que reflejen los textos editados.
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { IDIOMAS, idiomaDe } from '@/i18n/idiomas';
+import { idiomaDe } from '@/i18n/idiomas';
+import { alternativas } from '@/i18n/metadatos';
 import { CuerpoTableros } from '@/features/tableros/CuerpoTableros';
 import '@/features/tableros/tableros.css';
 import { ProveedorTextos } from '@/i18n/ProveedorTextos';
@@ -18,10 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t('titulo'),
     description: t('descripcion'),
-    alternates: {
-      canonical: `/${locale}/gobierno_en_numeros/`,
-      languages: Object.fromEntries(IDIOMAS.map((i) => [i, `/${i}/gobierno_en_numeros/`]))
-    }
+    alternates: alternativas(locale, 'gobierno_en_numeros/')
   };
 }
 

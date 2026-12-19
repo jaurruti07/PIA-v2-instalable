@@ -1,6 +1,6 @@
 // Directorio: Acceso al Ejecutivo (sitio Next) contra los emuladores con los datos de desarrollo
 // (paquete `directorio`, 67 instituciones; 14 Secretarías).
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
 
 const PAGINA = '/es/directorio/';
@@ -18,8 +18,8 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => { expect(violacionesCsp, 'violaciones de CSP en consola').toEqual([]); });
 
-const filas = (page: import('@playwright/test').Page) => page.locator('#directorio .dir-list-item');
-const resumen = (page: import('@playwright/test').Page) => page.locator('#directorio .dir-pagination-info');
+const filas = (page: Page) => page.locator('#directorio .dir-list-item');
+const resumen = (page: Page) => page.locator('#directorio .dir-pagination-info');
 
 test('listado inicial: 67 instituciones en páginas de 10', async ({ page }) => {
   await page.goto(PAGINA);

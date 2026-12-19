@@ -3,7 +3,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Sitio compilado (npm run build) y caché de la CLI de Firebase
+# Sitios compilados (build:publico → dist/publico, build:admin → dist-admin) y caché de la CLI de Firebase
 dist/
 dist-admin/
 .firebase/

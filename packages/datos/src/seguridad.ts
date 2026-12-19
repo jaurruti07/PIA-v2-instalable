@@ -33,7 +33,7 @@ export function isExternalHref(href: string): boolean {
 
 /**
  * URL segura de imagen de fondo: solo archivos de /img/ o /uploads/backgrounds/ del propio sitio,
- * o https://. Devuelve null si no cumple (misma regla que js/pia-ui-runtime.js).
+ * o https://. Devuelve null si no cumple (misma regla que el sitio heredado).
  */
 export function safeImageUrl(raw: unknown): string | null {
   const val = toText(raw).trim();

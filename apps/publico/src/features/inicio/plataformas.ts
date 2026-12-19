@@ -3,11 +3,9 @@
 import type { PageKey } from '@pia/datos';
 import { ENLACES_EXTERNOS, PAGINAS, hrefPagina } from '@/lib/rutas';
 
-export type ClavePlataforma =
+type ClavePlataforma =
   | 'directorio' | 'codede' | 'gobierno' | 'radiografia' | 'riesgo' | 'vehiculos' | 'acadeti' | 'canales' | 'vigilando';
 
-/** Plataformas con textos editables en `texts_portal` (vehículos no tiene claves en el panel). */
-export type ClavePlataformaEditable = Exclude<ClavePlataforma, 'vehiculos'>;
 
 type Destino =
   | { tipo: 'pagina'; pagina: PageKey }
@@ -24,7 +22,7 @@ export interface Plataforma {
   tema: number;
 }
 
-export const PLATAFORMAS: readonly Plataforma[] = [
+const PLATAFORMAS: readonly Plataforma[] = [
   { clave: 'directorio', icono: 'fa-folder-open', imagen: '/img/wallpaper_directorio_acceso_ejecutivo.png', destino: { tipo: 'pagina', pagina: 'directorio' }, tema: 1 },
   { clave: 'codede', icono: 'fa-file-alt', imagen: '/img/codede.png', destino: { tipo: 'externo', enlace: 'codede' }, tema: 2 },
   { clave: 'gobierno', icono: 'fa-chart-line', imagen: '/img/gobiernoNumerosWall.jpg', destino: { tipo: 'pagina', pagina: 'tableros' }, tema: 3 },

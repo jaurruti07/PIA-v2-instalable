@@ -40,7 +40,7 @@ export function ComparadorRiesgo() {
   // Selección de años (pendiente y aplicada), válida mientras el encabezado siga en el mismo año.
   const iniciales = useMemo(() => aniosComparacionIniciales(datos, anio), [datos, anio]);
   const [seleccion, setSeleccion] = useState<{ base: string; pendientes: string[]; aplicados: string[] } | null>(null);
-  const vigente = seleccion && seleccion.base === anio ? seleccion : { base: anio, pendientes: iniciales, aplicados: iniciales };
+  const vigente = seleccion?.base === anio ? seleccion : { base: anio, pendientes: iniciales, aplicados: iniciales };
 
   const todas = useMemo(() => institucionesDeTodosLosAnios(datos), [datos]);
   const sectores = useMemo(() => sectoresRiesgo(todas), [todas]);

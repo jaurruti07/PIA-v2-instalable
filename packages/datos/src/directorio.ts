@@ -1,6 +1,6 @@
 // Directorio de Acceso al Ejecutivo (paquete `directorio`): tipos, coerción defensiva del paquete y
 // la lógica pura de la página (filtros, conteos, enlaces de acceso). Misma forma JSON que produce
-// js/firebase/model.js (directorioDocToJson) y misma lógica que directorio/index.html.
+// directorioDocAJson (src/admin/directorio.ts) y misma lógica que la página del sitio heredado.
 import { isPlainObject } from './validacion';
 import { SECTORES } from './tipos';
 import { hrefWeb, sinTildes } from './contacto';

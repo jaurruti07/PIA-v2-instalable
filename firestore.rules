@@ -12,7 +12,8 @@ rules_version = '2';
 //   NO de correos escritos aquí ni de `email_verified`. No hay correos en este archivo.
 // - Validación estricta de forma: hasAll/hasOnly, tipos y longitudes,
 //   `updatedAt == request.time`, docId y llaves foráneas inmutables.
-// - El modelo que produce estos documentos está en js/firebase/model.js.
+// - Los documentos los producen las conversiones de packages/datos/src/admin/ (panel, semilla y
+//   cargador de vehículos).
 //
 // Nota sobre exists(): las reglas ven el estado ANTERIOR al lote/transacción.
 // Por eso los documentos padre (instituciones, ciclos, directorio) se escriben en un
@@ -130,7 +131,7 @@ service cloud.firestore {
       ];
     }
 
-    // Módulos que pueden regenerar cada paquete (igual que BUNDLE_MODULES en model.js).
+    // Módulos que pueden regenerar cada paquete (igual que MODULOS_DE_PAQUETE en packages/datos/src/admin/constantes.ts).
     function bundleModules(key) {
       return {
         'canales': ['canales'],

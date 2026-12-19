@@ -38,6 +38,7 @@ sast:
     - "**/*.png"
     - "**/*.ico"
     - "**/*.gz"
+    - packages/datos/test/fixtures/
     # Resultados de pruebas y del propio escáner
     - test-results/
     - playwright-report/

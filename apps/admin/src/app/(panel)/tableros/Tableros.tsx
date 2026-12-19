@@ -32,7 +32,7 @@ export function Tableros() {
   const { valor: lista, error, recargar, fijar } = useCarga<TableroAdmin[]>(useCallback(() => datos().listarTableros(), []));
   const [filtro, setFiltro] = useState('');
   const [dialogo, setDialogo] = useState<{ registro: TableroAdmin | null; clave: number } | null>(null);
-  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} as Record<string, string> });
+  const [errorForm, setErrorForm] = useState({ mensaje: '', campos: {} });
   const [guardando, setGuardando] = useState(false);
 
   const abrir = (registro: TableroAdmin | null) => {

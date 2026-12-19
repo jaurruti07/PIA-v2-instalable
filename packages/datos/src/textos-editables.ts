@@ -24,7 +24,7 @@ export interface FuentesTexto {
   /** Texto en español editado en el panel (`texts_*`, o un dato en español de un paquete). */
   editadoEs?: string | null;
   /** Diccionario del panel para el idioma de la página (término en español -> traducción). */
-  diccionario?: Readonly<Record<string, string>> | null;
+  diccionario?: Readonly<Record<string, string>> | null | undefined;
 }
 
 const PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);

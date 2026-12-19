@@ -1,7 +1,7 @@
 // Métricas del portal principal (pia_portal_metricas/portal_1, paquete `portal`): conversión,
 // validación y la parte de AdminData del módulo `portal` (cinta «El ecosistema en cifras» del inicio).
 //
-// La conversión es port de js/firebase/model.js (portalToDocs, docsToPortal) y la normalización y
+// La conversión es port del modelo heredado (portalToDocs, docsToPortal) y la normalización y
 // las operaciones son port de admin/js/api-local/handlers/portal-metricas.js (normalizePortal,
 // validate, create, update, reorder, remove). Todas las métricas viven en UN documento, así que la
 // concurrencia es por documento (igual que el ETag del módulo en el heredado).
@@ -84,7 +84,7 @@ export const GALERIA_ICONOS_METRICAS: readonly { clase: string; etiqueta: string
 ]);
 
 // ---------------------------------------------------------------------------
-// Conversión (model.js)
+// Conversión (port del modelo heredado)
 // ---------------------------------------------------------------------------
 
 /** Port de portalToDocs: un solo documento `portal_1`. */

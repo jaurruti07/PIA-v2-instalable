@@ -5,6 +5,7 @@ export * from './tipos';
 export * from './placa';
 export * from './ocr-placa';
 export * from './seguridad';
+export * from './csv';
 export * from './vehiculos';
 export * from './portal-data';
 export { createPortalData, TimeoutError, STORAGE_PREFIX, DEFAULT_FRESH_MS, DEFAULT_MAX_STALE_MS, DEFAULT_TIMEOUT_MS } from './cache';

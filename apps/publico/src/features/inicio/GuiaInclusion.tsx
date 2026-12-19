@@ -42,7 +42,7 @@ const VELOCIDADES = [
 
 let guiaBase: Promise<GuiaPortal> | null = null;
 function cargarGuiaBase(): Promise<GuiaPortal> {
-  guiaBase ??= import('./guia-portal.json').then((m) => m.default as GuiaPortal);
+  guiaBase ??= import('./guia-portal.json').then((m) => m.default);
   return guiaBase;
 }
 

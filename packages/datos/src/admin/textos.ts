@@ -7,19 +7,19 @@
 //   directorio/tableros/canales/riesgo = su página + comun salvo la marca (header.pia_abbr/pia_name),
 //   que solo se edita en el portal (igual que el panel heredado).
 // - Solo se guardan los textos que difieren del valor por defecto (un documento por clave).
-// - Texto plano: el sitio público muestra el texto tal cual (nunca como HTML). Un texto con
-//   etiquetas o esquemas peligrosos se RECHAZA con un error del campo (no se limpia en silencio).
-// - textosADocs / docsATextos son el port de siteTextsToDocs / docsToSiteTexts de js/firebase/model.js
-//   (prueba de paridad en test/admin/textos.test.ts).
+// - El editor de estos textos lo reemplazó «Textos e idiomas» (./traducciones.ts). Quedan el catálogo,
+//   la lectura para la guía multilingüe, la conversión a documentos (semilla, «Exportar todo») y el
+//   paquete texts_<módulo> que regenera «Republicar todo».
+// - textosADocs / docsATextos: mismo formato que la carga inicial; equivalencia fijada en
+//   test/admin/textos-ui-multilingue.test.ts.
 
 import { toSafeDocId } from '../firebase/modelo';
 import type { BundleKey } from '../tipos';
-import type { ResultadoEscritura } from './admin-data';
 import { COLECCIONES } from './constantes';
-import { ErrorDatos } from './errores';
 import type { DocPia } from './modelo';
 import { huella } from './utilidades';
 import { CATALOGO_TEXTOS } from './textos-catalogo.generado';
+import { esObjeto, str, type Obj } from './conversion';
 
 export const MODULOS_TEXTOS = Object.freeze(['portal', 'directorio', 'tableros', 'canales', 'riesgo'] as const);
 export type ModuloTextos = (typeof MODULOS_TEXTOS)[number];
@@ -91,38 +91,13 @@ export function idiomasSitio(): readonly IdiomaCatalogo[] {
   return CATALOGO_TEXTOS.idiomas;
 }
 
-const indices = new Map<ModuloTextos, Map<string, EntradaTexto>>();
-
-export function entradaTexto(m: ModuloTextos, clave: string): EntradaTexto | undefined {
-  let mapa = indices.get(m);
-  if (!mapa) {
-    mapa = new Map(catalogoTextos(m).entradas.map((e) => [e.clave, e]));
-    indices.set(m, mapa);
-  }
-  return mapa.get(clave);
-}
-
 // ---------------------------------------------------------------------------
-// Port de siteTextsToDocs / docsToSiteTexts (js/firebase/model.js)
+// Conversión a documentos (pia_site_texts) y de vuelta
 // ---------------------------------------------------------------------------
 
-type Obj = Record<string, unknown>;
 
 /** Claves que nunca se copian a un objeto (contaminación del prototipo). */
 export const CLAVES_PROHIBIDAS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
-
-function str(v: unknown, max = 4000): string {
-  if (v === null || v === undefined) return '';
-  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- misma conversión que model.js
-  return String(v).slice(0, max);
-}
-
-function esObjeto(v: unknown): v is Obj {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
-
-/** Array.isArray sin estrechar el tipo (con listas `readonly` el guardia deja los elementos como any). */
-const esLista = (v: unknown): boolean => Array.isArray(v);
 
 export interface DocTexto {
   docId: string;
@@ -181,93 +156,16 @@ export function docsATextos(docs: readonly Obj[] = []): Record<ModuloTextos, Tex
   return out;
 }
 
-/** Payload público de `texts_<módulo>` (buildBundlePayload de model.js): solo las ediciones. */
+/** Payload público de `texts_<módulo>` (buildBundlePayload del modelo heredado): solo las ediciones. */
 export function payloadTextos(m: ModuloTextos, docs: readonly Obj[]): Record<string, string> {
   return docsATextos(docs)[m].overrides;
 }
 
 // ---------------------------------------------------------------------------
-// Validación (texto plano)
+// Mensaje de texto plano (lo usa también la guía multilingüe)
 // ---------------------------------------------------------------------------
 
-/** Mismas secuencias que rechazaba el panel heredado (DANGEROUS_TEXT_PATTERNS). */
-const PATRONES_PELIGROSOS: readonly RegExp[] = [
-  /<\s*\/?\s*[a-z!][^>]*>/i,
-  /<\s*script/i,
-  /\b(?:javascript|vbscript)\s*:/i,
-  /\bon[a-z]+\s*=/i,
-  /data\s*:\s*text\/html/i
-];
-
 export const MENSAJE_SOLO_TEXTO = 'Solo se admite texto plano: el sitio público muestra el texto tal cual, sin interpretar HTML. Quite las etiquetas (<…>) o secuencias como «javascript:» u «onclick=».';
-
-export function tieneMarcado(texto: string): boolean {
-  return PATRONES_PELIGROSOS.some((rx) => rx.test(texto));
-}
-
-/**
- * Limpia un texto como el panel heredado: saltos de línea normalizados (o convertidos en espacios si
- * el campo no es multilínea), sin caracteres de control, sin espacios en los bordes.
- */
-export function limpiarTextoEditable(valor: string, multilinea: boolean): string {
-  let t = valor.replace(/\r\n?/g, '\n');
-  if (!multilinea) t = t.replace(/\n+/g, ' ');
-  return t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
-}
-
-/** Problema de un texto para una entrada del catálogo ('' si es válido). */
-export function problemaTexto(e: Pick<EntradaTexto, 'etiqueta' | 'maximo'>, limpio: string): string {
-  if (!limpio) return 'El texto no puede quedar vacío. Para volver al texto original use «Restaurar».';
-  if (limpio.length > e.maximo) return `Admite como máximo ${e.maximo} caracteres (tiene ${limpio.length}).`;
-  if (tieneMarcado(limpio)) return MENSAJE_SOLO_TEXTO;
-  return '';
-}
-
-export interface CambioTexto {
-  clave: string;
-  /** Texto nuevo (en español). Igual al texto por defecto = quitar la edición. */
-  valor: string;
-  /** `version` del texto que el operador vio (TextoAdmin.version). */
-  version: string;
-}
-
-export interface CambioTextoValidado { clave: string; valor: string; version: string; entrada: EntradaTexto }
-
-/** Valida los cambios de un módulo; errores por clave en ErrorDatos.campos. */
-export function validarCambiosTextos(m: unknown, cambios: readonly CambioTexto[]): { modulo: ModuloTextos; cambios: CambioTextoValidado[] } {
-  if (!esModuloTextos(m)) throw new ErrorDatos('validacion', 'Módulo de textos no reconocido.');
-  if (!esLista(cambios) || cambios.length === 0) throw new ErrorDatos('validacion', 'No hay cambios para guardar.');
-  const cat = catalogoTextos(m);
-  if (cambios.length > cat.entradas.length) throw new ErrorDatos('validacion', 'La cantidad de textos enviados excede el catálogo.');
-  const campos: Record<string, string> = {};
-  const vistos = new Set<string>();
-  const out: CambioTextoValidado[] = [];
-  for (const c of cambios) {
-    const clave = typeof c?.clave === 'string' ? c.clave : '';
-    const entrada = clave && !CLAVES_PROHIBIDAS.has(clave) ? entradaTexto(m, clave) : undefined;
-    if (!entrada) {
-      const etiqueta = !clave ? '(sin clave)' : CLAVES_PROHIBIDAS.has(clave) ? '(clave no permitida)' : clave;
-      campos[etiqueta] = 'Este texto no existe en el catálogo del sitio público.';
-      continue;
-    }
-    if (vistos.has(clave)) {
-      campos[clave] = 'El texto se envió dos veces.';
-      continue;
-    }
-    vistos.add(clave);
-    if (typeof c.valor !== 'string') {
-      campos[clave] = 'El valor debe ser texto.';
-      continue;
-    }
-    const valor = limpiarTextoEditable(c.valor, entrada.multilinea);
-    const problema = problemaTexto(entrada, valor);
-    if (problema) campos[clave] = problema;
-    else out.push({ clave, valor, version: typeof c.version === 'string' ? c.version : '', entrada });
-  }
-  const n = Object.keys(campos).length;
-  if (n) throw new ErrorDatos('validacion', n === 1 ? `Revise el texto marcado: ${Object.values(campos)[0] ?? ''}` : `Revise los ${n} textos marcados.`, campos);
-  return { modulo: m, cambios: out };
-}
 
 // ---------------------------------------------------------------------------
 // Estado para el panel
@@ -315,62 +213,10 @@ export function estadoTextos(m: ModuloTextos, t: TextosModuloJson): EstadoTextos
   };
 }
 
-export interface ResumenTextos {
-  modulo: ModuloTextos;
-  titulo: string;
-  total: number;
-  modificados: number;
-  actualizado: string;
-}
-
-/** Qué restaurar al texto original. `huerfanos` borra las ediciones que el sitio ya no usa. */
-export type AlcanceRestaurar =
-  | { tipo: 'clave'; clave: string }
-  | { tipo: 'seccion'; seccion: string }
-  | { tipo: 'todo' }
-  | { tipo: 'huerfanos' };
-
-/** Claves con edición guardada que abarca un alcance (para restaurar). */
-export function clavesARestaurar(estado: EstadoTextos, alcance: AlcanceRestaurar): string[] {
-  switch (alcance.tipo) {
-    case 'clave': {
-      const e = estado.textos.find((x) => x.clave === alcance.clave);
-      if (!e) throw new ErrorDatos('validacion', 'Este texto no existe en el catálogo del sitio público.');
-      return e.modificado ? [e.clave] : [];
-    }
-    case 'seccion':
-      if (!estado.secciones.some((s) => s.id === alcance.seccion)) throw new ErrorDatos('validacion', 'La sección no existe en el catálogo.');
-      return estado.textos.filter((e) => e.seccion === alcance.seccion && e.modificado).map((e) => e.clave);
-    case 'todo':
-      return estado.textos.filter((e) => e.modificado).map((e) => e.clave);
-    case 'huerfanos':
-      return estado.huerfanos.map((h) => h.clave);
-  }
-}
-
-/** Descripción de un alcance para la bitácora. */
-export function describirAlcance(alcance: AlcanceRestaurar, titulo: string): string {
-  switch (alcance.tipo) {
-    case 'clave': return `clave '${alcance.clave}' de '${titulo}'`;
-    case 'seccion': return `sección '${alcance.seccion}' de '${titulo}'`;
-    case 'todo': return `todos los textos de '${titulo}'`;
-    case 'huerfanos': return `ediciones sin uso en el sitio público de '${titulo}'`;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Parte de AdminData (implementada en ./firebase/textos.ts)
 // ---------------------------------------------------------------------------
 
 export interface AdminDataTextos {
-  /** Módulos de textos que el usuario puede editar, con totales. */
-  resumenTextos(): Promise<ResumenTextos[]>;
   leerTextos(modulo: ModuloTextos): Promise<EstadoTextos>;
-  /**
-   * Guarda textos (control por clave: si otro operador cambió una de esas claves después de leerla,
-   * ErrorDatos('conflicto') con la clave en `campos`; los demás cambios no se aplican).
-   */
-  guardarTextos(modulo: ModuloTextos, cambios: readonly CambioTexto[]): Promise<ResultadoEscritura<EstadoTextos>>;
-  /** Vuelve al texto original. `versiones`: clave -> version vista (las claves editadas del alcance). */
-  restaurarTextos(modulo: ModuloTextos, alcance: AlcanceRestaurar, versiones: Readonly<Record<string, string>>): Promise<ResultadoEscritura<EstadoTextos>>;
 }

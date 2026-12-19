@@ -40,6 +40,7 @@ export function AyudaEmergente({ etiqueta, texto }: { etiqueta: string; texto: s
   }, [abierta]);
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- mostrar al pasar el ratón; con teclado la ayuda la abre el botón interior
     <span className="ayuda-emergente" onMouseEnter={() => setAbierta(true)} onMouseLeave={() => setAbierta(false)}>
       <button
         ref={boton}

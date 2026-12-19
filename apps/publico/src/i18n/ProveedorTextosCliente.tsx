@@ -71,7 +71,7 @@ export function ProveedorTextosCliente({ idioma, espacios, mensajes, titulo = fa
     if (!necesitaEs || catEs) return;
     let vigente = true;
     void Promise.all(espacios.map(async (e) => [e, await catalogoEspanol(e)] as const)).then((pares) => {
-      if (vigente) setCatEs(Object.fromEntries(pares.filter(([, m]) => m)) as Partial<Record<EspacioTextos, ArbolMensajes>>);
+      if (vigente) setCatEs(Object.fromEntries(pares.filter(([, m]) => m)));
     });
     return () => { vigente = false; };
   }, [necesitaEs, catEs, espacios]);
@@ -79,12 +79,12 @@ export function ProveedorTextosCliente({ idioma, espacios, mensajes, titulo = fa
   const final = useMemo(() => {
     if (!otro) {
       if (!tieneTextos(textosEs, espacios)) return mensajes;
-      return aplicarSobrescrituras(mensajes as ArbolMensajes, { idioma, espacios: espacios as EspacioTextos[], sobrescrituras: textosEs }) as Mensajes;
+      return aplicarSobrescrituras(mensajes, { idioma, espacios: espacios, sobrescrituras: textosEs });
     }
     if (!necesitaEs) return mensajes;
-    return aplicarSobrescrituras(mensajes as ArbolMensajes, {
-      idioma, espacios: espacios as EspacioTextos[], sobrescrituras: textosIdioma, sobrescriturasEs: textosEs, catalogoEs: catEs
-    }) as Mensajes;
+    return aplicarSobrescrituras(mensajes, {
+      idioma, espacios: espacios, sobrescrituras: textosIdioma, sobrescriturasEs: textosEs, catalogoEs: catEs
+    });
   }, [otro, idioma, espacios, mensajes, textosEs, textosIdioma, necesitaEs, catEs]);
 
   // Título de la pestaña: el HTML trae el del catálogo; si se editó, se cambia aquí.

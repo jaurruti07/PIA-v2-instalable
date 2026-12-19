@@ -1,6 +1,6 @@
 // Paquete `portal`: métricas de la cinta "El ecosistema en cifras" de la portada.
 //
-// Forma publicada (js/firebase/model.js, docsToPortal):
+// Forma publicada (docsAPortal en src/admin/metricas.ts):
 //   { oficinasProbidad, canalesDenuncia, denunciasPenales, plataformasActivas, metricas: [...] }
 // Si `metricas` trae elementos, se usan las activas ordenadas por `orden`; si no, las cuatro
 // métricas clásicas a partir de los campos sueltos (misma regla que la portada heredada,
@@ -33,7 +33,7 @@ export function esMetricaClasica(clave: string): clave is MetricaClasica {
   return (METRICAS_CLASICAS as readonly string[]).includes(clave);
 }
 
-const CLASICAS: ReadonlyArray<{ clave: MetricaClasica; valor: number; sufijo: string; icono: string }> = [
+const CLASICAS: readonly { clave: MetricaClasica; valor: number; sufijo: string; icono: string }[] = [
   { clave: 'oficinasProbidad', valor: 65, sufijo: '+', icono: 'fas fa-building' },
   { clave: 'canalesDenuncia', valor: 200, sufijo: '+', icono: 'fas fa-envelope-open-text' },
   { clave: 'denunciasPenales', valor: 450, sufijo: '+', icono: 'fas fa-gavel' },
@@ -78,7 +78,7 @@ export function metricasDelPortal(raw: unknown): MetricaPortal[] {
           orden: entero(m.orden, 0, 1000, i + 1)
         };
       })
-      .filter((m): m is MetricaPortal => m !== null && m.activo)
+      .filter((m): m is MetricaPortal => m?.activo === true)
       .sort((a, b) => a.orden - b.orden);
     if (activas.length > 0) return activas;
   }

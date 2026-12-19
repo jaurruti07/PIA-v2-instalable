@@ -198,10 +198,6 @@
   .pagina-inicio .metrics-strip { grid-template-columns: 1fr; }
   .pagina-inicio .stats-grid { grid-template-columns: 1fr; }
 }
-.pagina-inicio body.high-contrast { background: #000000 !important; color: #ffff00 !important; }
-.pagina-inicio body.high-contrast a { color: #00ffff !important; text-decoration: underline !important; }
-.pagina-inicio body.high-contrast .site-header, .pagina-inicio body.high-contrast .logo-card, .pagina-inicio body.high-contrast .timeline-card, .pagina-inicio body.high-contrast .principle-card, .pagina-inicio body.high-contrast .maya-lang-card, .pagina-inicio body.high-contrast .a11y-maya-section { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }
-.pagina-inicio body.high-contrast button { background: #ffff00 !important; color: #000000 !important; font-weight: bold !important; }
 @keyframes a11ySlideDown {
             from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -283,9 +279,6 @@
 .pagina-inicio .timeline-item:hover .timeline-step-tag { background: var(--cyan); color: var(--navy); box-shadow: 0 0 12px rgba(0, 194, 224, 0.5); }
 .pagina-inicio .timeline-card h3 { font-family: var(--font-head); font-size: 1.18rem; font-weight: 700; color: #ffffff; margin-bottom: 0.7rem; line-height: 1.3; }
 .pagina-inicio .timeline-card p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.75); line-height: 1.65; margin-bottom: 0.2rem; }
-.pagina-inicio .timeline-arrow-action { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; transition: all 0.3s ease; }
-.pagina-inicio .timeline-arrow-action i { transition: transform 0.3s ease; }
-.pagina-inicio .timeline-item:hover .timeline-arrow-action i { transform: translateX(6px); }
 .pagina-inicio .timeline-item.final-step .timeline-card { background: linear-gradient(135deg, rgba(0, 194, 224, 0.22), rgba(43, 130, 201, 0.32)); border: 1px solid rgba(0, 194, 224, 0.5); box-shadow: 0 15px 40px rgba(0, 194, 224, 0.25); }
 .pagina-inicio .timeline-item.final-step:hover .timeline-card { background: linear-gradient(135deg, rgba(0, 194, 224, 0.32), rgba(43, 130, 201, 0.45)); border-color: #ffffff; box-shadow: 0 25px 60px rgba(0, 194, 224, 0.45); }
 .pagina-inicio .timeline-item.final-step .timeline-node { background: linear-gradient(135deg, var(--cyan), #00e5ff); border-color: #ffffff; }

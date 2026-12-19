@@ -1,10 +1,10 @@
 // Copia a public/ los recursos estáticos que viven fuera de la app:
-//   - img/ de la raíz del repositorio: solo las imágenes que usa el sitio, convertidas a WebP y
-//     redimensionadas (scripts/optimizar-imagenes.mjs); los originales no se publican.
-//   - favicon.ico
+//   - recursos/img/: solo las imágenes que usa el sitio, convertidas a WebP y redimensionadas
+//     (scripts/optimizar-imagenes.mjs); los originales no se publican.
+//   - recursos/favicon.ico
 //   - Tesseract (OCR del escáner de placas): worker, núcleo WebAssembly y datos del idioma,
 //     servidos desde el propio sitio (sin CDN) y cargados solo al abrir el escáner.
-// Lo copiado está en .gitignore: la fuente de verdad sigue siendo la raíz y node_modules.
+// Lo copiado está en .gitignore: la fuente de verdad es recursos/ y node_modules.
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -24,7 +24,7 @@ function copiar(origen, destino) {
 }
 
 await optimizarImagenes();
-copiar(path.join(raiz, 'favicon.ico'), path.join(publico, 'favicon.ico'));
+copiar(path.join(app, 'recursos', 'favicon.ico'), path.join(publico, 'favicon.ico'));
 
 const tesseract = path.dirname(require.resolve('tesseract.js/package.json'));
 const nucleo = path.dirname(require.resolve('tesseract.js-core/package.json', { paths: [tesseract] }));

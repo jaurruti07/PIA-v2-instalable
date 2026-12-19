@@ -45,6 +45,7 @@ export function ProveedorConfirmar({ children }: { children: ReactNode }) {
             <h2 id={tituloId}>{opciones.titulo}</h2>
             <p>{opciones.mensaje}</p>
             <div className="acciones">
+              {/* eslint-disable-next-line jsx-a11y/no-autofocus -- confirmación destructiva: el foco inicial va a Cancelar (patrón de diálogo de alerta WAI-ARIA) */}
               <button type="button" className="boton secundario" onClick={() => cerrar(false)} autoFocus>Cancelar</button>
               <button type="button" className={`boton ${opciones.peligro ? 'peligro' : 'primario'}`} onClick={() => cerrar(true)}>
                 {opciones.accion ?? 'Confirmar'}

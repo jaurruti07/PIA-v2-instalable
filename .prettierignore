@@ -1,0 +1,14 @@
+# Generado o de terceros
+node_modules/
+dist/
+dist-admin/
+**/.next/
+**/out/
+**/public/vendor/
+**/*.generado.ts
+package-lock.json
+test-results/
+playwright-report/
+resultados-fluid/
+packages/datos/test/fixtures/
+scripts/firebase/datos-iniciales/

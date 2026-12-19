@@ -9,13 +9,12 @@
 // Una sola lectura a la vez en todo el sitio (speechSynthesis es global): leer() cancela la anterior,
 // aunque la haya empezado otro componente. Al desmontarse, el componente detiene lo que él leía.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { Idioma } from '@/i18n/idiomas';
 
-export interface OpcionesLectura {
+interface OpcionesLectura {
   /** Etiqueta BCP 47 de la voz (por defecto es-GT). */
   lang?: string;
   /** 0.5 a 2 (por defecto 0.95, como el sitio heredado). */
-  velocidad?: number;
+  velocidad?: number | undefined;
 }
 
 export interface LecturaVoz {
@@ -31,7 +30,7 @@ export interface LecturaVoz {
  * Voz para un idioma del sitio. No hay voces sintéticas para idiomas mayas: se usa la voz de
  * Guatemala en español, igual que el sitio heredado.
  */
-export function vozPara(idioma: Idioma | string): string {
+export function vozPara(idioma: string): string {
   return idioma === 'en' ? 'en-US' : 'es-GT';
 }
 

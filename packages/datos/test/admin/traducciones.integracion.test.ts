@@ -60,7 +60,7 @@ async function codigoDe(p: Promise<unknown>): Promise<string> {
 const fila = (l: FilaTexto[], espacio: string, clave: string) => l.find((f) => f.espacio === espacio && f.clave === clave)!;
 
 function cambio(f: FilaTexto, idioma: CambioTraduccion['idioma'], escrito: string | null, estado: CambioTraduccion['estado'] = 'revisado'): CambioTraduccion {
-  const r: { valor?: string | null; error?: string } = escrito === null ? { valor: null } : prepararValor(f, escrito);
+  const r: { valor?: string | null | undefined; error?: string | undefined } = escrito === null ? { valor: null } : prepararValor(f, escrito);
   if (r.error) throw new Error(r.error);
   return { idioma, espacio: f.espacio, clave: f.clave, valor: r.valor ?? null, estado, esReferencia: f.esVigente, version: f.version };
 }
@@ -121,7 +121,7 @@ describe.runIf(ACTIVO)('Textos e idiomas contra los emuladores', () => {
     expect((await paquete('i18n_quc'))?.textos.comun?.['menu.abrir']).toBe(`Je'' Ja'' ${sufijo}`);
 
     // ICU roto: rechazado antes de escribir.
-    const icu = fila(v.filas, 'comun', 'acciones.pagina');
+    const icu = fila(v.filas, 'comun', 'cinta.irA');
     expect(await codigoDe(a.guardarTexto({ ...cambio(icu, 'quc', "Uxaq Je''{numero}"), valor: "Uxaq Je'{numero}" }))).toBe('validacion');
 
     // Restaurar: documento borrado y fuera del paquete.
@@ -161,11 +161,11 @@ describe.runIf(ACTIVO)('Textos e idiomas contra los emuladores', () => {
     };
     editar('menu.abrir', `Tz'apb'il ${sufijo}`);
     editar('menu.cerrar', `Xtz'apb'al ${sufijo}`);
-    editar('acciones.pagina', "Perel {numero}");
+    editar('cinta.irA', "Perel {numero}");
     const leidas = await leerExcelTextos(new Uint8Array(await (await escribirExcelTextos(hojas)).arrayBuffer()));
     const vista = analizarImportacion(leidas, { filas: { es: es.filas, kek: kek.filas }, puedeEditar: () => true });
     expect(vista.rechazados).toEqual([]);
-    expect(vista.cambios.map((c) => c.clave)).toEqual(['menu.abrir', 'menu.cerrar', 'acciones.pagina']);
+    expect(vista.cambios.map((c) => c.clave)).toEqual(['menu.abrir', 'menu.cerrar', 'cinta.irA']);
 
     // Otro operador cambia uno de los tres entre la vista previa y la aplicación.
     const b = await entrar('guia-e', correos.guia!);
@@ -176,7 +176,7 @@ describe.runIf(ACTIVO)('Textos e idiomas contra los emuladores', () => {
     expect(r).toMatchObject({ aplicados: 2, conflictos: ['kek.comun.menu.cerrar'], fallidos: [], paquetesPendientes: [], bitacoraFallida: false });
     expect(progreso).toBe(3);
     const p = await paquete('i18n_kek');
-    expect(p?.textos.comun).toMatchObject({ 'menu.abrir': `Tz''apb''il ${sufijo}`, 'menu.cerrar': 'Ganó otro', 'acciones.pagina': 'Perel {numero}' });
+    expect(p?.textos.comun).toMatchObject({ 'menu.abrir': `Tz''apb''il ${sufijo}`, 'menu.cerrar': 'Ganó otro', 'cinta.irA': 'Perel {numero}' });
     const logs = await adb.collection('pia_audit_logs').where('user_email', '==', correos.guia).where('action', '==', 'IMPORTACIÓN').get();
     expect(logs.size).toBe(1);
     expect(String(logs.docs[0]!.get('details'))).toMatch(/2 textos aplicados.*1 con conflicto/);

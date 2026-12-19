@@ -11,7 +11,7 @@ import { useRiesgo } from './ContextoRiesgo';
 const ICONO_RECOLECCION: Record<EstadoRecoleccion, string> = { completado: '✅', en_proceso: '⏳', no_iniciado: '🕐' };
 
 function E({ clave }: { clave: string }) {
-  return <TextoEditable espacio="riesgo" paquete="texts_riesgo" clave={clave} />;
+  return <TextoEditable espacio="riesgo" clave={clave} />;
 }
 
 export function PanelHeroe() {

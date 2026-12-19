@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseBundleDoc, sectorMapFromInstitutions, toSafeDocId, vehicleDocToJson } from '../src/firebase/modelo';
-import * as legacy from '../../../js/firebase/model.js';
+import { heredado } from './oraculo-heredado';
 
 const doc = {
   plate: 'O-001BBH', plate_type: 'O', department: 'Ministerio de Educación', tipo_inst: 'Ministerio',
@@ -8,11 +8,11 @@ const doc = {
   year: 2008, authorized_use: '', vehicle_type: 'CAMIÓN', unidad_ejecutora: 'DIGEF', last_update: '2026-12-18', chasis: 'NO-PUBLICO'
 };
 
-describe('conversión de documentos (igual a js/firebase/model.js)', () => {
+describe('conversión de documentos (igual al modelo heredado)', () => {
   it('vehicleDocToJson no expone campos internos y coincide con la versión heredada', () => {
     const catalogo = [{ id: 'Ministerio de Educación', nombre: 'Ministerio de Educación', sector: 'Ministerios' }];
     const nuevo = vehicleDocToJson(doc, sectorMapFromInstitutions(catalogo));
-    expect(nuevo).toEqual(legacy.vehicleDocToJson(doc, legacy.sectorMapFromInstitutions(catalogo)));
+    expect(nuevo).toEqual(heredado('vehicleDocToJson', doc, heredado('sectorMapFromInstitutions', catalogo)));
     expect(JSON.stringify(nuevo)).not.toContain('NO-PUBLICO');
     expect(nuevo.sector).toBe('Ministerios');
   });
@@ -23,7 +23,7 @@ describe('conversión de documentos (igual a js/firebase/model.js)', () => {
 
   it('toSafeDocId coincide con la versión heredada', () => {
     for (const s of ['Ministerio de Educación', '  ', 'A/B ñ', 'x'.repeat(300)]) {
-      expect(toSafeDocId('vinst', s)).toBe(legacy.toSafeDocId('vinst', s));
+      expect(toSafeDocId('vinst', s)).toBe(heredado('toSafeDocId', 'vinst', s));
     }
   });
 

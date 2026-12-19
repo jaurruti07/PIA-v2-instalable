@@ -4,7 +4,7 @@
 //   inmediato; si tiene más de la ventana de frescura (60 s) se vuelve a leer EN SEGUNDO PLANO y, si el
 //   contenido cambió, se avisa a los suscriptores (useBundle vuelve a pintar). Así una edición del panel
 //   se ve en una pestaña abierta en ~1 minuto (al navegar o al volver a la pestaña) sin recargar.
-//   Prefijo de sessionStorage compartido con js/pia-data.js.
+//   Prefijo de sessionStorage heredado del sitio anterior (js/pia-data.js).
 // - Lecturas: como máximo una lectura en curso por clave y una revalidación por clave por ventana de
 //   frescura. La revalidación solo ocurre cuando la página usa el paquete (getBundle) o al volver a la
 //   pestaña (revalidate, solo claves con suscriptores): no hay temporizadores.
@@ -122,7 +122,7 @@ export function createPortalData(backend: PortalBackend, options: CacheOptions =
   function writeSession(key: ClavePublica, t: number, raw: unknown): void {
     if (!storage) return;
     try {
-      // Va el payload crudo (la misma forma que guarda js/pia-data.js con este prefijo) y se valida al
+      // Va el payload crudo (la misma forma que guardaba el sitio heredado con este prefijo) y se valida al
       // leerlo: las coerciones no tienen que ser idempotentes.
       storage.setItem(STORAGE_PREFIX + key, JSON.stringify({ t, v: raw ?? null }));
     } catch {
@@ -212,7 +212,7 @@ export function createPortalData(backend: PortalBackend, options: CacheOptions =
       const n = storage.length ?? 0;
       for (let i = 0; i < n; i++) {
         const k = storage.key?.(i);
-        if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+        if (k?.startsWith(STORAGE_PREFIX)) keys.push(k);
       }
       for (const k of keys) storage.removeItem(k);
     } catch {

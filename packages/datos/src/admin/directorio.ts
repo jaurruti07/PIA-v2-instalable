@@ -2,9 +2,9 @@
 // `pia_directorio_acceso` + `pia_directorio_enlaces` y validación de lo que escribe el operador.
 //
 // Port en TypeScript de directorioEnlacesToDocs, directorioRecordToDocs, directorioDocToJson y
-// docsToDirectorio de js/firebase/model.js (que siguen usando la semilla y el panel heredado).
-// test/admin/directorio-canales.test.ts compara ambos con los datos de la semilla: un cambio aquí
-// debe hacerse también allá (y al revés).
+// docsToDirectorio del modelo heredado (js/firebase/model.js, ya borrado). La semilla y el panel usan
+// este port; test/admin/directorio-canales.test.ts lo compara, sobre los datos de la semilla, con los
+// resultados congelados del modelo heredado (test/oraculo-heredado.ts).
 
 import { SECTORES } from '../tipos';
 import { normalizeSector, toSafeDocId } from '../firebase/modelo';

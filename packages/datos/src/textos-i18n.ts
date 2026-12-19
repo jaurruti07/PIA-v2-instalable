@@ -383,11 +383,11 @@ export interface FuentesMensaje {
   /** Catálogo español (fuente). */
   catalogoEs: string;
   /** Texto propio del catálogo del idioma (undefined si el catálogo cae al español). */
-  catalogoIdioma?: string;
+  catalogoIdioma?: string | undefined;
   /** Sobrescritura del idioma de la página. */
-  sobrescritura?: string;
+  sobrescritura?: string | undefined;
   /** Sobrescritura en español. */
-  sobrescrituraEs?: string;
+  sobrescrituraEs?: string | undefined;
 }
 
 function usable(v: string | undefined): v is string {

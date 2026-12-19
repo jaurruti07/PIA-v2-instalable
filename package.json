@@ -5,18 +5,21 @@
   "description": "Portal de Integridad Activa (PIA) de la Comisión Nacional contra la Corrupción: sitio estático con Firestore y Firebase Authentication (rama Firebase, sin servidor).",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": "^22.12.0 || ^24.0.0"
   },
   "scripts": {
-    "build": "node scripts/firebase/build.mjs",
     "emulators": "npm run build:publico -- --entorno emulador && npm run build:admin -- --entorno emulador && firebase emulators:start --project demo-pia",
-    "seed": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-pia node scripts/firebase/seed.mjs",
-    "cargar:vehiculos": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 GCLOUD_PROJECT=demo-pia node scripts/firebase/cargar-vehiculos.mjs",
-    "verificar:semilla": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-pia node scripts/firebase/verificar-semilla.mjs",
-    "lint": "node scripts/lint.mjs && eslint firestore.rules && npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present && tsc -p tests/e2e/tsconfig.json",
+    "seed": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-pia tsx scripts/firebase/seed.mjs",
+    "cargar:vehiculos": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 GCLOUD_PROJECT=demo-pia tsx scripts/firebase/cargar-vehiculos.mjs",
+    "verificar:semilla": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-pia tsx scripts/firebase/verificar-semilla.mjs",
+    "lint": "eslint . && npm run typecheck",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/e2e/tsconfig.json && tsc -p tsconfig.json",
+    "knip": "knip",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:unit": "node --test tests/unit/*.test.mjs && npm run test --workspace @pia/datos",
-    "test:rules": "firebase emulators:exec --only firestore,auth --project demo-pia \"node --test tests/rules/*.test.mjs\"",
-    "test:rules:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 PIA_REGLAS_PROYECTO=demo-auditoria node --test --test-concurrency=1 tests/rules/*.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project demo-pia \"node --import tsx --test tests/rules/*.test.mjs\"",
+    "test:rules:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 PIA_REGLAS_PROYECTO=demo-auditoria node --import tsx --test --test-concurrency=1 tests/rules/*.test.mjs",
     "test": "npm run test:unit && npm run test:rules",
     "dev:publico": "npm run dev --workspace @pia/publico --",
     "build:publico": "npm run build --workspace @pia/publico --",
@@ -36,11 +39,20 @@
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@playwright/test": "^1.66.1",
     "eslint": "^10.15.0",
+    "eslint-config-next": "16.5.3",
     "firebase": "^13.0.0",
     "firebase-admin": "^14.7.0",
-    "firebase-tools": "^15.40.0"
+    "firebase-tools": "^15.40.0",
+    "globals": "^16.5.0",
+    "knip": "^6.56.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "write-excel-file": "^4.1.20"
   },
   "workspaces": [
     "packages/*",

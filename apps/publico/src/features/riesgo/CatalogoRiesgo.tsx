@@ -25,7 +25,7 @@ export function CatalogoRiesgo() {
   const t = useTranslations('riesgo.catalogo');
   // Año elegido en el catálogo, válido mientras el encabezado siga en el mismo año.
   const [propio, setPropio] = useState<{ base: string; anio: string } | null>(null);
-  const anio = propio && propio.base === anioEncabezado ? propio.anio : anioEncabezado;
+  const anio = propio?.base === anioEncabezado ? propio.anio : anioEncabezado;
 
   if (estado === 'cargando') return <p className="method-note" role="status">{t('cargando')}</p>;
   if (estado === 'error') return <p className="method-note" role="alert">{t('error')}</p>;

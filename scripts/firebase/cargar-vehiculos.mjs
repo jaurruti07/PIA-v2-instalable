@@ -8,7 +8,7 @@
 //
 // Uso:
 //   npm run cargar:vehiculos -- <ruta/vehiculos_publicos.json> [--reemplazar]
-//   node scripts/firebase/cargar-vehiculos.mjs <ruta> --project <id> --produccion [--reemplazar]
+//   npx tsx scripts/firebase/cargar-vehiculos.mjs <ruta> --project <id> --produccion [--reemplazar]
 //
 //   --reemplazar   borra antes TODOS los documentos de pia_vehiculos (p. ej. los de demostración).
 //
@@ -22,7 +22,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import * as model from '../../js/firebase/model.js';
+import { normalizePlate } from '@pia/datos';
+import {
+  COLECCIONES, contarVehiculosPorInstitucion, docsACatalogo, paqueteADoc, vehiculoADoc
+} from '@pia/datos/admin';
 
 // ----------------------------------------------------------------------------
 // Argumentos y modo de ejecución
@@ -136,11 +139,11 @@ function emparejar(instExport, catalogo) {
 // ----------------------------------------------------------------------------
 const app = initializeApp({ projectId });
 const db = getFirestore(app);
-const COL = model.COLLECTIONS.vehiculos;
+const COL = COLECCIONES.vehiculos;
 
-const catSnap = await db.collection(model.COLLECTIONS.vehiculosInstituciones).get();
+const catSnap = await db.collection(COLECCIONES.vehiculosInstituciones).get();
 const catalogo = catSnap.docs.map(d => ({ ...d.data(), docId: d.id }));
-if (!catalogo.length) fail(`${model.COLLECTIONS.vehiculosInstituciones} está vacía: cargue primero el catálogo (npm run seed).`);
+if (!catalogo.length) fail(`${COLECCIONES.vehiculosInstituciones} está vacía: cargue primero el catálogo (npm run seed).`);
 
 const match = emparejar(exportacion.instituciones, catalogo);
 
@@ -160,7 +163,7 @@ const lastUpdate = String(exportacion.generado);
 for (const v of exportacion.vehiculos) {
   for (const b of v.banderas || []) banderas[b] = (banderas[b] || 0) + 1;
   const plate = String(v.placa ?? '');
-  if (!plate || model.normalizePlate(plate) !== plate) { omitir('placa_no_canonica_en_portal'); continue; }
+  if (!plate || normalizePlate(plate) !== plate) { omitir('placa_no_canonica_en_portal'); continue; }
   if (docs.has(plate)) { omitir('placa_repetida_en_exportacion'); continue; }
   const m = match.get(v.institucion_sigla);
   if (!m) { omitir('institucion_no_esta_en_la_exportacion'); continue; }
@@ -185,13 +188,13 @@ for (const v of exportacion.vehiculos) {
   if (largo) { omitir(`excede_longitud_${largo[0]}`); continue; }
   if (!crudo.department) { omitir('sin_institucion'); continue; }
 
-  const d = model.vehicleToDoc({
+  const d = vehiculoADoc({
     plate: crudo.plate, plateType: crudo.plate_type, department: crudo.department, tipoInst: crudo.tipo_inst,
     brand: crudo.brand, model: crudo.model, color: crudo.color, year: crudo.year, authorizedUse: crudo.authorized_use,
     vehicleType: crudo.vehicle_type, unidadEjecutora: crudo.unidad_ejecutora, lastUpdate: crudo.last_update,
     fk_institucion_doc_id: crudo.fk_institucion_doc_id
   });
-  // vehicleToDoc no debe haber cambiado nada (ni recortado ni normalizado distinto).
+  // vehiculoADoc no debe haber cambiado nada (ni recortado ni normalizado distinto).
   const distinto = d && Object.keys(crudo).find(k => d.data[k] !== crudo[k]);
   if (!d || distinto) { omitir(`modelo_cambio_${distinto || 'placa'}`); continue; }
   const malos = incumplimientosReglas(d.data);
@@ -256,15 +259,15 @@ async function escribir(lista) {
 /** Regenera published_data/vehiculos_instituciones con el total actual por institución (sin la flota). */
 async function regenerarPaquete() {
   const [insts, crits, docsPub, flota] = await Promise.all([
-    db.collection(model.COLLECTIONS.vehiculosInstituciones).get(),
-    db.collection(model.COLLECTIONS.vehiculosCriterios).get(),
-    db.collection(model.COLLECTIONS.vehiculosDocumentos).get(),
+    db.collection(COLECCIONES.vehiculosInstituciones).get(),
+    db.collection(COLECCIONES.vehiculosCriterios).get(),
+    db.collection(COLECCIONES.vehiculosDocumentos).get(),
     db.collection(COL).select('fk_institucion_doc_id').get()
   ]);
   const data = (s) => s.docs.map(d => d.data());
-  const counts = model.countVehiclesByInstitution(data(flota));
-  const payload = { catalogInstituciones: model.docsToVehiculosInstituciones(data(insts), data(crits), data(docsPub), counts) };
-  await escribir([model.makeBundleDoc('vehiculos_instituciones', payload)]);
+  const counts = contarVehiculosPorInstitucion(data(flota));
+  const payload = { catalogInstituciones: docsACatalogo(data(insts), data(crits), data(docsPub), counts) };
+  await escribir([paqueteADoc('vehiculos_instituciones', payload)]);
   return { totalFlota: flota.size, sumaTotales: payload.catalogInstituciones.reduce((n, i) => n + (i.totalVehiculos || 0), 0) };
 }
 

@@ -660,19 +660,6 @@
     background: rgba(220, 38, 38, 0.15);
     color: #DC2626;
 }
-.btn-reset-chips {
-    background: transparent;
-    border: none;
-    color: var(--blue-bright);
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 0.2rem 0.5rem;
-}
-.btn-reset-chips:hover {
-    color: var(--cyan);
-}
 .audit-section {
     padding: 4rem 0;
     background: var(--surface-card);
@@ -1091,16 +1078,14 @@
     border: 1px solid rgba(34,197,94,0.3);
 }
 .badge-status-check.proceso,
-.comp-capsule-proceso,
-.comp-legend .capsule-proceso {
+.comp-capsule-proceso {
     background: #FACC15 !important;
     color: #000000 !important;
     border: 1px solid #EAB308 !important;
     font-weight: 700 !important;
 }
 .badge-status-check.proceso i,
-.comp-capsule-proceso i,
-.comp-legend .capsule-proceso i {
+.comp-capsule-proceso i {
     color: #000000 !important;
 }
 .comp-capsule-proceso {

@@ -1,9 +1,9 @@
-// Optimiza las imágenes de img/ (raíz del repositorio) que usa el sitio público y las deja en
-// apps/publico/public/img/ como WebP redimensionado. Los originales (2–3 MB cada uno) no se copian.
+// Optimiza las imágenes originales de recursos/img/ que usa el sitio público y las deja en
+// apps/publico/public/img/ como WebP redimensionado. Los originales (2–3 MB cada uno) no se publican.
 //
 // - Solo se procesan las imágenes de IMAGENES (las que usan las páginas, los fondos por defecto y los
-//   que el panel ofrece en su catálogo: admin/js y scripts/firebase/datos-iniciales). Las demás
-//   imágenes heredadas no se publican.
+//   que el panel ofrece en su catálogo y scripts/firebase/datos-iniciales). Las demás imágenes no se
+//   publican.
 // - Fondos y fotos: lado mayor ≤ 1920 px; logotipos: ≤ 640 px (se ven a ≤ 360 px, el doble para
 //   pantallas de alta densidad). WebP con calidad 72 (fotos) / 90 con canal alfa (logotipos).
 // - COPIAR_TAL_CUAL: archivos que se sirven sin convertir (el logo del PDF: jsPDF no lee WebP).
@@ -17,14 +17,13 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const raiz = path.resolve(app, '..', '..');
-const ORIGEN = path.join(raiz, 'img');
+const ORIGEN = path.join(app, 'recursos', 'img');
 const DESTINO = path.join(app, 'public', 'img');
 
 const FOTO = { ancho: 1920, calidad: 72, alfa: false };
 const LOGO = { ancho: 640, calidad: 90, alfa: true };
 
-/** Nombre del archivo en img/ → perfil de conversión. */
+/** Nombre del archivo en recursos/img/ → perfil de conversión. */
 export const IMAGENES = {
   // Logotipos (encabezado, pie, secciones «Sobre»).
   'L1.png': LOGO,
@@ -45,8 +44,8 @@ export const IMAGENES = {
   'gobiernoNumerosWall3.jpg': FOTO,
   'numeros.png': FOTO,
   'tablero.png': FOTO,
-  // 'gestion-de-riesgo.png': dañado en el repositorio (bytes 0x89 reemplazados por U+FFFD al
-  // versionarlo como texto); el sitio heredado tampoco lo muestra. Se omite hasta tener el original.
+  // 'gestion-de-riesgo.png' (fondo de la semilla) se borró del repositorio: estaba dañado (bytes 0x89
+  // reemplazados por U+FFFD al versionarlo como texto). Se agrega aquí si el CNC entrega el original.
   'riesgo.png': FOTO,
   'riesgo2.png': FOTO,
   'riesgo3.jpg': FOTO,
@@ -65,7 +64,7 @@ export const IMAGENES = {
 
 /**
  * Se sirven tal cual (mantener igual a ORIGINALES en src/lib/imagenes.ts). Ojo: hoy
- * logo-gobierno-pdf.png está dañado igual que gestion-de-riesgo.png; las exportaciones PDF salen sin
+ * logo-gobierno-pdf.png está dañado (bytes 0x89 reemplazados por U+FFFD); las exportaciones PDF salen sin
  * logo (cargarImagen devuelve null) hasta reemplazar el archivo por el original.
  */
 export const COPIAR_TAL_CUAL = ['logo-gobierno-pdf.png'];
@@ -86,9 +85,9 @@ export async function optimizarImagenes({ informe = false } = {}) {
 
   for (const [nombre, perfil] of Object.entries(IMAGENES)) {
     const origen = path.join(ORIGEN, nombre);
-    if (!existsSync(origen)) throw new Error(`No existe img/${nombre}`);
+    if (!existsSync(origen)) throw new Error(`No existe recursos/img/${nombre}`);
     const webp = aWebp(nombre);
-    if (nombresWebp.has(webp)) throw new Error(`img/${nombre} y img/${nombresWebp.get(webp)} darían el mismo ${webp}`);
+    if (nombresWebp.has(webp)) throw new Error(`recursos/img/${nombre} y recursos/img/${nombresWebp.get(webp)} darían el mismo ${webp}`);
     nombresWebp.set(webp, nombre);
     esperados.add(webp);
     const destino = path.join(DESTINO, webp);

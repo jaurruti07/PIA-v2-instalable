@@ -25,9 +25,7 @@
     "inicioPia": "Go to the Active Integrity Portal home page"
   },
   "idioma": {
-    "etiqueta": "Language",
     "cambiar": "Change language",
-    "avisoMaya": "Partial translation: untranslated content is shown in Spanish.",
     "avisoParcial": "Partial translation ({porcentaje}%): untranslated text is shown in Spanish."
   },
   "pie": {
@@ -35,13 +33,6 @@
     "logoVehicular": "Vehicle Transparency",
     "redes": "Social media of the Government of Guatemala",
     "logoGobierno": "Government logo"
-  },
-  "acciones": {
-    "cerrar": "Close",
-    "limpiar": "Clear",
-    "anterior": "Previous",
-    "siguiente": "Next",
-    "pagina": "Page {numero}"
   },
   "heroe": {
     "diapositiva": "Slide {numero}",

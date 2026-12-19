@@ -1,16 +1,16 @@
 // Paridad del port en TypeScript de Directorio de Acceso, Canales por la Integridad y la configuración
-// de Canales (src/admin/{directorio,canales}.ts) con js/firebase/model.js, sobre los datos de la semilla
+// de Canales (src/admin/{directorio,canales}.ts) con el modelo heredado (resultados congelados), sobre la semilla
 // (scripts/firebase/datos-iniciales/) y casos borde. Si una regla cambia en un lado, falla.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import * as legado from '../../../../js/firebase/model.js';
+import { heredado } from '../oraculo-heredado';
 import {
   ErrorDatos, auditarCanales, canalADoc, canalesADocs, configCanalesADocs, contarCanalesRegistro, directorioADocs,
   docsACanales, docsAConfigCanales, docsADirectorio, fechaActualizacionDirectorio, paqueteADoc, registroDirectorioADocs,
   validarCanal, validarDirectorio, type EntradaCanal, type EntradaDirectorio
 } from '../../src/admin';
-import { conjuntosExportacion } from '../../src/admin/heredado';
+import { conjuntosExportacion } from '../../src/admin/conjuntos';
 
 type Obj = Record<string, unknown>;
 
@@ -39,82 +39,82 @@ const canalesBorde: unknown[] = [
   null
 ];
 
-describe('Directorio: conversión = model.js', () => {
+describe('Directorio: conversión = modelo heredado', () => {
   it('semilla: documentos idénticos a directorioToDocs', () => {
     expect(directorio.length).toBeGreaterThan(0);
-    expect(directorioADocs(directorio)).toEqual(legado.directorioToDocs(directorio));
+    expect(directorioADocs(directorio)).toEqual(heredado('directorioToDocs', directorio));
   });
 
   it.each(directorioBorde.map((r, i) => [i, r] as const))('caso borde %i', (i, r) => {
-    expect(registroDirectorioADocs(r, i)).toEqual(legado.directorioRecordToDocs(r, i));
+    expect(registroDirectorioADocs(r, i)).toEqual(heredado('directorioRecordToDocs', r, i));
   });
 
   it('semilla: paquete `directorio` idéntico a buildBundlePayload y makeBundleDoc', () => {
     const docs = directorioADocs(directorio);
     const payload = docsADirectorio(datosDe(docs, 'pia_directorio_acceso'), datosDe(docs, 'pia_directorio_enlaces'));
-    const esperado = legado.buildBundlePayload('directorio', { directorio });
+    const esperado = heredado('buildBundlePayload', 'directorio', { directorio });
     expect(payload).toEqual(esperado);
-    expect(paqueteADoc('directorio', payload)).toEqual(legado.makeBundleDoc('directorio', esperado));
+    expect(paqueteADoc('directorio', payload)).toEqual(heredado('makeBundleDoc', 'directorio', esperado));
   });
 
   it('casos borde: paquete idéntico', () => {
     const docs = directorioADocs(directorioBorde);
     expect(docsADirectorio(datosDe(docs, 'pia_directorio_acceso'), datosDe(docs, 'pia_directorio_enlaces')))
-      .toEqual(legado.buildBundlePayload('directorio', { directorio: directorioBorde }));
+      .toEqual(heredado('buildBundlePayload', 'directorio', { directorio: directorioBorde }));
   });
 });
 
-describe('Canales: conversión = model.js', () => {
+describe('Canales: conversión = modelo heredado', () => {
   it('semilla: documentos idénticos a canalesToDocs', () => {
     expect(canales.length).toBeGreaterThan(0);
-    expect(canalesADocs(canales)).toEqual(legado.canalesToDocs(canales));
+    expect(canalesADocs(canales)).toEqual(heredado('canalesToDocs', canales));
   });
 
   it.each(canalesBorde.map((r, i) => [i, r] as const))('caso borde %i', (i, r) => {
-    expect(canalADoc(r, i)).toEqual(legado.canalToDoc(r, i));
+    expect(canalADoc(r, i)).toEqual(heredado('canalToDoc', r, i));
   });
 
   it('contarCanalesRegistro = computeCanalesCount', () => {
     for (const r of [...canales, ...canalesBorde.filter(Boolean)] as Obj[]) {
-      expect(contarCanalesRegistro(r)).toBe(legado.computeCanalesCount(r));
+      expect(contarCanalesRegistro(r)).toBe(heredado('computeCanalesCount', r));
     }
   });
 
   it('semilla: paquete `canales` idéntico a buildBundlePayload y makeBundleDoc', () => {
     const payload = docsACanales(datosDe(canalesADocs(canales), 'pia_canales_integridad'));
-    const esperado = legado.buildBundlePayload('canales', { canales });
+    const esperado = heredado('buildBundlePayload', 'canales', { canales });
     expect(payload).toEqual(esperado);
-    expect(paqueteADoc('canales', payload)).toEqual(legado.makeBundleDoc('canales', esperado));
+    expect(paqueteADoc('canales', payload)).toEqual(heredado('makeBundleDoc', 'canales', esperado));
   });
 });
 
-describe('Configuración de Canales: conversión = model.js', () => {
+describe('Configuración de Canales: conversión = modelo heredado', () => {
   const casos: unknown[] = [configCanales, {}, null, [], { showProtocolos: 'si', showDashboardCnc: true, updatedAt: 'x'.repeat(80), updatedBy: 'operador@cnc.gob.gt' }];
 
   it.each(casos.map((c, i) => [i, c] as const))('caso %i', (_i, c) => {
-    expect(configCanalesADocs(c)).toEqual(legado.canalesSettingsToDocs(c));
+    expect(configCanalesADocs(c)).toEqual(heredado('canalesSettingsToDocs', c));
     const docs = datosDe(configCanalesADocs(c), 'pia_canales_config');
-    expect(docsAConfigCanales(docs)).toEqual(legado.docsToCanalesSettings(docs));
+    expect(docsAConfigCanales(docs)).toEqual(heredado('docsToCanalesSettings', docs));
   });
 
   it('semilla: paquete `canales_settings` idéntico y sin el correo de quien lo cambió', () => {
     const conEditor = { ...configCanales, updatedBy: 'operador@cnc.gob.gt' };
     const payload = docsAConfigCanales(datosDe(configCanalesADocs(conEditor), 'pia_canales_config'));
-    const esperado = legado.buildBundlePayload('canales_settings', { canalesSettings: conEditor });
+    const esperado = heredado('buildBundlePayload', 'canales_settings', { canalesSettings: conEditor });
     expect(payload).toEqual(esperado);
     const doc = paqueteADoc('canales_settings', payload);
-    expect(doc).toEqual(legado.makeBundleDoc('canales_settings', esperado));
+    expect(doc).toEqual(heredado('makeBundleDoc', 'canales_settings', esperado));
     expect(doc.data.payload).not.toContain('operador@cnc.gob.gt');
   });
 });
 
 describe('Exportación: conjuntos idénticos a docsToDatasets', () => {
   it('canales, directorio y canalesSettings desde las colecciones de la semilla', () => {
-    const docs = legado.datasetsToDocs({ canales, directorio, canalesSettings: configCanales }) as { collection: string; data: Obj }[];
+    const docs = heredado('datasetsToDocs', { canales, directorio, canalesSettings: configCanales }) as { collection: string; data: Obj }[];
     const porColeccion: Record<string, Obj[]> = {};
     for (const d of docs) (porColeccion[d.collection] ??= []).push(d.data);
     const nombres = ['canales', 'directorio', 'canalesSettings'];
-    const esperado = legado.docsToDatasets(porColeccion) as Obj;
+    const esperado = heredado('docsToDatasets', porColeccion) as Obj;
     expect(conjuntosExportacion(porColeccion, nombres)).toEqual(Object.fromEntries(nombres.map((n) => [n, esperado[n]])));
   });
 });

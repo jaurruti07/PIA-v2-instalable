@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   title: 'Página no encontrada | Portal de Integridad Activa'
 };
 
+// Fuera de /<idioma>/ no hay catálogo cargado: el texto fijo en español es deliberado.
+/* eslint-disable react/jsx-no-literals -- página sin idioma (ver arriba) */
 export default function NoEncontradaGlobal() {
   return (
     <html lang="es-GT">

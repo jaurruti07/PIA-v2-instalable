@@ -3,8 +3,8 @@
 // auditoría de calidad de datos que mostraba el panel heredado.
 //
 // Port en TypeScript de computeCanalesCount, canalToDoc, canalDocToJson, docsToCanales,
-// canalesSettingsToDocs y docsToCanalesSettings de js/firebase/model.js, y de runAdminCanalesAudit
-// de admin/js/app.js. test/admin/directorio-canales.test.ts compara con model.js sobre la semilla.
+// canalesSettingsToDocs y docsToCanalesSettings del modelo heredado, y de runAdminCanalesAudit
+// de admin/js/app.js. test/admin/directorio-canales.test.ts compara con el modelo heredado (resultados congelados).
 
 import { SECTORES } from '../tipos';
 import { normalizeSector, toSafeDocId } from '../firebase/modelo';

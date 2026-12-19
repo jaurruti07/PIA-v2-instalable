@@ -25,22 +25,13 @@
     "inicioPia": "T-xe Portal de Integridad Activa"
   },
   "idioma": {
-    "etiqueta": "Yol",
-    "cambiar": "Tx'ixpin yol",
-    "avisoMaya": "Traducción parcial: lo no traducido se muestra en español."
+    "cambiar": "Tx'ixpin yol"
   },
   "pie": {
     "logoPia": "Portal Integridad Activa",
     "logoVehicular": "Saqtz'il B'eleba'al",
     "redes": "Redes sociales del Gobierno de Guatemala",
     "logoGobierno": "Logo gobierno"
-  },
-  "acciones": {
-    "cerrar": "Cerrar",
-    "limpiar": "Limpiar",
-    "anterior": "Anterior",
-    "siguiente": "Siguiente",
-    "pagina": "U'j {numero}"
   },
   "heroe": {
     "diapositiva": "Diapositiva {numero}",

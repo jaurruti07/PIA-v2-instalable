@@ -27,7 +27,7 @@ function esObjeto(v: unknown): v is Mensajes {
 }
 
 /** Mezcla profunda: lo traducido reemplaza al español clave por clave; lo vacío no reemplaza. */
-export function mezclarMensajes(base: Mensajes, encima: Mensajes): Mensajes {
+function mezclarMensajes(base: Mensajes, encima: Mensajes): Mensajes {
   const out: Mensajes = { ...base };
   for (const [k, v] of Object.entries(encima)) {
     const previo = out[k];

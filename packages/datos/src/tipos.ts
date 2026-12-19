@@ -1,7 +1,7 @@
 // Tipos del dominio público del PIA.
 //
 // Son la forma JSON que leen las páginas: la que producen los paquetes `published_data/{clave}`
-// (ver js/firebase/model.js, funciones docsTo*) y la forma JSON de un vehículo (vehicleDocToJson).
+// (ver src/admin/, funciones docsA*) y la forma JSON de un vehículo (vehicleDocToJson).
 // La rama autoalojada devuelve exactamente estas mismas formas desde su API REST.
 
 import type { CanalInstitucion, CanalesSettings } from './canales';
@@ -10,7 +10,7 @@ import type { RiesgoBundle } from './riesgo';
 import type { Tablero } from './tableros';
 import { CLAVES_I18N, type ClaveI18n, type PaqueteI18n } from './textos-i18n';
 
-/** Claves de los paquetes públicos (deben coincidir con BUNDLE_KEYS de js/firebase/model.js y firestore.rules). */
+/** Claves de los paquetes públicos (deben coincidir con firestore.rules). */
 export const BUNDLE_KEYS = [
   'canales', 'directorio', 'tableros', 'riesgo', 'portal', 'vehiculos_instituciones',
   'ui_config', 'canales_settings', 'pages_visibility',
@@ -176,8 +176,8 @@ export interface BundleMap {
 }
 
 /**
- * Claves que el sitio público puede leer: los paquetes de BUNDLE_KEYS (iguales a js/firebase/model.js)
- * más los de textos e idiomas (`i18n_*`, textos-i18n.ts), que el sitio heredado no conoce.
+ * Claves que el sitio público puede leer: los paquetes de BUNDLE_KEYS más los de textos e idiomas
+ * (`i18n_*`, textos-i18n.ts).
  */
 export type ClavePublica = BundleKey | ClaveI18n;
 
@@ -186,4 +186,4 @@ export function esClavePublica(key: unknown): key is ClavePublica {
 }
 
 /** Payload validado de cada clave pública. */
-export type MapaPublico = BundleMap & { [K in ClaveI18n]: PaqueteI18n };
+export type MapaPublico = BundleMap & Record<ClaveI18n, PaqueteI18n>;

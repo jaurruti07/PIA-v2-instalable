@@ -1,7 +1,7 @@
 // Tu Gobierno en Números (pia_tableros_gobierno, paquete `tableros`): conversión, validación y la
 // parte de AdminData del módulo `tableros`.
 //
-// La conversión es port de js/firebase/model.js (tableroToDoc, tableroDocToJson, docsToTableros);
+// La conversión es port del modelo heredado (tableroToDoc, tableroDocToJson, docsToTableros);
 // test/admin/tableros-riesgo-metricas.test.ts verifica que el paquete generado sea idéntico al del
 // modelo heredado con los datos de scripts/firebase/datos-iniciales/. La validación sigue a
 // sanitizeTablero (admin/js/api-local/sanitizers.js) y a schema-validator.js del panel heredado,

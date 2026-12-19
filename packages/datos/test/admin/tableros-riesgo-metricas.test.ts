@@ -1,17 +1,18 @@
 // Paridad del port en TypeScript de Tableros, Riesgo en la Mira y Métricas del portal con
-// js/firebase/model.js y con los handlers del panel heredado, y equivalencia de los paquetes públicos
-// con los datos semilla (scripts/firebase/datos-iniciales/).
+// el modelo heredado (resultados congelados, ../oraculo-heredado.ts) y con los handlers del panel
+// heredado, y equivalencia de los paquetes públicos con los datos semilla
+// (scripts/firebase/datos-iniciales/).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import * as legado from '../../../../js/firebase/model.js';
+import { heredado } from '../oraculo-heredado';
 import {
   agregarMetrica, cambiarMetrica, cicloRiesgoADoc, cintaRiesgo, COLECCIONES, docsAPortal, docsARiesgo, docsATableros,
   ErrorDatos, institucionRiesgoADoc, METRICAS_POR_DEFECTO, normalizarPortal, payloadPortal, payloadRiesgo,
   payloadTableros, portalADocs, quitarMetrica, registroInstitucionRiesgo, registroTablero, reordenarMetricasPortal,
   riesgoADocs, riesgoFrecuenteADoc, tableroADoc, tablerosADocs, validarAnioRiesgo, validarInstitucionRiesgo,
-  validarMetrica, validarTablero, type EntradaInstitucionRiesgo, type EntradaMetrica, type EntradaTablero, type MetricaPortal, type PortalJson
+  validarMetrica, validarTablero, type EntradaInstitucionRiesgo, type EntradaMetrica, type EntradaTablero, type PortalJson
 } from '../../src/admin';
-import { conjuntosExportacion, payloadHeredado } from '../../src/admin/heredado';
+import { conjuntosExportacion } from '../../src/admin/conjuntos';
 
 type Obj = Record<string, unknown>;
 
@@ -32,7 +33,7 @@ function errorDe(fn: () => unknown): ErrorDatos {
 // Tableros
 // ---------------------------------------------------------------------------
 
-describe('tableros: conversión = model.js', () => {
+describe('tableros: conversión = modelo heredado', () => {
   const casos: unknown[] = [
     { id: 7, nombre_institucion: 'Ministerio X', siglas: 'MX', tipo_dependencia: 'Ministerio', link_tablero: 'https://x.gob.gt', descripcion: 'd', estado: '' },
     { nombre_institucion: '', sector: 'Secretaría', dependencia: 'y'.repeat(400), link_tablero: 'z'.repeat(800) },
@@ -41,29 +42,29 @@ describe('tableros: conversión = model.js', () => {
     null
   ];
   it.each(casos.map((c, i) => [i, c] as const))('tableroADoc caso %i', (i, c) => {
-    expect(tableroADoc(c as Obj, i)).toEqual(legado.tableroToDoc(c, i));
+    expect(tableroADoc(c as Obj, i)).toEqual(heredado('tableroToDoc', c, i));
   });
   it('tablerosADocs y docsATableros con la semilla', () => {
     const lista = semilla('tableros');
     const nuestros = tablerosADocs(lista);
-    const suyos = legado.tablerosToDocs(lista);
+    const suyos = heredado('tablerosToDocs', lista);
     expect(nuestros).toEqual(suyos);
     const datos = suyos.map((d: { data: Obj }) => d.data);
-    expect(docsATableros(datos)).toEqual(legado.docsToTableros(datos));
+    expect(docsATableros(datos)).toEqual(heredado('docsToTableros', datos));
   });
   it('tablerosADocs con entrada que no es lista', () => {
-    expect(tablerosADocs({ a: 1 })).toEqual(legado.tablerosToDocs({ a: 1 }));
+    expect(tablerosADocs({ a: 1 })).toEqual(heredado('tablerosToDocs', { a: 1 }));
   });
 });
 
 describe('tableros: paquete público idéntico al heredado (semilla)', () => {
   it('82 tableros', () => {
-    const docs = docsDe(legado.datasetsToDocs({ tableros: semilla('tableros') }), COLECCIONES.tableros);
+    const docs = docsDe(heredado('datasetsToDocs', { tableros: semilla('tableros') }), COLECCIONES.tableros);
     expect(docs).toHaveLength(82);
-    const heredado = legado.buildBundlePayload('tableros', legado.docsToDatasets({ [COLECCIONES.tableros]: docs }));
-    expect(payloadTableros(docs)).toEqual(heredado);
+    const delHeredado = heredado('buildBundlePayload', 'tableros', heredado('docsToDatasets', { [COLECCIONES.tableros]: docs }));
+    expect(payloadTableros(docs)).toEqual(delHeredado);
     // Y el documento del paquete (sin editor, mismo texto JSON).
-    expect(JSON.stringify(payloadTableros(docs))).toBe(JSON.stringify(heredado));
+    expect(JSON.stringify(payloadTableros(docs))).toBe(JSON.stringify(delHeredado));
   });
   it('un registro guardado desde el panel produce el mismo documento que el heredado', () => {
     const v = validarTablero({
@@ -71,7 +72,7 @@ describe('tableros: paquete público idéntico al heredado (semilla)', () => {
       link_tablero: 'https://prueba.gob.gt/tablero', descripcion: 'Tablero de prueba con descripción', estado: 'Disponible'
     });
     const r = registroTablero(90, v, '2026-12-18');
-    expect(tableroADoc(r as unknown as Obj)).toEqual(legado.tableroToDoc(r));
+    expect(tableroADoc(r as unknown as Obj)).toEqual(heredado('tableroToDoc', r));
     expect(r.nombre_institucion).toBe('Ministerio de Prueba');
   });
 });
@@ -106,38 +107,38 @@ describe('tableros: validación', () => {
 // Riesgo en la Mira
 // ---------------------------------------------------------------------------
 
-describe('riesgo: conversión = model.js', () => {
+describe('riesgo: conversión = modelo heredado', () => {
   it('ciclos, instituciones y frecuentes (casos límite)', () => {
     const y = { estadoRecoleccion: '', fechaActualizacion: 5, ribbonStats: [{ icono: 'a', valor: 3 }, { valor: 'x'.repeat(90) }, 'malo', { valor: Number.NaN }] };
-    expect(cicloRiesgoADoc('2030', y)).toEqual(legado.riesgoCicloToDoc('2030', y));
-    expect(cicloRiesgoADoc('', {})).toEqual(legado.riesgoCicloToDoc('', {}));
+    expect(cicloRiesgoADoc('2030', y)).toEqual(heredado('riesgoCicloToDoc', '2030', y));
+    expect(cicloRiesgoADoc('', {})).toEqual(heredado('riesgoCicloToDoc', '', {}));
     const insts: unknown[] = [
       { id: 3, siglas: 'X', nombre: '', checks: { identificacion: 'true', analisis: 1 }, buenasPracticas: 'sí', verificacionCGC: 'Completado' },
       { check_identificacion: true, buenas_practicas: true, verificacion_cgc: 'Pendiente', fecha_actualizacion: '2026-01-01' },
       null
     ];
-    insts.forEach((inst, j) => expect(institucionRiesgoADoc('2026', inst as Obj, j)).toEqual(legado.riesgoInstitucionToDoc('2026', inst, j)));
+    insts.forEach((inst, j) => expect(institucionRiesgoADoc('2026', inst as Obj, j)).toEqual(heredado('riesgoInstitucionToDoc', '2026', inst, j)));
     const frec: unknown[] = [{ texto: '', descripcionBreve: 'b', detalle_completo: 'c', fuente: 'f' }, null];
-    frec.forEach((f, i) => expect(riesgoFrecuenteADoc(f as Obj, i)).toEqual(legado.riesgoFrecuenteToDoc(f, i)));
+    frec.forEach((f, i) => expect(riesgoFrecuenteADoc(f as Obj, i)).toEqual(heredado('riesgoFrecuenteToDoc', f, i)));
   });
   it('riesgoADocs y docsARiesgo con la semilla', () => {
     const r = semilla('riesgo');
-    const suyos = legado.riesgoToDocs(r);
+    const suyos = heredado('riesgoToDocs', r);
     expect(riesgoADocs(r)).toEqual(suyos);
     const c = (col: string) => docsDe(suyos, col);
     expect(docsARiesgo(c(COLECCIONES.riesgoCiclos), c(COLECCIONES.riesgoInstituciones), c(COLECCIONES.riesgoFrecuentes)))
-      .toEqual(legado.docsToRiesgo(c(COLECCIONES.riesgoCiclos), c(COLECCIONES.riesgoInstituciones), c(COLECCIONES.riesgoFrecuentes)));
+      .toEqual(heredado('docsToRiesgo', c(COLECCIONES.riesgoCiclos), c(COLECCIONES.riesgoInstituciones), c(COLECCIONES.riesgoFrecuentes)));
   });
   it('docsARiesgo crea el año que falta y ordena como el heredado', () => {
     const insts = [{ anio: '2031', id: 2, nombre: 'B' }, { anio: '2031', id: 1, nombre: 'A' }, { id: 5 }];
     expect(docsARiesgo([], insts, [{ orden: 2, texto: 'b' }, { orden: 1, texto: 'a' }]))
-      .toEqual(legado.docsToRiesgo([], insts, [{ orden: 2, texto: 'b' }, { orden: 1, texto: 'a' }]));
+      .toEqual(heredado('docsToRiesgo', [], insts, [{ orden: 2, texto: 'b' }, { orden: 1, texto: 'a' }]));
   });
 });
 
 describe('riesgo: paquete público idéntico al heredado (semilla)', () => {
   it('4 ciclos, 68 instituciones, 16 riesgos frecuentes', () => {
-    const docs = legado.datasetsToDocs({ riesgo: semilla('riesgo') });
+    const docs = heredado('datasetsToDocs', { riesgo: semilla('riesgo') });
     const c = (col: string) => docsDe(docs, col);
     expect(c(COLECCIONES.riesgoCiclos)).toHaveLength(4);
     expect(c(COLECCIONES.riesgoInstituciones)).toHaveLength(68);
@@ -147,10 +148,10 @@ describe('riesgo: paquete público idéntico al heredado (semilla)', () => {
       [COLECCIONES.riesgoInstituciones]: c(COLECCIONES.riesgoInstituciones),
       [COLECCIONES.riesgoFrecuentes]: c(COLECCIONES.riesgoFrecuentes)
     };
-    const heredado = legado.buildBundlePayload('riesgo', legado.docsToDatasets(porColeccion));
+    const delHeredado = heredado('buildBundlePayload', 'riesgo', heredado('docsToDatasets', porColeccion));
     const nuestro = payloadRiesgo(c(COLECCIONES.riesgoCiclos), c(COLECCIONES.riesgoInstituciones), c(COLECCIONES.riesgoFrecuentes));
-    expect(nuestro).toEqual(heredado);
-    expect(JSON.stringify(nuestro)).toBe(JSON.stringify(heredado));
+    expect(nuestro).toEqual(delHeredado);
+    expect(JSON.stringify(nuestro)).toBe(JSON.stringify(delHeredado));
   });
 });
 
@@ -180,7 +181,7 @@ describe('riesgo: validación', () => {
   };
   it('acepta una entrada válida y la convierte como el heredado', () => {
     const r = registroInstitucionRiesgo(99, validarInstitucionRiesgo(base), '2026-12-18');
-    expect(institucionRiesgoADoc('2025', r as unknown as Obj)).toEqual(legado.riesgoInstitucionToDoc('2025', r));
+    expect(institucionRiesgoADoc('2025', r as unknown as Obj)).toEqual(heredado('riesgoInstitucionToDoc', '2025', r));
   });
   it('errores por campo', () => {
     const e = errorDe(() => validarInstitucionRiesgo({
@@ -200,7 +201,7 @@ describe('riesgo: validación', () => {
 // Métricas del portal
 // ---------------------------------------------------------------------------
 
-describe('métricas: conversión = model.js', () => {
+describe('métricas: conversión = modelo heredado', () => {
   it('portalADocs / docsAPortal (semilla y casos límite)', () => {
     const casos: unknown[] = [
       semilla('portal'),
@@ -210,17 +211,17 @@ describe('métricas: conversión = model.js', () => {
     ];
     for (const c of casos) {
       const nuestros = portalADocs(c);
-      expect(nuestros).toEqual(legado.portalToDocs(c));
+      expect(nuestros).toEqual(heredado('portalToDocs', c));
       const datos = nuestros.map((d) => d.data as unknown as Obj);
-      expect(docsAPortal(datos)).toEqual(legado.docsToPortal(datos));
+      expect(docsAPortal(datos)).toEqual(heredado('docsToPortal', datos));
     }
-    expect(docsAPortal([])).toEqual(legado.docsToPortal([]));
+    expect(docsAPortal([])).toEqual(heredado('docsToPortal', []));
   });
   it('paquete público idéntico al heredado (semilla)', () => {
-    const docs = docsDe(legado.datasetsToDocs({ portal: semilla('portal') }), COLECCIONES.portalMetricas);
-    const heredado = legado.buildBundlePayload('portal', legado.docsToDatasets({ [COLECCIONES.portalMetricas]: docs }));
-    expect(payloadPortal(docs)).toEqual(heredado);
-    expect(JSON.stringify(payloadPortal(docs))).toBe(JSON.stringify(heredado));
+    const docs = docsDe(heredado('datasetsToDocs', { portal: semilla('portal') }), COLECCIONES.portalMetricas);
+    const delHeredado = heredado('buildBundlePayload', 'portal', heredado('docsToDatasets', { [COLECCIONES.portalMetricas]: docs }));
+    expect(payloadPortal(docs)).toEqual(delHeredado);
+    expect(JSON.stringify(payloadPortal(docs))).toBe(JSON.stringify(delHeredado));
   });
 });
 
@@ -255,7 +256,7 @@ describe('métricas: normalización y operaciones (handlers/portal-metricas.js)'
     expect(errorDe(() => quitarMetrica(portal(), 77)).codigo).toBe('no-encontrado');
   });
   it('máximo 30 métricas', () => {
-    const lleno = normalizarPortal({ metricas: Array.from({ length: 30 }, (_, i) => ({ ...(METRICAS_POR_DEFECTO[0] as MetricaPortal), id: i + 1, orden: i + 1 })) });
+    const lleno = normalizarPortal({ metricas: Array.from({ length: 30 }, (_, i) => ({ ...(METRICAS_POR_DEFECTO[0]!), id: i + 1, orden: i + 1 })) });
     expect(errorDe(() => agregarMetrica(lleno, validarMetrica(entrada))).codigo).toBe('validacion');
   });
   it('validación por campo', () => {
@@ -269,18 +270,15 @@ describe('métricas: normalización y operaciones (handlers/portal-metricas.js)'
 });
 
 // ---------------------------------------------------------------------------
-// Puente heredado
+// «Exportar todo»
 // ---------------------------------------------------------------------------
 
-describe('heredado.ts ya no convierte estos paquetes', () => {
-  it('payloadHeredado rechaza tableros, riesgo y portal', () => {
-    for (const k of ['tableros', 'riesgo', 'portal'] as const) expect(() => payloadHeredado(k, {})).toThrow();
-  });
+describe('«Exportar todo»', () => {
   it('la exportación usa el port y coincide con docsToDatasets', () => {
-    const docs = legado.datasetsToDocs({ tableros: semilla('tableros'), riesgo: semilla('riesgo'), portal: semilla('portal') });
+    const docs = heredado('datasetsToDocs', { tableros: semilla('tableros'), riesgo: semilla('riesgo'), portal: semilla('portal') });
     const porColeccion: Record<string, Obj[]> = {};
     for (const d of docs as { collection: string; data: Obj }[]) (porColeccion[d.collection] ??= []).push(d.data);
-    const ds = legado.docsToDatasets(porColeccion);
+    const ds = heredado('docsToDatasets', porColeccion);
     const nuestro = conjuntosExportacion(porColeccion, ['tableros', 'riesgo', 'portal']);
     expect(nuestro).toEqual({ tableros: ds.tableros, riesgo: ds.riesgo, portal: ds.portal });
   });

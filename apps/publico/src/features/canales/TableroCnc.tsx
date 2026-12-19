@@ -40,10 +40,10 @@ function Barras({ sectores }: { sectores: { sector: string; porcentaje: number }
   );
 }
 
-export function TableroCnc({ instituciones }: { instituciones: readonly CanalInstitucion[] }) {
+function TableroCnc({ instituciones }: { instituciones: readonly CanalInstitucion[] }) {
   const t = useTranslations('canales.tablero');
   const ted = useTranslations('canales.editables') as unknown as (clave: string) => string;
-  const te = useTextosEditables(ted, { espacio: 'canales', prefijo: 'editables', paquete: 'texts_canales' });
+  const te = useTextosEditables(ted, { espacio: 'canales', prefijo: 'editables' });
   const [abierto, setAbierto] = useState(false);
   const [estado, setEstado] = useState<FiltroProtocolo>('todas');
   const [institucion, setInstitucion] = useState('');

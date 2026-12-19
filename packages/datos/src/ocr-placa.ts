@@ -180,9 +180,9 @@ const RUIDO_TEXTO = /\b(GUATEMALA|GUATEMAL|GUAT|CENTRO\s*AMERICA|CENTROAMERICA|A
  * Candidatos de placa a partir de una o varias lecturas de OCR, ordenados de mejor a peor.
  * Una placa que aparece en varias lecturas o fragmentos suma 12 puntos por cada repetición.
  */
-export function extraerCandidatosPlaca(lecturas: string | LecturaOcr | ReadonlyArray<string | LecturaOcr>): CandidatoAcumulado[] {
+export function extraerCandidatosPlaca(lecturas: string | LecturaOcr | readonly (string | LecturaOcr)[]): CandidatoAcumulado[] {
   const scoreMap = new Map<string, CandidatoAcumulado>();
-  const lista: ReadonlyArray<string | LecturaOcr> = Array.isArray(lecturas) ? lecturas : [lecturas as string | LecturaOcr];
+  const lista: readonly (string | LecturaOcr)[] = Array.isArray(lecturas) ? lecturas : [lecturas as string | LecturaOcr];
 
   for (const entry of lista) {
     const text = typeof entry === 'string' ? entry : (typeof entry.text === 'string' ? entry.text : '');

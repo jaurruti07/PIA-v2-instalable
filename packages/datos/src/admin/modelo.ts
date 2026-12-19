@@ -1,23 +1,20 @@
 // Conversión JSON <-> documentos de Firestore para los módulos del panel nuevo.
 //
-// Port en TypeScript de las funciones equivalentes de js/firebase/model.js (vehículos, catálogo de
-// instituciones vehiculares, visibilidad de páginas, usuarios, bitácora y paquetes públicos).
-// test/admin/paridad.test.ts compara cada función con la heredada: mientras el panel heredado y la
-// semilla usen model.js, un cambio aquí debe hacerse también allá (y al revés).
-//
-// Los módulos que aún no se migran (canales, directorio, tableros, riesgo, portal, ui_config,
-// textos, guía multilingüe) usan model.js a través de ./heredado.ts.
+// Port en TypeScript de las funciones equivalentes del modelo heredado (js/firebase/model.js, ya
+// borrado): vehículos, catálogo de instituciones vehiculares, visibilidad de páginas, usuarios,
+// bitácora y paquetes públicos. test/admin/paridad.test.ts compara cada función con los resultados
+// congelados del modelo heredado (test/oraculo-heredado.ts). Los demás módulos tienen su propio
+// archivo en este directorio; conjuntos.ts arma la semilla y «Exportar todo».
 
 import type { BundleKey } from '../tipos';
 import { isBundleKey } from '../tipos';
 import { normalizePlate } from '../placa';
-import { normalizeSector, toSafeDocId, vehiculoInstitucionDocId } from '../firebase/modelo';
+import { toSafeDocId, vehiculoInstitucionDocId } from '../firebase/modelo';
 import {
   COLECCIONES, COLECCION_PAQUETES, ESTADOS_CRITERIO, MAX_CARACTERES_PAQUETE, MODULOS, VERSION_ESQUEMA
 } from './constantes';
 import type { PerfilOperador, Rol, EstadoUsuario } from './permisos';
-
-export { normalizeSector, toSafeDocId, vehiculoInstitucionDocId };
+import { bool, esObjeto, int, str, type Obj } from './conversion';
 
 /** Documento a escribir: colección, id y datos (sin `updatedAt`, que agrega quien escribe). */
 export interface DocPia<T extends object = Record<string, unknown>> {
@@ -26,31 +23,6 @@ export interface DocPia<T extends object = Record<string, unknown>> {
   data: T & { docId: string };
 }
 
-type Obj = Record<string, unknown>;
-
-// --- utilidades con la misma semántica que model.js (String() de cualquier valor) -------------
-
-function str(v: unknown, maxLen = 4000, fallback = ''): string {
-  if (v === null || v === undefined) return fallback;
-  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- misma conversión que model.js
-  return String(v).slice(0, maxLen);
-}
-
-function int(v: unknown, min = 0, max = 1000000000, fallback = 0): number {
-  const n = Number.parseInt(str(v), 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
-}
-
-function bool(v: unknown): boolean {
-  if (typeof v === 'boolean') return v;
-  const s = str(v).trim().toLowerCase();
-  return v === 1 || s === '1' || s === 'true' || s === 'sí' || s === 'si';
-}
-
-function esObjeto(v: unknown): v is Obj {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
 
 function mkDoc<T extends { docId: string }>(collection: string, data: T): DocPia<T> {
   return { collection, id: data.docId, data };
@@ -159,17 +131,15 @@ export function vehiculoADoc(v: VehiculoJson | null | undefined, instituciones: 
 // CATÁLOGO DE INSTITUCIONES VEHICULARES
 // ============================================================================
 
-export interface DocInstitucionVehicular { docId: string; id: string; nombre: string; siglas: string; sector: string }
-export interface DocCriterio {
+interface DocInstitucionVehicular { docId: string; id: string; nombre: string; siglas: string; sector: string }
+interface DocCriterio {
   docId: string; fk_institucion_doc_id: string; institucion_id: string; clave_criterio: string; label: string;
   cumple: boolean; estado: string; doc_url: string; doc_nombre: string;
 }
-export interface DocDocumentoPublico {
+interface DocDocumentoPublico {
   docId: string; fk_institucion_doc_id: string; institucion_id: string; tipo: string; titulo: string; url: string; orden: number;
 }
 
-export interface CriterioJson { label?: unknown; cumple?: unknown; estado?: unknown; docUrl?: unknown; docNombre?: unknown }
-export interface DocumentoJson { tipo?: unknown; titulo?: unknown; url?: unknown }
 export interface InstitucionJson {
   id?: unknown;
   nombre?: unknown;

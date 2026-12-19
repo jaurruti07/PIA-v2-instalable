@@ -23,6 +23,7 @@ import { IDIOMAS, INFO_IDIOMAS, esIdioma, idiomaDe } from '@/i18n/idiomas';
 import { ProveedorTextos } from '@/i18n/ProveedorTextos';
 import { ProveedorInfoTraduccion } from '@/i18n/InfoTraduccion';
 import { coberturaIdiomas } from '@/i18n/cobertura';
+import { URL_SITIO_PUBLICO } from '@/config/firebase';
 import { AvisoTraduccion } from '@/components/AvisoTraduccion';
 
 export const dynamicParams = false;
@@ -35,6 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale: idiomaDe(locale), namespace: 'comun.sitio' });
   return {
+    // URL absolutas de canonical y hreflang con el origen del entorno de la compilación.
+    ...(URL_SITIO_PUBLICO ? { metadataBase: new URL(URL_SITIO_PUBLICO) } : {}),
     title: t('nombre'),
     icons: { icon: '/favicon.ico' },
     referrer: 'strict-origin-when-cross-origin',

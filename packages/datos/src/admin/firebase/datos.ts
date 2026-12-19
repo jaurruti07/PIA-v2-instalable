@@ -24,9 +24,7 @@ import {
 } from '../constantes';
 import { alfabetoVehiculos, contarPorPrefijo } from '../conteo';
 import { ErrorDatos, MENSAJES, aErrorDatos } from '../errores';
-import {
-  CLAVES_HEREDADAS, CONJUNTOS_EXPORTACION, coleccionesDePaquete, conjuntosExportacion, payloadHeredado
-} from '../heredado';
+import { CONJUNTOS_EXPORTACION, conjuntosExportacion } from '../conjuntos';
 import {
   bitacoraADoc, docABitacora, docAInstitucion, docAPerfil, docsACatalogo, docsAVisibilidad, institucionADocs,
   paqueteADoc, usuarioADoc, vehiculoADoc, visibilidadADocs, type DocPia, type EntradaBitacora, type InstitucionCatalogo
@@ -261,13 +259,6 @@ export function createFirebaseAdminData(cfg: ConfigAdminFirebase, sesion: Sesion
     await escribirDoc(paqueteADoc('pages_visibility', docsAVisibilidad(docs)) as unknown as DocPia);
   }
 
-  async function publicarHeredado(clave: BundleKey): Promise<void> {
-    const cols = coleccionesDePaquete(clave);
-    const leidas = await Promise.all(cols.map((c) => listarTodo(c)));
-    const porColeccion = Object.fromEntries(cols.map((c, i) => [c, leidas[i] ?? []]));
-    await escribirDoc(paqueteADoc(clave, payloadHeredado(clave, porColeccion)) as unknown as DocPia);
-  }
-
   async function publicarClave(clave: BundleKey): Promise<void> {
     if (clave === PAQUETE_VEHICULOS) return publicarVehiculos('todas');
     if (clave === 'pages_visibility') return publicarVisibilidad();
@@ -278,7 +269,6 @@ export function createFirebaseAdminData(cfg: ConfigAdminFirebase, sesion: Sesion
     if (clave.startsWith('texts_')) return (await textosFb()).publicarTextos(clave);
     if (clave === 'ui_config') return (await uiFb()).publicarUiConfig();
     if (clave === 'multilingual') return (await multiFb()).publicarMultilingue();
-    if (CLAVES_HEREDADAS.includes(clave)) return publicarHeredado(clave);
     throw new Error(`Paquete sin regenerador: ${clave}`);
   }
 
@@ -822,10 +812,7 @@ export function createFirebaseAdminData(cfg: ConfigAdminFirebase, sesion: Sesion
     ...operacionesTRM({ db, exigirModulo, protegido, listarTodo, escribirDoc, regenerar, terminar, firma }),
 
     // --- textos, KPIs/imágenes de fondo y guía multilingüe ---
-    resumenTextos: async (...a: Parameters<AdminData['resumenTextos']>) => (await textosFb()).resumenTextos(...a),
     leerTextos: async (...a: Parameters<AdminData['leerTextos']>) => (await textosFb()).leerTextos(...a),
-    guardarTextos: async (...a: Parameters<AdminData['guardarTextos']>) => (await textosFb()).guardarTextos(...a),
-    restaurarTextos: async (...a: Parameters<AdminData['restaurarTextos']>) => (await textosFb()).restaurarTextos(...a),
     leerUiModulo: async (...a: Parameters<AdminData['leerUiModulo']>) => (await uiFb()).leerUiModulo(...a),
     guardarKpis: async (...a: Parameters<AdminData['guardarKpis']>) => (await uiFb()).guardarKpis(...a),
     guardarFondos: async (...a: Parameters<AdminData['guardarFondos']>) => (await uiFb()).guardarFondos(...a),

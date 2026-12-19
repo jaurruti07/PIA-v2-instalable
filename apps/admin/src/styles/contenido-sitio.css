@@ -35,7 +35,6 @@
 .texto-editable.con-error { border-left: 4px solid var(--rojo); }
 .texto-cabecera { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; justify-content: space-between; }
 .texto-cabecera h3 { margin: 0; font-size: 1rem; }
-.texto-clave { font-size: 0.8rem; color: var(--tenue); word-break: break-all; }
 .texto-original {
   margin: 0.4rem 0;
   padding: 0.4rem 0.6rem;
@@ -48,7 +47,6 @@
 .texto-editable input[type='text'] { width: 100%; font: inherit; padding: 0.4rem 0.5rem; border: 1px solid var(--borde); border-radius: var(--radio); }
 .texto-editable textarea { min-height: 4.5rem; resize: vertical; }
 .contador { font-size: 0.8rem; color: var(--tenue); text-align: right; margin: 0.15rem 0 0; }
-.contador.excedido { color: var(--rojo); font-weight: 700; }
 .texto-pie { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; margin-top: 0.25rem; }
 
 .insignia { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--fondo); color: var(--tenue); border: 1px solid var(--borde); }

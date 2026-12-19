@@ -1,0 +1,32 @@
+// Código sin uso (npm run knip): archivos, exportaciones, tipos y dependencias. Debe dar 0 hallazgos;
+// lo corre la CI. Ver docs/convenciones.md.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.{mjs,js,sh}",
+        "tests/unit/*.test.mjs",
+        "tests/rules/*.test.mjs",
+        "tests/e2e/**/*.spec.ts",
+        "tests/e2e/**/servidor-*.mjs"
+      ],
+      "project": ["scripts/**/*.{mjs,js}", "tests/**/*.{ts,mjs}", "*.{ts,mjs}"]
+    },
+    "apps/publico": {
+      "entry": ["scripts/*.mjs", "public/redireccion-idioma.js"],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+      // sincronizar-recursos.mjs lo resuelve desde tesseract.js (paths) para copiar el núcleo de la
+      // misma versión que usa el worker; declararlo aparte permitiría versiones distintas.
+      "ignoreDependencies": ["tesseract.js-core"]
+    },
+    "apps/admin": {
+      "entry": ["scripts/*.mjs"],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"]
+    },
+    "packages/datos": {
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    }
+  }
+}

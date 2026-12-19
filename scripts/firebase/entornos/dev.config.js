@@ -1,5 +1,6 @@
 // Configuración web de Firebase del entorno de DESARROLLO (proyecto pia-dev-6ffaa).
-// `npm run build -- --entorno dev` copia este archivo sobre dist/js/firebase/config.js.
+// Lo leen `apps/publico/scripts/entorno.mjs` y `apps/admin/scripts/entorno.mjs` al compilar con
+// `--entorno dev`.
 //
 // Estos valores son públicos por diseño (viajan al navegador de todo visitante): la seguridad
 // la dan firestore.rules y Firebase Authentication. No se incluye measurementId: el portal no

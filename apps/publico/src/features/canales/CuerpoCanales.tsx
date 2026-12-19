@@ -2,7 +2,7 @@
 // Canales por la Integridad: canales de denuncia administrativa de las instituciones del Organismo
 // Ejecutivo, con filtros, búsqueda por voz, favoritos, ficha por institución, exportación y (si el
 // panel lo activa) el tablero de cumplimiento del protocolo CNC. Los textos se pueden editar desde
-// el panel (`texts_canales`, solo en español); los datos se leen en el navegador (paquetes
+// el panel («Textos e idiomas», paquetes i18n_*); los datos se leen en el navegador (paquetes
 // `canales` y `canales_settings`).
 // Cuerpo de la página: componente de cliente para que sus textos salgan del NextIntlClientProvider
 // y reflejen los textos editados desde el panel (los que se leen en el servidor quedan fijos en el
@@ -30,7 +30,7 @@ const VIGILANDO = ['fa-clock', 'fa-user-shield', 'fa-tasks', 'fa-gavel'] as cons
 const VIGILANDO_URL = 'https://vigilando.pia.gob.gt';
 
 function Editable({ clave }: { clave: string }) {
-  return <TextoEditable espacio="canales" paquete="texts_canales" clave={clave} />;
+  return <TextoEditable espacio="canales" clave={clave} />;
 }
 
 export function CuerpoCanales() {

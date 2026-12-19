@@ -9,12 +9,8 @@
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
         }
-        .pagina-directorio .btn-capsula, .pagina-directorio .inst-card {
+        .pagina-directorio .btn-capsula {
             transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-        }
-        .pagina-directorio .inst-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0, 194, 224, 0.18);
         }
         .pagina-directorio .hero {
             position: relative;
@@ -118,7 +114,6 @@
             transition: background 0.2s;
         }
         .pagina-directorio .stat-cell:hover { background: rgba(0,194,224,0.06); }
-        .pagina-directorio .stat-icon { font-size: 1.3rem; color: var(--cyan); margin-bottom: 0.4rem; }
         .pagina-directorio .stat-num { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1; }
         .pagina-directorio .stat-lbl { font-size: 0.72rem; font-weight: 500; color: var(--text-light); margin-top: 0.2rem; letter-spacing: 0.03em; text-transform: uppercase; }
         .pagina-directorio .section { padding: 4rem 0; }
@@ -895,8 +890,6 @@
                 font-size: 0.76rem;
             }
         }
-        .pagina-directorio .dir-swiper { padding: 1rem 0.5rem 3rem !important; }
-        .pagina-directorio .swiper-slide { height: auto !important; display: flex; align-items: stretch; }
         .pagina-directorio .flip-card { perspective: 1600px; width: 100%; min-height: 500px; }
         .pagina-directorio .flip-inner {
             position: relative; width: 100%; height: 100%;
@@ -1040,8 +1033,6 @@
             transition: all 0.2s;
         }
         .pagina-directorio .map-link:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
-        .pagina-directorio .map-embed { margin-top: 0.8rem; border-radius: 14px; overflow: hidden; height: 130px; }
-        .pagina-directorio .map-embed iframe { width: 100%; height: 100%; border: 0; }
         .pagina-directorio .back-foot { padding: 0 1.4rem 1.4rem; display: flex; gap: 0.6rem; }
         .pagina-directorio .btn-share {
             flex: 1; padding: 0.7rem;
@@ -1075,36 +1066,6 @@
             word-break: break-word;
             margin-bottom: 0.5rem;
         }
-        .pagina-directorio .swiper-nav-btn {
-            position: absolute;
-            top: 50%; transform: translateY(-50%);
-            width: 48px; height: 48px;
-            background: #fff;
-            border: 1.5px solid var(--border);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; z-index: 10;
-            box-shadow: 0 4px 18px rgba(5,17,31,0.12);
-            color: var(--navy); font-size: 0.9rem;
-            transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
-        }
-        .pagina-directorio .swiper-nav-btn:hover {
-            background: var(--navy);
-            color: #fff;
-            border-color: var(--navy);
-            transform: translateY(-50%) scale(1.08);
-            box-shadow: 0 8px 28px rgba(5,17,31,0.22);
-        }
-        .pagina-directorio .swiper-nav-btn:active {
-            transform: translateY(-50%) scale(0.96);
-            box-shadow: 0 2px 8px rgba(5,17,31,0.12);
-        }
-        .pagina-directorio .swiper-prev { left: -24px; }
-        .pagina-directorio .swiper-next { right: -24px; }
-        @media (max-width: 720px) {
-            .pagina-directorio .swiper-prev { left: 4px; }
-            .pagina-directorio .swiper-next { right: 4px; }
-        }
         .pagina-directorio .export-row { display: flex; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap; }
         .pagina-directorio .btn-export {
             display: inline-flex; align-items: center; gap: 8px;
@@ -1136,18 +1097,6 @@
             padding: 0 1rem;
         }
         .pagina-directorio .faq-item.open .faq-a { max-height: 300px; padding-bottom: 1.1rem; }
-        .pagina-directorio .card-modal-overlay {
-            position: fixed; inset: 0; z-index: 1000;
-            background: rgba(5,17,31,0.75);
-            backdrop-filter: blur(12px) saturate(1.4);
-            display: flex; align-items: center; justify-content: center;
-            padding: 1.5rem;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .pagina-directorio .card-modal-overlay.active {
-            opacity: 1; pointer-events: all;
-        }
         .pagina-directorio .card-modal {
             background: var(--surface-card);
             border-radius: var(--radius-2xl);
@@ -1160,7 +1109,6 @@
             transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
             position: relative;
         }
-        .pagina-directorio .card-modal-overlay.active .card-modal { transform: translateY(0) scale(1); }
         .pagina-directorio .modal-header-strip {
             background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1a4a7a 100%);
             padding: 2rem 2.5rem 1.6rem;
@@ -1348,8 +1296,6 @@
             gap: 0.5rem;
             margin-top: 0.6rem;
         }
-        .pagina-directorio .modal-map-area { margin-top: 1.5rem; border-radius: 16px; overflow: hidden; height: 180px; border: 1px solid var(--border); }
-        .pagina-directorio .modal-map-area iframe { width: 100%; height: 100%; border: 0; }
         .pagina-directorio .modal-actions-row {
             display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem;
         }
@@ -1377,7 +1323,6 @@
         .pagina-directorio #directorio.theme-dark .modal-detail-item { background: rgba(255,255,255,0.04); border-color: rgba(0,194,224,0.1); }
         .pagina-directorio #directorio.theme-dark .modal-detail-item .lbl { color: rgba(255,255,255,0.4); }
         .pagina-directorio #directorio.theme-dark .modal-detail-item .val { color: rgba(255,255,255,0.85); }
-        .pagina-directorio #directorio.theme-dark .modal-map-area { border-color: rgba(0,194,224,0.12); }
         .pagina-directorio #directorio.theme-dark .modal-detail-section-title { color: var(--cyan); }
         .pagina-directorio #directorio.theme-dark .modal-detail-section-title::after { background: rgba(0,194,224,0.15); }
         @keyframes dir-toastIn {
@@ -1403,135 +1348,10 @@
         .pagina-directorio #directorio.theme-dark .btn-export:hover { background: var(--cyan); color: var(--navy); }
         .pagina-directorio #directorio.theme-dark .btn-export.excel { color: #4ADE80; border-color: #4ADE80; }
         .pagina-directorio #directorio.theme-dark .btn-export.excel:hover { background: #4ADE80; color: var(--navy); }
-        .pagina-directorio .transparencia-banner {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-            border-radius: var(--radius-2xl);
-            margin: 3rem 0;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            min-height: 360px;
-            box-shadow: 0 24px 64px rgba(5,17,31,0.22);
-        }
-        .pagina-directorio .transparencia-banner-left {
-            position: relative;
-            z-index: 1;
-            padding: 3.5rem 3rem 3.5rem 3.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .pagina-directorio .transparencia-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 16px;
-            border-radius: 50px;
-            border: 1px solid rgba(0,194,224,0.3);
-            background: rgba(0,194,224,0.08);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
-            color: var(--cyan);
-            margin-bottom: 1.4rem;
-            width: fit-content;
-        }
-        .pagina-directorio .transparencia-banner-left h2 {
-            font-family: var(--font-head);
-            font-size: clamp(1.5rem, 3vw, 2.3rem);
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: -0.025em;
-            line-height: 1.18;
-            margin-bottom: 1rem;
-        }
-        .pagina-directorio .transparencia-banner-left h2 em {
-            font-style: normal;
-            background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .pagina-directorio .transparencia-banner-left p {
-            font-size: 0.95rem;
-            color: rgba(255,255,255,0.62);
-            line-height: 1.78;
-            margin-bottom: 2rem;
-            max-width: 420px;
-        }
-        .pagina-directorio .transparencia-banner-right {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2.5rem 2.5rem 2.5rem 1rem;
-        }
-        .pagina-directorio .transparencia-cards-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 340px;
-        }
-        .pagina-directorio .transparencia-feature-card {
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(0,194,224,0.18);
-            border-radius: 20px;
-            padding: 1.1rem 1.3rem;
-            backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            transition: transform 0.3s;
-            margin-top: 0.75rem;
-        }
-        .pagina-directorio .transparencia-feature-card:first-of-type {
-            margin-top: 0;
-        }
-        .pagina-directorio .feature-card-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: rgba(0,194,224,0.15);
-            border: 1px solid rgba(0,194,224,0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            color: var(--cyan);
-            flex-shrink: 0;
-        }
-        .pagina-directorio .transparencia-feature-card h4 {
-            font-family: var(--font-head);
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 2px;
-        }
-        .pagina-directorio .transparencia-feature-card p {
-            font-size: 0.74rem;
-            color: rgba(255,255,255,0.52);
-            line-height: 1.45;
-            margin: 0;
-        }
         @media (max-width: 900px) {
             .pagina-directorio .info-band { grid-template-columns: 1fr; gap: 2rem; }
             .pagina-directorio .info-band-img { order: -1; }
             .pagina-directorio .info-band-img img { max-width: 400px; }
-            .pagina-directorio .transparencia-banner {
-                grid-template-columns: 1fr;
-                min-height: auto;
-            }
-            .pagina-directorio .transparencia-banner-left {
-                padding: 2.5rem 2rem 1.5rem 2rem;
-            }
-            .pagina-directorio .transparencia-banner-right {
-                padding: 1rem 2rem 2.5rem 2rem;
-            }
-            .pagina-directorio .transparencia-cards-wrapper {
-                max-width: 100%;
-            }
         }
         @media (max-width: 680px) {
             .pagina-directorio .hero { padding: 3.75rem 0 3rem; }
@@ -1539,7 +1359,6 @@
             .pagina-directorio .info-band { padding: 1.5rem; }
             .pagina-directorio .info-band-img img { max-width: 320px; }
             .pagina-directorio .filter-grid { grid-template-columns: 1fr; }
-            .pagina-directorio .dir-swiper { padding: 1rem 0 3rem !important; }
             .pagina-directorio .export-row { flex-direction: column; align-items: center; }
             .pagina-directorio .card-modal { border-radius: var(--radius-xl); }
             .pagina-directorio .modal-header-strip { padding: 1.5rem 1.4rem 1.2rem; }
@@ -1553,9 +1372,6 @@
             .pagina-directorio .modal-channels-grid { grid-template-columns: 1fr; }
             .pagina-directorio .glosario-grid { grid-template-columns: 1fr; }
         }
-        .pagina-directorio .btn-push-subscribe { background:var(--cyan); color:var(--navy); border:none; padding:0.65rem 1.3rem; border-radius:40px; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:8px; cursor:pointer; transition:all 0.25s; font-family:var(--font-head); box-shadow:0 4px 12px rgba(0,194,224,0.3); }
-        .pagina-directorio .btn-push-subscribe:hover { background:#00ddf7; transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,194,224,0.45); }
-        .pagina-directorio .btn-push-subscribe.active { background:#16a34a; color:#fff; box-shadow:0 4px 12px rgba(22,163,74,0.3); }
 
 
 /* ---------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ const { initializeApp, getApps } = await import('firebase-admin/app');
 const { getFirestore } = await import('firebase-admin/firestore');
 
 const app = getApps()[0] ?? initializeApp({ projectId: 'demo-pia' });
-export const db = getFirestore(app);
+const db = getFirestore(app);
 
 type Paginas = Record<string, boolean>;
 type Payload = Record<string, unknown>;
@@ -33,7 +33,7 @@ export async function fijarPaquete(clave: string, cambiar: (previo: Payload) => 
 /** Cambia `published_data/pages_visibility` y devuelve una función que deja el documento como estaba. */
 export function fijarVisibilidad(cambios: Paginas): Promise<() => Promise<void>> {
   return fijarPaquete('pages_visibility', (previo) => ({
-    ...previo, pages: { ...((previo.pages as Paginas | undefined) ?? {}), ...cambios },
+    ...previo, pages: { ...((previo.pages) ?? {}), ...cambios },
     updatedAt: new Date().toISOString(), updatedBy: 'pruebas-e2e'
   }));
 }
@@ -66,7 +66,7 @@ export function lecturasDeVehiculos(lecturas: Lectura[]): string[] {
 export function listaVehiculos(lecturas: Lectura[]): boolean {
   return lecturas.some((l) =>
     /\/documents\/pia_vehiculos(\?|$)/.test(l.url) ||
-    (/:runQuery|:runAggregationQuery|:listDocuments|:partitionQuery/.test(l.url) && /pia_vehiculos/.test(`${l.url}${l.cuerpo}`)) ||
+    (/:runQuery|:runAggregationQuery|:listDocuments|:partitionQuery/.test(l.url) && `${l.url}${l.cuerpo}`.includes('pia_vehiculos')) ||
     /"collectionId"\s*:\s*"pia_vehiculos"/.test(l.cuerpo)
   );
 }

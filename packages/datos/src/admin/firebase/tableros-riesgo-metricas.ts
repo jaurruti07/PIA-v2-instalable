@@ -44,7 +44,7 @@ import { versionDe } from '../utilidades';
 type Obj = Record<string, unknown>;
 
 /** Entrada de bitácora (misma forma que bitacora() de ./datos.ts). */
-export interface EntradaBitacoraTRM { action: string; module: string; recordId?: string; details?: string; target?: string }
+interface EntradaBitacoraTRM { action: string; module: string; recordId?: string; details?: string; target?: string }
 
 /** Lo que ./datos.ts comparte con estos módulos (las mismas funciones internas que usan vehículos). */
 export interface ContextoTRM {

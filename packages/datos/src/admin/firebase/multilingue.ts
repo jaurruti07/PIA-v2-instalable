@@ -14,7 +14,7 @@ import { COLECCIONES } from '../constantes';
 import { ErrorDatos, MENSAJES } from '../errores';
 import { paqueteADoc, type DocPia } from '../modelo';
 import {
-  IDIOMAS_CANALES, IDIOMAS_DICCIONARIO, IDIOMAS_PORTAL, MAX_TERMINOS_POR_IDIOMA, NOMBRES_IDIOMA, SECCIONES_MULTILINGUE,
+  IDIOMAS_CANALES, IDIOMAS_PORTAL, MAX_TERMINOS_POR_IDIOMA, NOMBRES_IDIOMA, SECCIONES_MULTILINGUE,
   diccionarioGuardado, docIdMultilingue, docsAMultilingue, estadoMultilingue, guiaCanalesEfectiva, predeterminadoDe,
   validarCambiosDiccionario, validarGuiaCanales, validarGuiaPortal, versionPayload,
   type AdminDataMultilingue, type EstadoMultilingue, type SeccionMultilingue
@@ -24,7 +24,7 @@ import type { ContextoEscritura } from './textos-contexto';
 type Obj = Record<string, unknown>;
 
 /** Módulos que dan acceso a la guía (hasAccessToModule del panel heredado y reglas). */
-export const MODULOS_GUIA_MULTILINGUE: readonly ClaveModulo[] = Object.freeze(['multilingual-guide', 'guide', 'portal', 'canales']);
+const MODULOS_GUIA_MULTILINGUE: readonly ClaveModulo[] = Object.freeze(['multilingual-guide', 'guide', 'portal', 'canales']);
 
 const C = COLECCIONES;
 const NOMBRE_SECCION: Readonly<Record<SeccionMultilingue, string>> = { portal: 'Guía de la portada', canales: 'Guía de Canales', i18n: 'Diccionario' };
@@ -140,7 +140,7 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
     restaurarMultilingue: (seccion, idioma, versiones) => ctx.protegido(async () => {
       const p = exigir();
       if (!(SECCIONES_MULTILINGUE as readonly string[]).includes(seccion)) throw new ErrorDatos('validacion', 'Sección no válida.');
-      const todos = seccion === 'portal' ? IDIOMAS_PORTAL : seccion === 'canales' ? IDIOMAS_CANALES : IDIOMAS_DICCIONARIO;
+      const todos = seccion === 'portal' ? IDIOMAS_PORTAL : seccion === 'canales' ? IDIOMAS_CANALES : IDIOMAS_CANALES;
       if (idioma !== null && !todos.includes(idioma)) throw new ErrorDatos('validacion', 'Idioma no válido para esta sección.');
       const idiomas = idioma === null ? todos : [idioma];
       let cambio = false;

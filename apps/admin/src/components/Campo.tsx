@@ -7,7 +7,7 @@ interface Base {
   etiqueta: string;
   error?: string | undefined;
   ayuda?: ReactNode;
-  obligatorio?: boolean;
+  obligatorio?: boolean | undefined;
 }
 
 function Envoltura({ id, etiqueta, error, ayuda, obligatorio, children }: Base & { id: string; children: ReactNode }) {

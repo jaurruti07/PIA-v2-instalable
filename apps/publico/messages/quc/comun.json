@@ -25,22 +25,13 @@
     "inicioPia": "Chattzalij pa ri nab'e uxaq rech ri Portal de Integridad Activa"
   },
   "idioma": {
-    "etiqueta": "Ch'ab'al",
-    "cambiar": "Chak'exa' ri ch'ab'al",
-    "avisoMaya": "Man tz'aqat ta ri uk'exik: ri man k'exom taj kak'utun pa kaxlan tzij."
+    "cambiar": "Chak'exa' ri ch'ab'al"
   },
   "pie": {
     "logoPia": "Portal Integridad Activa",
     "logoVehicular": "Transparencia Vehicular",
     "redes": "Redes sociales rech ri Gobierno de Guatemala",
     "logoGobierno": "Retal ri Gobierno"
-  },
-  "acciones": {
-    "cerrar": "Chatz'apij",
-    "limpiar": "Chesaj",
-    "anterior": "Ri nab'e",
-    "siguiente": "Ri jun chik",
-    "pagina": "Uxaq {numero}"
   },
   "heroe": {
     "diapositiva": "Wachib'al {numero}",

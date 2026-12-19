@@ -14,7 +14,9 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const entorno = {
   PIA_ENTORNO: process.env.PIA_ENTORNO ?? '',
   PIA_EMULADOR: process.env.PIA_EMULADOR === '1' ? '1' : '0',
-  PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? ''
+  PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? '',
+  // Origen público del entorno (urlSitioPublico): metadataBase de las URL absolutas de los metadatos.
+  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? ''
 };
 
 const nextConfig: NextConfig = {

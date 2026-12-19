@@ -18,13 +18,13 @@ function leerConfig(): FirebaseOptions {
   const json = process.env.PIA_FIREBASE_CONFIG_JSON;
   if (!json) return DEMO;
   const v: unknown = JSON.parse(json);
-  return typeof v === 'object' && v !== null ? (v as FirebaseOptions) : DEMO;
+  return typeof v === 'object' && v !== null ? (v) : DEMO;
 }
 
 /** Nombre del entorno de la compilación ('' = sin entorno, 'emulador', 'dev'…). */
 export const ENTORNO = process.env.PIA_ENTORNO ?? '';
 
-export const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
+const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
 
 export const CONFIG_ADMIN: ConfigAdminFirebase = {
   firebaseConfig: leerConfig(),

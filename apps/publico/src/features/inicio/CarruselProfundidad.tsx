@@ -94,6 +94,7 @@ export function CarruselProfundidad() {
         <p className="section-sub">{te('acceso.subtitle')}</p>
       </div>
 
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- región del carrusel: flechas del teclado y arrastre; los botones del carrusel ofrecen lo mismo */}
       <div
         className="depth-carousel"
         role="region"
@@ -102,7 +103,7 @@ export function CarruselProfundidad() {
         onMouseEnter={() => setEncima(true)}
         onMouseLeave={() => setEncima(false)}
         onFocus={() => setConFoco(true)}
-        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setConFoco(false); }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setConFoco(false); }}
         onKeyDown={(e) => {
           if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
           e.preventDefault();
@@ -114,7 +115,7 @@ export function CarruselProfundidad() {
         onPointerCancel={() => { arrastre.current = null; }}
       >
         <p className="sr-only" aria-live="polite">
-          {t('acceso.posicion', { numero: activa + 1, total: n, nombre: textosDe(lista[activa]!).name })}
+          {lista[activa] && t('acceso.posicion', { numero: activa + 1, total: n, nombre: textosDe(lista[activa]).name })}
         </p>
         <div className="depth-carousel__stage">
           {lista.map((p, i) => {

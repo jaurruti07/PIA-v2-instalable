@@ -10,7 +10,7 @@
 // Uso:
 //   npm run seed                      (emuladores; las variables las pone el script de npm)
 //   npm run seed -- --reset           (vacía Firestore y Auth del emulador antes de cargar)
-//   node scripts/firebase/seed.mjs --project <id> --produccion   (proyecto real; credenciales ADC)
+//   npx tsx scripts/firebase/seed.mjs --project <id> --produccion   (proyecto real; credenciales ADC)
 //
 // Es idempotente: volver a correrlo sobrescribe los mismos documentos.
 
@@ -20,7 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import * as model from '../../js/firebase/model.js';
+import {
+  COLECCIONES, COLECCIONES_HIJAS, conjuntosADocs, deduplicarVehiculos, paquetesDeConjuntos, usuarioADoc
+} from '@pia/datos/admin';
 import { leerDatosSemilla } from './datos-semilla.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -92,11 +94,11 @@ if (mode === 'produccion' && (adminPassword === example.adminPassword || adminEm
 // Misma lectura que usa verificar-semilla.mjs (scripts/firebase/datos-semilla.mjs).
 const datasets = leerDatosSemilla((msg) => console.warn(`[seed] Aviso: ${msg}`));
 
-const { skipped } = model.dedupeVehiclesByPlate(datasets.vehiculos.vehicles);
-const relational = model.datasetsToDocs(datasets);
-const bundles = model.buildBundles(datasets);
-const parents = relational.filter(d => !model.CHILD_COLLECTIONS.includes(d.collection));
-const children = relational.filter(d => model.CHILD_COLLECTIONS.includes(d.collection));
+const { omitidos: skipped } = deduplicarVehiculos(datasets.vehiculos.vehicles);
+const relational = conjuntosADocs(datasets);
+const bundles = paquetesDeConjuntos(datasets);
+const parents = relational.filter(d => !COLECCIONES_HIJAS.includes(d.collection));
+const children = relational.filter(d => COLECCIONES_HIJAS.includes(d.collection));
 
 // ----------------------------------------------------------------------------
 // Resumen previo
@@ -112,7 +114,7 @@ for (const [col, n] of Object.entries(counts)) console.log(`  ${col.padEnd(40)} 
 console.log(`  ${'published_data (paquetes públicos)'.padEnd(40)} ${bundles.length}`);
 console.log(`  ${'pia_users_roles (administración)'.padEnd(40)} 1`);
 console.log(`Cuenta de administración: ${adminEmail} (Firebase Authentication, correo y contraseña)`);
-console.log(`Vehículos: ${datasets.vehiculos.vehicles?.length || 0} filas en el JSON -> ${counts[model.COLLECTIONS.vehiculos] || 0} placas únicas` +
+console.log(`Vehículos: ${datasets.vehiculos.vehicles?.length || 0} filas en el JSON -> ${counts[COLECCIONES.vehiculos] || 0} placas únicas` +
   (skipped.length ? `; ${skipped.length} filas sin placa válida se omiten.` : '.'));
 console.log('');
 
@@ -156,7 +158,7 @@ async function ensureAdmin() {
     user = await auth.createUser({ email: adminEmail, password: adminPassword, displayName: adminDisplayName, emailVerified: true });
     console.log(`[seed] Usuario de administración creado (uid ${user.uid}).`);
   }
-  const roleDoc = model.userRoleToDoc(user.uid, {
+  const roleDoc = usuarioADoc(user.uid, {
     email: adminEmail, displayName: adminDisplayName, role: 'admin', modules: [], status: 'active', operatorIndex: 1
   });
   await writeDocs([roleDoc], 'pia_users_roles');

@@ -2,7 +2,7 @@
 // `pia_modules_ui_backgrounds`, `pia_modules_ui_section_images`; paquete público `ui_config`).
 //
 // - uiKpiADoc / uiFondoADoc / uiConfigADocs / docsAUiConfig: port de uiKpiToDoc, uiBackgroundToDoc,
-//   uiConfigToDocs y docsToUiConfig de js/firebase/model.js (paridad en test/admin/ui-config.test.ts).
+//   uiConfigToDocs y docsToUiConfig del modelo heredado (paridad en test/admin/ui-config.test.ts).
 // - normalizarKpis / normalizarFondos: port de normalizeUiKpiList / normalizeBackgroundList del panel
 //   heredado (admin/js/api-local/handlers/ui-config.js): lo que el panel muestra y guarda.
 // - Imágenes: sin Cloud Storage (plan gratuito) no hay subida de archivos. Se elige entre las imágenes
@@ -20,6 +20,7 @@ import { ErrorDatos } from './errores';
 import type { DocPia } from './modelo';
 import { versionDe } from './utilidades';
 import { IMAGENES_PUBLICADAS, UI_PREDETERMINADA } from './ui-config-predeterminados.generado';
+import { esObjeto, int, str, type Obj } from './conversion';
 
 export const MODULOS_UI = Object.freeze(['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'] as const);
 export type ModuloUi = (typeof MODULOS_UI)[number];
@@ -33,7 +34,7 @@ export function esModuloUi(v: unknown): v is ModuloUi {
   return typeof v === 'string' && (MODULOS_UI as readonly string[]).includes(v);
 }
 
-/** Módulo dueño de la configuración (uiOwnerModule de model.js / uiOwner de firestore.rules). */
+/** Módulo dueño de la configuración (uiOwnerModule del modelo heredado / uiOwner de firestore.rules). */
 export function duenoUi(m: string): ClaveModulo {
   return m === 'canales' || m === 'directorio' || m === 'tableros' || m === 'riesgo' || m === 'vehiculos' ? m : 'portal';
 }
@@ -106,27 +107,10 @@ export interface UiConfigJson {
 }
 
 // ---------------------------------------------------------------------------
-// Port de model.js
+// Port del modelo heredado
 // ---------------------------------------------------------------------------
 
-type Obj = Record<string, unknown>;
 const PROHIBIDAS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
-
-function str(v: unknown, max = 4000, fallback = ''): string {
-  if (v === null || v === undefined) return fallback;
-  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- misma conversión que model.js
-  return String(v).slice(0, max);
-}
-
-function int(v: unknown, min = 0, max = 1000000000, fallback = 0): number {
-  const n = Number.parseInt(str(v), 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
-}
-
-function esObjeto(v: unknown): v is Obj {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
 
 /** Array.isArray sin estrechar el tipo (con listas `readonly` el guardia deja los elementos como any). */
 const esLista = (v: unknown): boolean => Array.isArray(v);

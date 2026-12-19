@@ -32,7 +32,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "22"
   NEXT_TELEMETRY_DISABLED: "1"
   FIREBASE_CLI_DISABLE_UPDATE_CHECK: "true"
   NPM_CONFIG_AUDIT: "false"
@@ -134,10 +133,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Node.js ${{ env.NODE_VERSION }}
+      - name: Node.js (versión de .nvmrc)
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Instalar dependencias (npm ci)

@@ -15,7 +15,7 @@ import {
 import { CATALOGO as ES } from '../../src/admin/i18n/es.generado';
 
 const CLAVE_PLANA = ['comun', 'menu.abrir'] as const; // «Abrir menú»
-const CLAVE_ICU = ['comun', 'acciones.pagina'] as const; // «Página {numero}»
+const CLAVE_ICU = ['comun', 'cinta.irA'] as const; // «Ir al grupo de indicadores {numero}»
 const CLAVE_IGUAL = ['comun', 'menu.cerrar'] as const;
 
 function catalogoQuc(): CatalogoIdiomaGenerado {
@@ -26,7 +26,7 @@ function catalogoQuc(): CatalogoIdiomaGenerado {
       comun: {
         'menu.abrir': "Kajaqik ri cholb'al",          // borrador automático
         'menu.cerrar': ES.textos.comun!['menu.cerrar']!, // igual al español: sin traducir
-        'acciones.pagina': "Uxaq {numero}"
+        'cinta.irA': "Uxaq {numero}"
       }
     }
   };
@@ -124,7 +124,7 @@ function celdaDe(hojas: HojaExcel[], espacio: string, clave: string, columna: st
 
 const sobConSaltillos = [
   sobrescritura({ espacio: 'comun', clave: 'menu.abrir', valor: "Je'' Ja''" }),
-  sobrescritura({ espacio: 'comun', clave: 'acciones.pagina', valor: "Uxaq Je'' {numero}" })
+  sobrescritura({ espacio: 'comun', clave: 'cinta.irA', valor: "Uxaq Je'' {numero}" })
 ];
 const ctx = (puede = true) => ({ filas: { es: filas('es'), quc: filas('quc', sobConSaltillos) }, puedeEditar: () => puede });
 
@@ -136,7 +136,7 @@ describe('Excel: exportación', () => {
     expect(hojas.every((h) => h.data.flat().every((c) => c.type === String))).toBe(true);
     expect(hojas[1]!.data[0]!.map((c) => c.value)).toEqual(['Espacio', 'Clave', 'Contexto', 'Español (es)', "K'iche' (quc)", 'Estado (quc)']);
     expect(celdaDe(hojas, 'comun', 'menu.abrir', "K'iche' (quc)").value).toBe("Je' Ja'"); // se ve sin duplicar
-    expect(celdaDe(hojas, 'comun', 'acciones.pagina', "K'iche' (quc)").value).toBe("Uxaq Je'' {numero}"); // ICU
+    expect(celdaDe(hojas, 'comun', 'cinta.irA', "K'iche' (quc)").value).toBe("Uxaq Je'' {numero}"); // ICU
     expect(celdaDe(hojas, 'comun', 'menu.cerrar', "K'iche' (quc)").value).toBe(''); // sin traducir
     // Un texto que empieza con «=» queda como texto: el XML no tiene ninguna fórmula.
     celdaDe(hojas, 'comun', 'menu.cerrar', "K'iche' (quc)").value = '=HYPERLINK("http://x","y")';
@@ -161,14 +161,14 @@ describe('Excel: importación', () => {
     const hojas = hojasExportacion({ es: filas('es'), quc: filas('quc', sobConSaltillos) });
     celdaDe(hojas, 'comun', 'menu.cerrar', "K'iche' (quc)").value = "Kutz'apik Je'";
     celdaDe(hojas, 'comun', 'menu.abrir', "K'iche' (quc)").value = "Je' Ja' Qa'";
-    celdaDe(hojas, 'comun', 'acciones.pagina', "K'iche' (quc)").value = "Uxaq Ja'' {numero}";
+    celdaDe(hojas, 'comun', 'cinta.irA', "K'iche' (quc)").value = "Uxaq Ja'' {numero}";
     // El español es referencia: su cambio se ignora y se cuenta.
     celdaDe(hojas, 'comun', 'sitio.nombre', 'Español (es)').value = 'Otro nombre';
     const v = analizarImportacion(await idaYVuelta(hojas), ctx());
     expect(v.cambios.map((c) => [c.clave, c.tipo, c.valor, c.nuevo])).toEqual([
       ['menu.abrir', 'cambiado', "Je'' Ja'' Qa''", "Je' Ja' Qa'"],
       ['menu.cerrar', 'nuevo', "Kutz''apik Je''", "Kutz'apik Je'"],
-      ['acciones.pagina', 'cambiado', "Uxaq Ja'' {numero}", "Uxaq Ja'' {numero}"]
+      ['cinta.irA', 'cambiado', "Uxaq Ja'' {numero}", "Uxaq Ja'' {numero}"]
     ]);
     expect(v.cambios.every((c) => c.estado === 'revisado' && c.idioma === 'quc')).toBe(true);
     expect(v.cambios[0]!.version).toBe('v1');
@@ -181,13 +181,13 @@ describe('Excel: importación', () => {
     const h = hojas[1]!;
     const fila0 = (espacio: string, clave: string, quc: string) => [espacio, clave, '', '', quc, ''].map((value) => ({ value, type: String }));
     celdaDe(hojas, 'comun', 'menu.abrir', "K'iche' (quc)").value = '=CMD|"/c calc"!A1';
-    celdaDe(hojas, 'comun', 'acciones.pagina', "K'iche' (quc)").value = "Uxaq Je'{numero}";
+    celdaDe(hojas, 'comun', 'cinta.irA', "K'iche' (quc)").value = "Uxaq Je'{numero}";
     celdaDe(hojas, 'comun', 'heroe.diapositiva', "K'iche' (quc)").value = '<img src=x onerror=alert(1)>';
     h.data.push(
       fila0('comun', '__proto__', 'x'),
       fila0('comun', 'no.existe', 'x'),
       fila0('admin', 'menu.abrir', 'x'),
-      fila0('comun', 'acciones.pagina', 'Uxaq {numero} otra vez')
+      fila0('comun', 'cinta.irA', 'Uxaq {numero} otra vez')
     );
     // Columna de un idioma inexistente: se ignora con aviso.
     h.data[0]!.push({ value: 'Klingon (tlh)', type: String });
@@ -197,9 +197,9 @@ describe('Excel: importación', () => {
       expect.stringMatching(/^__proto__: Espacio o clave desconocidos/),
       expect.stringMatching(/^no\.existe: Espacio o clave desconocidos/),
       expect.stringMatching(/^menu\.abrir: Empieza con =/),
-      expect.stringMatching(/^acciones\.pagina: Falta el marcador \{numero\}.*dos apóstrofos/s),
+      expect.stringMatching(/^cinta\.irA: Falta el marcador \{numero\}.*dos apóstrofos/s),
       expect.stringMatching(/^heroe\.diapositiva: Solo se admite texto plano/),
-      expect.stringMatching(/^acciones\.pagina: Texto duplicado/)
+      expect.stringMatching(/^cinta\.irA: Texto duplicado/)
     ]));
     expect(v.rechazados.some((r) => r.espacio === 'admin')).toBe(true);
     expect(v.avisos.join(' ')).toMatch(/Klingon \(tlh\)/);

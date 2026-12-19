@@ -4,7 +4,8 @@ Estos archivos son el contenido inicial que `scripts/firebase/seed.mjs` (`npm ru
 Firestore: las colecciones `pia_*` que usa la administración y los paquetes públicos
 `published_data/*` que leen las páginas.
 
-**El sitio no los sirve.** `npm run build` no los copia a `dist/`; después de la carga inicial, la
+**El sitio no los sirve.** Ni `npm run build:publico` ni `npm run build:admin` los copian a
+`dist/publico` o `dist-admin`; la semilla los convierte con `@pia/datos/admin` (vía `tsx`). Después de la carga inicial, la
 fuente de verdad es Firestore y los cambios se hacen desde el panel de administración. Editar estos
 archivos solo afecta a una carga nueva (por ejemplo, `npm run seed -- --reset` en los emuladores).
 

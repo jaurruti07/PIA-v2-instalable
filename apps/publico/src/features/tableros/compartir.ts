@@ -3,7 +3,7 @@ import { enlaceTablero, type Tablero } from '@pia/datos';
 import type { Traductor } from './exportaciones';
 
 /** Mensaje para compartir (mismo texto que _shareCard del sitio heredado). */
-export function mensajeCompartir(tab: Tablero, t: Traductor): string {
+function mensajeCompartir(tab: Tablero, t: Traductor): string {
   const unidad = tab.dependencia.trim();
   const lineas = [t('mensaje', { institucion: tab.nombre_institucion })];
   if (unidad) lineas.push(t('lineaUnidad', { unidad }));

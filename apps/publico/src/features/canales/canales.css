@@ -188,7 +188,6 @@
         transition: background 0.2s;
     }
     .pagina-canales .stat-cell:hover { background: rgba(0,194,224,0.06); }
-    .pagina-canales .stat-icon { font-size: 1.3rem; color: var(--cyan); margin-bottom: 0.4rem; }
     .pagina-canales .stat-num { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1; }
     .pagina-canales .stat-lbl { font-size: 0.72rem; font-weight: 500; color: var(--text-light); margin-top: 0.25rem; letter-spacing: 0.03em; text-transform: uppercase; }
     .pagina-canales .kpi-label-with-tip {
@@ -301,29 +300,6 @@
         align-items: center;
         gap: 6px;
     }
-    .pagina-canales .dir-control-tip {
-        width: 18px;
-        height: 18px;
-        font-size: 0.65rem;
-        background: rgba(43, 130, 201, 0.12);
-        color: var(--blue-bright, #2B82C9);
-    }
-    .pagina-canales .dir-control-tip:hover,
-    .pagina-canales .dir-control-tip:focus-visible {
-        background: var(--blue-bright, #2B82C9);
-        color: #fff;
-        transform: scale(1.08);
-        outline: none;
-    }
-    .pagina-canales #directorio.theme-dark .dir-control-tip {
-        background: rgba(0, 194, 224, 0.18);
-        color: var(--cyan);
-    }
-    .pagina-canales #directorio.theme-dark .dir-control-tip:hover,
-    .pagina-canales #directorio.theme-dark .dir-control-tip:focus-visible {
-        background: var(--cyan);
-        color: var(--navy);
-    }
     .pagina-canales .section-header { margin-bottom: 2.5rem; }
     .pagina-canales .section-header.center { text-align: center; }
     .pagina-canales .section-header.center .section-sub { margin: 0 auto; }
@@ -380,7 +356,6 @@
         max-width: 560px; width: 100%; border-radius: 20px;
         box-shadow: 0 24px 60px rgba(0,0,0,0.4);
     }
-    .pagina-canales .def-swiper { padding: 1rem 0.5rem 3rem !important; }
     .pagina-canales .def-card {
         background: #fff;
         border: 1px solid var(--border);
@@ -606,45 +581,6 @@
         color: #fff;
         transform: scale(1.08);
     }
-    .pagina-canales .filter-tooltip .tooltip-text {
-        visibility: hidden;
-        opacity: 0;
-        width: 220px;
-        background: #05111F;
-        color: #F8FAFC;
-        text-align: left;
-        border-radius: 10px;
-        padding: 0.6rem 0.8rem;
-        position: absolute;
-        z-index: 100;
-        bottom: 135%;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.72rem;
-        font-weight: 400;
-        text-transform: none;
-        letter-spacing: normal;
-        line-height: 1.4;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-        border: 1px solid rgba(0, 194, 224, 0.25);
-        transition: opacity 0.2s, visibility 0.2s;
-        pointer-events: none;
-    }
-    .pagina-canales .filter-tooltip .tooltip-text::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        margin-left: -5px;
-        border-width: 5px;
-        border-style: solid;
-        border-color: #05111F transparent transparent transparent;
-    }
-    .pagina-canales .filter-tooltip:hover .tooltip-text,
-    .pagina-canales .filter-tooltip:focus .tooltip-text {
-        visibility: visible;
-        opacity: 1;
-    }
     .pagina-canales .filter-group select {
         width: 100%; padding: 0.75rem 2.5rem 0.75rem 1.15rem;
         border: 1.5px solid var(--border);
@@ -786,22 +722,6 @@
     .pagina-canales .voice-btn:hover { background: var(--blue-bright); color: #fff; }
     .pagina-canales .voice-btn.listening { background: #FEE2E2; border-color: #EF4444; color: #EF4444; animation: can-ring 1.2s infinite; }
     @keyframes can-ring { 0%{ box-shadow:0 0 0 0 rgba(239,68,68,0.4); } 70%{ box-shadow:0 0 0 8px rgba(239,68,68,0); } 100%{ box-shadow:0 0 0 0 rgba(239,68,68,0); } }
-    .pagina-canales .fav-row { display: flex; align-items: center; gap: 10px; padding-top: 0.6rem; }
-    .pagina-canales .fav-row span { font-size: 0.82rem; color: var(--text-muted); }
-    .pagina-canales .toggle-sw { position:relative; display:inline-block; width:48px; height:24px; flex-shrink:0; }
-    .pagina-canales .toggle-sw input { opacity:0; width:0; height:0; }
-    .pagina-canales .toggle-track {
-        position:absolute; inset:0; background:#E5E7EB;
-        border-radius:34px; cursor:pointer; transition: background 0.3s;
-    }
-    .pagina-canales .toggle-track::before {
-        content:''; position:absolute;
-        width:18px; height:18px; left:3px; bottom:3px;
-        background:#fff; border-radius:50%; transition:transform 0.3s;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-    }
-    .pagina-canales .toggle-sw input:checked + .toggle-track { background: var(--blue-bright); }
-    .pagina-canales .toggle-sw input:checked + .toggle-track::before { transform: translateX(24px); }
     .pagina-canales .filter-actions { display:flex; justify-content:flex-end; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:1.5rem; }
     .pagina-canales .btn-search-filters {
         display: inline-flex; align-items: center; gap: 8px;
@@ -1340,8 +1260,6 @@
             justify-content: flex-start;
         }
     }
-    .pagina-canales .dir-swiper { padding: 1rem 0.5rem 3rem !important; }
-    .pagina-canales .swiper-slide { height: auto !important; display: flex; align-items: stretch; }
     .pagina-canales .flip-card { perspective: 1600px; width: 100%; min-height: 500px; }
     .pagina-canales .flip-inner {
         position: relative; width: 100%; height: 100%;
@@ -1511,8 +1429,6 @@
         transition: all 0.2s;
     }
     .pagina-canales .map-link:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .pagina-canales .map-embed { margin-top: 0.8rem; border-radius: 14px; overflow: hidden; height: 130px; }
-    .pagina-canales .map-embed iframe { width: 100%; height: 100%; border: 0; }
     .pagina-canales .back-foot { padding: 0 1.25rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.55rem; }
     .pagina-canales .btn-share {
         flex: 1 1 auto; min-width: 0; padding: 0.7rem 0.85rem;
@@ -1578,36 +1494,6 @@
     }
     .pagina-canales .flip-card.flip-disabled .btn-back-card {
         display: none !important;
-    }
-    .pagina-canales .swiper-nav-btn {
-        position: absolute;
-        top: 50%; transform: translateY(-50%);
-        width: 48px; height: 48px;
-        background: #fff;
-        border: 1.5px solid var(--border);
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        cursor: pointer; z-index: 10;
-        box-shadow: 0 4px 18px rgba(5,17,31,0.12);
-        color: var(--navy); font-size: 0.9rem;
-        transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
-    }
-    .pagina-canales .swiper-nav-btn:hover {
-        background: var(--navy);
-        color: #fff;
-        border-color: var(--navy);
-        transform: translateY(-50%) scale(1.08);
-        box-shadow: 0 8px 28px rgba(5,17,31,0.22);
-    }
-    .pagina-canales .swiper-nav-btn:active {
-        transform: translateY(-50%) scale(0.96);
-        box-shadow: 0 2px 8px rgba(5,17,31,0.12);
-    }
-    .pagina-canales .swiper-prev { left: -24px; }
-    .pagina-canales .swiper-next { right: -24px; }
-    @media (max-width: 720px) {
-        .pagina-canales .swiper-prev { left: 4px; }
-        .pagina-canales .swiper-next { right: 4px; }
     }
     .pagina-canales .export-row { display: flex; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap; }
     .pagina-canales .btn-export {
@@ -1815,18 +1701,6 @@
     .pagina-canales #directorio.theme-dark .btn-export:hover { background: var(--cyan); color: var(--navy); }
     .pagina-canales #directorio.theme-dark .btn-export.excel { color: #4ADE80; border-color: #4ADE80; }
     .pagina-canales #directorio.theme-dark .btn-export.excel:hover { background: #4ADE80; color: var(--navy); }
-    .pagina-canales .card-modal-overlay {
-        position: fixed; inset: 0; z-index: 1000;
-        background: rgba(5,17,31,0.75);
-        backdrop-filter: blur(12px) saturate(1.4);
-        display: flex; align-items: center; justify-content: center;
-        padding: 1.5rem;
-        opacity: 0; pointer-events: none;
-        transition: opacity 0.3s ease;
-    }
-    .pagina-canales .card-modal-overlay.active {
-        opacity: 1; pointer-events: all;
-    }
     .pagina-canales .card-modal {
         background: var(--surface-card);
         border-radius: var(--radius-2xl);
@@ -1839,7 +1713,6 @@
         transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
         position: relative;
     }
-    .pagina-canales .card-modal-overlay.active .card-modal { transform: translateY(0) scale(1); }
     .pagina-canales .modal-header-strip {
         background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1a4a7a 100%);
         padding: 2rem 2.5rem 1.6rem;
@@ -2009,8 +1882,6 @@
     .pagina-canales .modal-detail-item .val a { color: var(--blue-bright); text-decoration: underline; }
     .pagina-canales .modal-detail-item .val a:hover { color: var(--cyan-dim); }
     .pagina-canales .modal-detail-item.full { grid-column: 1 / -1; }
-    .pagina-canales .modal-map-area { margin-top: 1.5rem; border-radius: 16px; overflow: hidden; height: 180px; border: 1px solid var(--border); }
-    .pagina-canales .modal-map-area iframe { width: 100%; height: 100%; border: 0; }
     .pagina-canales .modal-actions-row {
         display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem;
     }
@@ -2044,7 +1915,6 @@
     .pagina-canales #directorio.theme-dark .modal-detail-item.is-unavailable { background: rgba(255,255,255,0.02); border-color: rgba(148,163,184,0.1); }
     .pagina-canales #directorio.theme-dark .modal-detail-item.is-unavailable .lbl { color: rgba(148,163,184,0.45); }
     .pagina-canales #directorio.theme-dark .modal-detail-item.is-unavailable .val { color: rgba(148,163,184,0.55); }
-    .pagina-canales #directorio.theme-dark .modal-map-area { border-color: rgba(0,194,224,0.12); }
     .pagina-canales #directorio.theme-dark .modal-detail-section-title { color: var(--cyan); }
     .pagina-canales #directorio.theme-dark .modal-detail-section-title::after { background: rgba(0,194,224,0.15); }
     @media (max-width: 900px) {
@@ -2058,7 +1928,6 @@
         .pagina-canales .info-band { padding: 1.5rem; }
         .pagina-canales .info-band-img img { max-width: 320px; }
         .pagina-canales .filter-grid { grid-template-columns: 1fr; }
-        .pagina-canales .dir-swiper { padding: 1rem 0 3rem !important; }
         .pagina-canales .export-row { flex-direction: column; align-items: center; }
         .pagina-canales .card-modal { border-radius: var(--radius-xl); }
         .pagina-canales .modal-header-strip { padding: 1.5rem 1.4rem 1.2rem; }
@@ -2070,9 +1939,6 @@
     @media (max-width: 400px) {
         .pagina-canales .modal-channels-grid { grid-template-columns: 1fr; }
     }
-        .pagina-canales .btn-push-subscribe { background: #00C2E0 !important; color: #05111F !important; border: none; padding: 0.7rem 1.4rem; border-radius: 40px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.25s; font-family: var(--font-head); box-shadow: 0 4px 12px rgba(0, 194, 224, 0.35); }
-        .pagina-canales .btn-push-subscribe:hover { background: #00DDF7 !important; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 194, 224, 0.5); }
-        .pagina-canales .btn-push-subscribe.active { background: #16A34A !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4); }
         .pagina-canales .dashboard-toggle-banner {
             display: flex;
             flex-direction: column;
@@ -2406,300 +2272,9 @@
             font-size: 0.78rem;
             font-weight: 700;
         }
-        .pagina-canales .maya-guide-container {
-            background: #ffffff;
-            color: var(--text-main);
-            border-radius: 24px;
-            padding: 2.5rem;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 3rem;
-            position: relative;
-            overflow: hidden;
-        }
-        .pagina-canales .maya-guide-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--blue-bright) 0%, var(--cyan) 100%);
-            pointer-events: none;
-        }
-        .pagina-canales .lang-selector-bar {
-            display: flex;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-            margin-bottom: 2rem;
-            padding-bottom: 1.25rem;
-            border-bottom: 1px solid var(--border);
-        }
-        .pagina-canales .lang-pill-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 0.6rem 1.2rem;
-            border-radius: 40px;
-            font-family: var(--font-head);
-            font-size: 0.84rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.2s ease;
-        }
-        .pagina-canales .lang-pill-btn:hover {
-            border-color: var(--blue-bright);
-            color: var(--blue-bright);
-            background: rgba(43, 130, 201, 0.06);
-        }
-        .pagina-canales .lang-pill-btn.active {
-            background: var(--navy);
-            color: var(--cyan);
-            border-color: var(--navy);
-            box-shadow: 0 4px 12px rgba(5, 17, 31, 0.15);
-        }
-        .pagina-canales .lang-pill-btn .lang-badge {
-            font-size: 0.68rem;
-            padding: 0.15rem 0.45rem;
-            border-radius: 10px;
-            background: rgba(0, 0, 0, 0.08);
-            color: inherit;
-        }
-        .pagina-canales .lang-pill-btn.active .lang-badge {
-            background: rgba(0, 194, 224, 0.2);
-            color: var(--cyan);
-        }
-        .pagina-canales .audio-player-banner {
-            background: #F8FAFC;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 1.25rem 1.75rem;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-        }
-        .pagina-canales .audio-info-box {
-            display: flex;
-            align-items: center;
-            gap: 1.2rem;
-            flex: 1 1 300px;
-        }
-        .pagina-canales .audio-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 16px;
-            background: rgba(43, 130, 201, 0.1);
-            color: var(--blue-bright);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-            border: 1px solid rgba(43, 130, 201, 0.25);
-        }
-        .pagina-canales .audio-wave-anim {
-            display: flex;
-            align-items: flex-end;
-            gap: 3px;
-            height: 20px;
-            margin-left: 0.5rem;
-        }
-        .pagina-canales .audio-wave-bar {
-            width: 3px;
-            background: var(--blue-bright);
-            border-radius: 3px;
-            animation: can-audioWave 1.2s infinite ease-in-out;
-        }
-        .pagina-canales .audio-wave-bar:nth-child(1) { height: 60%; animation-delay: 0s; }
-        .pagina-canales .audio-wave-bar:nth-child(2) { height: 100%; animation-delay: 0.2s; }
-        .pagina-canales .audio-wave-bar:nth-child(3) { height: 40%; animation-delay: 0.4s; }
-        .pagina-canales .audio-wave-bar:nth-child(4) { height: 80%; animation-delay: 0.1s; }
         @keyframes can-audioWave {
             0%, 100% { transform: scaleY(0.3); }
             50% { transform: scaleY(1); }
-        }
-        .pagina-canales .btn-play-maya {
-            background: var(--navy);
-            color: #ffffff;
-            border: none;
-            padding: 0.75rem 1.6rem;
-            border-radius: 50px;
-            font-family: var(--font-head);
-            font-size: 0.88rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 14px rgba(5, 17, 31, 0.2);
-        }
-        .pagina-canales .btn-play-maya:hover {
-            background: var(--blue-bright);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(43, 130, 201, 0.35);
-        }
-        .pagina-canales .btn-stop-maya {
-            background: #FEF2F2;
-            color: #DC2626;
-            border: 1px solid #FECACA;
-            padding: 0.75rem 1.2rem;
-            border-radius: 50px;
-            font-family: var(--font-head);
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            transition: all 0.25s ease;
-        }
-        .pagina-canales .btn-stop-maya:hover {
-            background: #FEE2E2;
-            color: #B91C1C;
-        }
-        .pagina-canales .maya-steps-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.25rem;
-            margin-bottom: 2rem;
-        }
-        .pagina-canales .maya-step-card {
-            background: #F8FAFC;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 1.5rem;
-            position: relative;
-            transition: all 0.25s ease;
-        }
-        .pagina-canales .maya-step-card:hover {
-            border-color: var(--blue-bright);
-            background: #ffffff;
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-        }
-        .pagina-canales .maya-step-num {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--navy);
-            color: var(--cyan);
-            font-family: var(--font-head);
-            font-weight: 800;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 0.85rem;
-        }
-        .pagina-canales .maya-step-title {
-            font-family: var(--font-head);
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 0.35rem;
-        }
-        .pagina-canales .maya-step-native {
-            font-size: 0.82rem;
-            color: var(--blue-bright);
-            font-weight: 700;
-            margin-bottom: 0.6rem;
-        }
-        .pagina-canales .maya-step-desc {
-            font-size: 0.86rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-            margin: 0;
-        }
-        .pagina-canales .glossary-maya-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-        .pagina-canales .glossary-maya-card {
-            background: #F8FAFC;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 1.2rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.2s;
-        }
-        .pagina-canales .glossary-maya-card:hover {
-            background: #ffffff;
-            border-color: var(--blue-bright);
-            box-shadow: var(--shadow-sm);
-        }
-        .pagina-canales .glossary-term-es {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 0.3rem;
-        }
-        .pagina-canales .glossary-term-maya {
-            font-family: var(--font-head);
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--navy);
-            margin-bottom: 0.75rem;
-        }
-        .pagina-canales .btn-speak-term {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--navy);
-            padding: 0.35rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            align-self: flex-start;
-            transition: all 0.2s;
-        }
-        .pagina-canales .btn-speak-term:hover {
-            background: var(--blue-bright);
-            border-color: var(--blue-bright);
-            color: #ffffff;
-        }
-        .pagina-canales #directorio.theme-dark .maya-guide-container {
-            background: #0F1E2E;
-            border-color: rgba(0, 194, 224, 0.2);
-            color: #E2E8F0;
-        }
-        .pagina-canales #directorio.theme-dark .audio-player-banner,
-        .pagina-canales #directorio.theme-dark .maya-step-card,
-        .pagina-canales #directorio.theme-dark .glossary-maya-card {
-            background: rgba(255, 255, 255, 0.04);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-        .pagina-canales #directorio.theme-dark .maya-step-title,
-        .pagina-canales #directorio.theme-dark .glossary-term-maya {
-            color: #ffffff;
-        }
-        .pagina-canales #directorio.theme-dark .maya-step-desc {
-            color: rgba(255, 255, 255, 0.7);
-        }
-        .pagina-canales #directorio.theme-dark .lang-pill-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.12);
-            color: #E2E8F0;
-        }
-        .pagina-canales #directorio.theme-dark .btn-speak-term {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-            color: #E2E8F0;
         }
         @media (max-width: 768px) {
             .pagina-canales .dashboard-container {
@@ -2754,18 +2329,6 @@
                 flex: 1 1 auto;
                 text-align: center;
                 padding: 0.4rem 0.6rem;
-            }
-            .pagina-canales .maya-guide-container {
-                padding: 1.25rem 1rem;
-                border-radius: 18px;
-            }
-            .pagina-canales .lang-selector-bar {
-                gap: 0.4rem;
-                margin-bottom: 1.25rem;
-            }
-            .pagina-canales .lang-pill-btn {
-                padding: 0.45rem 0.85rem;
-                font-size: 0.78rem;
             }
         }
         @media (max-width: 480px) {

@@ -1,7 +1,7 @@
 'use client';
 // Tu Gobierno en Números: directorio de tableros de rendición de cuentas del Organismo Ejecutivo.
 // El HTML se genera al compilar (uno por idioma); el paquete `tableros` se lee en el navegador a
-// través de @/lib/datos. Los textos de `editables` los puede reemplazar el panel (texts_tableros).
+// través de @/lib/datos. Los textos los puede editar el panel («Textos e idiomas»).
 // Los tableros se enlazan (se abren en otra ventana); no se incrustan.
 // Cuerpo de la página: componente de cliente para que sus textos salgan del NextIntlClientProvider
 // y reflejen los textos editados desde el panel (los que se leen en el servidor quedan fijos en el
@@ -37,9 +37,9 @@ const CARACTERISTICAS = [
 
 const PREGUNTAS = [1, 2, 3, 4, 5] as const;
 
-/** Texto editable de esta página (catálogo `tableros.editables` + texts_tableros). */
+/** Texto editable de esta página (catálogo `tableros.editables`). */
 function E({ clave }: { clave: string }) {
-  return <TextoEditable espacio="tableros" paquete="texts_tableros" clave={clave} />;
+  return <TextoEditable espacio="tableros" clave={clave} />;
 }
 
 export function CuerpoTableros() {

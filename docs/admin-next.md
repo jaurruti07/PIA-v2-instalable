@@ -1,13 +1,13 @@
 # Panel de administración nuevo (`apps/admin`)
 
-Aplicación Next.js aparte del sitio público, exportada como archivos estáticos a `dist-admin/`. Reemplaza
-poco a poco al panel heredado (`admin/`, HTML + JavaScript), que sigue funcionando sin cambios y se
-publica con `npm run build` en `dist/admin/`.
+Aplicación Next.js aparte del sitio público, exportada como archivos estáticos a `dist-admin/` (destino
+`admin` de Firebase Hosting). Reemplazó al panel heredado (`admin/`, HTML + JavaScript), que ya se borró
+del repositorio; las menciones al «heredado» de este documento son referencias históricas.
 
 Estado (2026-12-18): **todos los módulos del panel heredado están migrados**: inicio de sesión,
 tablero, vehículos, instituciones vehiculares, visibilidad de páginas, usuarios, bitácora, directorio,
 canales y su configuración, tableros, riesgo, métricas del portal, guía técnica, textos del sitio,
-apariencia (KPIs e imágenes de fondo) y guía multilingüe (ver «Pendiente y diferencias»).
+apariencia (KPIs e imágenes de fondo) y guía multilingüe (ver «Diferencias con el panel heredado»).
 
 ## Ejecutar
 
@@ -20,7 +20,7 @@ apariencia (KPIs e imágenes de fondo) y guía multilingüe (ver «Pendiente y d
 | `npm run test:e2e:admin` | Compila con `--entorno emulador` y corre `tests/e2e/admin/` (servidor propio en :3400); guardia antes y después. |
 | `npm run test:emulador` | Las 4 pruebas de integración de `AdminData` contra los emuladores (Vitest, en serie); guardia antes y después. |
 | `npm run verificar:semilla` | Guardia: compara el emulador con la semilla y falla listando las diferencias (ver abajo). |
-| `npm run lint`, `npm run test:unit` | Incluyen el panel (ESLint, TypeScript, CSP) y `@pia/datos/admin`. |
+| `npm run lint`, `npm run test:unit` | Incluyen el panel (ESLint de la raíz, TypeScript, CSP) y `@pia/datos/admin`. |
 
 Los emuladores deben estar en marcha con datos (`npm run emulators`, `npm run seed`, `npm run
 cargar:vehiculos`). Las pruebas crean **cuentas desechables** en el emulador de Auth y dejan todo como
@@ -41,7 +41,8 @@ cargado con la semilla y la flota real; las pruebas del sitio público cuentan r
   restaura en `afterAll` (comprobado provocando un fallo a mitad de una prueba).
 - **Guardia** `npm run verificar:semilla` (`scripts/firebase/verificar-semilla.mjs`, solo lee): compara
   cada colección de la semilla (IDs y contenido, sin `updatedAt`) y los 15 paquetes `published_data`
-  (payload e `itemCount`) con `datos-iniciales/` convertido por `model.js`; los vehículos deben ser o los
+  (payload e `itemCount`) con `datos-iniciales/` convertido por las conversiones de `@pia/datos/admin`
+  (`conjuntosADocs`, `paquetesDeConjuntos`…, ejecutadas con `tsx`); los vehículos deben ser o los
   de demostración de la semilla o exactamente las placas canónicas de `../../salida/vehiculos_publicos.json`
   (otra ruta con `-- --vehiculos <ruta>`), con los totales del paquete `vehiculos_instituciones` recontados;
   la página `vehiculos` puede estar visible u oculta. También señala cuentas `@pruebas.invalid` (Auth,
@@ -50,9 +51,8 @@ cargado con la semilla y la flota real; las pruebas del sitio público cuentan r
   comando aunque haya pasado). Para volver al estado inicial: `npm run seed -- --reset` y
   `npm run cargar:vehiculos -- ../../salida/vehiculos_publicos.json --reemplazar`.
 
-La salida va a `dist-admin/` y **no** a `dist/admin/`: `dist/` es la carpeta pública del sitio heredado
-(`npm run build` la borra entera y `dist/admin/` es el panel heredado). Así el panel nuevo tampoco se
-publica por accidente junto al sitio público.
+La salida va a `dist-admin/` y **no** dentro de `dist/`: `dist/publico` es el sitio público, que se
+publica en otro sitio de Hosting. Así el panel nuevo no se publica por accidente junto al sitio público.
 
 ## Arquitectura
 
@@ -67,7 +67,7 @@ apps/admin/
   src/app/(panel)/…                   pantallas con sesión: tablero, vehiculos, vehiculos/instituciones,
                                       paginas, usuarios, bitacora, cuenta/contrasena
 packages/datos/src/admin/             lado de escritura, sin Firebase: tipos, permisos, validación,
-                                      conversión a documentos (port de js/firebase/model.js), conteo
+                                      conversión a documentos (port del antiguo js/firebase/model.js), conteo
 packages/datos/src/admin/firebase/    implementación Firebase: sesión (Auth) y AdminData (Firestore lite)
 ```
 
@@ -77,8 +77,13 @@ packages/datos/src/admin/firebase/    implementación Firebase: sesión (Auth) y
   cliente de su API.
 - Firestore **lite** (REST, sin canal en tiempo real): suficiente para leer, transacciones, lotes y
   conteos de agregación; más liviano y sin conexiones largas.
-- `packages/datos/src/admin/heredado.ts` es un puente transitorio a `js/firebase/model.js` para
-  regenerar y exportar los paquetes de módulos todavía no migrados. Se borra al migrar el último.
+- Ya no hay puente al modelo heredado: `heredado.ts` y `js/firebase/model.js` se borraron. Regenerar y
+  exportar paquetes, la semilla, la carga de vehículos y la guardia usan las conversiones en TypeScript
+  (`packages/datos/src/admin/conjuntos.ts` y vecinos). Las pruebas de paridad comparan con salidas
+  congeladas del modelo heredado (`packages/datos/test/oraculo-heredado.ts`,
+  `test/fixtures/modelo-heredado.json`); para volver a grabarlas, restaurar el archivo con
+  `git show 374cfe3:js/firebase/model.js > js/firebase/model.js`, correr Vitest con
+  `PIA_GRABAR_HEREDADO=1` y volver a borrarlo.
 
 ## API `AdminData` (`@pia/datos/admin`)
 
@@ -181,51 +186,26 @@ asignaría el rol. «Quitar» borra el documento de roles pero no la cuenta de A
 
 ## Despliegue
 
-Recomendado: **segundo sitio de Firebase Hosting** (o, mejor aún, la red interna de la institución si
-TI lo permite). Ejemplo de `firebase.json` (no aplicado):
+Un **segundo sitio de Firebase Hosting**, ya configurado: `firebase.json` define el destino `admin`
+(`public: dist-admin`, `trailingSlash: true`, cabeceras CSP `frame-ancestors 'none'`, `X-Frame-Options:
+DENY`, `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy` sin cámara ni micrófono, HSTS,
+`X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` y caché inmutable para `/_next/static/**`)
+junto al destino `publico` (`dist/publico`). `.firebaserc` asocia los destinos a los sitios de cada
+proyecto (en dev, `pia-dev-6ffaa` y `pia-dev-6ffaa-admin`). `npm run deploy:dev` compila ambas
+aplicaciones con `--entorno dev` y despliega Hosting y Firestore en pia-dev-6ffaa. En producción se
+recomienda además servir el panel en la red interna de la institución si TI lo permite.
 
-```json
-{
-  "hosting": [
-    { "target": "publico", "public": "dist", "...": "configuración actual" },
-    {
-      "target": "admin",
-      "public": "dist-admin",
-      "cleanUrls": false,
-      "trailingSlash": true,
-      "headers": [{
-        "source": "**",
-        "headers": [
-          { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
-          { "key": "X-Frame-Options", "value": "DENY" },
-          { "key": "X-Content-Type-Options", "value": "nosniff" },
-          { "key": "Referrer-Policy", "value": "no-referrer" },
-          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
-          { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
-          { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-          { "key": "Cache-Control", "value": "no-store" }
-        ]
-      }, {
-        "source": "/_next/static/**",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-      }]
-    }
-  ]
-}
-```
-
-Pasos: `firebase hosting:sites:create <proyecto>-admin`, `firebase target:apply hosting admin
-<proyecto>-admin`, `npm run build:admin -- --entorno <nombre>`, `firebase deploy --only hosting:admin`.
+Para un proyecto nuevo: `firebase hosting:sites:create <proyecto>-admin`, `firebase target:apply hosting
+admin <proyecto>-admin`, `npm run build:admin -- --entorno <nombre>`, `firebase deploy --only hosting:admin`.
 Agregar el dominio del panel a «Authorized domains» de Authentication (para el enlace de
 restablecimiento). `frame-ancestors` solo funciona como encabezado HTTP (no en `<meta>`). Las rutas son
 absolutas desde la raíz: el panel debe servirse en la raíz de su sitio, no bajo `/admin/`.
 
 ## Receta: agregar la pantalla de un módulo
 
-1. **Datos** (`packages/datos/src/admin/`): port de la conversión JSON↔documento del módulo desde
-   `js/firebase/model.js` a `modelo.ts`, con prueba de paridad en `test/admin/paridad.test.ts`; quitar
-   su clave de `CLAVES_HEREDADAS` en `heredado.ts`.
+1. **Datos** (`packages/datos/src/admin/`): conversión JSON↔documento del módulo en `modelo.ts` /
+   `conjuntos.ts` (o un archivo propio), con pruebas en `test/admin/`. Si el módulo existía en el
+   modelo heredado, las pruebas de paridad usan sus salidas congeladas (`test/oraculo-heredado.ts`).
 2. **Validación** en `validacion.ts` con los mismos límites que `firestore.rules` (errores por campo).
 3. **Interfaz** `AdminData` (`admin-data.ts`) y su implementación en `firebase/datos.ts`: escrituras en
    transacción con `version`, regenerar el paquete (`regenerar([clave], …)`), `bitacora(…)`.
@@ -236,22 +216,25 @@ absolutas desde la raíz: el panel debe servirse en la raíz de su sitio, no baj
 6. **Pruebas**: unitarias en `packages/datos/test/admin/`, integración contra emuladores y un caso e2e
    en `tests/e2e/admin/`.
 
-## Pendiente y diferencias con el panel heredado
+## Diferencias con el panel heredado (notas históricas)
+
+El panel heredado ya no existe en el repositorio; esta sección conserva, como referencia, en qué se
+apartó el panel nuevo de su comportamiento.
 
 Diferencias deliberadas: el conteo de vehículos del tablero es exacto (el heredado sumaba los totales
 del catálogo y omitía vehículos sin institución vinculada); la flota no se descarga; la concurrencia es
 por registro (no por módulo completo); los tipos de placa del formulario son los prefijos de SAT; año
 vacío queda «no indicado» (el heredado ponía el año actual); el tablero no muestra «Total registros».
 
-Ya no queda nada solo en el panel heredado: directorio, canales, configuración de canales, tableros,
+No quedó nada solo en el panel heredado: directorio, canales, configuración de canales, tableros,
 riesgo, métricas del portal, guía técnica, textos del sitio, apariencia (KPIs e imágenes de fondo) y guía
 multilingüe están migrados (detalle abajo). «Exportar JSON» por módulo existe en directorio, canales,
 tableros, riesgo, métricas y bitácora.
 
 **Directorio de Acceso y Canales por la Integridad ya están migrados** (pantallas `/directorio/` y
 `/canales/`; conversión en `packages/datos/src/admin/{directorio,canales}.ts` con paridad probada contra
-model.js sobre la semilla; Firestore en `src/admin/firebase/directorio-canales.ts`; las claves
-`directorio`, `canales` y `canales_settings` ya no están en `CLAVES_HEREDADAS`). Ambas pantallas tienen
+model.js sobre la semilla (hoy, contra sus salidas congeladas); Firestore en `src/admin/firebase/directorio-canales.ts`; las claves
+`directorio`, `canales` y `canales_settings` salieron entonces del puente heredado). Ambas pantallas tienen
 «Exportar JSON» (mismo nombre y forma que el heredado: `data_acceso.json`, `data_directorio.json`) y CSV.
 Diferencias deliberadas con el heredado:
 
@@ -274,8 +257,8 @@ Diferencias deliberadas con el heredado:
 `packages/datos/src/admin/{tableros,riesgo,metricas}.ts` con paridad probada contra model.js y paquetes
 idénticos a `buildBundlePayload` sobre la semilla en `test/admin/tableros-riesgo-metricas.test.ts`;
 Firestore en `src/admin/firebase/tableros-riesgo-metricas.ts`; integración contra emuladores en
-`test/admin/integracion-tableros-riesgo-metricas.test.ts`; las claves `tableros`, `riesgo` y `portal` ya no
-están en `CLAVES_HEREDADAS`). Permisos de pantalla iguales al heredado: módulos `tableros`, `riesgo`,
+`test/admin/integracion-tableros-riesgo-metricas.test.ts`; las claves `tableros`, `riesgo` y `portal` salieron
+entonces del puente heredado). Permisos de pantalla iguales al heredado: módulos `tableros`, `riesgo`,
 `portal` (métricas) y `guide` (guía técnica). «Exportar JSON» con los nombres del heredado
 (`data_tableros.json`, `riesgo_instituciones.json`, `data_portal.json`) y CSV. Diferencias deliberadas:
 
@@ -299,7 +282,7 @@ están en `CLAVES_HEREDADAS`). Permisos de pantalla iguales al heredado: módulo
 idénticos a `buildBundlePayload` sobre la semilla en `test/admin/textos-ui-multilingue.test.ts`; Firestore
 en `src/admin/firebase/{textos,ui-config,multilingue}.ts`, cargados bajo demanda; integración contra
 emuladores en `test/admin/textos-ui-multilingue.integracion.test.ts`; e2e en
-`tests/e2e/admin/{textos,ui-config,multilingue}.spec.ts`; `CLAVES_HEREDADAS` queda vacía).
+`tests/e2e/admin/{textos,ui-config,multilingue}.spec.ts`; con ellos el puente heredado quedó vacío, y `heredado.ts` ya se borró).
 
 - **«Textos e idiomas» reemplaza a «Textos del sitio»** (misma ruta `/textos/`): todos los textos de los
   8 idiomas, estados de revisión, Excel, enlace «Ver en el sitio público». Modelo, permisos, Excel,
@@ -333,9 +316,9 @@ emuladores en `test/admin/textos-ui-multilingue.integracion.test.ts`; e2e en
   cada texto editable si se traduce por diccionario, por catálogo o no tiene traducción. Restaurar
   escribe los valores predeterminados (las reglas solo permiten borrar `guide`).
 - Diferencias y límites: las reglas limitan el diccionario a **80 términos por idioma**
-  (`payload.size() <= 80`; la semilla usa 45) y model.js recorta términos a 64 caracteres, así que los
-  textos más largos no se pueden traducir con el diccionario; el heredado solo aceptaba 45 términos fijos
-  (si alguien vuelve a guardar desde el heredado, se pierden los términos nuevos). Los textos
+  (`payload.size() <= 80`; la semilla usa 45) y los términos se limitan a 64 caracteres (`MAX_LARGO_TERMINO`,
+  como recortaba el modelo heredado), así que los
+  textos más largos no se pueden traducir con el diccionario; el heredado solo aceptaba 45 términos fijos. Los textos
   `footer.security_title/text` de Canales del heredado no existen en el sitio nuevo. El ícono del KPI no
   se dibuja en la cinta del sitio nuevo. Los gestores heredados de estos módulos no tenían exportación
   propia; entran en la exportación global (`conjuntosExportacion`).

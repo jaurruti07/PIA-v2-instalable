@@ -226,9 +226,9 @@ export function resumenCobertura(filas: readonly FilaTexto[]): ResumenCobertura 
 }
 
 export interface FiltroFilas {
-  estado?: EstadoTexto | '' | 'personalizado';
-  espacio?: EspacioTextos | '';
-  buscar?: string;
+  estado?: EstadoTexto | '' | 'personalizado' | undefined;
+  espacio?: EspacioTextos | '' | undefined;
+  buscar?: string | undefined;
 }
 
 function normalizar(t: string): string {

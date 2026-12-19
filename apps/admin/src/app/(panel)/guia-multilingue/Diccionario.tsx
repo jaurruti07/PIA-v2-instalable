@@ -4,10 +4,10 @@
 // español (editado o el original) está en el diccionario del idioma, se muestra esa traducción.
 //
 // Límites del modelo (se informan, no se esconden): como máximo 80 términos por idioma (reglas de
-// Firestore) y 64 caracteres por término en español (model.js recorta las claves).
+// Firestore) y 64 caracteres por término en español (multilingueADocs recorta las claves).
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  IDIOMAS_DICCIONARIO, MAX_LARGO_TERMINO, MAX_LARGO_TRADUCCION, MAX_TERMINOS_POR_IDIOMA, NOMBRES_IDIOMA, limpiarTermino, problemaTermino,
+  IDIOMAS_CANALES, MAX_LARGO_TERMINO, MAX_LARGO_TRADUCCION, MAX_TERMINOS_POR_IDIOMA, NOMBRES_IDIOMA, limpiarTermino, problemaTermino,
   type CambioTermino, type EstadoMultilingue, type ResultadoEscritura
 } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
@@ -135,7 +135,7 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
         <div className="campo">
           <label htmlFor="dic-idioma">Idioma</label>
           <select id="dic-idioma" value={idioma} onChange={(e) => { void cambiarIdioma(e.target.value); }} disabled={ocupado}>
-            {IDIOMAS_DICCIONARIO.map((l) => <option key={l} value={l}>{NOMBRES_IDIOMA[l] ?? l}{l === 'es' ? ' (solo sitio heredado)' : ''}</option>)}
+            {IDIOMAS_CANALES.map((l) => <option key={l} value={l}>{NOMBRES_IDIOMA[l] ?? l}{l === 'es' ? ' (solo sitio heredado)' : ''}</option>)}
           </select>
         </div>
         <div className="campo">

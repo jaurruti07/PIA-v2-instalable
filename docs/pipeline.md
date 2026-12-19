@@ -26,7 +26,7 @@ organización y no de una persona. Mientras tanto, los flujos están validados l
 
 ```
  pull request → firebase
-   ├─ ci.yml ──────────── estatico: npm ci · lint + tipos · unitarias · compilación --entorno dev
+   ├─ ci.yml ──────────── estatico: npm ci · lint + tipos · knip · npm audit · unitarias · compilación --entorno dev
    │                                · revisión de la compilación (CSP, sin emuladores, sin internos)
    │                      emuladores: reglas (emulators:exec) · semilla + vehículos de prueba
    │                                · guardia · integración @pia/datos · Playwright (público + panel)
@@ -59,13 +59,19 @@ reutilizable desde los dos flujos de despliegue. Permisos: `contents: read`. Sin
 credenciales: todo corre contra los emuladores con el proyecto ficticio `demo-pia`. Una corrida nueva
 del mismo pull request cancela la anterior.
 
+Todos los flujos toman la versión de Node de `.nvmrc` (`node-version-file: .nvmrc`, hoy 22); ya no hay
+variable `NODE_VERSION`. `package.json` declara `engines.node` `^22.12.0 || ^24.0.0` (localmente solo se
+probó Node 22).
+
 Trabajo **`estatico`** (≈ 5 min):
 
 | Paso | Comando | Qué comprueba |
 |---|---|---|
 | Dependencias | `npm ci` (caché de npm) | instalación exacta desde `package-lock.json` |
-| Lint y tipos | `npm run lint` | sintaxis de `js/ scripts/ tests/`, ESLint de `firestore.rules`, ESLint y `tsc` de cada espacio de trabajo y de `tests/e2e` |
-| Unitarias | `npm run test:unit` | `node --test tests/unit` (incluye CSP y entornos) y Vitest de `@pia/datos` |
+| Lint y tipos | `npm run lint` | `eslint .` con el único `eslint.config.mjs` de la raíz (aplicaciones, TypeScript, scripts y pruebas `.mjs`, `firestore.rules`) y `npm run typecheck` (`tsc` de cada espacio de trabajo, de `tests/e2e` y del `tsconfig.json` raíz); reglas en `docs/convenciones.md` |
+| Sin uso | `npm run knip` | archivos, exportaciones y dependencias sin uso (`knip.jsonc`) |
+| Auditoría | `npm audit --omit=dev` | vulnerabilidades conocidas en las dependencias de producción; **bloquea** |
+| Unitarias | `npm run test:unit` | `node --test tests/unit/*.test.mjs` (pruebas de CSP `csp-admin`/`csp-publico`) y Vitest de `@pia/datos` |
 | Compilación | `npm run build:publico -- --entorno dev` y `npm run build:admin -- --entorno dev` | `next build` + `postbuild.mjs` (CSP con hashes por página; falla ante manejadores `on…=` en línea) |
 | Revisión | `npm run verificar:compilacion -- --entorno dev` | `scripts/ci/verificar-compilacion.mjs`: cada página trae su `<meta>` de CSP sin `'unsafe-inline'`/`'unsafe-eval'` en `script-src`; ningún archivo menciona un origen de emulador (`127.0.0.1`/`localhost` en 8085, 9099, 4000, 4400, 9150); no se publican `.env`, reglas, `seed.config`, credenciales, registros ni mapas de fuente; nunca aparece `pia-portal-integridad`; aparece el `projectId` del entorno |
 
@@ -387,6 +393,10 @@ release nuevo desde la etiqueta buena (p. ej. `v2.1.1` sobre el commit de `v2.0.
 | `actions/cache` | v6.1.0 | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `google-github-actions/auth` | v3.0.0 | `7c6bc770dae815cd3e89ee6cdf493a5fab2cc093` |
+
+`seguridad.yml` fija `actions/checkout` y `actions/setup-node` con los mismos SHA (comprobados contra
+las etiquetas de GitHub el 2026-12-19); sus acciones propias se describen en
+`docs/seguridad/fluid-attacks.md`.
 
 Cada SHA se obtuvo de la etiqueta del release en la API de GitHub (`git/ref/tags/<versión>`) y se
 comprobó que el commit existe y que su `action.yml` tiene las entradas que usan los flujos.

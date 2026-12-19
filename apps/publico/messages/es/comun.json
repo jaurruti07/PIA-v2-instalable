@@ -25,9 +25,7 @@
     "inicioPia": "Ir al inicio del Portal de Integridad Activa"
   },
   "idioma": {
-    "etiqueta": "Idioma",
     "cambiar": "Cambiar idioma",
-    "avisoMaya": "Traducción parcial: lo no traducido se muestra en español.",
     "avisoParcial": "Traducción parcial ({porcentaje} %): lo no traducido se muestra en español."
   },
   "pie": {
@@ -35,13 +33,6 @@
     "logoVehicular": "Transparencia Vehicular",
     "redes": "Redes sociales del Gobierno de Guatemala",
     "logoGobierno": "Logo gobierno"
-  },
-  "acciones": {
-    "cerrar": "Cerrar",
-    "limpiar": "Limpiar",
-    "anterior": "Anterior",
-    "siguiente": "Siguiente",
-    "pagina": "Página {numero}"
   },
   "heroe": {
     "diapositiva": "Diapositiva {numero}",
