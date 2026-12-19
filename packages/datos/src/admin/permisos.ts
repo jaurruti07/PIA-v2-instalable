@@ -1,0 +1,108 @@
+// Permisos del panel. TODO lo de este archivo es experiencia de usuario (ocultar lo que no
+// corresponde y avisar antes de intentar): la barrera real son las reglas de firestore.rules,
+// que repiten estas mismas condiciones en cada lectura y escritura.
+
+import type { BundleKey } from '../tipos';
+import { MODULOS_DE_PAQUETE, type ClaveModulo } from './constantes';
+
+export type Rol = 'admin' | 'data_operator';
+export type EstadoUsuario = 'active' | 'inactive';
+
+/** Perfil del operador autenticado (de `pia_users_roles/{uid}`). */
+export interface PerfilOperador {
+  uid: string;
+  email: string;
+  nombre: string;
+  rol: Rol;
+  /** Lista vacía = todos los módulos (convención del panel y de las reglas). */
+  modulos: string[];
+  estado: EstadoUsuario;
+  indiceOperador: number;
+}
+
+/**
+ * Port de userCanManage (js/firebase/model.js) y de canManageAny (firestore.rules): administrador,
+ * o operador activo con la lista vacía o con alguno de los módulos.
+ */
+export function puedeGestionar(perfil: PerfilOperador | null | undefined, claves: ClaveModulo | readonly ClaveModulo[]): boolean {
+  if (!perfil || perfil.estado !== 'active') return false;
+  if (perfil.rol === 'admin') return true;
+  if (perfil.rol !== 'data_operator') return false;
+  const lista: readonly string[] = typeof claves === 'string' ? [claves] : claves;
+  return perfil.modulos.length === 0 || lista.some((k) => perfil.modulos.includes(k));
+}
+
+export function esAdmin(perfil: PerfilOperador | null | undefined): boolean {
+  return Boolean(perfil && perfil.estado === 'active' && perfil.rol === 'admin');
+}
+
+/** Pantallas del panel nuevo. Cada pantalla declara su clave y el menú se filtra con ella. */
+export type Pantalla =
+  | 'tablero'
+  | 'cuenta'
+  | 'vehiculos'
+  | 'vehiculos-instituciones'
+  | 'directorio'
+  | 'canales'
+  | 'paginas'
+  | 'usuarios'
+  | 'bitacora'
+  | 'tableros'
+  | 'riesgo'
+  | 'metricas'
+  | 'guia-tecnica'
+  | 'textos'
+  | 'apariencia'
+  | 'guia-multilingue';
+
+/** Port de hasAccessToModule (admin/js/app.js) para las pantallas de este panel. */
+export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pantalla: Pantalla): boolean {
+  if (!perfil || perfil.estado !== 'active') return false;
+  switch (pantalla) {
+    case 'tablero':
+    case 'cuenta':
+      return true;
+    case 'usuarios':
+      return esAdmin(perfil);
+    case 'vehiculos':
+    case 'vehiculos-instituciones':
+      return puedeGestionar(perfil, 'vehiculos');
+    case 'directorio':
+      return puedeGestionar(perfil, 'directorio');
+    case 'canales':
+      return puedeGestionar(perfil, 'canales');
+    case 'paginas':
+      return puedeGestionar(perfil, ['page-visibility', 'portal']);
+    case 'bitacora':
+      return puedeGestionar(perfil, 'audit');
+    case 'tableros':
+      return puedeGestionar(perfil, 'tableros');
+    case 'riesgo':
+      return puedeGestionar(perfil, 'riesgo');
+    case 'metricas':
+      return puedeGestionar(perfil, 'portal');
+    case 'guia-tecnica':
+      return puedeGestionar(perfil, 'guide');
+    case 'textos':
+      return puedeGestionar(perfil, ['portal', 'directorio', 'tableros', 'canales', 'riesgo']);
+    case 'apariencia':
+      return puedeGestionar(perfil, ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos']);
+    case 'guia-multilingue':
+      return puedeGestionar(perfil, ['multilingual-guide', 'guide', 'portal', 'canales']);
+  }
+}
+
+/** true si el perfil puede regenerar el paquete público (reglas de `published_data/{clave}`). */
+export function puedePublicar(perfil: PerfilOperador | null | undefined, clave: BundleKey): boolean {
+  return puedeGestionar(perfil, MODULOS_DE_PAQUETE[clave]);
+}
+
+/** Rol que se anota en la bitácora (igual que auditRole del panel heredado). */
+export function rolBitacora(perfil: Pick<PerfilOperador, 'rol' | 'indiceOperador'>): string {
+  return perfil.rol === 'admin' ? 'admin' : `data_operator_${perfil.indiceOperador || 1}`;
+}
+
+export const ETIQUETAS_ROL: Readonly<Record<Rol, string>> = Object.freeze({
+  admin: 'Administrador(a)',
+  data_operator: 'Operador(a) de datos'
+});

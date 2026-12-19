@@ -1,0 +1,88 @@
+{
+  "titulo": "Guatemalan License Plate Recognition",
+  "descripcion": "Frame the plate inside the guide rectangle to read its prefix and characters automatically.",
+  "cerrar": "Close scanner",
+  "modo": {
+    "grupo": "Capture mode",
+    "camara": "Take photo",
+    "subir": "Upload image"
+  },
+  "forma": {
+    "grupo": "Plate proportion",
+    "vehiculo": "Vehicle (2:1)",
+    "vehiculoTitulo": "Standard 12x6 inch plate (2:1)",
+    "moto": "Motorcycle (7:4)",
+    "motoTitulo": "Compact or motorcycle plate (7:4)"
+  },
+  "visor": {
+    "etiqueta": "Camera viewer with a guide frame for the plate",
+    "video": "Camera view",
+    "vistaPrevia": "Preview of the uploaded plate (drag to frame)",
+    "bandaSuperior": "GUATEMALA",
+    "bandaInferior": "CENTRO AMÉRICA",
+    "ejemploVehiculo": "O · 123ABC",
+    "ejemploMoto": "M · 789GHI"
+  },
+  "camara": {
+    "sinSoporte": "This browser does not allow direct camera access. You can upload a photo from your device.",
+    "bloqueada": "Camera permission was blocked. Enable it in your browser or upload an image of the plate.",
+    "noDisponible": "No camera was detected. You can upload a photo of the plate from your device.",
+    "iniciando": "The camera is still starting. Try again in a moment.",
+    "subirImagen": "Upload plate image",
+    "seleccionarArchivo": "Select plate image"
+  },
+  "ajuste": {
+    "zoom": "Zoom and drag to frame:",
+    "centrar": "Center",
+    "otraFoto": "Choose another photo"
+  },
+  "acciones": {
+    "capturar": "Capture and read plate",
+    "identificar": "Identify framed plate",
+    "cambiarCamara": "Switch camera",
+    "consejo": "Avoid reflections and align the characters in the center"
+  },
+  "estado": {
+    "miniatura": "Analyzed plate crop",
+    "analizando": "Analyzing Guatemalan plate...",
+    "analizandoDetalle": "Reading prefix, 3 digits and 3 letters according to the Guatemalan SAT format.",
+    "detectada": "Plate detected: {placa} ({tipo})",
+    "consultando": "Looking up vehicle record...",
+    "posible": "Possible plate detected: {placa} ({tipo})",
+    "posibleDetalle": "Check whether the characters match, or adjust the framing and scan again.",
+    "noIdentificada": "The plate was not identified",
+    "noIdentificadaDetalle": "Make sure the plate is horizontal inside the dotted frame (avoiding reflections or strong tilt) and try again.",
+    "error": "Error analyzing image",
+    "errorDetalle": "The image could not be processed. Try a sharper photo.",
+    "tipoGenerico": "Guatemalan",
+    "identificada": "Plate identified: {placa}"
+  },
+  "confirmar": {
+    "etiqueta": "Detected plate (editable)",
+    "consultar": "Look up plate",
+    "vacia": "Enter or capture a valid plate number.",
+    "candidatos": "Other possible readings",
+    "usarCandidato": "Look up plate {placa}"
+  },
+  "tipos": {
+    "O": "Official",
+    "P": "Private",
+    "C": "Commercial",
+    "A": "Rental",
+    "M": "Motorcycle",
+    "U": "Urban",
+    "T": "Tourism / Trailer",
+    "E": "State",
+    "D": "Special",
+    "G": "Government",
+    "S": "Service",
+    "TC": "Commercial Transport",
+    "CD": "Diplomatic Corps",
+    "CC": "Consular Corps",
+    "MI": "International Mission",
+    "OI": "International Organization",
+    "TE": "Temporary",
+    "MT": "Mototaxi",
+    "DIS": "Dealer"
+  }
+}

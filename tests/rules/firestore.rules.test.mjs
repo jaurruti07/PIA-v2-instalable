@@ -1,6 +1,7 @@
 // tests/rules/firestore.rules.test.mjs
 // Pruebas de firestore.rules contra el emulador de Firestore.
 // Ejecutar con: npm run test:rules   (arranca los emuladores, corre las pruebas y los apaga)
+// o, con los emuladores ya en marcha: npm run test:rules:local (proyecto desechable, no demo-pia).
 
 import { before, after, beforeEach, describe, it } from 'node:test';
 import fs from 'node:fs';
@@ -17,7 +18,9 @@ import {
 import * as model from '../../js/firebase/model.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROJECT_ID = 'demo-pia';
+// Proyecto del emulador: demo-pia en `npm run test:rules` (emuladores nuevos, vacíos);
+// PIA_REGLAS_PROYECTO lo cambia para no borrar la semilla de unos emuladores en marcha.
+const PROJECT_ID = process.env.PIA_REGLAS_PROYECTO || 'demo-pia';
 
 let env;
 

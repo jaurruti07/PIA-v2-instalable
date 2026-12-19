@@ -1,0 +1,21 @@
+# Fluid Attacks SCA (dependencias con vulnerabilidades conocidas, base GitHub Advisory Database).
+#   docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sca:latest sca scan /repo/.fluidattacks/sca.yaml
+# El único lockfile es package-lock.json (workspaces de npm). Los núcleos de tesseract publicados en
+# apps/publico/public/vendor/ son copias de paquetes de npm ya cubiertos por el lockfile.
+namespace: pia-portal
+working_dir: /repo
+language: ES
+output:
+  file_path: /repo/resultados-fluid/sca.sarif
+  format: SARIF
+strictness_threshold: high
+sca:
+  include:
+    - package.json
+    - package-lock.json
+    - apps/publico/package.json
+    - apps/admin/package.json
+    - packages/datos/package.json
+  exclude:
+    - dist/
+    - dist-admin/

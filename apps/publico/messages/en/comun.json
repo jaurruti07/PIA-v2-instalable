@@ -1,0 +1,100 @@
+{
+  "sitio": {
+    "nombre": "Active Integrity Portal",
+    "saltarContenido": "Skip to main content",
+    "verificandoPagina": "Checking page availability…"
+  },
+  "menu": {
+    "abrir": "Open menu",
+    "cerrar": "Close menu",
+    "portada": "Main Portal",
+    "logoGobierno": "Government of Guatemala",
+    "navegacionPrincipal": "Main navigation",
+    "paginas": {
+      "directorio": "Executive Branch Directory",
+      "vehiculos": "Vehicle Transparency",
+      "codede": "CODEDE Transparency",
+      "tableros": "Government in Numbers",
+      "radiografia": "Corruption Radiography",
+      "riesgo": "Risk Spotlight",
+      "acadeti": "ACADETI Academy",
+      "canales": "Channels for Integrity",
+      "vigilando": "Vigilando Platform"
+    },
+    "abreNuevaVentana": "(opens in a new window)",
+    "inicioPia": "Go to the Active Integrity Portal home page"
+  },
+  "idioma": {
+    "etiqueta": "Language",
+    "cambiar": "Change language",
+    "avisoMaya": "Partial translation: untranslated content is shown in Spanish."
+  },
+  "pie": {
+    "logoPia": "Active Integrity Portal",
+    "logoVehicular": "Vehicle Transparency",
+    "redes": "Social media of the Government of Guatemala",
+    "logoGobierno": "Government logo"
+  },
+  "acciones": {
+    "cerrar": "Close",
+    "limpiar": "Clear",
+    "anterior": "Previous",
+    "siguiente": "Next",
+    "pagina": "Page {numero}"
+  },
+  "heroe": {
+    "diapositiva": "Slide {numero}",
+    "controles": "Background images"
+  },
+  "errores": {
+    "sinDatos": "The information could not be loaded. Please try again in a few minutes.",
+    "noEncontrada": "The page you are looking for does not exist or has been moved."
+  },
+  "accesibilidad": {
+    "grupo": "Accessibility tools",
+    "titulo": "Accessibility Tools:",
+    "altoContraste": "High Contrast",
+    "aumentar": "Increase text size",
+    "disminuir": "Decrease text size",
+    "normal": "Normal",
+    "normalTitulo": "Reset to normal size",
+    "tamanoActual": "Text size: {porcentaje}%",
+    "abrir": "Accessibility",
+    "panel": "Accessibility options",
+    "leerPagina": "Read this page"
+  },
+  "voz": {
+    "escuchar": "Listen",
+    "detener": "Stop",
+    "noSoportada": "Your browser does not support text-to-speech."
+  },
+  "editables": {
+    "header": {
+      "pia_abbr": "PIA",
+      "pia_name": "Active Integrity Portal",
+      "nav_accede": "Access",
+      "nav_explora": "Explore",
+      "nav_aprende": "Learn",
+      "nav_reporta": "Report"
+    },
+    "footer": {
+      "brand_phrase": "Where there is oversight, there is less corruption. Integrity in the Executive Branch starts with a well-channelled complaint.",
+      "col1_title": "Report irregularities",
+      "col2_title": "Explore data",
+      "col3_title": "Access information",
+      "col4_title": "Learn",
+      "col5_title": "Contact",
+      "contact_email": "info@pia.gob.gt",
+      "contact_web": "pia.gob.gt",
+      "copyright": "© Government of Guatemala 2025. Committed to public integrity."
+    }
+  },
+  "cinta": {
+    "anteriores": "Previous indicators",
+    "siguientes": "Next indicators",
+    "pausar": "Pause the indicator carousel",
+    "reanudar": "Resume the indicator carousel",
+    "irA": "Go to indicator group {numero}",
+    "sinIndicadores": "No active indicators."
+  }
+}

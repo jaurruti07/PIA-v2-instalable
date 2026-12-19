@@ -1,0 +1,21 @@
+// Configuración web de Firebase del entorno de DESARROLLO (proyecto pia-dev-6ffaa).
+// `npm run build -- --entorno dev` copia este archivo sobre dist/js/firebase/config.js.
+//
+// Estos valores son públicos por diseño (viajan al navegador de todo visitante): la seguridad
+// la dan firestore.rules y Firebase Authentication. No se incluye measurementId: el portal no
+// usa Google Analytics.
+
+export const firebaseConfig = Object.freeze({
+  apiKey: 'AIzaSyA7FdT4HHW49jRbseGCDTnVXPpSk12E48I',
+  authDomain: 'pia-dev-6ffaa.firebaseapp.com',
+  projectId: 'pia-dev-6ffaa',
+  storageBucket: 'pia-dev-6ffaa.firebasestorage.app',
+  messagingSenderId: '673931582896',
+  appId: '1:673931582896:web:ce86f439453f2273b98a75'
+});
+
+// Solo se usan en localhost; se conservan para que el módulo exporte lo mismo que el de desarrollo local.
+export const emulatorPorts = Object.freeze({
+  auth: 9099,
+  firestore: 8085
+});

@@ -5,6 +5,7 @@ Thumbs.db
 
 # Sitio compilado (npm run build) y caché de la CLI de Firebase
 dist/
+dist-admin/
 .firebase/
 
 # Registros (incluye firebase-debug.log, firestore-debug.log, ui-debug.log de los emuladores)
@@ -20,3 +21,10 @@ service-account*.json
 
 # Respaldos locales
 *.bak
+
+# Playwright
+test-results/
+playwright-report/
+
+# Resultados de los escáneres de Fluid Attacks (docs/seguridad/fluid-attacks.md)
+resultados-fluid/

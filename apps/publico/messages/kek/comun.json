@@ -1,0 +1,20 @@
+{
+  "menu": {
+    "paginas": {
+      "vehiculos": "Saqenil li B'eleba'aal",
+      "codede": "Saqenil CODEDE",
+      "tableros": "Li Tenamit sa' Ajl",
+      "radiografia": "Xcha'alil li Moko Tiik Ta",
+      "riesgo": "Xk'amb'al li C'a'ux",
+      "acadeti": "Tz'oleb'aal ACADETI",
+      "canales": "B'e re Tiikilal"
+    }
+  },
+  "editables": {
+    "header": {
+      "nav_explora": "Sik'ok",
+      "nav_aprende": "Tz'olek",
+      "nav_reporta": "Yehok Maak"
+    }
+  }
+}

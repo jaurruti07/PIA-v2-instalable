@@ -1,0 +1,29 @@
+{
+  "name": "@pia/datos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tipos del dominio, reglas de placas y acceso a datos (interfaz PortalData) del Portal de Integridad Activa.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./firebase": "./src/firebase/index.ts",
+    "./admin": "./src/admin/index.ts",
+    "./admin/firebase": "./src/admin/firebase/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:emulador": "PIA_PRUEBAS_EMULADOR=1 vitest run integracion"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

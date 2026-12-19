@@ -1,0 +1,41 @@
+{
+  "name": "@pia/publico",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sitio público del PIA (Next.js, exportación estática).",
+  "type": "module",
+  "scripts": {
+    "sync-assets": "node scripts/sincronizar-recursos.mjs",
+    "predev": "npm run sync-assets",
+    "dev": "node scripts/compilar.mjs dev",
+    "prebuild": "npm run sync-assets",
+    "build": "node scripts/compilar.mjs build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/sora": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@pia/datos": "*",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "next": "16.5.3",
+    "next-intl": "^4.17.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "^7.0.0",
+    "write-excel-file": "^4.1.19"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.15.0",
+    "eslint-config-next": "16.5.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "sharp": "^0.35.6"
+  }
+}

@@ -74,7 +74,7 @@ scripts/
 tests/
   unit/                               Pruebas unitarias (node:test)
   rules/                              Pruebas de firestore.rules contra el emulador
-.github/workflows/ci.yml              Verificación automática (sin despliegue)
+.github/workflows/                    CI, despliegue a pruebas, vista previa y producción (docs/pipeline.md)
 ```
 
 ## Modelo de datos
@@ -118,7 +118,10 @@ Por qué así:
 - **Sesión:** dura mientras la pestaña esté abierta y se cierra tras 30 minutos de inactividad.
 - La configuración web de `js/firebase/config.js` es pública por diseño (viaja a todo visitante); la
   seguridad no depende de ocultarla.
-- Las pruebas de `tests/rules/` comprueban estas reglas contra el emulador.
+- Las pruebas de `tests/rules/` comprueban estas reglas contra el emulador
+  (`npm run test:rules:local` con los emuladores ya abiertos).
+- Auditoría OWASP Top 10:2025, escáneres de Fluid Attacks y lista de ajustes de consola de Firebase:
+  `docs/seguridad/`.
 
 ## Desarrollo local
 
@@ -158,9 +161,11 @@ npm test             # test:unit + test:rules
 npm run build        # genera dist/
 ```
 
-`.github/workflows/ci.yml` corre lint, pruebas unitarias, build, una revisión de que `dist/` no
-contenga `.json`, `.md`, `.sql`, `.rules`, `.env*`, `.mjs` ni carpetas `scripts`/`tests`, y las
-pruebas de reglas. No despliega.
+`.github/workflows/ci.yml` corre lint y tipos, pruebas unitarias, la compilación de publicación de
+ambas aplicaciones (con su revisión de CSP y sin emuladores), las pruebas de reglas y, contra
+emuladores limpios, la integración y Playwright (`npm run test:ci:emulador`, con los vehículos de
+prueba de `tests/fixtures/`). El despliegue automático a pruebas (`pia-dev-6ffaa`) y el de producción
+(preparado, inactivo) están descritos en [docs/pipeline.md](docs/pipeline.md).
 
 ## Despliegue a un proyecto real
 

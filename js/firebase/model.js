@@ -174,16 +174,39 @@ export function toSafeDocId(prefix, raw, idx = 0) {
 /**
  * Placa canónica guatemalteca en mayúsculas: `TIPO-123ABC` (estándar) o `TIPO-1234` (formato antiguo).
  * Devuelve '' si no coincide con ninguno de los dos formatos.
- * Nota: no convierte el tipo de dos caracteres de SAT (`O0-648BCB`); ese caso devuelve ''.
+ * Acepta la forma de SAT, que escribe el tipo con un cero detrás (`O0-648BCB`, `P0648BCB`,
+ * `M0-358FBQ`): en el formato estándar ese cero se quita (`O-648BCB`). El formato antiguo
+ * numérico no se toca (`M0-80296` sigue siendo `M-080296`: no hay forma segura de saber si el
+ * cero es de SAT o del número).
+ * Mantener igual a la copia síncrona de js/pia-data.js (lo verifica tests/unit/placa.test.mjs).
  */
 export function normalizePlate(raw) {
   const clean = String(raw ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!clean) return '';
   const std = clean.match(/^([A-Z]{1,3})(\d{3})([A-Z]{3})$/);
   if (std) return `${std[1]}-${std[2]}${std[3]}`;
+  const sat = clean.match(/^([A-Z]{1,3})0(\d{3})([A-Z]{3})$/);
+  if (sat) return `${sat[1]}-${sat[2]}${sat[3]}`;
   const legacy = clean.match(/^([A-Z]{1,3})(\d{3,6})$/);
   if (legacy) return `${legacy[1]}-${legacy[2]}`;
   return '';
+}
+
+/**
+ * Placas canónicas a consultar, en orden, para lo que escribió la persona ([] si no es una placa).
+ * Las fuentes confunden moto (`M`, que SAT escribe `M0`) con moto oficial (`MO`): para esos dos
+ * tipos se prueba también el otro con el mismo número. Máximo dos candidatas; la primera es
+ * siempre la placa normalizada.
+ */
+export function plateCandidates(raw) {
+  const plate = normalizePlate(raw);
+  if (!plate) return [];
+  const dash = plate.indexOf('-');
+  const type = plate.slice(0, dash);
+  const number = plate.slice(dash + 1);
+  if (type === 'M') return [plate, `MO-${number}`];
+  if (type === 'MO') return [plate, `M-${number}`];
+  return [plate];
 }
 
 /** ID del documento de un vehículo: `veh_` + placa canónica ('' si la placa no es válida). */
@@ -1249,9 +1272,13 @@ function bundleItemCount(payload) {
 }
 
 /** Crea el documento de un paquete público a partir de su payload (sin updatedAt). */
+const PRIVATE_BUNDLE_FIELDS = new Set(['updatedBy', 'updated_by']);
+
 export function makeBundleDoc(key, payload) {
   if (!BUNDLE_KEYS.includes(key)) throw new Error(`Clave de paquete público desconocida: ${key}`);
-  const text = JSON.stringify(payload ?? null);
+  // Los paquetes son públicos: nunca llevan quién editó (correo del operador). Ese dato vive solo en
+  // las colecciones relacionales y en la bitácora de auditoría, que exigen sesión.
+  const text = JSON.stringify(payload ?? null, (k, v) => (PRIVATE_BUNDLE_FIELDS.has(k) ? undefined : v));
   if (text.length > MAX_BUNDLE_PAYLOAD_CHARS) {
     throw new Error(`El paquete "${key}" excede ${MAX_BUNDLE_PAYLOAD_CHARS} caracteres (${text.length}).`);
   }

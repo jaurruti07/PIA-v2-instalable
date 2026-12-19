@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "titulo": "Vehicle Transparency | Active Integrity Portal",
+    "descripcion": "Look up the public information of an official Executive Branch vehicle by its plate number, along with institutional compliance with the 2024 regulations."
+  },
+  "heroe": {
+    "insignia": "Official Vehicle Lookup",
+    "tituloInicio": "Vehicle",
+    "tituloEnfasis": "Transparency",
+    "subtitulo": "Look up the public information of an official vehicle by entering its plate number. Verify its compliance with the 2024 regulations."
+  },
+  "busqueda": {
+    "etiqueta": "Plate number",
+    "placeholder": "Enter the plate number, e.g. O-123ABC",
+    "consultar": "Search",
+    "consultando": "Searching...",
+    "tomarFoto": "Take a photo of the plate",
+    "tomarFotoTitulo": "Take a photo of the plate (with framing guide)",
+    "subirImagen": "Upload a plate image",
+    "subirImagenTitulo": "Upload a plate image (OCR)",
+    "voz": "Search by voice",
+    "vozEscuchando": "Listening… say the plate number",
+    "vozNoSoportada": "Your browser does not support voice recognition.",
+    "vozError": "The microphone could not be used. Check the browser permission.",
+    "formatoInvalido": "Invalid plate format. Enter the plate type followed by 3 digits and 3 letters, for example <b>O-123ABC</b> or <b>TC-901STU</b>.",
+    "ejemplos": "Search examples:",
+    "buscarEjemplo": "Search for the example plate {placa}"
+  },
+  "resultado": {
+    "region": "Search result",
+    "placaOficial": "· Official plate",
+    "vehiculoOficial": "Official Vehicle",
+    "resuelta": "You searched for {buscada}; it is registered as {registrada} (the search treats M and MO as the same number).",
+    "campos": {
+      "institucion": "Institution",
+      "tipoInstitucion": "Institution type",
+      "marca": "Make",
+      "modelo": "Model",
+      "color": "Color",
+      "anio": "Year",
+      "tipoPlaca": "Plate type",
+      "usoAutorizado": "Authorized use",
+      "tipoVehiculo": "Vehicle type",
+      "unidadEjecutora": "Executing unit",
+      "ultimaActualizacion": "Last update"
+    },
+    "anioNoIndicado": "Not specified",
+    "pie": {
+      "placa": "Plate: {placa} ({tipo})",
+      "actualizacion": "Last update: {fecha}"
+    },
+    "reportar": "Report an irregularity",
+    "noEncontrado": {
+      "sufijo": "· Not found",
+      "insignia": "Not registered",
+      "titulo": "No information found for plate: {placa}",
+      "intro": "The plate entered is not in the records for one of the following reasons:",
+      "razon1": "It does not belong to an Executive Branch institution.",
+      "razon2": "It belongs to a vehicle whose information cannot be made public for security reasons.",
+      "razon3": "The plate number was entered incorrectly."
+    },
+    "error": {
+      "sufijo": "· No connection",
+      "insignia": "Search unavailable",
+      "titulo": "The plate could not be looked up at this time.",
+      "detalle": "Check your internet connection and try again in a few minutes."
+    },
+    "cerrar": "Close",
+    "nota": "Note"
+  },
+  "cumplimiento": {
+    "etiqueta": "Institutional compliance",
+    "titulo": "Compliance traffic light",
+    "descripcion": "Each institution is assessed against the guidelines on the proper use of official vehicles. The traffic light reflects the recorded level of institutional compliance.",
+    "kpi": {
+      "cumple": "Compliant (7/7)",
+      "proceso": "In progress (1-6)",
+      "nocumple": "Non-compliant (0/7)"
+    },
+    "leyendaCumple": "<b>Compliant:</b> Institutions that meet all 7 assessed criteria (100.00%).",
+    "leyendaProceso": "<b>In progress:</b> Institutions with criteria under development or partially met (between 1 and 6 criteria).",
+    "leyendaNoCumple": "<b>Non-compliant:</b> Institutions with no criteria met (0/7).",
+    "general": "Overall compliance by Executive Branch institution.",
+    "barra": "Distribution of institutions: {cumple} compliant, {proceso} in progress and {nocumple} non-compliant."
+  },
+  "catalogo": {
+    "etiqueta": "Institutional inventory",
+    "tituloInicio": "Catalog of",
+    "tituloEnfasis": "Institutions",
+    "descripcion": "Complete list of all State institutions with their compliance indicators under the 2024 regulations.",
+    "cargando": "Loading institution catalog…",
+    "errorCarga": "The institution catalog could not be loaded. Plate lookup is still available.",
+    "buscar": "Search institution or acronym...",
+    "buscarEtiqueta": "Search institution",
+    "limpiarBusqueda": "Clear search",
+    "filtros": {
+      "sector": "Institution type",
+      "sectorTodos": "All institution types",
+      "institucion": "Select institution",
+      "institucionTodas": "All institutions ({total})",
+      "registro": "Vehicle registry",
+      "registroTodos": "Registry: All",
+      "registroPublicado": "Registry Published",
+      "registroPendiente": "Registry Pending",
+      "documentos": "Public documents",
+      "documentosTodos": "Documents: All",
+      "conDocumentos": "With published documents",
+      "sinDocumentos": "Without published documents",
+      "nivel": "Compliance level",
+      "nivelTodos": "Compliance level",
+      "nivelCumple": "100% compliant",
+      "nivelProceso": "In Progress",
+      "nivelNoCumple": "Non-compliant",
+      "criterio": "Assessed criterion",
+      "criterioTodos": "Assessed Criterion"
+    },
+    "contador": "{visibles} of {total} entities",
+    "limpiarFiltros": "Clear all filters",
+    "quitarFiltro": "Remove filter: {filtro}",
+    "exportar": {
+      "pdf": "PDF report",
+      "excel": "Excel",
+      "csv": "CSV",
+      "generando": "Generating file…"
+    },
+    "columnas": {
+      "institucion": "Institution",
+      "siglas": "Acronym",
+      "sector": "Institution Type",
+      "cumplidos": "Criteria Met",
+      "pendientes": "Criteria Pending",
+      "vehiculos": "Vehicles",
+      "porcentaje": "Compliance %",
+      "ficha": "Profile"
+    },
+    "ordenar": "Sort by {columna}",
+    "verFicha": "View Profile",
+    "verFichaDe": "View profile of {institucion}",
+    "sinResultados": "No institutions were found with the selected filters.",
+    "paginacion": "Catalog pagination",
+    "tabla": "Catalog of institutions and their compliance",
+    "estadoFila": {
+      "cumple": "100.00% Compliant",
+      "proceso": "{porcentaje}% In progress",
+      "nocumple": "0.00% Non-compliant"
+    },
+    "exportarError": "The file could not be generated."
+  },
+  "criterios": {
+    "procedimiento_asignacion": {
+      "titulo": "Procedure for assigning and using vehicles",
+      "descripcion": "Regulation or procedure for the assignment and use of vehicles within the institution."
+    },
+    "registro_interno": {
+      "titulo": "Internal vehicle registry",
+      "descripcion": "Inventory of vehicles within the institution."
+    },
+    "publicacion_registro": {
+      "titulo": "Publication of the institutional registry",
+      "descripcion": "Availability of the internal registry for public consultation."
+    },
+    "canal_auditoria": {
+      "titulo": "Social audit channel",
+      "descripcion": "Mechanisms for filing administrative complaints about irregularities."
+    },
+    "identificacion_logotipo": {
+      "titulo": "Identification with the official logo",
+      "descripcion": "Placement of the official logo on the sides and rear window of the vehicles."
+    },
+    "disposicion_excepcional": {
+      "titulo": "Provision for exceptional authorized use",
+      "descripcion": "Provision that justifies the use of the “EXCEPTIONAL AUTHORIZED USE” marking."
+    },
+    "justificacion_seguridad": {
+      "titulo": "Provision to justify exceptions for security reasons",
+      "descripcion": "Provision that justifies the absence of the official logo for security reasons."
+    }
+  },
+  "estados": {
+    "cumple": "Compliant",
+    "proceso": "In progress",
+    "nocumple": "Non-compliant"
+  },
+  "ficha": {
+    "titulo": "Institutional profile of {institucion}",
+    "cerrar": "Close profile",
+    "sectorPorDefecto": "Executive Branch",
+    "vehiculos": "Registered vehicles: <b>{total}</b>",
+    "notaVehiculos": "Each vehicle is looked up individually by its plate number.",
+    "cumplimiento": "Criteria Compliance ({cumplidos}/7)",
+    "pestanas": "Profile sections",
+    "pestanaCriterios": "Assessed Criteria (7)",
+    "pestanaDocumentos": "Public Documentation",
+    "criteriosTitulo": "Status of the 7 Criteria of the Technical Guideline",
+    "criteriosCuenta": "{cumplidos}/7 Criteria Met",
+    "consultarDocumento": "View document",
+    "consultarDocumentoDe": "View document: {documento}",
+    "sinDocumento": "No doc",
+    "documentosTitulo": "Official Public Documents",
+    "documentosDescripcion": "Documentation published on the institution's official portals regarding the assignment and use of vehicles.",
+    "documentoTipoPorDefecto": "Document",
+    "documentoTituloPorDefecto": "Official supporting document",
+    "abrirPortal": "Open on Official Portal",
+    "sinDocumentos": "No document links are registered for this institution.",
+    "notaTitulo": "Public Transparency Note:",
+    "nota": "This information is public. Information submitted internally as a means of verification is never displayed; all links lead directly to the institutional public portals where it is published.",
+    "denunciar": "Report misuse through Channels for Integrity",
+    "fichaPdf": "Profile PDF",
+    "excel": "Excel",
+    "siglas": "ACRONYM: {siglas}",
+    "portalInformacion": "Public Information Portal"
+  },
+  "legal": {
+    "etiqueta": "Legal framework",
+    "titulo": "Regulations and guidelines governing the use and assignment of vehicles",
+    "descripcion": "In 2024, the Traffic Law was reformed through Decree 33-2024, which regulates specific aspects of the identification of government vehicles. In addition, the President issued Circular Official Letter No. 02-2024, “Presidential Directives applicable to the assignment and use of official vehicles of the Executive Branch.” As a result, a Technical Guideline was created to strengthen the implementation of the provisions on the assignment and use of vehicles belonging to the Executive Branch. The criteria these documents have in common are as follows.",
+    "tarjetas": {
+      "uso": {
+        "titulo": "Exclusive institutional use",
+        "texto": "State vehicles must be used only for the functions assigned to each agency, during justified hours and on justified routes."
+      },
+      "identificacion": {
+        "titulo": "Visible identification",
+        "texto": "Every unit must display the institutional logo and official plate, and must be registered in the entity's public inventory."
+      },
+      "bitacora": {
+        "titulo": "Logbook and monitoring",
+        "texto": "Each vehicle keeps an up-to-date trip logbook and, where applicable, an active GPS monitoring system."
+      },
+      "cgc": {
+        "titulo": "Verification by the CGC",
+        "texto": "The Office of the Comptroller General of Accounts (CGC) conducts periodic audits on compliance with these provisions and publishes its findings."
+      }
+    },
+    "presentarDenuncia": "File a complaint"
+  },
+  "auditoria": {
+    "etiqueta": "Social Audit",
+    "tituloInicio": "From finding to complaint,",
+    "tituloEnfasis": "in four steps",
+    "descripcion": "Vehicle Transparency links citizen observation with formal complaints through the Channels for Integrity of the Office of the President of the Republic.",
+    "pasos": {
+      "p1": {
+        "titulo": "Observe and document",
+        "texto": "Record the vehicle's plate, date, time and location. If possible, take a clear photograph of the plate as evidence of the irregular use."
+      },
+      "p2": {
+        "titulo": "Look it up in Vehicle Transparency",
+        "texto": "Enter the plate in the search field. Check which institution it belongs to, who it is assigned to and what its authorized use is under current regulations."
+      },
+      "p3": {
+        "titulo": "Compare with the 2024 regulations",
+        "texto": "Confirm whether the observed use falls outside the institution's functions, the assigned schedule or the vehicle's declared purpose."
+      },
+      "p4": {
+        "titulo": "Report through Channels for Integrity",
+        "texto": "Submit your report with the evidence you gathered on the Presidency's official platform. Your complaint is forwarded to the competent administrative authority."
+      }
+    },
+    "irCanales": "Go to Channels for Integrity"
+  },
+  "denuncia": {
+    "etiqueta": "Official Complaints Platform",
+    "tituloInicio": "Did you spot an irregularity?",
+    "tituloEnfasis": "Report it online",
+    "descripcion": "<b>Vigilando la Integridad</b> is the official channel of the Government of Guatemala for receiving and handling administrative complaints 24 hours a day. Learn what you can report, how the platform works and the tools available to you.",
+    "tarjetas": {
+      "disponible": {
+        "titulo": "Available 24/7",
+        "texto": "File your complaint at any time, from any device."
+      },
+      "proteccion": {
+        "titulo": "Protection for whistleblowers",
+        "texto": "Your identity and personal data are protected in accordance with the law."
+      },
+      "seguimiento": {
+        "titulo": "Online tracking",
+        "texto": "Check the status of your complaint directly on the platform."
+      },
+      "gestion": {
+        "titulo": "Institutional handling",
+        "texto": "Each complaint is received by the corresponding Integrity Office."
+      }
+    },
+    "irDenunciar": "Go to file a complaint",
+    "conoceMas": "Learn more"
+  },
+  "faq": {
+    "etiqueta": "Frequently Asked Questions",
+    "tituloEnfasis": "We answer",
+    "tituloFin": "your questions",
+    "descripcion": "Answers to the most common questions about the Vehicle Transparency portal and the complaint process.",
+    "preguntas": {
+      "q1": {
+        "pregunta": "What information can I look up about an official vehicle?",
+        "respuesta": "You can look up the plate number, plate type, assigned institution, institution type, make, model, color, year, authorized use and the date of the last recorded update."
+      },
+      "q2": {
+        "pregunta": "How is the institutional compliance traffic light assessed?",
+        "respuesta": "The traffic light reflects each entity's level of compliance with the 7 criteria of the technical guideline for the assignment and use of official vehicles: Green (Compliant 7/7), Yellow (In progress 1-6) and Red (Non-compliant 0/7)."
+      },
+      "q3": {
+        "pregunta": "Can I report a vehicle that I see in poor condition or being misused?",
+        "respuesta": "Yes. In the plate lookup result and in the complaints section you will find direct links to Channels for Integrity and Vigilando PIA, where you can submit your report safely and confidentially."
+      },
+      "q4": {
+        "pregunta": "How is the date of the last update recorded?",
+        "respuesta": "The date of the last update is generated automatically each time a vehicle's information is registered or updated on the platform."
+      }
+    }
+  }
+}

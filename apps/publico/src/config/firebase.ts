@@ -1,0 +1,41 @@
+// Configuración pública del proyecto Firebase que usa el sitio, elegida AL COMPILAR:
+//
+//   npm run build:publico -- --entorno emulador   demo-pia + emuladores locales (dev y e2e)
+//   npm run build:publico -- --entorno dev        scripts/firebase/entornos/dev.config.js (pia-dev-6ffaa)
+//   npm run build:publico                         demo-pia sin emuladores (CSP de producción, sin datos)
+//
+// scripts/compilar.mjs resuelve el entorno (scripts/entorno.mjs) y lo pasa a Next por `env`
+// (next.config.ts); aquí solo se lee. Estos valores NO son secretos (Firebase los entrega al
+// navegador por diseño; la seguridad está en firestore.rules). Los emuladores se usan SOLO si la
+// compilación fue para el entorno `emulador`, nunca por el nombre del host.
+// Nunca usar aquí el proyecto personal `pia-portal-integridad`.
+import type { FirebaseOptions } from 'firebase/app';
+import type { FirebaseDataConfig } from '@pia/datos/firebase';
+
+const DEMO: FirebaseOptions = {
+  apiKey: 'demo-api-key-no-es-real',
+  authDomain: 'demo-pia.firebaseapp.com',
+  projectId: 'demo-pia',
+  storageBucket: 'demo-pia.appspot.com',
+  messagingSenderId: '000000000000',
+  appId: '1:000000000000:web:0000000000000000000000'
+};
+
+function leerConfig(): FirebaseOptions {
+  const json = process.env.PIA_FIREBASE_CONFIG_JSON;
+  if (!json) return DEMO;
+  const v: unknown = JSON.parse(json);
+  return typeof v === 'object' && v !== null ? (v as FirebaseOptions) : DEMO;
+}
+
+/** Nombre del entorno de la compilación ('' = sin entorno, 'emulador', 'dev'…). */
+export const ENTORNO = process.env.PIA_ENTORNO ?? '';
+
+/** true solo en compilaciones con `--entorno emulador`. */
+export const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
+
+export const FIREBASE_CONFIG: FirebaseDataConfig = {
+  firebaseConfig: leerConfig(),
+  // Puerto de Firestore de firebase.json; el CSP de esa compilación permite ese origen (scripts/csp.mjs).
+  emulator: USA_EMULADOR ? { host: '127.0.0.1', firestorePort: 8085 } : false
+};

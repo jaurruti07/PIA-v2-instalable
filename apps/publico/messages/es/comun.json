@@ -1,0 +1,100 @@
+{
+  "sitio": {
+    "nombre": "Portal de Integridad Activa",
+    "saltarContenido": "Saltar al contenido principal",
+    "verificandoPagina": "Verificando disponibilidad de la página…"
+  },
+  "menu": {
+    "abrir": "Abrir menú",
+    "cerrar": "Cerrar menú",
+    "portada": "Portal Principal",
+    "logoGobierno": "Gobierno de Guatemala",
+    "navegacionPrincipal": "Navegación principal",
+    "paginas": {
+      "directorio": "Directorio acceso al ejecutivo",
+      "vehiculos": "Transparencia Vehicular",
+      "codede": "Transparencia CODEDE",
+      "tableros": "Tu Gobierno en números",
+      "radiografia": "Radiografía de la Corrupción",
+      "riesgo": "Riesgo en la Mira",
+      "acadeti": "ACADETI",
+      "canales": "Canales por la Integridad",
+      "vigilando": "Vigilando"
+    },
+    "abreNuevaVentana": "(se abre en una ventana nueva)",
+    "inicioPia": "Ir al inicio del Portal de Integridad Activa"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "cambiar": "Cambiar idioma",
+    "avisoMaya": "Traducción parcial: lo no traducido se muestra en español."
+  },
+  "pie": {
+    "logoPia": "Portal Integridad Activa",
+    "logoVehicular": "Transparencia Vehicular",
+    "redes": "Redes sociales del Gobierno de Guatemala",
+    "logoGobierno": "Logo gobierno"
+  },
+  "acciones": {
+    "cerrar": "Cerrar",
+    "limpiar": "Limpiar",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "pagina": "Página {numero}"
+  },
+  "heroe": {
+    "diapositiva": "Diapositiva {numero}",
+    "controles": "Imágenes de fondo"
+  },
+  "errores": {
+    "sinDatos": "No fue posible cargar la información. Intente de nuevo en unos minutos.",
+    "noEncontrada": "La página que busca no existe o fue movida."
+  },
+  "accesibilidad": {
+    "grupo": "Herramientas de accesibilidad",
+    "titulo": "Herramientas de Accesibilidad:",
+    "altoContraste": "Alto Contraste",
+    "aumentar": "Aumentar tamaño de texto",
+    "disminuir": "Disminuir tamaño de texto",
+    "normal": "Normal",
+    "normalTitulo": "Restablecer tamaño normal",
+    "tamanoActual": "Tamaño de texto: {porcentaje} %",
+    "abrir": "Accesibilidad",
+    "panel": "Opciones de accesibilidad",
+    "leerPagina": "Leer esta página"
+  },
+  "voz": {
+    "escuchar": "Escuchar",
+    "detener": "Detener",
+    "noSoportada": "Su navegador no soporta lectura por voz."
+  },
+  "editables": {
+    "header": {
+      "pia_abbr": "PIA",
+      "pia_name": "Portal Integridad Activa",
+      "nav_accede": "Accede",
+      "nav_explora": "Explora",
+      "nav_aprende": "Aprende",
+      "nav_reporta": "Reporta"
+    },
+    "footer": {
+      "brand_phrase": "Dónde hay vigilancia, hay menos corrupción. La integridad del Organismo Ejecutivo empieza con una denuncia bien canalizada.",
+      "col1_title": "Reporta irregularidades",
+      "col2_title": "Explora datos",
+      "col3_title": "Accede a la información",
+      "col4_title": "Aprende",
+      "col5_title": "Contacto",
+      "contact_email": "info@pia.gob.gt",
+      "contact_web": "pia.gob.gt",
+      "copyright": "© Gobierno de Guatemala 2025. Comprometidos con la integridad pública."
+    }
+  },
+  "cinta": {
+    "anteriores": "Indicadores anteriores",
+    "siguientes": "Indicadores siguientes",
+    "pausar": "Pausar el carrusel de indicadores",
+    "reanudar": "Reanudar el carrusel de indicadores",
+    "irA": "Ir al grupo de indicadores {numero}",
+    "sinIndicadores": "No hay indicadores activos."
+  }
+}

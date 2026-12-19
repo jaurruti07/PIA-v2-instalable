@@ -1,0 +1,88 @@
+{
+  "editables": {
+    "comienza": {
+      "card2_title": "Tz'etonik",
+      "card3_title": "Eta'manik",
+      "card4_title": "Q'alajisanik"
+    },
+    "obtienes": {
+      "highlight3_lbl": "Saqilal"
+    },
+    "plataformas": {
+      "codede": {
+        "title": "Saqilal CODEDE"
+      },
+      "radiografia": {
+        "title": "Q'alajisanik Itzelal"
+      },
+      "riesgo": {
+        "title": "Q'atb'al Elq'anem"
+      },
+      "acadeti": {
+        "title": "Tijob'al ACADETI"
+      },
+      "canales": {
+        "title": "B'e rech Jikomal"
+      }
+    },
+    "acceso": {
+      "codede": {
+        "name": "Saqilal CODEDE",
+        "pill": "Tz'etonik"
+      },
+      "gobierno": {
+        "pill": "Tz'etonik"
+      },
+      "radiografia": {
+        "name": "Q'alajisanik Itzelal",
+        "pill": "Tz'etonik"
+      },
+      "riesgo": {
+        "name": "Q'atb'al Elq'anem",
+        "pill": "Tz'etonik"
+      },
+      "acadeti": {
+        "name": "Tijob'al ACADETI",
+        "pill": "Eta'manik"
+      },
+      "canales": {
+        "name": "B'e rech Jikomal",
+        "pill": "Q'alajisanik"
+      },
+      "vigilando": {
+        "pill": "Q'alajisanik"
+      }
+    }
+  },
+  "ui": {
+    "metricas": {
+      "canalesDenuncia": {
+        "titulo": "B'e rech Q'alajisanik"
+      }
+    },
+    "guia": {
+      "modulo": {
+        "vehiculos": "Saqilal rech Ch'ich'",
+        "transparencia_codede": "Saqilal CODEDE",
+        "canales_integridad": "B'e rech Jikomal",
+        "riesgo_mira": "Q'atb'al Elq'anem",
+        "radiografia_corrupcion": "Q'alajisanik Itzelal",
+        "acadeti": "Tijob'al ACADETI"
+      }
+    },
+    "plataformas": {
+      "grupo2": "Tz'etonik",
+      "grupo3": "Eta'manik",
+      "grupo4": "Q'alajisanik",
+      "vehiculos": {
+        "title": "Saqilal rech Ch'ich'"
+      }
+    },
+    "acceso": {
+      "vehiculos": {
+        "name": "Saqilal rech Ch'ich'",
+        "pill": "Tz'etonik"
+      }
+    }
+  }
+}

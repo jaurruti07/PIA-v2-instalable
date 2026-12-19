@@ -1,0 +1,10 @@
+# Generados por Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# Copiados por scripts/sincronizar-recursos.mjs desde la raíz del repositorio y node_modules
+public/img/
+public/vendor/
+public/favicon.ico
+# public/redireccion-idioma.js sí se versiona

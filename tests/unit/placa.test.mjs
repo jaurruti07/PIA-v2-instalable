@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { normalizePlate as normalizeModel } from '../../js/firebase/model.js';
+import { normalizePlate as normalizeModel, plateCandidates as candidatesModel } from '../../js/firebase/model.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -31,7 +31,9 @@ function loadPiaData() {
   return window.PIA_DATA;
 }
 
-const normalizeCopy = loadPiaData().normalizePlate;
+const piaData = loadPiaData();
+const normalizeCopy = piaData.normalizePlate;
+const candidatesCopy = piaData.plateCandidates;
 
 // [entrada, resultado esperado]
 const CASOS = [
@@ -53,6 +55,19 @@ const CASOS = [
   ['P-123', 'P-123'],
   ['O-1234567', ''],
   ['O-12', ''],
+  // Forma de SAT: tipo seguido de un cero (O0, P0, M0, C0...); el cero se quita.
+  ['O0-648BCB', 'O-648BCB'],
+  ['O0648BCB', 'O-648BCB'],
+  ['o0 648 bcb', 'O-648BCB'],
+  ['P0-123ABC', 'P-123ABC'],
+  ['M0-358FBQ', 'M-358FBQ'],
+  ['C0-145BJN', 'C-145BJN'],
+  ['MI0-001XYZ', 'MI-001XYZ'],
+  ['O1-648BCB', ''],
+  ['O00-648BCB', ''],
+  // El formato antiguo con cero no se reinterpreta como SAT.
+  ['M0-80296', 'M-080296'],
+  ['O0123', 'O-0123'],
   // Basura.
   ['123ABC', ''],
   ['ABCD-123ABC', ''],
@@ -79,4 +94,42 @@ describe('normalizePlate: copia de js/pia-data.js igual a js/firebase/model.js',
       assert.equal(modelo, esperado);
     });
   }
+});
+
+// [entrada, candidatas esperadas]
+const CANDIDATAS = [
+  ['O-123ABC', ['O-123ABC']],
+  ['O0-648BCB', ['O-648BCB']],
+  ['M-358FBQ', ['M-358FBQ', 'MO-358FBQ']],
+  ['M0-358FBQ', ['M-358FBQ', 'MO-358FBQ']],
+  ['MO-471JHC', ['MO-471JHC', 'M-471JHC']],
+  ['mo 471 jhc', ['MO-471JHC', 'M-471JHC']],
+  ['M-137808', ['M-137808', 'MO-137808']],
+  ['MO-51351', ['MO-51351', 'M-51351']],
+  ['MI-001XYZ', ['MI-001XYZ']],
+  ['P-260327', ['P-260327']],
+  ['', []],
+  ['<script>', []],
+  [null, []],
+  [undefined, []]
+];
+
+describe('plateCandidates: copia de js/pia-data.js igual a js/firebase/model.js', () => {
+  for (const [entrada, esperado] of CANDIDATAS) {
+    it(`${JSON.stringify(entrada) ?? 'undefined'} -> ${JSON.stringify(esperado)}`, () => {
+      const modelo = candidatesModel(entrada);
+      // La copia corre en otro contexto de vm: se compara su JSON para no depender del prototipo de Array.
+      const copia = JSON.parse(JSON.stringify(candidatesCopy(entrada)));
+      assert.deepEqual(copia, modelo, 'las dos implementaciones difieren');
+      assert.deepEqual(modelo, esperado);
+      assert.ok(modelo.length <= 2);
+      if (modelo.length) assert.equal(modelo[0], normalizeModel(entrada), 'la primera candidata es la placa normalizada');
+    });
+  }
+
+  it('todas las entradas de la tabla de normalizePlate dan las mismas candidatas en ambas copias', () => {
+    for (const [entrada] of CASOS) {
+      assert.deepEqual(JSON.parse(JSON.stringify(candidatesCopy(entrada))), candidatesModel(entrada), JSON.stringify(entrada));
+    }
+  });
 });

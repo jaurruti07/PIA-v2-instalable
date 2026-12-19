@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "titulo": "Riesgo en la Mira · Corruption Risk Management",
+    "descripcion": "Public monitoring of corruption risk management in the institutions of Guatemala's Executive Branch: compliance by institution, year and sector."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Risk Management - Government of Guatemala · Executive Branch",
+      "lema": "Risk identification, analysis and presentation to the highest authority",
+      "sub": "Public monitoring of proper corruption risk management (CRM) in the institutions of Guatemala's Executive Branch, covering risks that may affect the integrity, transparency and sound management of public resources.",
+      "pill1": "Identification",
+      "pill2": "Analysis and assessment",
+      "pill3": "Treatment",
+      "pill4": "Monitoring",
+      "cta_primary": "See catalog",
+      "cta_secondary": "See data",
+      "panel_title": "Compliance status",
+      "sem_cumple": "Compliant",
+      "sem_parcial": "Partial",
+      "sem_proceso": "In progress",
+      "sem_total": "Total institutions",
+      "bar_buenas": "Adoption of CRM good practices",
+      "bar_avanzado": "Advanced level",
+      "update_note": "Data verified by the CNC"
+    },
+    "stats": {
+      "ribbon_tag": "Module indicators"
+    },
+    "que_mide": {
+      "tag": "The system",
+      "title": "What does this system measure?",
+      "sub": "Learn exactly what the platform does and does not assess, keeping the methodology objective.",
+      "si_title": "✅ What it DOES measure",
+      "si_prefix": "Each Executive Branch entity must complete the methodology internally, which consists of the",
+      "si_emphasis": "identification, analysis and presentation",
+      "si_suffix": "to the highest authority; the latter is what the National Commission against Corruption verifies.",
+      "no_title": "🚫 What it does NOT measure",
+      "no_desc": "The implementation of specific internal controls. Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises."
+    },
+    "cumplir": {
+      "tag": "Process",
+      "title": "What does compliance mean?",
+      "sub": "Three verified steps define compliance with the corruption risk management guideline.",
+      "step1_title": "Risk identification",
+      "step1_desc": "A catalog of potential corruption events specific to the institution, by process and critical area.",
+      "step1_badge": "Core step",
+      "step2_title": "Risk analysis",
+      "step2_desc": "Assessment of the likelihood and impact of each identified risk to prioritize and focus mitigation efforts.",
+      "step2_badge": "Prioritization",
+      "step3_title": "Presentation to the highest authority",
+      "step3_desc": "Formal validation before the institution's highest authority, verified by the CNC through documented minutes.",
+      "step3_badge": "Verified by the CNC",
+      "note": "Risk analysis documents are for each entity's internal use, to keep the process objective and avoid merely formal compliance exercises."
+    },
+    "riesgos": {
+      "tag": "Context",
+      "title": "Most frequent corruption risks",
+      "sub": "Corruption patterns identified by the CNC in the Executive Branch. Click \"See more\" for details.",
+      "note": "These patterns are updated periodically based on reported acts of corruption and complaint trends."
+    },
+    "datos": {
+      "tag": "Indicators",
+      "title": "📊 Management data",
+      "sub": "Summary of the compliance status of the current cycle, verified against the current guideline."
+    },
+    "catalogo": {
+      "tag": "Directory",
+      "title": "Institution catalog",
+      "sub": "Corruption risk management compliance status by institution, sector and adoption level.",
+      "note": "\"Adoption of Corruption Risk Management (CRM) good practices\" and \"CGC findings verification\" are additional, non-mandatory indicators."
+    },
+    "comparador": {
+      "tag": "Visualization",
+      "title": "📋 Compliance level by institution",
+      "sub": "Compare compliance across years. Choose the chart type: bars, lines, areas or pie.",
+      "note": "For bar/line/area charts: select up to 3 years and use the pagination. The pie chart shows the distribution for the first selected year."
+    },
+    "abordaje": {
+      "tag": "Methodology",
+      "title": "Technical approach",
+      "sub": "The CNC verifies the presentation to the highest authority without disclosing sensitive analytical content, ensuring objectivity and methodological rigor.",
+      "card1_title": "Current guideline",
+      "card1_desc": "Updated regulatory framework for corruption risk management in the Executive Branch.",
+      "card2_title": "Methodological guide",
+      "card2_desc": "Technical document to identify, analyze and prioritize risks with verifiable criteria.",
+      "card3_title": "CNC verification",
+      "card3_desc": "The CNC validates, through minutes, the formal presentation to the institution's highest authority.",
+      "card4_title": "Corruption patterns",
+      "card4_desc": "Analysis of historical complaint data to produce early warnings and trends.",
+      "quote": "\"We publish corruption risk management compliance and explain the method.\""
+    }
+  },
+  "heroe": {
+    "logo": "Riesgo en la Mira",
+    "instituciones": "{total, plural, one {# institution} other {# institutions}}",
+    "anios": "Data year",
+    "verAnio": "See data for {anio} ({estado})"
+  },
+  "indicadores": {
+    "totalInstituciones": "Institutions",
+    "pctCumplen": "Compliant",
+    "pctEnProceso": "In progress",
+    "pctBuenasPracticas": "CRM good practices",
+    "cicloActivo": "Active cycle"
+  },
+  "recoleccion": {
+    "etiqueta": "📌 Data collection status:",
+    "completado": "Completed",
+    "en_proceso": "Data collection in progress",
+    "no_iniciado": "Not started",
+    "alerta": {
+      "completado": {
+        "titulo": "Data available",
+        "texto": "The data for this period is available and can be consulted."
+      },
+      "en_proceso": {
+        "titulo": "Data collection in progress",
+        "texto": "We are currently collecting and verifying the information. The data will be available soon."
+      },
+      "no_iniciado": {
+        "titulo": "Data collection not started",
+        "texto": "Data collection for this period has not started yet. Please check back later."
+      },
+      "entendido": "Got it"
+    }
+  },
+  "estados": {
+    "cumple": "Compliant",
+    "parcial": "Partial",
+    "no_cumple": "In progress",
+    "parcialLargo": "Partial compliance"
+  },
+  "niveles": {
+    "Avanzado": "Advanced",
+    "Intermedio": "Intermediate",
+    "Básico": "Basic",
+    "notaAvanzado": "(mitigation + verification)",
+    "notaIntermedio": "(partial compliance)",
+    "notaBásico": "(minimum guideline)"
+  },
+  "cgc": {
+    "completado": "Completed",
+    "proceso": "In progress",
+    "pendiente": "Pending",
+    "sin_dato": "--"
+  },
+  "riesgosFrecuentes": {
+    "verMas": "See more",
+    "verMasDe": "See more about {riesgo}",
+    "ninguno": "No risks loaded",
+    "categoria": "Category: {valor}",
+    "fuente": "Source: {valor}",
+    "sinCategoria": "Not specified",
+    "sinFuente": "Not available",
+    "cerrar": "Close"
+  },
+  "datos": {
+    "subAnio": "Summary of the compliance status for <anio></anio>, verified against the current guideline.",
+    "cumplen": "✅ Compliant",
+    "parcial": "🟡 Partial",
+    "enProceso": "🔴 In progress",
+    "buenas": "✅ Adoption of CRM good practices",
+    "ayudaCumplen": "Share of institutions fully compliant with the guideline",
+    "ayudaParcial": "Share of institutions with partial compliance",
+    "ayudaEnProceso": "Share of institutions not yet compliant",
+    "ayudaBuenas": "Share of institutions that adopted voluntary CRM good practices",
+    "actualizados": "Data updated: {fecha}"
+  },
+  "catalogo": {
+    "anio": "Catalog year",
+    "buscar": "Search by name or acronym...",
+    "buscarEtiqueta": "Search institution by name or acronym",
+    "sector": "Filter by agency type",
+    "sectorTodos": "📌 Agency type: All",
+    "institucion": "Filter by institution",
+    "institucionTodas": "🏢 All institutions",
+    "estado": "Filter by status",
+    "estadoTodos": "🎯 All statuses",
+    "favoritas": "Filter favorites",
+    "favoritasTodas": "⭐ Favorites: All",
+    "favoritasSolo": "⭐ Favorites only",
+    "limpiar": "Clear",
+    "exportarExcel": "Export to Excel",
+    "exportarPdf": "Export to PDF",
+    "tabla": "Institutions for {anio}",
+    "columnas": {
+      "institucion": "Institution",
+      "estado": "Status",
+      "nivel": "Level",
+      "sector": "Sector",
+      "buenas": "CRM Good Practices",
+      "cgc": "CGC Verification",
+      "acciones": "Actions"
+    },
+    "ayudaColumnas": {
+      "institucion": "Official name and acronym of the institution",
+      "estado": "Compliant, Partial or In progress (not yet compliant)",
+      "nivel": "Advanced, Intermediate or Basic according to the degree of implementation",
+      "sector": "Ministries, Secretariats, Governorates or Other agencies",
+      "buenas": "Whether the institution adopted voluntary risk management good practices",
+      "cgc": "Status of the verification of findings by the Comptroller General's Office (CGC)"
+    },
+    "adoptada": "Adopted",
+    "noAdoptada": "Not adopted",
+    "favorita": "Favorite institution to follow",
+    "verDetalles": "See details of {nombre}",
+    "vacio": "⚠️ No institutions match the selected filters.",
+    "cargando": "Loading institutions…",
+    "error": "The risk data could not be loaded. Please try again later.",
+    "contador": "{visibles, plural, one {# institution} other {# institutions}} of {total}",
+    "paginacion": "Catalog pages",
+    "anterior": "← Previous",
+    "siguiente": "Next →",
+    "anteriorEtiqueta": "Previous page",
+    "siguienteEtiqueta": "Next page",
+    "pagina": "Page {numero}"
+  },
+  "detalle": {
+    "titulo": "{nombre} (Year: {anio})",
+    "cerrar": "Close",
+    "estado": "Status:",
+    "nivel": "Level:",
+    "actualizacion": "Last updated:",
+    "pasos": "Step verification",
+    "paso1": "Risk identification",
+    "paso2": "Risk analysis",
+    "paso3": "Presentation to the highest authority 🔒",
+    "cumplido": "Met",
+    "noCumplido": "Not met",
+    "buenas": "Adoption of CRM good practices:",
+    "adoptadas": "✅ Adopted",
+    "noAdoptadas": "Not adopted",
+    "cgc": "CGC findings verification:",
+    "seguir": "Mark as favorite to follow",
+    "siguiendo": "Marked as favorite to follow",
+    "exportarPdf": "Export Sheet to PDF",
+    "nota": "Risk analysis documents are for each entity's internal use.",
+    "favoritaAgregada": "{nombre} saved to your favorite institutions to follow.",
+    "favoritaQuitada": "{nombre} removed from your favorite institutions."
+  },
+  "grafica": {
+    "buscar": "Institution or acronym...",
+    "buscarEtiqueta": "Search institution in the chart",
+    "sector": "Filter the chart by agency type",
+    "sectorTodos": "Agency type: All",
+    "institucion": "Filter the chart by institution",
+    "institucionTodas": "All institutions",
+    "estado": "Filter the chart by status",
+    "estadoTodos": "All statuses",
+    "tipo": "Type:",
+    "tipos": {
+      "horizontalBar": "📊 Horizontal bars",
+      "verticalBar": "📊 Vertical bars",
+      "line": "📈 Lines",
+      "area": "📊 Areas",
+      "pie": "🥧 Pie"
+    },
+    "comparar": "Compare years:",
+    "actualizar": "Update",
+    "anio": "Year {anio}",
+    "porcentaje": "Percentage",
+    "titulo": "Compliance level by institution: {anios}",
+    "tituloPastel": "Distribution by status for {anio}",
+    "valor": "{serie}: {valor}% ({estado}, Level: {nivel})",
+    "sinDato": "{serie}: no data",
+    "porcion": "{estado}: {valor, plural, one {# institution} other {# institutions}} ({pct}%)",
+    "vacia": "No institutions match the selected filters.",
+    "paginacion": "Chart pages"
+  },
+  "exportar": {
+    "sinDatos": "There is no data to export with the current filters.",
+    "error": "The file could not be generated. Please try again.",
+    "generando": "Generating the compliance sheet for {nombre}...",
+    "listo": "The file has been generated and downloaded.",
+    "hoja": "Riesgo_{anio}",
+    "archivoExcel": "riesgo_{anio}_instituciones",
+    "archivoPdf": "riesgo_en_la_mira_{anio}",
+    "archivoFicha": "Ficha_Riesgo_{siglas}_{anio}",
+    "columnas": {
+      "institucion": "Institution",
+      "siglas": "Acronym",
+      "estado": "Status",
+      "nivel": "Level",
+      "sector": "Sector",
+      "buenas": "Adoption of CRM good practices",
+      "cgc": "CGC findings verification",
+      "fecha": "Last updated"
+    },
+    "pdf": {
+      "titulo": "Riesgo en la Mira - Institutional Compliance Report",
+      "filtros": "Year: {anio}  |  Sector: {sector}  |  Status: {estado}  |  Search: {busqueda}  |  Total: {total} entities",
+      "todosSectores": "All sectors",
+      "todosEstados": "All statuses",
+      "sinFiltro": "No filter",
+      "emitido": "Issued: {fecha}",
+      "pie": "Government of Guatemala · Executive Branch | National Commission against Corruption",
+      "pagina": "Page {pagina} of {total}",
+      "columnas": {
+        "institucion": "Institution",
+        "sector": "Sector",
+        "estado": "Status",
+        "nivel": "Level",
+        "pasos": "Verified Steps (Compliance)",
+        "buenas": "Good Practices",
+        "cgc": "CGC Verification",
+        "actualizacion": "Updated"
+      },
+      "paso": "{paso} ({valor, select, si {Yes} other {No}})",
+      "identificacion": "Identification",
+      "analisis": "Analysis",
+      "presentacion": "Presentation",
+      "adoptadas": "Adopted",
+      "noAdoptadas": "Not adopted"
+    },
+    "ficha": {
+      "titulo": "Risk Management Compliance Sheet",
+      "subtitulo": "Riesgo en la Mira · Government of Guatemala",
+      "periodo": "Period / Year assessed: {anio}",
+      "general": "GENERAL COMPLIANCE INFORMATION",
+      "estado": "• Overall status: {valor}",
+      "nivel": "• Adoption level: {valor}",
+      "sector": "• Sector: {valor}",
+      "buenas": "• CRM good practices: {valor}",
+      "cgc": "• CGC verification: {valor}",
+      "actualizacion": "• Last updated: {valor}",
+      "noEspecificado": "Not specified",
+      "estadoCumple": "Compliant",
+      "estadoParcial": "Partial Compliance",
+      "estadoProceso": "In Progress",
+      "pasos": "RISK MANAGEMENT GUIDELINE STEPS",
+      "columnas": {
+        "paso": "Guideline step",
+        "verificacion": "Verification",
+        "descripcion": "Description"
+      },
+      "paso1": "1. Risk Identification",
+      "paso1Desc": "Catalog of corruption events by critical area.",
+      "paso2": "2. Analysis and Interpretation",
+      "paso2Desc": "The entity's risk weighting matrix.",
+      "paso3": "3. Presentation to the Highest Authority",
+      "paso3Desc": "Submission and validation before the highest authority.",
+      "cumplido": "MET",
+      "noCumplido": "NOT MET",
+      "nota": "Note: Corruption risk analysis documents are for internal use under current regulations.",
+      "generado": "Document generated on {fecha} at {hora}"
+    }
+  }
+}

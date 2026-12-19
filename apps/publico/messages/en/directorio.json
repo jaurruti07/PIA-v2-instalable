@@ -1,0 +1,301 @@
+{
+  "meta": {
+    "titulo": "Directory: Access to the Executive | Active Integrity Portal",
+    "descripcion": "Consolidated directory of the Public Information Access Units of Guatemala's Executive Branch: contacts, online requests and proactively published information."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparency and Access to Information",
+      "title_prefix": "Directory:",
+      "title_highlight": "Access to the Executive",
+      "lema": "Access to Public Information",
+      "sub": "This tool gives citizens a consolidated directory of the units responsible for guaranteeing access to public information in the institutions of the Executive Branch. Its purpose is to make it easy to find institutional links, information request mechanisms and contact details of the responsible units.",
+      "cta_primary": "Browse the directory",
+      "cta_secondary": "Learn more"
+    },
+    "stats": {
+      "ribbon_tag": "Module indicators"
+    },
+    "servicios": {
+      "tag": "Available services",
+      "title": "Mechanisms for accessing information",
+      "sub": "Each institution offers different channels to exercise your right to information.",
+      "pill1": "Email",
+      "pill2": "Phone",
+      "pill3": "Online request",
+      "pill4": "Proactively published information",
+      "pill5": "In-person service"
+    },
+    "directorio": {
+      "tag": "Directory",
+      "title": "Directory of Access to the Executive",
+      "disclaimer": "The information shown was provided by the Public Information Access Units of the Executive Branch. Updates are reported by those Units and are made periodically.",
+      "filters_title": "Search filters"
+    },
+    "sobre": {
+      "tag": "About the platform",
+      "lead_prefix": "The",
+      "lead_highlight": "Directory of Access to the Executive",
+      "lead_suffix": "brings together key information on the units in charge of public information in the Executive Branch, to strengthen transparency and make it easier for citizens, journalists, civil society, the public sector and researchers to exercise their right of access to information.",
+      "acc1_q": "What is the platform?",
+      "acc1_a": "A centralized public lookup tool that brings together the contact details, locations and official channels for requesting access to public information in every unit and institution of Guatemala's Executive Branch.",
+      "acc2_q": "Who can use it?",
+      "acc2_a": "All citizens, students, researchers, journalists, public servants and anyone interested in looking up information or contacting government bodies. Access is completely free and public, with no registration or credentials required.",
+      "acc3_q": "What can you find here?",
+      "acc3_a": "For each institution you will find its official email, phone number, the address and location of the Unit, a link for online requests and a link to its proactively published public information.",
+      "acc4_q": "How do I use and navigate the directory?",
+      "acc4_a": "You can search institutions by name or keyword, filter by government sector or by available services (online request or proactive publication), switch between card and list views, search by voice and download the consolidated information as PDF or Excel reports."
+    },
+    "glosario": {
+      "tag": "Key concepts",
+      "title": "Glossary of terms",
+      "card1_title": "Access to public information",
+      "card1_desc": "The right of every person to request and receive information produced by the State, except for the exceptions established by law.",
+      "card2_title": "Transparency",
+      "card2_desc": "Principle that requires institutions to publish and give access to information about their management, promoting accountability.",
+      "card3_title": "Proactively published public information",
+      "card3_desc": "Information that bodies must publish proactively, without being asked, to guarantee transparency.",
+      "card4_title": "Information request",
+      "card4_desc": "Formal request made by a citizen to an institution to obtain public information through the available channels.",
+      "card5_title": "Executive Branch",
+      "card5_desc": "Branch of the State in charge of public administration, made up of ministries, secretariats and other units."
+    },
+    "faq": {
+      "tag": "Frequently asked questions",
+      "title": "We answer your questions",
+      "sub": "Answers to the most common questions about the directory and access to public information.",
+      "q1": "What is a request for access to public information?",
+      "a1": "It is the right of every person, without having to justify their interest, to request and obtain information held by public institutions, as established in the Law on Access to Public Information (Decree 57-2008). The bodies concerned must provide the requested information, except for the exceptions expressly set out in the law.",
+      "q2": "What is proactively published public information?",
+      "a2": "It is the information that public institutions must publish and keep permanently up to date without any prior request. It includes organizational structure, directories of officials, budget, procurement, programs, management reports and other data defined in article 10 of the Law on Access to Public Information.",
+      "q3": "How do I find the institution I need?",
+      "a3": "Use the search box and the filters in the directory to find the institution you are interested in. You can also browse by category, name or government sector until you find the right unit and check its contact and public information details.",
+      "q4": "Is the directory information up to date?",
+      "a4": "The information comes from each institution's official sources and is updated periodically. However, because of administrative, organizational or technological changes in public bodies, we recommend confirming directly with the institution any detail that needs immediate verification.",
+      "q5": "Can I submit requests directly from this platform?",
+      "a5": "No. This platform is for information and lookup only. Its purpose is to make the contact details, links and official channels of public institutions easy to find. Requests for access to public information must be made directly to the Public Information Unit of the institution concerned, through the channels it provides (website, online form, email, in-person service or other official channels)."
+    }
+  },
+  "cinta": {
+    "kpi": {
+      "totalInstituciones": {
+        "titulo": "Registered institutions",
+        "descripcion": "Executive Branch units included in the directory"
+      },
+      "totalCorreo": {
+        "titulo": "With email",
+        "descripcion": "Units with an official contact email address"
+      },
+      "totalTelefono": {
+        "titulo": "With phone",
+        "descripcion": "Institutions with a public service phone line"
+      },
+      "totalSolicitud": {
+        "titulo": "With online request",
+        "descripcion": "Have a portal or digital form for access requests"
+      },
+      "totalOficio": {
+        "titulo": "With proactive information",
+        "descripcion": "Have a direct link to their public information section"
+      }
+    }
+  },
+  "listado": {
+    "vista": {
+      "grupo": "Display mode",
+      "lista": "List",
+      "tarjetas": "Cards",
+      "cambioLista": "Switched to list view",
+      "cambioTarjetas": "Switched to card view"
+    },
+    "tema": {
+      "boton": "Change theme",
+      "oscuro": "Dark theme on",
+      "claro": "Light theme on"
+    },
+    "cargando": "Loading the directory…",
+    "errorCarga": "The directory data could not be loaded.",
+    "errorCargaDetalle": "Check your internet connection and try again in a few minutes.",
+    "vacio": "No institutions found.",
+    "resultados": "{total, plural, =0 {No institution matches the filters} one {# institution found} other {# institutions found}}"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# active filter} other {# active filters}}",
+    "tipo": "Unit type",
+    "tipoEtiqueta": "Filter by unit type",
+    "todasDependencias": "All units",
+    "nombre": "Name",
+    "nombreEtiqueta": "Filter by name",
+    "todasInstituciones": "All names",
+    "busqueda": "Free search",
+    "busquedaEtiqueta": "Search the directory",
+    "busquedaMarcador": "Name, email, address…",
+    "limpiarTexto": "Clear text",
+    "disponibilidad": "Availability",
+    "solicitud": "Online request",
+    "oficio": "Proactively published information",
+    "oficioCorto": "Proactive information",
+    "restablecer": "Reset filters",
+    "quitar": "Remove filter: {filtro}",
+    "chipsEtiqueta": "Applied filters"
+  },
+  "voz": {
+    "buscar": "Search by voice",
+    "detener": "Stop voice search",
+    "escuchando": "Listening… speak now",
+    "buscando": "Voice search: “{texto}”",
+    "error": "No speech was detected. Please try again.",
+    "sinPermiso": "The browser did not allow the microphone."
+  },
+  "contadores": {
+    "etiqueta": "Result summary",
+    "instituciones": "Registered institutions",
+    "solicitud": "With online request",
+    "oficio": "With proactive information",
+    "resultados": "Filtered results"
+  },
+  "comun": {
+    "activo": "Active",
+    "noDisponible": "Not available",
+    "siDisponible": "Yes (available)",
+    "noEspecificada": "Not specified",
+    "correo": "Email",
+    "telefono": "Phone",
+    "horario": "Hours",
+    "horarioAtencion": "Opening hours",
+    "direccion": "Address",
+    "sitioWeb": "Institutional website",
+    "solicitudLinea": "Online information request",
+    "infoOficio": "Proactively published public information",
+    "solicitudCorta": "Online request",
+    "oficioCorta": "Proactive information",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Open in Waze",
+    "abrirGoogleMaps": "Google Maps",
+    "compartir": "Share",
+    "compartirDe": "Share information about {nombre}",
+    "nuevaVentana": "(opens in a new window)"
+  },
+  "tarjeta": {
+    "carrusel": "Directory institutions",
+    "anterior": "Previous institutions",
+    "siguiente": "Next institutions",
+    "verDetalles": "See details",
+    "verDetallesDe": "See details of {nombre}",
+    "ampliar": "Expand",
+    "ampliarDe": "Open the full record of {nombre}",
+    "regresar": "Back",
+    "abrirSolicitud": "Open online request",
+    "abrirOficio": "Open proactive information",
+    "solicitudN": "Online request #{numero}",
+    "oficioN": "Proactive information #{numero}"
+  },
+  "lista": {
+    "sinCorreo": "No email",
+    "sinTelefono": "No phone",
+    "horarioNoEspecificado": "Hours not specified",
+    "detalles": "Details",
+    "detallesDe": "See details of {nombre}",
+    "contacto": "Contact",
+    "disponibilidad": "Availability"
+  },
+  "paginacion": {
+    "etiqueta": "Directory pagination",
+    "resumen": "Showing <b>{desde}–{hasta}</b> of <b>{total}</b> institutions · Page <b>{pagina}</b> of <b>{paginas}</b>",
+    "anterior": "Previous",
+    "siguiente": "Next",
+    "pagina": "Page {numero}"
+  },
+  "exportar": {
+    "pdf": "Export PDF",
+    "excel": "Export Excel",
+    "generando": "Generating…",
+    "sinDatos": "There is no data to export.",
+    "excelListo": "Excel file downloaded",
+    "error": "The file could not be generated. Please try again.",
+    "archivo": "Executive_Access_Directory",
+    "hoja": "Directory",
+    "tituloPdf": "Directory of Access to the Executive - Government of Guatemala",
+    "generado": "Generated: {fecha}",
+    "pagina": "Page {pagina} of {total}",
+    "si": "Yes",
+    "no": "No",
+    "columnas": {
+      "institucion": "Institution",
+      "siglas": "Acronym",
+      "tipo": "Unit type",
+      "correo": "Email",
+      "telefono": "Phone",
+      "horario": "Hours",
+      "solicitud": "Online request",
+      "oficio": "Proactive information",
+      "direccion": "Address",
+      "actualizacion": "Last update"
+    }
+  },
+  "ficha": {
+    "cerrar": "Close",
+    "pestanas": "Record sections",
+    "general": "General information",
+    "acceso": "Access to information",
+    "ubicacion": "Location",
+    "nombre": "Institution name",
+    "siglas": "Acronym",
+    "tipo": "Unit type",
+    "mecanismos": "Mechanisms for accessing information",
+    "sinEnlaces": "No specific links registered",
+    "enlaceN": "{tipo} #{numero}",
+    "fechaActualizacion": "Update date",
+    "exportarPdf": "Export record to PDF",
+    "direccionCompleta": "Full address",
+    "mapaNoDisponible": "Map not available for this institution.",
+    "mapaNota": "Open the location in Waze or Google Maps (opens in another window)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOVERNMENT OF GUATEMALA",
+    "subtitulo": "Directory of Access to the Executive — Institutional record",
+    "tipo": "Unit type: {valor}",
+    "actualizacion": "Last update: {valor}",
+    "telefono": "Phone / PBX: {valor}",
+    "correo": "Official email: {valor}",
+    "horario": "Opening hours: {valor}",
+    "resumen": "INSTITUTIONAL SUMMARY AND CONTACT DETAILS",
+    "contacto": "CONTACT AND PUBLIC SERVICE DETAILS",
+    "telefonoDirecto": "Direct phone / PBX",
+    "correoOficial": "Official email",
+    "sitioWeb": "Institutional website",
+    "horarioPresencial": "In-person opening hours",
+    "direccion": "Official address",
+    "uaip": "PUBLIC INFORMATION ACCESS UNIT (UAIP)",
+    "solicitud": "Online information request",
+    "oficio": "Proactively published public information",
+    "ultimaActualizacion": "Last update date",
+    "registroActualizado": "Official record up to date",
+    "siPortal": "Yes (available on the institutional portal)",
+    "noRegistrado": "Not registered",
+    "noEspecificado": "Not specified",
+    "pie": "Official record generated from the Directory of Access to the Executive — Government of Guatemala",
+    "paginaDe": "Page {pagina} of {total} | ",
+    "impresion": "Printed on: {fecha}",
+    "archivo": "Directory_Record"
+  },
+  "compartir": {
+    "titulo": "Access to information — {nombre}",
+    "telefono": "Phone",
+    "correo": "Email",
+    "sitioWeb": "Website",
+    "solicitud": "Online request",
+    "oficio": "Proactive information",
+    "horario": "Opening hours",
+    "direccion": "Address",
+    "si": "Yes",
+    "no": "No",
+    "pie": "Directory of Access to the Executive · pia.gob.gt",
+    "copiado": "Information copied to the clipboard",
+    "error": "The information could not be shared."
+  },
+  "sobre": {
+    "imagenAlt": "Directory of Access to the Executive"
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "es": {
+    "langName": "Español (Oficial)",
+    "ttsLang": "es-GT",
+    "modules": {
+      "full": {
+        "title": "Resumen general del Portal de Integridad Activa (PIA)",
+        "text": "El Portal de Integridad Activa (PIA) es la plataforma tecnológica oficial del Gobierno de la República de Guatemala que consolida la información pública, la rendición de cuentas y los mecanismos de denuncia administrativa dentro del Organismo Ejecutivo. A través del portal, los ciudadanos pueden acceder al directorio institucional en materia de información pública y de canales de denuncia administrativa, consultar datos abiertos sobre presupuestos y proyectos CODEDE, analizar indicadores de Riesgo en la Mira y presentar denuncias administrativas las 24 horas."
+      },
+      "directorio": {
+        "title": "Directorio Acceso Libre",
+        "text": "Esta plataforma permite contar con un directorio que recopila información importante y clave de las dependencias encargadas de información pública en los órganos del Organismo Ejecutivo. El directorio busca mejorar la transparencia, fortalecer la gestión pública y facilitar el acceso a la información pública."
+      },
+      "vehiculos": {
+        "title": "Transparencia Vehicular Oficial",
+        "text": "El módulo de Transparencia Vehicular ofrece la fiscalización ciudadana de la flota de vehículos oficiales del Gobierno de Guatemala. Los ciudadanos pueden verificar números de placa, tipo de vehículo, dependencia asignada y estado de uso, facilitando la detección y denuncia confidencial de cualquier uso indebido de los bienes del Estado."
+      },
+      "gobierno_numeros": {
+        "title": "Tu Gobierno en Números",
+        "text": "Constituye una herramienta de prevención que busca favorecer la rendición de cuentas, centraliza y publica, de manera proactiva, información importante sobre la gestión de recursos en las instituciones que conforman el Organismo Ejecutivo. El portal permite visualizar datos institucionales de forma clara, comprensible y accesible, facilitando el monitoreo ciudadano y fortaleciendo la cultura de integridad en la administración pública."
+      },
+      "transparencia_codede": {
+        "title": "Transparencia CODEDE",
+        "text": "Es una plataforma integrada por tableros de monitoreo que permiten visualizar, de manera ágil y comprensible, la ejecución presupuestaria y el avance físico-financiero de los proyectos financiados por los Consejos Departamentales de Desarrollo."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad",
+        "text": "Vigilando la Integridad es el centro seguro para la recepción de denuncias administrativas de la ciudadanía, y alertar sobre irregularidades en ministerios, secretarias, gobernaciones departamentales y otras instituciones que conforman el Organismo Ejecutivo. Garantiza protección al denunciante, uso las 24 horas del día y seguimiento activo por la Comisión Nacional contra la Corrupción."
+      },
+      "canales_integridad": {
+        "title": "Canales por la Integridad",
+        "text": "Canales por la Integridad consiste en la reunión de los canales de denuncia administrativos habilitados por cada institución del Organismo Ejecutivo, para que la ciudadanía pueda denunciar faltas éticas o actos de corrupción. La diversidad de los canales habilitados permite apegarse a las necesidades del denunciante, ya sea mediante correo electrónico, teléfono, formularios en línea, entre otros."
+      },
+      "riesgo_mira": {
+        "title": "Riesgo en la Mira",
+        "text": "Riesgo en la Mira constituye una herramienta de transparencia activa que permite visualizar el nivel de avance y cumplimiento de la gestión de riesgos de corrupción efectuados por las Instancias de Asuntos de Probidad de cada institución del Organismo Ejecutivo. A través de este ejercicio, se han podido identificar una serie de patrones de corrupción que constituyen alertivos para las propias institución y otras que podrían vincularse en la temática evidenciada, tal es el caso de anomalías, sobrecostos o concentración de proveedores, entre otros."
+      },
+      "radiografia_corrupcion": {
+        "title": "Radiografía de la Corrupción",
+        "text": "Radiografía de la Corrupción constituye una plataforma digital de visualización y monitoreo que centraliza información sobre las denuncias de actos de corrupción presentadas por las instituciones del Organismo Ejecutivo ante el Ministerio Público u órganos jurisdiccionales. De esa forma, se convierte la lucha contra la corrupción en un ejercicio cotidiano de visibilidad y responsabilidad pública, promovido por el Gobierno de la República de Guatemala."
+      },
+      "acadeti": {
+        "title": "ACADETI",
+        "text": "ACADETI es una plataforma 100% virtual de formación especializada en ética, integridad y prevención de la corrupción, diseñada para desarrollar procesos de enseñanza-aprendizaje a través de contenidos estructurados, recursos de multimedia, actividades interactivas y espacios de intercambio digital."
+      }
+    }
+  },
+  "en": {
+    "langName": "English (Inglés)",
+    "ttsLang": "en-US",
+    "modules": {
+      "full": {
+        "title": "Active Integrity Portal (PIA) Overview",
+        "text": "The Active Integrity Portal (PIA) is the official technological platform of the Government of the Republic of Guatemala that consolidates public information, accountability, and administrative reporting mechanisms within the Executive Branch. Through the portal, citizens can access the institutional directory for public information and administrative reporting channels, consult open data on budgets and CODEDE projects, analyze Risk Spotlight indicators, and submit administrative complaints 24 hours a day."
+      },
+      "directorio": {
+        "title": "Open Access Directory",
+        "text": "This platform provides a directory that compiles key information on the public information offices across the agencies of the Executive Branch. The directory aims to improve transparency, strengthen public management, and facilitate access to public information."
+      },
+      "vehiculos": {
+        "title": "Official Vehicle Fleet Transparency",
+        "text": "The Vehicle Transparency module enables public oversight of the official state vehicle fleet in Guatemala. Citizens can verify license plates, vehicle models, assigned government departments, and usage status to prevent and report improper asset use."
+      },
+      "gobierno_numeros": {
+        "title": "Government in Numbers",
+        "text": "It is a preventive tool designed to promote accountability by proactively centralizing and publishing key information on resource management across the institutions of the Executive Branch. The portal presents institutional data clearly and accessibly, facilitating citizen oversight and strengthening a culture of integrity in public administration."
+      },
+      "transparencia_codede": {
+        "title": "CODEDE Transparency",
+        "text": "It is a platform made up of monitoring dashboards that make it easy and clear to view budget execution and the physical and financial progress of projects funded by the Departmental Development Councils."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad",
+        "text": "Vigilando la Integridad is the secure center for receiving citizen administrative complaints and alerting on irregularities in ministries, secretariats, departmental governorships, and other institutions of the Executive Branch. It guarantees whistleblower protection, 24-hour access, and active follow-up by the National Commission Against Corruption."
+      },
+      "canales_integridad": {
+        "title": "Channels for Integrity",
+        "text": "Channels for Integrity brings together the administrative reporting channels enabled by each institution of the Executive Branch so citizens can report ethical breaches or acts of corruption. The diversity of available channels adapts to the whistleblower's needs, whether via email, telephone, online forms, or other means."
+      },
+      "riesgo_mira": {
+        "title": "Risk Spotlight",
+        "text": "Risk Spotlight is an active transparency tool that displays the progress and compliance level of corruption risk management carried out by the Probity Affairs Units of each Executive Branch institution. Through this exercise, corruption patterns have been identified as early warnings for institutions, including anomalies, cost overruns, and supplier concentration."
+      },
+      "radiografia_corrupcion": {
+        "title": "Corruption Radiography",
+        "text": "Corruption Radiography is a digital visualization and monitoring platform that centralizes information on corruption complaints filed by Executive Branch institutions before the Public Prosecutor's Office or judicial bodies. In this way, the fight against corruption becomes an everyday exercise in public visibility and accountability promoted by the Government of the Republic of Guatemala."
+      },
+      "acadeti": {
+        "title": "ACADETI",
+        "text": "ACADETI is a 100% virtual training platform specializing in ethics, integrity, and corruption prevention, designed to support teaching and learning processes through structured content, multimedia resources, interactive activities, and digital exchange spaces."
+      }
+    }
+  },
+  "kiche": {
+    "langName": "K'iche' (Idioma Maya)",
+    "ttsLang": "es-GT",
+    "modules": {
+      "full": {
+        "title": "Resumen general rech ri Portal PIA (K'iche')",
+        "text": "Ri Portal de Integridad Activa (PIA) are ri chakub'al rech ri Q'atb'al Tzij rech Guatemala ri kumol ri saqil tzij, ri uq'alajisaxik ri chak ex ri b'ey rech tz'ujonik pa ri Organismo Ejecutivo. Chuxe' ri PIA, ri winaq kakwinik kakitz'et ri directorio institucional, ri tzij pa wi' ri pwaq ex CODEDE, ri Riesgo en la Mira ex kakik'am b'i tz'ujonik pa ronojel q'ij."
+      },
+      "directorio": {
+        "title": "Directorio Acceso Libre (K'iche')",
+        "text": "We chakub'al ri' kuya' jun k'olbal tzij ri kumol ri nimak'amalb'e ex ri patanib'al rech q'alajisanik tzij pa ri Organismo Ejecutivo, rech utz uk'amik ri saqilal, uchuq'ab'ixik ri chak ex k'o b'ey chi ke ri winaq."
+      },
+      "vehiculos": {
+        "title": "Q'alajisanik rech Ch'ich' rech Q'atb'al Tzij (K'iche')",
+        "text": "Ri chakub'al rech Q'alajisanik rech Ch'ich' kuya' q'alajisanik pa wi' ri ch'ich' rech ri q'atb'al tzij pa Guatemala. Ri winaq kakwinik kakitz'et ri retal ch'ich' ex kakib'an tz'ujonik we k'o uq'asaxik chak pa kijas."
+      },
+      "gobierno_numeros": {
+        "title": "Tu Gobierno en Números (K'iche')",
+        "text": "Are jun chakub'al rech q'atenik rech kuya' rutzil ub'anik ri q'alajisanik, kumol ex kuk'ut ri tzij pa wi' ri pwaq ex tob'al pa ri patanib'al rech ri Organismo Ejecutivo, rech ri winaq kakitz'et pa saqilal."
+      },
+      "transparencia_codede": {
+        "title": "Transparencia CODEDE (K'iche')",
+        "text": "Are jun chakub'al ruk' wachb'al rech tz'etonem ri kuk'ut pa saqilal ri ub'anik ri pwaq ex ri uq'axik ri chak tob'al b'anom kumal ri Consejos Departamentales de Desarrollo."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad (K'iche')",
+        "text": "Vigilando la Integridad are ri k'olbal rech uk'ulik tz'ujonik rech ri winaq pa wi' ri etzelal pa ri ministerios, secretarías, gobernaciones departamentales ex nik'aj chik patanib'al rech ri Organismo Ejecutivo. Kuya' chajinem chi re ri tz'ujunel pa ronojel hora."
+      },
+      "canales_integridad": {
+        "title": "Canales por la Integridad (K'iche')",
+        "text": "Canales por la Integridad kumol ronojel ri b'ey rech tz'ujonik k'o pa kijujunal ri patanib'al rech ri Organismo Ejecutivo rech ri winaq kakik'am b'i tz'ujonik pa wi' ri elaq' o etzelal pa correo electrónico, teléfono o wuj pa kematz'ib'."
+      },
+      "riesgo_mira": {
+        "title": "Riesgo en la Mira (K'iche')",
+        "text": "Riesgo en la Mira are jun chakub'al rech saqilal ri kuk'ut ri ub'anik ex ri tz'aqatisanik rech uq'atexik ri elaq' b'anom kumal ri Instancias de Asuntos de Probidad pa ri Organismo Ejecutivo, rech kilitaj ri sachoj, sobrecostos o molom loq'oj."
+      },
+      "radiografia_corrupcion": {
+        "title": "Radiografía de la Corrupción (K'iche')",
+        "text": "Radiografía de la Corrupción are jun chakub'al pa kematz'ib' rech tz'etonem ri kumol ri tzij pa wi' ri tz'ujonik rech elaq' ya'om kumal ri patanib'al rech ri Organismo Ejecutivo chuwach ri Ministerio Público o q'atb'al tzij."
+      },
+      "acadeti": {
+        "title": "ACADETI (K'iche')",
+        "text": "ACADETI are jun tijob'al pa kematz'ib' rech eta'manik pa wi' ri utzilaj b'ey, jikomal ex q'atenik elaq', ruk' utzilaj tzij, wachb'al ex chakub'al rech tijonik pa kematz'ib'."
+      }
+    }
+  },
+  "qeqchi": {
+    "langName": "Q'eqchi' (Idioma Maya)",
+    "ttsLang": "es-GT",
+    "modules": {
+      "full": {
+        "title": "Resumen general re li Portal PIA (Q'eqchi')",
+        "text": "Li Portal de Integridad Activa (PIA) a'an li xk'anjelil li Awab'ejil re Guatemala li naxch'utub' li saqil esil, li yaalil k'anjel ut li b'e re yehok maak sa' li Organismo Ejecutivo. Sa' li PIA, li tenamit truko'q xk'anjelob'al li esil, li tumin ut CODEDE, li Riesgo en la Mira ut xk'eeb'al yehok maak chi k'ojk'o rajlal."
+      },
+      "directorio": {
+        "title": "Directorio Acceso Libre (Q'eqchi')",
+        "text": "A'in li k'anjelob'aal naxk'ut chixjunil li xyaalalil eb' li rochochil k'anjel li neke'xk'e xch'olch'ob'il li esil sa' li Organismo Ejecutivo, re xchaab'ilob'resinkil li saqil k'anjel ut xtenq'ankil li tenamit."
+      },
+      "vehiculos": {
+        "title": "Xyaalalil li B'eleba'aal re Tenamit (Q'eqchi')",
+        "text": "Li Xyaalalil li B'eleba'aal kixk'utub' chixjunil li b'eleba'aal xk'anjelil li tenamit Guatemala. Li tenamit tuko'q xk'e xyaalalil li placas ut xk'anjelil re xramb'al li maak."
+      },
+      "gobierno_numeros": {
+        "title": "Tu Gobierno en Números (Q'eqchi')",
+        "text": "A'an jun k'anjelob'aal re xkolb'al li yaalil k'anjel li naxch'utub' ut naxk'ut chi saqil chan ru na'oksiman li tumin ut li k'anjel sa'eb' li rochochil li Organismo Ejecutivo."
+      },
+      "transparencia_codede": {
+        "title": "Transparencia CODEDE (Q'eqchi')",
+        "text": "A'an jun k'anjelob'aal rik'in xk'utb'alil li tz'ilok li naxk'e chi ilok chi saqil chan ru yoo chi xik li tumin ut li k'anjel tenq'anb'il xb'aaneb' li Consejos Departamentales de Desarrollo."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad (Q'eqchi')",
+        "text": "Vigilando la Integridad a'an li mukmuil na'ajej re xk'ulb'al li yehok maak xb'aan li tenamit sa'eb' li ministerios, secretarías, gobernaciones departamentales ut jalaneb' chik rochochil li Organismo Ejecutivo chi k'ojk'o 24 hora."
+      },
+      "canales_integridad": {
+        "title": "Canales por la Integridad (Q'eqchi')",
+        "text": "Canales por la Integridad naxch'utub' chixjunileb' li b'e re yehok maak k'eeb'ileb' xb'aan li junjunq chi rochochil li Organismo Ejecutivo re naq li tenamit naru tixye li elq' malaj li maa'usilal sa' correo, teléfono malaj hu sa' ulul ch'iich'."
+      },
+      "riesgo_mira": {
+        "title": "Riesgo en la Mira (Q'eqchi')",
+        "text": "Riesgo en la Mira a'an jun k'anjelob'aal re saqil k'anjel li naxk'ut chan ru yookeb' chi xramb'al li elq' eb' li Instancias de Asuntos de Probidad sa' li Organismo Ejecutivo re rilb'al li xmaa'usil li loq'ok ut li tumin."
+      },
+      "radiografia_corrupcion": {
+        "title": "Radiografía de la Corrupción (Q'eqchi')",
+        "text": "Radiografía de la Corrupción a'an jun k'anjelob'aal sa' ulul ch'iich' re rilb'al li esil chiwix li yehok maak k'eeb'il xb'aaneb' li rochochil li Organismo Ejecutivo chiru li Ministerio Público malaj eb' li raqleb'aal aatin."
+      },
+      "acadeti": {
+        "title": "ACADETI (Q'eqchi')",
+        "text": "ACADETI a'an jun tz'oleb'aal sa' li ulul ch'iich' re tz'olok sa' li chaab'il na'leb', yaalil k'anjel ut xramb'al li elq', rik'in tz'aqal esil, jalam u ut k'anjel sa' komonil."
+      }
+    }
+  },
+  "kaqchikel": {
+    "langName": "Kaqchikel (Idioma Maya)",
+    "ttsLang": "es-GT",
+    "modules": {
+      "full": {
+        "title": "Resumen general richin ri Portal PIA (Kaqchikel)",
+        "text": "Ri Portal de Integridad Activa (PIA) are ri samajib'äl richin ri Q'atb'al Tzij richin Guatemala ri numol ri saqil tzij, ri jikomal samaj chuqa' ri b'ey richin ya'oj tzij pa ri Organismo Ejecutivo. Pa ri PIA, ri winaqi' tikil nkitz'et ri directorio, ri pwaq chuqa' CODEDE, ri Riesgo en la Mira chuqa' nkiya' ya'oj tzij ronojel q'ij."
+      },
+      "directorio": {
+        "title": "Directorio Acceso Libre (Kaqchikel)",
+        "text": "Re samaj re' nuya' jun k'olbal tzij ri numol rutzijol ri taqem samaj pa ri Organismo Ejecutivo richin ruto'ik ri saqilal, rutzil samaj ex ruya'ik b'ey chi ke ri winaqi' pa rutzijol tinamit."
+      },
+      "vehiculos": {
+        "title": "Ch'ich' richin Q'atb me Tzij pa Jikomal (Kaqchikel)",
+        "text": "Ri ch'ich' richin Q'atb'al Tzij nuya' rutzijol ri ch'ich' richin ri q'atb'al tzij. Ri winaqi' tikil nkitz'et ri retal ch'ich' richin nkiq'atej ri elaq' samaj."
+      },
+      "gobierno_numeros": {
+        "title": "Tu Gobierno en Números (Kaqchikel)",
+        "text": "Are jun samaj richin q'atenik elaq' ri numol ex nuk'ut pa saqilal ri pwaq ex ri samaj pa ri Organismo Ejecutivo, richin ri winaqi' tikil nkitz'et pa jikomal."
+      },
+      "transparencia_codede": {
+        "title": "Transparencia CODEDE (Kaqchikel)",
+        "text": "Are jun samaj ruk' wachb'al richin tz'etoj ri nuk'ut pa saqilal ri pwaq ex ri ub'anik ri samaj to'on richin ri Consejos Departamentales de Desarrollo."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad (Kaqchikel)",
+        "text": "Vigilando la Integridad are ri k'olbal richin uk'ulik ya'oj tzij richin ri winaqi' pa wi' ri etzelal pa ministerios, secretarías, gobernaciones departamentales chuqa' ch'aqa' chik samaj pa ri Organismo Ejecutivo pa 24 hora."
+      },
+      "canales_integridad": {
+        "title": "Canales por la Integridad (Kaqchikel)",
+        "text": "Canales por la Integridad numol ronojel ri b'ey richin ya'oj tzij ya'on kumal ri rochoch samaj pa ri Organismo Ejecutivo richin ri winaqi' tikil nkiya' rutzijol ri elaq' o etzelal pa correo, teléfono o wuj pa kematz'ib'."
+      },
+      "riesgo_mira": {
+        "title": "Riesgo en la Mira (Kaqchikel)",
+        "text": "Riesgo en la Mira are jun samajib'äl richin saqilal ri nuk'ut ri ub'anik chuqa' rutz'aqatixik ri q'atenik elaq' b'anon kumal ri Instancias de Asuntos de Probidad pa ri Organismo Ejecutivo richin rutz'etik sachoj o sobrecostos."
+      },
+      "radiografia_corrupcion": {
+        "title": "Radiografía de la Corrupción (Kaqchikel)",
+        "text": "Radiografía de la Corrupción are jun samajib'äl pa kematz'ib' richin rutz'etik rutzijol ri ya'oj tzij pa wi' ri elaq' ya'on kumal ri rochoch samaj pa ri Organismo Ejecutivo chuwach ri Ministerio Público o q'atb'al tzij."
+      },
+      "acadeti": {
+        "title": "ACADETI (Kaqchikel)",
+        "text": "ACADETI are jun tijob'al pa kematz'ib' richin tijonik pa wi' ri utzilaj b'ey, jikomal ex q'atenik elaq', ruk' tz'aqat tzij, wachb'al ex samaj pa komon."
+      }
+    }
+  },
+  "mam": {
+    "langName": "Mam (Idioma Maya)",
+    "ttsLang": "es-GT",
+    "modules": {
+      "full": {
+        "title": "Resumen general te Portal PIA (Mam)",
+        "text": "Aju Portal de Integridad Activa (PIA) te Q'atb'al Tzij te Guatemala nch'utb'ente saqil tqanil, aq'untl b'a'n ex be te q'i'n tzij toj Organismo Ejecutivo. Toj PIA, jaku tka'y xjal directorio, tqanil ti'j pwaq ex CODEDE, Riesgo en la Mira ex jaku t-xi q'i'n tzij toj 24 hora."
+      },
+      "directorio": {
+        "title": "Directorio Acceso Libre (Mam)",
+        "text": "Aju aq'untl lu' ntzaj tq'o'n jun u'j te tqanil kyi'j k'loj aq'untl nchi q'onte tqanil te tnam toj Organismo Ejecutivo, tu'ntzun tten xnaq'tzb'il ex saqil toj aq'untl."
+      },
+      "vehiculos": {
+        "title": "T-kolil B'eleba'al te Kavil (Mam)",
+        "text": "Ju T-kolil B'eleba'al nxq'uynen t-tx'olil b'eleba'al te Kavil te Guatemala, tu'n t-sje'n tnam ju placa ex tu'n t-kolil ja' t-sje'n elq'."
+      },
+      "gobierno_numeros": {
+        "title": "Tu Gobierno en Números (Mam)",
+        "text": "Aju lu' jun aq'untl te xq'uqil tu'n tten saqil ti'j pwaq ex aq'untl toj Organismo Ejecutivo, tu'ntzun t-xi kyka'yin xjal chi b'a'nxix."
+      },
+      "transparencia_codede": {
+        "title": "Transparencia CODEDE (Mam)",
+        "text": "Aju lu' jun aq'untl tuk'il ka'yb'il ntzaj tq'o'n tu'n t-xi ka'yit chi b'a'nxix tza'n n-ajb'en pwaq ex tza'n nxi b'et aq'untl kyu'n Consejos Departamentales de Desarrollo."
+      },
+      "canales_denuncias": {
+        "title": "Vigilando la Integridad (Mam)",
+        "text": "Vigilando la Integridad jun kolb'il ja te k'ulb'il q'i'n tzij kyu'n xjal tib'aj il toj ministerios, secretarías, gobernaciones departamentales ex txqantl aq'untl toj Organismo Ejecutivo toj 24 hora."
+      },
+      "canales_integridad": {
+        "title": "Canales por la Integridad (Mam)",
+        "text": "Canales por la Integridad nch'utb'ente kykyaqil be te q'i'n tzij q'o'n kyu'n junjun k'loj aq'untl toj Organismo Ejecutivo tu'n kyq'in xjal tzij tib'aj elq' toj correo, teléfono mo u'j toj kematz'ib'."
+      },
+      "riesgo_mira": {
+        "title": "Riesgo en la Mira (Mam)",
+        "text": "Riesgo en la Mira jun aq'untl te saqil ntzaj tyek'un tza'n nxi b'et kolb'il ti'j elq' kyu'n Instancias de Asuntos de Probidad toj Organismo Ejecutivo tu'n t-xi ka'yit sobrecostos mo il toj laq'ob'il."
+      },
+      "radiografia_corrupcion": {
+        "title": "Radiografía de la Corrupción (Mam)",
+        "text": "Radiografía de la Corrupción jun aq'untl toj kematz'ib' ntzaj tyek'un tqanil kyi'j q'i'n tzij tib'aj elq' q'o'n kyu'n aq'untl toj Organismo Ejecutivo twitz Ministerio Público mo q'atb'al tzij."
+      },
+      "acadeti": {
+        "title": "ACADETI (Mam)",
+        "text": "ACADETI jun ja te xnaq'tzb'il toj kematz'ib' ti'j b'a'n b'e, jikomal ex kolb'il ti'j elq', tuk'il tqanil, tilb'ilal ex aq'untl toj komon."
+      }
+    }
+  }
+}

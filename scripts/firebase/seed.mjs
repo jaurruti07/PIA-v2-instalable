@@ -21,12 +21,12 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import * as model from '../../js/firebase/model.js';
+import { leerDatosSemilla } from './datos-semilla.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HERE = path.join(ROOT, 'scripts', 'firebase');
 const CONFIG_PATH = path.join(HERE, 'seed.config.json');
 const EXAMPLE_PATH = path.join(HERE, 'seed.config.example.json');
-const DATOS = path.join(HERE, 'datos-iniciales');
 
 // ----------------------------------------------------------------------------
 // Argumentos y modo de ejecución
@@ -89,39 +89,8 @@ if (mode === 'produccion' && (adminPassword === example.adminPassword || adminEm
 // ----------------------------------------------------------------------------
 // Lectura de los conjuntos JSON iniciales (scripts/firebase/datos-iniciales/)
 // ----------------------------------------------------------------------------
-function readJson(name, fallback = null) {
-  const p = path.join(DATOS, name);
-  if (!fs.existsSync(p)) {
-    console.warn(`[seed] Aviso: no existe ${path.relative(ROOT, p)}; se omite.`);
-    return fallback;
-  }
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
-}
-
-const chatbotSettings = readJson('chatbot_settings.json', {}) || {};
-chatbotSettings.enabled = false; // Lupita (Gemini) no corre en el plan gratuito: siempre apagada.
-
-const datasets = {
-  canales: readJson('canales.json', []),
-  directorio: readJson('directorio.json', []),
-  tableros: readJson('tableros.json', []),
-  riesgo: readJson('riesgo.json', { years: {}, riesgosFrecuentes: [] }),
-  vehiculos: readJson('vehiculos-demo.json', { catalogInstituciones: [], vehicles: [] }),
-  portal: readJson('portal.json', {}),
-  pagesVisibility: readJson('pages_visibility.json', {}),
-  canalesSettings: readJson('canales_settings.json', {}),
-  uiConfig: readJson('modules_ui_config.json', {}),
-  texts: {
-    portal: readJson('portal_texts.json', {}),
-    directorio: readJson('module_texts_directorio.json', {}),
-    tableros: readJson('module_texts_tableros.json', {}),
-    canales: readJson('module_texts_canales.json', {}),
-    riesgo: readJson('module_texts_riesgo.json', {})
-  },
-  multilingual: readJson('multilingual_guide.json', {}),
-  chatbotKnowledge: readJson('chatbot_knowledge.json', []),
-  chatbotSettings
-};
+// Misma lectura que usa verificar-semilla.mjs (scripts/firebase/datos-semilla.mjs).
+const datasets = leerDatosSemilla((msg) => console.warn(`[seed] Aviso: ${msg}`));
 
 const { skipped } = model.dedupeVehiclesByPlate(datasets.vehiculos.vehicles);
 const relational = model.datasetsToDocs(datasets);

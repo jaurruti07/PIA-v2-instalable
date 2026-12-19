@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "titulo": "Portal de Integridad Activa | PIA — Gobierno de Guatemala",
+    "descripcion": "Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas del Organismo Ejecutivo de Guatemala."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparencia — Gobierno de Guatemala · Organismo Ejecutivo",
+      "title_prefix": "Portal de",
+      "title_highlight": "Integridad Activa",
+      "subtitle": "Accede a información pública, explora datos abiertos, fortalece tus conocimientos sobre integridad y reporta irregularidades administrativas, todo desde un mismo ecosistema digital",
+      "contact_label": "info@pia.gob.gt",
+      "cta_explore": "Explorar plataformas",
+      "cta_report": "Presentar denuncia administrativa"
+    },
+    "stats": {
+      "section_tag": "El ecosistema en cifras"
+    },
+    "porque": {
+      "tag": "¿Por qué existe?",
+      "lead_intro": "El Portal de Integridad Activa (PIA) nace para reunir en un solo lugar las plataformas, herramientas y servicios digitales de la Comisión Nacional contra la Corrupción al servicio del Organismo Ejecutivo, para promover la",
+      "lead_emphasis": "transparencia, el acceso a la información pública, la integridad institucional y la participación ciudadana",
+      "body_intro": "Su propósito es facilitar el acceso a la información, fortalecer la cultura de integridad y brindar mecanismos para que cualquier persona pueda",
+      "body_verb_1": "consultar",
+      "body_verb_2": "aprender",
+      "body_verb_3": "participar",
+      "body_verb_4": "reportar",
+      "body_outro": "de forma sencilla y segura",
+      "cta_explore": "Explorar plataformas",
+      "cta_report": "Denunciar en vía administrativa",
+      "cta_inclusion": "Inclusión universal y guiada"
+    },
+    "inclusion": {
+      "badge": "Inclusión Universal y Guiado Auditivo",
+      "title": "Explicación del Portal en Idiomas Originarios e Inglés",
+      "subtitle": "Consulte y escuche la síntesis del Portal de Integridad Activa en español, inglés e idiomas mayas originarios (K'iche', Q'eqchi', Kaqchikel y Mam)"
+    },
+    "comienza": {
+      "tag": "Portal de Integridad Activa",
+      "title": "Todo comienza aquí",
+      "subtitle_prefix": "Descubre las herramientas del Portal de Integridad Activa para",
+      "subtitle_suffix": "fortaleciendo una gestión pública más transparente e íntegra",
+      "card1_title": "Accede",
+      "card1_desc": "Consulta información pública y servicios institucionales",
+      "card2_title": "Explora",
+      "card2_desc": "Visualiza datos, indicadores y plataformas de transparencia",
+      "card3_title": "Aprende",
+      "card3_desc": "Fortalece tus conocimientos sobre integridad y ética pública",
+      "card4_title": "Reporta",
+      "card4_desc": "Utiliza los mecanismos oficiales para denunciar de forma administrativa"
+    },
+    "obtienes": {
+      "tag": "Valor y beneficios",
+      "title": "¿Qué obtienes?",
+      "highlight1_num": "8",
+      "highlight1_lbl": "Plataformas",
+      "highlight1_sub": "Integradas para la transparencia",
+      "highlight2_num": "24/7",
+      "highlight2_lbl": "Actualización constante",
+      "highlight2_sub": "Disponibilidad y acceso permanente",
+      "highlight3_num": "100%",
+      "highlight3_lbl": "Transparencia",
+      "highlight3_sub": "Información abierta y accesible",
+      "highlight4_num": "100%",
+      "highlight4_lbl": "Acceso integral",
+      "highlight4_sub": "Ecosistema unificado para la ciudadanía",
+      "info1_title": "¿Qué puedes hacer?",
+      "info1_item1": "Consultar información",
+      "info1_item2": "Analizar datos",
+      "info1_item3": "Acceder a recursos",
+      "info1_item4": "Reportar irregularidades",
+      "info2_title": "¿Quién puede utilizar PIA?",
+      "info2_item1": "Población en general",
+      "info2_item2": "Sociedad civil organizada",
+      "info2_item3": "Periodistas y academia",
+      "info2_item4": "Contratistas del Estado",
+      "info2_item5": "Sectores fiscalizadores",
+      "info3_title": "¿Qué buscamos lograr?",
+      "info3_desc": "Fomentar una cultura de transparencia y acceso a la información, fortalecer la integridad pública y brindar mecanismos para consultar, aprender, participar y reportar de forma sencilla y segura circunstancias del Organismo Ejecutivo."
+    },
+    "plataformas": {
+      "tag": "Ecosistema digital",
+      "title": "Nuestras plataformas",
+      "subtitle": "Ocho herramientas complementarias para acceder a información, analizar, prevenir, formarse en integridad, vigilar y denunciar administrativamente",
+      "choose_label": "Elige cómo quieres comenzar:",
+      "hint": "Pasa el cursor o toca cada tarjeta para más información",
+      "directorio": {
+        "title": "Directorio Acceso al Ejecutivo",
+        "quote": "\"Información pública al alcance de todos\"",
+        "what_is": "Consolida los datos de contacto y los mecanismos oficiales para solicitar acceso a la información pública en las instituciones del Organismo Ejecutivo",
+        "why_matters": "Facilita la localización de enlaces institucionales y mecanismos de solicitud",
+        "cta": "Visitar"
+      },
+      "codede": {
+        "title": "Transparencia CODEDE",
+        "quote": "\"Información pública de oficio al alcance\"",
+        "what_is": "Portal que consolida la información pública de oficio publicada por las instituciones del Organismo Ejecutivo",
+        "why_matters": "Garantiza el acceso proactivo a la información sin necesidad de solicitud previa",
+        "cta": "Consultar"
+      },
+      "gobierno": {
+        "title": "Tu Gobierno en Números",
+        "quote": "\"Datos claros, gestión transparente\"",
+        "what_is": "Tableros de rendición de cuentas con indicadores de gestión, ejecución presupuestaria y resultados institucionales",
+        "why_matters": "Permite a la ciudadanía consultar y compartir información pública de forma accesible",
+        "cta": "Explorar"
+      },
+      "radiografia": {
+        "title": "Radiografía de la Corrupción",
+        "quote": "\"Los datos fortalecen el combate a la corrupción\"",
+        "what_is": "Plataforma que muestra información actualizada sobre denuncias penales y querellas, tendencias e instituciones denunciantes",
+        "why_matters": "Convierte datos en transparencia activa y permite la auditoría social",
+        "cta": "Explorar"
+      },
+      "riesgo": {
+        "title": "Riesgo en la Mira",
+        "quote": "\"La prevención comienza identificando los riesgos\"",
+        "what_is": "Plataforma que muestra el estado de cumplimiento institucional en gestión de riesgos de corrupción, con semaforización",
+        "why_matters": "Genera presión reputacional positiva y consolida la cultura de integridad preventiva",
+        "cta": "Ver"
+      },
+      "acadeti": {
+        "title": "ACADETI",
+        "quote": "\"Formación continua para la integridad\"",
+        "what_is": "Plataforma educativa con cursos, materiales y recursos para fortalecer competencias en transparencia y ética pública",
+        "why_matters": "Capacita a servidores públicos y ciudadanía en buenas prácticas de integridad",
+        "cta": "Entrar"
+      },
+      "canales": {
+        "title": "Canales por la Integridad",
+        "quote": "\"La integridad pública es un compromiso de todos\"",
+        "what_is": "Directorio interactivo que reúne todos los canales de denuncia administrativa del Organismo Ejecutivo",
+        "why_matters": "Fortalece la transparencia, reduce barreras y centraliza la información",
+        "cta": "Consultar"
+      },
+      "vigilando": {
+        "title": "Vigilando la Integridad",
+        "quote": "\"Ante irregularidades, denunciar es clave\"",
+        "what_is": "Plataforma oficial para canalizar denuncias administrativas en línea, disponible 24/7",
+        "why_matters": "Centraliza denuncias administrativas, mejora tiempos de respuesta",
+        "cta": "Denunciar"
+      }
+    },
+    "funciona": {
+      "badge": "Flujo de navegación e interacción",
+      "title": "Así funciona PIA",
+      "subtitle": "Un proceso guiado e intuitivo en 6 etapas que conecta las necesidades ciudadanas con el ecosistema de datos abiertos, fiscalización y denuncia administrativa",
+      "step1_tag": "Paso 01",
+      "step1_title": "1. Identificación de necesidad",
+      "step1_desc": "Reconoce qué tipo de información pública o servicio requieres: solicitudes de datos, monitoreo de riesgos de corrupción, presentar denuncias administrativas, entre otros",
+      "step2_tag": "Paso 02",
+      "step2_title": "2. Selección de plataforma",
+      "step2_desc": "Navega entre las 8 plataformas del ecosistema PIA y elige la especializada para tu consulta (Directorio Acceso al Ejecutivo, Transparencia CODEDE, ACADETI, Canales por la Integridad, entre otros)",
+      "step3_tag": "Paso 03",
+      "step3_title": "3. Consulta o interacción",
+      "step3_desc": "Accede directamente a tableros, buscadores interactivos, módulos de formación o al formulario seguro de denuncias 24/7",
+      "step4_tag": "Paso 04",
+      "step4_title": "4. Obtención de datos",
+      "step4_desc": "Visualiza datos abiertos, indicadores institucionales, certificaciones de cursos o números de correlativo de seguimiento",
+      "step5_tag": "Paso 05",
+      "step5_title": "5. Participación activa",
+      "step5_desc": "Utiliza la información para auditar la gestión pública, ejercer tu derecho de petición o alertar sobre posibles anomalías de forma segura",
+      "step6_tag": "Paso Final",
+      "step6_title": "6. Fortalecimiento de Integridad",
+      "step6_desc": "Cada consulta, denuncia y acción fiscalizadora impulsa la cultura de probidad, reduce la opacidad y fortalece el Estado de Derecho",
+      "feat1_title": "Actualización constante",
+      "feat1_desc": "Información relevante en tiempo real",
+      "feat2_title": "Disponible 24/7",
+      "feat2_desc": "Plataformas digitales activas",
+      "feat3_title": "Datos Abiertos",
+      "feat3_desc": "Visualización transparente",
+      "feat4_title": "Seguimiento oficial",
+      "feat4_desc": "Canales institucionales"
+    },
+    "principios": {
+      "tag": "¿En qué se basa este ecosistema?",
+      "title": "Principios y metodología",
+      "subtitle": "La lucha contra la corrupción constituye un pilar esencial para el desarrollo sostenible y el bienestar de la población guatemalteca. Este proyecto nace con el propósito de fortalecer a las instituciones del Estado y de promover la transparencia en cada una de sus acciones.",
+      "card1_title": "Gestión y acompañamiento especializado",
+      "card1_desc": "Cada institución del Organismo Ejecutivo cuenta con una Instancia de Asuntos de Probidad que permite un abordaje integral y especializado en materia de prevención y combate de la corrupción",
+      "card2_title": "Compromiso anticorrupción",
+      "card2_desc": "Impulso por la transparencia y rendición de cuentas permite transformar la administración del Organismo Ejecutivo en acciones concretas y visibles para la ciudadanía",
+      "card3_title": "Alineado con estándares internacionales",
+      "card3_desc": "El abordaje anticorrupción desarrollado dentro del Organismo Ejecutivo procura cumplir con compromisos internacionales asumidos por el Estado de Guatemala"
+    },
+    "acceso": {
+      "tag": "Acceso directo",
+      "title": "Accede a nuestras plataformas",
+      "subtitle": "Cada plataforma cumple una función diferente, pero juntas conforman un ecosistema digital para fortalecer la integridad pública. Puedes ingresar por cualquiera de ellas o recorrerlas según tu necesidad.",
+      "directorio": {
+        "name": "Directorio Acceso al Ejecutivo",
+        "desc": "Consolida datos de contacto y mecanismos de acceso a la información",
+        "pill": "Accede"
+      },
+      "codede": {
+        "name": "Transparencia CODEDE",
+        "desc": "Información pública de oficio del Organismo Ejecutivo",
+        "pill": "Explora"
+      },
+      "gobierno": {
+        "name": "Tu Gobierno en Números",
+        "desc": "Tableros de rendición de cuentas con indicadores de gestión",
+        "pill": "Explora"
+      },
+      "radiografia": {
+        "name": "Radiografía de la Corrupción",
+        "desc": "Visualización de datos abiertos sobre denuncias penales y querellas, así como sus tendencias",
+        "pill": "Explora"
+      },
+      "riesgo": {
+        "name": "Riesgo en la Mira",
+        "desc": "Transparencia en la gestión de riesgos de corrupción a nivel institucional",
+        "pill": "Explora"
+      },
+      "acadeti": {
+        "name": "ACADETI",
+        "desc": "Plataforma educativa para la formación en integridad",
+        "pill": "Aprende"
+      },
+      "canales": {
+        "name": "Canales por la Integridad",
+        "desc": "Directorio interactivo de canales de denuncia administrativa",
+        "pill": "Reporta"
+      },
+      "vigilando": {
+        "name": "Vigilando la Integridad",
+        "desc": "Canal oficial 24/7 para presentar denuncias administrativas de forma segura",
+        "pill": "Reporta"
+      }
+    }
+  },
+  "ui": {
+    "heroe": {
+      "region": "Presentación del portal"
+    },
+    "metricas": {
+      "region": "El ecosistema en cifras",
+      "anterior": "Métrica anterior",
+      "siguiente": "Siguiente métrica",
+      "irA": "Ir a la métrica {numero}",
+      "valor": "{valor}{sufijo}",
+      "oficinasProbidad": {
+        "titulo": "Instancias de Asuntos de Probidad",
+        "descripcion": "Instituciones del Ejecutivo con un órgano especializado en probidad"
+      },
+      "canalesDenuncia": {
+        "titulo": "Canales de denuncia",
+        "descripcion": "Correos, teléfonos, formularios, entre otros"
+      },
+      "denunciasPenales": {
+        "titulo": "Denuncias penales o querellas",
+        "descripcion": "En proceso y resueltas"
+      },
+      "plataformasActivas": {
+        "titulo": "Plataformas activas",
+        "descripcion": "Integradas para la transparencia"
+      }
+    },
+    "porque": {
+      "imagen": "Portal de Integridad Activa - Gobierno de Guatemala",
+      "ocultarInclusion": "Ocultar Inclusión Universal",
+      "y": "y"
+    },
+    "guia": {
+      "ocultar": "Ocultar recurso",
+      "idiomas": "Idioma de la explicación",
+      "modulos": "Seleccionar Módulo Específico a Escuchar:",
+      "velocidad": "Velocidad:",
+      "lento": "Lento",
+      "normal": "Normal",
+      "rapido": "Rápido",
+      "escucharEn": "Escuchar en {idioma}",
+      "reproduciendo": "Escuchando ({idioma}): {titulo}",
+      "detener": "Detener",
+      "cargando": "Cargando la guía…",
+      "nombresIdioma": {
+        "es": "Español",
+        "en": "English",
+        "kiche": "K'iche'",
+        "qeqchi": "Q'eqchi'",
+        "kaqchikel": "Kaqchikel",
+        "mam": "Mam"
+      },
+      "modulo": {
+        "full": "Resumen general",
+        "directorio": "Directorio Acceso Libre",
+        "vehiculos": "Transparencia Vehicular",
+        "gobierno_numeros": "Tu Gobierno en Números",
+        "transparencia_codede": "Transparencia CODEDE",
+        "canales_denuncias": "Vigilando la Integridad",
+        "canales_integridad": "Canales por la Integridad",
+        "riesgo_mira": "Riesgo en la Mira",
+        "radiografia_corrupcion": "Radiografía de la Corrupción",
+        "acadeti": "ACADETI"
+      }
+    },
+    "comienza": {
+      "verbo1": "acceder",
+      "verbo2": "explorar",
+      "verbo3": "aprender",
+      "verbo4": "reportar"
+    },
+    "plataformas": {
+      "grupo1": "Accede",
+      "grupo2": "Explora",
+      "grupo3": "Aprende",
+      "grupo4": "Reporta",
+      "queEs": "¿Qué es?",
+      "porQueImporta": "¿Por qué importa?",
+      "carrusel": "Nuestras plataformas",
+      "anterior": "Plataformas anteriores",
+      "siguiente": "Plataformas siguientes",
+      "irA": "Ir al grupo {numero} de {total}",
+      "detalle": "Más información sobre {plataforma}",
+      "vehiculos": {
+        "title": "Transparencia Vehicular",
+        "quote": "\"Vehículos del Estado: tu derecho a saber, tu herramienta para exigir.\"",
+        "what_is": "Plataforma ciudadana para verificar placas, institución asignada y criterios de cumplimiento del parque vehicular oficial.",
+        "why_matters": "Facilita la auditoría social y el reporte oportuno ante el uso indebido de recursos del Estado.",
+        "cta": "Consultar"
+      }
+    },
+    "funciona": {
+      "paso1": "Inicio",
+      "paso2": "Ecosistema",
+      "paso3": "Acción",
+      "paso4": "Resultados",
+      "paso5": "Ciudadanía",
+      "paso6": "Integridad Activa"
+    },
+    "acceso": {
+      "carrusel": "Plataformas de Integridad",
+      "anterior": "Anterior plataforma",
+      "siguiente": "Siguiente plataforma",
+      "irA": "Ir a plataforma {numero}",
+      "puntos": "Plataformas",
+      "posicion": "Plataforma {numero} de {total}: {nombre}",
+      "vehiculos": {
+        "name": "Transparencia Vehicular",
+        "desc": "Consulta y control transparente del parque vehicular del Estado.",
+        "pill": "Explora"
+      }
+    },
+    "pausar": "Pausar el movimiento automático",
+    "reanudar": "Reanudar el movimiento automático"
+  }
+}

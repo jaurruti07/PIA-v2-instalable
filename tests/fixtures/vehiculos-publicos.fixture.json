@@ -1,0 +1,99 @@
+{
+  "nota": "Exportación de PRUEBA para CI y e2e (no es la flota real). Mismo formato que salida/vehiculos_publicos.json (scripts/exportar_publico.py); solo campos públicos de 4 vehículos reales que usan las pruebas. Ver docs/pipeline.md.",
+  "generado": "2026-12-18T00:00:00+00:00",
+  "resumen": {
+    "filas_leidas": 4,
+    "incluidos": 4,
+    "excluidos": 0,
+    "por_tipo_placa": {
+      "O": 1,
+      "M": 1,
+      "MO": 1,
+      "E": 1
+    },
+    "avisos_en_incluidos": {
+      "tipo_MO_o_M0": 1,
+      "placa_formato_antiguo": 1
+    },
+    "pares_M_MO_mismo_numero": []
+  },
+  "instituciones": [
+    {
+      "sigla": "MINEDUC",
+      "nombre": "Ministerio de Educación -MINEDUC-",
+      "tipo": "Ministerio"
+    },
+    {
+      "sigla": "MSPAS",
+      "nombre": "Ministerio de Salud Pública y Asistencia Social -MSPAS-",
+      "tipo": "Ministerio"
+    }
+  ],
+  "vehiculos": [
+    {
+      "placa": "O-001BBH",
+      "tipo_placa": "O",
+      "numero_placa": "001BBH",
+      "institucion_sigla": "MINEDUC",
+      "institucion_nombre": "Ministerio de Educación -MINEDUC-",
+      "institucion_tipo": "Ministerio",
+      "unidad_ejecutora": "DIRECCIÓN GENERAL DE EDUCACIÓN FÍSICA",
+      "tipo_vehiculo": "CAMIÓN",
+      "marca": "ISUZU",
+      "linea": "NPR",
+      "modelo": "2008",
+      "color": "BLANCO",
+      "banderas": []
+    },
+    {
+      "placa": "M-001BZD",
+      "tipo_placa": "M",
+      "numero_placa": "001BZD",
+      "institucion_sigla": "MSPAS",
+      "institucion_nombre": "Ministerio de Salud Pública y Asistencia Social -MSPAS-",
+      "institucion_tipo": "Ministerio",
+      "unidad_ejecutora": "DDRISS CHIMALTENANGO",
+      "tipo_vehiculo": "MOTOCICLETA",
+      "marca": "SUZUKI",
+      "linea": "TS185",
+      "modelo": "2008",
+      "color": "BLANCO NEGRO Y CALCOMANÍA MULTICOLOR",
+      "banderas": [
+        "tipo_MO_o_M0"
+      ]
+    },
+    {
+      "placa": "MO-001JWG",
+      "tipo_placa": "MO",
+      "numero_placa": "001JWG",
+      "institucion_sigla": "MSPAS",
+      "institucion_nombre": "Ministerio de Salud Pública y Asistencia Social -MSPAS-",
+      "institucion_tipo": "Ministerio",
+      "unidad_ejecutora": "DRISS ALTA VERAPAZ",
+      "tipo_vehiculo": "MOTOCICLETA",
+      "marca": "ASIA HERO",
+      "linea": null,
+      "modelo": "2023",
+      "color": "BLANCO MULTICOLO",
+      "banderas": []
+    },
+    {
+      "placa": "E-602904",
+      "tipo_placa": "E",
+      "numero_placa": "602904",
+      "institucion_sigla": "MSPAS",
+      "institucion_nombre": "Ministerio de Salud Pública y Asistencia Social -MSPAS-",
+      "institucion_tipo": "Ministerio",
+      "unidad_ejecutora": "DDRISS BAJA VERAPAZ",
+      "tipo_vehiculo": null,
+      "marca": "JEEP CJ7",
+      "linea": null,
+      "modelo": null,
+      "color": "BLANCO",
+      "banderas": [
+        "placa_formato_antiguo"
+      ]
+    }
+  ],
+  "excluidos": {}
+}

@@ -1,0 +1,88 @@
+{
+  "editables": {
+    "comienza": {
+      "card2_title": "Kano'n",
+      "card3_title": "Xnaq'tzb'il",
+      "card4_title": "Xpakyab'il"
+    },
+    "obtienes": {
+      "highlight3_lbl": "Saqtz’il pa ak’un"
+    },
+    "plataformas": {
+      "codede": {
+        "title": "Saqtz'il CODEDE"
+      },
+      "radiografia": {
+        "title": "T-tz'etb'il Myaw Ba'n"
+      },
+      "riesgo": {
+        "title": "T-tz'etb'il Elq'"
+      },
+      "acadeti": {
+        "title": "Ja te Xnaq'tzb'il ACADETI"
+      },
+      "canales": {
+        "title": "Be te Jikomal"
+      }
+    },
+    "acceso": {
+      "codede": {
+        "name": "Saqtz'il CODEDE",
+        "pill": "Kano'n"
+      },
+      "gobierno": {
+        "pill": "Kano'n"
+      },
+      "radiografia": {
+        "name": "T-tz'etb'il Myaw Ba'n",
+        "pill": "Kano'n"
+      },
+      "riesgo": {
+        "name": "T-tz'etb'il Elq'",
+        "pill": "Kano'n"
+      },
+      "acadeti": {
+        "name": "Ja te Xnaq'tzb'il ACADETI",
+        "pill": "Xnaq'tzb'il"
+      },
+      "canales": {
+        "name": "Be te Jikomal",
+        "pill": "Xpakyab'il"
+      },
+      "vigilando": {
+        "pill": "Xpakyab'il"
+      }
+    }
+  },
+  "ui": {
+    "metricas": {
+      "canalesDenuncia": {
+        "titulo": "Be te Xpakyab'il"
+      }
+    },
+    "guia": {
+      "modulo": {
+        "vehiculos": "Saqtz'il B'eleba'al",
+        "transparencia_codede": "Saqtz'il CODEDE",
+        "canales_integridad": "Be te Jikomal",
+        "riesgo_mira": "T-tz'etb'il Elq'",
+        "radiografia_corrupcion": "T-tz'etb'il Myaw Ba'n",
+        "acadeti": "Ja te Xnaq'tzb'il ACADETI"
+      }
+    },
+    "plataformas": {
+      "grupo2": "Kano'n",
+      "grupo3": "Xnaq'tzb'il",
+      "grupo4": "Xpakyab'il",
+      "vehiculos": {
+        "title": "Saqtz'il B'eleba'al"
+      }
+    },
+    "acceso": {
+      "vehiculos": {
+        "name": "Saqtz'il B'eleba'al",
+        "pill": "Kano'n"
+      }
+    }
+  }
+}

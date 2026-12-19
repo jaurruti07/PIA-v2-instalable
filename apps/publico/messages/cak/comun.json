@@ -1,0 +1,20 @@
+{
+  "menu": {
+    "paginas": {
+      "vehiculos": "Saqilal rech Ch'ich'",
+      "codede": "Saqilal CODEDE",
+      "tableros": "Qatinamit pa Ajlab'al",
+      "radiografia": "Rutz'etbal Itzelal",
+      "riesgo": "Tz'etoj Ruyonal Elaq'",
+      "acadeti": "Tijob'al ACADETI",
+      "canales": "B'ey richin Jikomal"
+    }
+  },
+  "editables": {
+    "header": {
+      "nav_explora": "Kanoj",
+      "nav_aprende": "Etamab'al",
+      "nav_reporta": "Rujikorisaxik"
+    }
+  }
+}

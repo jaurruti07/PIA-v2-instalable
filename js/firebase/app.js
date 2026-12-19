@@ -46,7 +46,7 @@ import {
   Timestamp
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import { firebaseConfig, emulatorPorts } from './config.js';
-import { normalizePlate, vehicleDocId, vehicleDocToJson, sectorMapFromInstitutions, parseBundleDoc, BUNDLE_KEYS } from './model.js';
+import { plateCandidates, vehicleDocId, vehicleDocToJson, sectorMapFromInstitutions, parseBundleDoc, BUNDLE_KEYS } from './model.js';
 
 export const FIREBASE_SDK_VERSION = '13.5.1';
 
@@ -75,19 +75,22 @@ export async function getBundle(key) {
 }
 
 /**
- * Busca un vehículo por placa exacta (una sola lectura). Devuelve la forma JSON del vehículo
- * o null si la placa no es válida o no está registrada.
+ * Busca un vehículo por placa exacta. Prueba las candidatas de plateCandidates en orden y se
+ * detiene en la primera que existe: una lectura en general; dos solo cuando una placa M/MO no
+ * está con el tipo escrito y se prueba el otro. Devuelve la forma JSON del vehículo (con la placa
+ * con la que está registrado, que puede diferir de la escrita) o null si no es válida o no existe.
  * @param {string} rawPlate placa como la escribe la persona (se normaliza a TIPO-123ABC)
  * @param {{catalogInstituciones?: object[]}} [opts] catálogo del paquete `vehiculos_instituciones`
  *   para completar el `sector` desde la institución; sin él, el sector se deduce de `tipoInst`.
  */
 export async function getVehicleByPlate(rawPlate, opts = {}) {
-  const plate = normalizePlate(rawPlate);
-  if (!plate) return null;
-  const snap = await getDoc(doc(db, 'pia_vehiculos', vehicleDocId(plate)));
-  if (!snap.exists()) return null;
-  const sectors = sectorMapFromInstitutions(Array.isArray(opts.catalogInstituciones) ? opts.catalogInstituciones : []);
-  return vehicleDocToJson(snap.data(), sectors);
+  for (const plate of plateCandidates(rawPlate)) {
+    const snap = await getDoc(doc(db, 'pia_vehiculos', vehicleDocId(plate)));
+    if (!snap.exists()) continue;
+    const sectors = sectorMapFromInstitutions(Array.isArray(opts.catalogInstituciones) ? opts.catalogInstituciones : []);
+    return vehicleDocToJson(snap.data(), sectors);
+  }
+  return null;
 }
 
 // Reexportaciones para que ninguna otra página escriba URLs de la CDN.

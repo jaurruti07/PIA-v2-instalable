@@ -1,0 +1,26 @@
+# Fluid Attacks SAST solo sobre el sitio HEREDADO (raíz del repositorio), que ya no se despliega y
+# está programado para eliminarse. Se escanea aparte para que su ruido no tape los hallazgos del
+# código nuevo; sus resultados son informativos (no fallan la CI).
+#   docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sast:latest sast scan /repo/.fluidattacks/sast-heredado.yaml
+namespace: pia-portal-heredado
+working_dir: /repo
+language: ES
+output:
+  file_path: /repo/resultados-fluid/sast-heredado.sarif
+  format: SARIF
+sast:
+  include:
+    - index.html
+    - 404.html
+    - admin/
+    - js/
+    - css/
+    - directorio/
+    - canales-por-la-integridad/
+    - gobierno_en_numeros/
+    - riesgo/
+    - vehiculos/
+  exclude:
+    - "**/*.png"
+    - "**/*.jpg"
+    - "**/*.webp"

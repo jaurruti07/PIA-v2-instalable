@@ -1,0 +1,64 @@
+{
+  "sinDatos": "There is no data to export.",
+  "error": "The file could not be generated. Please try again.",
+  "archivos": {
+    "catalogo": "institutions_catalog",
+    "ficha": "compliance_profile"
+  },
+  "hojas": {
+    "catalogo": "Institutions",
+    "ficha": "Compliance"
+  },
+  "columnas": {
+    "institucion": "Institution",
+    "siglas": "Acronym",
+    "sector": "Institution type",
+    "cumplidos": "Criteria met",
+    "pendientes": "Criteria pending",
+    "vehiculos": "Vehicles",
+    "porcentaje": "Compliance %"
+  },
+  "estados": {
+    "cumple": "Meets",
+    "proceso": "In progress",
+    "nocumple": "Does not meet"
+  },
+  "ficha": {
+    "titulo": "INSTITUTIONAL COMPLIANCE TECHNICAL PROFILE",
+    "subtitulo": "Vehicle Transparency · 2024 Management and Control Guideline · Executive Branch",
+    "fechaEmision": "Issued on: {fecha}",
+    "sectorPorDefecto": "Executive Branch",
+    "siglas": "Acronym: {siglas}",
+    "tipo": "Type: {tipo}",
+    "vehiculos": "Registered vehicles: {total}",
+    "vehiculosRegistrados": "Registered vehicles",
+    "cumplidos": "Criteria met: {cumplidos} of 7",
+    "cumplimientoGlobal": "Overall compliance: ",
+    "nivel": {
+      "cumple": "MEETS 100%",
+      "proceso": "IN PROGRESS",
+      "nocumple": "DOES NOT MEET"
+    },
+    "evaluacion": "Official assessment based on the 7 criteria of the 2024 Vehicle Guideline.",
+    "seccionCriterios": "1. DETAILED CRITERIA ASSESSMENT",
+    "seccionDocumentos": "2. REGISTERED PUBLIC DOCUMENTS",
+    "criterio": "Criterion",
+    "descripcion": "Description / Basis",
+    "estado": "Status",
+    "tipoDocumento": "Document type",
+    "tituloDocumento": "Title / Description",
+    "disponibilidad": "Availability",
+    "enlace": "Link",
+    "disponible": "Available",
+    "sinEnlace": "No link",
+    "documentoTipoPorDefecto": "Regulation",
+    "documentoTituloPorDefecto": "Official supporting document",
+    "sinDocumentos": "No public documents registered.",
+    "sinDocumentosPdf": "No additional links or documents were registered in the public record.",
+    "notaVehiculos": "Registered vehicles: {total}. Each vehicle is looked up individually by its plate number on the portal."
+  },
+  "pie": {
+    "plataforma": "Vehicle Transparency Platform · Government of Guatemala",
+    "pagina": "Page {pagina} of {total}"
+  }
+}

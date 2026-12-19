@@ -1,5 +1,20 @@
 {
   "projects": {
-    "default": "demo-pia"
+    "default": "demo-pia",
+    "dev": "pia-dev-6ffaa"
+  },
+  "targets": {
+    "demo-pia": {
+      "hosting": {
+        "publico": ["demo-pia"],
+        "admin": ["demo-pia-admin"]
+      }
+    },
+    "pia-dev-6ffaa": {
+      "hosting": {
+        "publico": ["pia-dev-6ffaa"],
+        "admin": ["pia-dev-6ffaa-admin"]
+      }
+    }
   }
 }

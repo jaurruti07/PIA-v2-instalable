@@ -1,0 +1,19 @@
+# Exclusiones de hallazgos de los escáneres de Fluid Attacks (formato:
+# https://docs.fluidattacks.com/find-fix/use-cli/use-scanners/findings-exclusion).
+# Cada exclusión debe estar justificada en docs/seguridad/fluid-attacks.md («Triaje»). No excluir
+# hallazgos que se puedan corregir en este repositorio.
+# La documentación escribe «DAST:», pero el escáner (pings_py, exclusions.py) solo lee la clave en
+# minúsculas «dast» (verificado con la imagen fluidattacks/dast del 2026-12-17).
+dast:
+  # TLS y certificado los administra Google (Firebase Hosting): no se pueden configurar desde el
+  # proyecto. F052: el frente de Google aún acepta suites CBC en TLS 1.2 por compatibilidad (no
+  # acepta TLS 1.0/1.1). F313: el certificado comodín *.web.app es el estándar del servicio; con un
+  # dominio propio, Firebase emite un certificado propio para ese nombre.
+  - endpoint: pia-dev-6ffaa.web.app
+    target_findings:
+      - f052: suites TLS del frente de Google (Firebase Hosting), no configurables por el proyecto
+      - f313: certificado comodín *.web.app administrado por Google
+  - endpoint: pia-dev-6ffaa-admin.web.app
+    target_findings:
+      - f052: suites TLS del frente de Google (Firebase Hosting), no configurables por el proyecto
+      - f313: certificado comodín *.web.app administrado por Google

@@ -1,0 +1,88 @@
+{
+  "editables": {
+    "comienza": {
+      "card2_title": "Kanoj",
+      "card3_title": "Etamab'al",
+      "card4_title": "Rujikorisaxik"
+    },
+    "obtienes": {
+      "highlight3_lbl": "Saqilal pa samaj"
+    },
+    "plataformas": {
+      "codede": {
+        "title": "Saqilal CODEDE"
+      },
+      "radiografia": {
+        "title": "Rutz'etbal Itzelal"
+      },
+      "riesgo": {
+        "title": "Tz'etoj Ruyonal Elaq'"
+      },
+      "acadeti": {
+        "title": "Tijob'al ACADETI"
+      },
+      "canales": {
+        "title": "B'ey richin Jikomal"
+      }
+    },
+    "acceso": {
+      "codede": {
+        "name": "Saqilal CODEDE",
+        "pill": "Kanoj"
+      },
+      "gobierno": {
+        "pill": "Kanoj"
+      },
+      "radiografia": {
+        "name": "Rutz'etbal Itzelal",
+        "pill": "Kanoj"
+      },
+      "riesgo": {
+        "name": "Tz'etoj Ruyonal Elaq'",
+        "pill": "Kanoj"
+      },
+      "acadeti": {
+        "name": "Tijob'al ACADETI",
+        "pill": "Etamab'al"
+      },
+      "canales": {
+        "name": "B'ey richin Jikomal",
+        "pill": "Rujikorisaxik"
+      },
+      "vigilando": {
+        "pill": "Rujikorisaxik"
+      }
+    }
+  },
+  "ui": {
+    "metricas": {
+      "canalesDenuncia": {
+        "titulo": "B'ey richin Jikorisaxik"
+      }
+    },
+    "guia": {
+      "modulo": {
+        "vehiculos": "Saqilal rech Ch'ich'",
+        "transparencia_codede": "Saqilal CODEDE",
+        "canales_integridad": "B'ey richin Jikomal",
+        "riesgo_mira": "Tz'etoj Ruyonal Elaq'",
+        "radiografia_corrupcion": "Rutz'etbal Itzelal",
+        "acadeti": "Tijob'al ACADETI"
+      }
+    },
+    "plataformas": {
+      "grupo2": "Kanoj",
+      "grupo3": "Etamab'al",
+      "grupo4": "Rujikorisaxik",
+      "vehiculos": {
+        "title": "Saqilal rech Ch'ich'"
+      }
+    },
+    "acceso": {
+      "vehiculos": {
+        "name": "Saqilal rech Ch'ich'",
+        "pill": "Kanoj"
+      }
+    }
+  }
+}

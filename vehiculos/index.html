@@ -3723,7 +3723,7 @@
         return window.PIA_DATA ? window.PIA_DATA.normalizePlate(plate) : '';
     }
 
-    function renderResult(vehicle) {
+    function renderResult(vehicle, searchedPlate) {
         const cardEl = document.getElementById('resultCard');
         if (!vehicle) {
             if (cardEl) cardEl.classList.remove('visible');
@@ -3740,7 +3740,11 @@
         statusEl.className = 'status-badge cumple';
         statusEl.innerHTML = '<i class="fas fa-car-side"></i> Vehículo Oficial';
 
-        document.getElementById('resultBody').innerHTML = `
+        // Las fuentes confunden moto (M) y moto oficial (MO): si se encontró con el otro tipo, se avisa.
+        const resolvedNote = searchedPlate && vehicle.plate && searchedPlate !== vehicle.plate
+            ? `<div class="field field-full"><span class="value"><small><i class="fas fa-info-circle"></i> Se buscó ${escapeHtml(searchedPlate)}; está registrada como ${plateSafe} (la búsqueda considera M y MO como el mismo número).</small></span></div>`
+            : '';
+        document.getElementById('resultBody').innerHTML = `${resolvedNote}
             <div class="field"><span class="label"><i class="fas fa-university"></i> Institución</span><span class="value">${escapeHtml(vehicle.department || '—')}</span></div>
             <div class="field"><span class="label"><i class="fas fa-building"></i> Tipo de institución</span><span class="value">${escapeHtml(vehicle.tipoInst || '—')}</span></div>
             <div class="field"><span class="label"><i class="fas fa-car"></i> Marca</span><span class="value">${escapeHtml(vehicle.brand || '—')}</span></div>
@@ -3862,7 +3866,7 @@
         try {
             const v = await window.PIA_DATA.getVehicleByPlate(canonical, { catalogInstituciones });
             if (seq !== plateLookupSeq) return;
-            if (v) renderResult(v);
+            if (v) renderResult(v, canonical);
             else renderNotFound(canonical);
         } catch (error) {
             console.error('Error al consultar la placa:', error);

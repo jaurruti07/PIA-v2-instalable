@@ -1,0 +1,20 @@
+{
+  "menu": {
+    "paginas": {
+      "vehiculos": "Saqtz'il B'eleba'al",
+      "codede": "Saqtz'il CODEDE",
+      "tableros": "Ju Tnam sa' Ajlab'il",
+      "radiografia": "T-tz'etb'il Myaw Ba'n",
+      "riesgo": "T-tz'etb'il Elq'",
+      "acadeti": "Ja te Xnaq'tzb'il ACADETI",
+      "canales": "Be te Jikomal"
+    }
+  },
+  "editables": {
+    "header": {
+      "nav_explora": "Kano'n",
+      "nav_aprende": "Xnaq'tzb'il",
+      "nav_reporta": "Xpakyab'il"
+    }
+  }
+}

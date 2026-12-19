@@ -108,6 +108,7 @@
 
   /**
    * Placa canónica TIPO-123ABC (o TIPO-123456 heredada); '' si el texto no es una placa válida.
+   * Acepta la forma de SAT con el tipo seguido de un cero (O0-648BCB -> O-648BCB).
    * Copia síncrona de normalizePlate de /js/firebase/model.js: mantener ambas iguales.
    */
   function normalizePlate(raw) {
@@ -115,13 +116,32 @@
     if (!clean) return '';
     var std = clean.match(/^([A-Z]{1,3})(\d{3})([A-Z]{3})$/);
     if (std) return std[1] + '-' + std[2] + std[3];
+    var sat = clean.match(/^([A-Z]{1,3})0(\d{3})([A-Z]{3})$/);
+    if (sat) return sat[1] + '-' + sat[2] + sat[3];
     var legacy = clean.match(/^([A-Z]{1,3})(\d{3,6})$/);
     if (legacy) return legacy[1] + '-' + legacy[2];
     return '';
   }
 
   /**
-   * Busca un vehículo por placa exacta: una sola lectura por placa (repetidas se sirven de memoria).
+   * Placas a consultar en orden (M <-> MO con el mismo número); [] si no es una placa válida.
+   * Copia síncrona de plateCandidates de /js/firebase/model.js: mantener ambas iguales.
+   */
+  function plateCandidates(raw) {
+    var plate = normalizePlate(raw);
+    if (!plate) return [];
+    var dash = plate.indexOf('-');
+    var type = plate.slice(0, dash);
+    var number = plate.slice(dash + 1);
+    if (type === 'M') return [plate, 'MO-' + number];
+    if (type === 'MO') return [plate, 'M-' + number];
+    return [plate];
+  }
+
+  /**
+   * Busca un vehículo por placa exacta: una lectura por placa (dos si una M/MO se resuelve con el
+   * otro tipo); las búsquedas repetidas se sirven de memoria. La caché se indexa por la placa
+   * normalizada que se buscó; el vehículo devuelto trae la placa con la que está registrado.
    * Resuelve con el vehículo o null (placa inválida o no registrada); rechaza si no hay conexión.
    * @param {string} rawPlate
    * @param {{catalogInstituciones?: object[]}} [opts]
@@ -135,6 +155,8 @@
     }), TIMEOUT_MS).then(function (v) {
       var value = v || null;
       memVehicles.set(plate, value);
+      // Si se resolvió con el otro tipo (M/MO), una búsqueda posterior de la placa real también es acierto.
+      if (value && value.plate && value.plate !== plate) memVehicles.set(value.plate, value);
       return clone(value);
     });
   }
@@ -144,6 +166,7 @@
     getBundle: getBundle,
     peekBundle: peekBundle,
     getVehicleByPlate: getVehicleByPlate,
-    normalizePlate: normalizePlate
+    normalizePlate: normalizePlate,
+    plateCandidates: plateCandidates
   };
 })(window);

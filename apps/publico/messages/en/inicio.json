@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "titulo": "Active Integrity Portal | PIA — Government of Guatemala",
+    "descripcion": "Access public information, explore open data, build your knowledge of integrity and report administrative irregularities in Guatemala's Executive Branch."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparency — Government of Guatemala · Executive Branch",
+      "title_prefix": "Active",
+      "title_highlight": "Integrity Portal",
+      "subtitle": "Access public information, explore open data, build your knowledge of integrity and report administrative irregularities, all from a single digital ecosystem",
+      "contact_label": "info@pia.gob.gt",
+      "cta_explore": "Explore platforms",
+      "cta_report": "File an administrative complaint"
+    },
+    "stats": {
+      "section_tag": "The ecosystem in figures"
+    },
+    "porque": {
+      "tag": "Why does it exist?",
+      "lead_intro": "The Active Integrity Portal (PIA) was created to bring together in one place the platforms, tools and digital services of the National Commission Against Corruption serving the Executive Branch, in order to promote",
+      "lead_emphasis": "transparency, access to public information, institutional integrity and citizen participation",
+      "body_intro": "Its purpose is to make information easier to access, strengthen a culture of integrity and provide mechanisms so that anyone can",
+      "body_verb_1": "consult",
+      "body_verb_2": "learn",
+      "body_verb_3": "participate",
+      "body_verb_4": "report",
+      "body_outro": "simply and safely",
+      "cta_explore": "Explore platforms",
+      "cta_report": "File an administrative complaint",
+      "cta_inclusion": "Universal and guided inclusion"
+    },
+    "inclusion": {
+      "badge": "Universal Inclusion and Audio Guidance",
+      "title": "The Portal Explained in Indigenous Languages and English",
+      "subtitle": "Read and listen to a summary of the Active Integrity Portal in Spanish, English and the Mayan languages K'iche', Q'eqchi', Kaqchikel and Mam"
+    },
+    "comienza": {
+      "tag": "Active Integrity Portal",
+      "title": "Everything starts here",
+      "subtitle_prefix": "Discover the tools of the Active Integrity Portal to",
+      "subtitle_suffix": "strengthening more transparent and ethical public management",
+      "card1_title": "Access",
+      "card1_desc": "Consult public information and institutional services",
+      "card2_title": "Explore",
+      "card2_desc": "View data, indicators and transparency platforms",
+      "card3_title": "Learn",
+      "card3_desc": "Build your knowledge of integrity and public ethics",
+      "card4_title": "Report",
+      "card4_desc": "Use the official mechanisms to file administrative complaints"
+    },
+    "obtienes": {
+      "tag": "Value and benefits",
+      "title": "What do you get?",
+      "highlight1_num": "8",
+      "highlight1_lbl": "Platforms",
+      "highlight1_sub": "Integrated for transparency",
+      "highlight2_num": "24/7",
+      "highlight2_lbl": "Constantly updated",
+      "highlight2_sub": "Permanent availability and access",
+      "highlight3_num": "100%",
+      "highlight3_lbl": "Transparency",
+      "highlight3_sub": "Open and accessible information",
+      "highlight4_num": "100%",
+      "highlight4_lbl": "Comprehensive access",
+      "highlight4_sub": "A unified ecosystem for citizens",
+      "info1_title": "What can you do?",
+      "info1_item1": "Consult information",
+      "info1_item2": "Analyze data",
+      "info1_item3": "Access resources",
+      "info1_item4": "Report irregularities",
+      "info2_title": "Who can use PIA?",
+      "info2_item1": "The general public",
+      "info2_item2": "Organized civil society",
+      "info2_item3": "Journalists and academia",
+      "info2_item4": "State contractors",
+      "info2_item5": "Oversight bodies",
+      "info3_title": "What do we aim to achieve?",
+      "info3_desc": "To foster a culture of transparency and access to information, strengthen public integrity and provide mechanisms to consult, learn, participate and report matters concerning the Executive Branch simply and safely."
+    },
+    "plataformas": {
+      "tag": "Digital ecosystem",
+      "title": "Our platforms",
+      "subtitle": "Eight complementary tools to access information, analyze, prevent, train in integrity, monitor and file administrative complaints",
+      "choose_label": "Choose how you want to start:",
+      "hint": "Hover over or tap each card for more information",
+      "directorio": {
+        "title": "Executive Branch Directory",
+        "quote": "\"Public information within everyone's reach\"",
+        "what_is": "Brings together the contact details and official mechanisms for requesting access to public information in Executive Branch institutions",
+        "why_matters": "Makes it easier to find institutional contacts and request mechanisms",
+        "cta": "Visit"
+      },
+      "codede": {
+        "title": "CODEDE Transparency",
+        "quote": "\"Proactively published public information within reach\"",
+        "what_is": "Portal that brings together the public information proactively published by Executive Branch institutions",
+        "why_matters": "Guarantees proactive access to information without a prior request",
+        "cta": "Consult"
+      },
+      "gobierno": {
+        "title": "Government in Numbers",
+        "quote": "\"Clear data, transparent management\"",
+        "what_is": "Accountability dashboards with management indicators, budget execution and institutional results",
+        "why_matters": "Lets citizens consult and share public information in an accessible way",
+        "cta": "Explore"
+      },
+      "radiografia": {
+        "title": "Corruption Radiography",
+        "quote": "\"Data strengthens the fight against corruption\"",
+        "what_is": "Platform with up-to-date information on criminal complaints and lawsuits, trends and the institutions that filed them",
+        "why_matters": "Turns data into active transparency and enables social oversight",
+        "cta": "Explore"
+      },
+      "riesgo": {
+        "title": "Risk Spotlight",
+        "quote": "\"Prevention begins by identifying risks\"",
+        "what_is": "Platform showing each institution's compliance status in managing corruption risks, with a traffic-light system",
+        "why_matters": "Creates positive reputational pressure and consolidates a culture of preventive integrity",
+        "cta": "View"
+      },
+      "acadeti": {
+        "title": "ACADETI Academy",
+        "quote": "\"Continuous training for integrity\"",
+        "what_is": "Educational platform with courses, materials and resources to strengthen skills in transparency and public ethics",
+        "why_matters": "Trains public servants and citizens in good integrity practices",
+        "cta": "Enter"
+      },
+      "canales": {
+        "title": "Channels for Integrity",
+        "quote": "\"Public integrity is everyone's commitment\"",
+        "what_is": "Interactive directory that brings together all the administrative reporting channels of the Executive Branch",
+        "why_matters": "Strengthens transparency, reduces barriers and centralizes information",
+        "cta": "Consult"
+      },
+      "vigilando": {
+        "title": "Vigilando la Integridad",
+        "quote": "\"When facing irregularities, reporting is key\"",
+        "what_is": "Official platform for filing administrative complaints online, available 24/7",
+        "why_matters": "Centralizes administrative complaints and improves response times",
+        "cta": "Report"
+      }
+    },
+    "funciona": {
+      "badge": "Navigation and interaction flow",
+      "title": "How PIA works",
+      "subtitle": "A guided, intuitive 6-stage process that connects citizens' needs with the ecosystem of open data, oversight and administrative complaints",
+      "step1_tag": "Step 01",
+      "step1_title": "1. Identify your need",
+      "step1_desc": "Recognize what kind of public information or service you need: data requests, monitoring of corruption risks, filing administrative complaints, among others",
+      "step2_tag": "Step 02",
+      "step2_title": "2. Choose a platform",
+      "step2_desc": "Browse the 8 platforms of the PIA ecosystem and choose the one specialized in your query (Executive Branch Directory, CODEDE Transparency, ACADETI, Channels for Integrity, among others)",
+      "step3_tag": "Step 03",
+      "step3_title": "3. Consult or interact",
+      "step3_desc": "Go directly to dashboards, interactive search tools, training modules or the secure 24/7 complaint form",
+      "step4_tag": "Step 04",
+      "step4_title": "4. Get the data",
+      "step4_desc": "View open data, institutional indicators, course certificates or tracking reference numbers",
+      "step5_tag": "Step 05",
+      "step5_title": "5. Take an active part",
+      "step5_desc": "Use the information to audit public management, exercise your right of petition or safely flag possible anomalies",
+      "step6_tag": "Final Step",
+      "step6_title": "6. Stronger Integrity",
+      "step6_desc": "Every query, complaint and oversight action drives a culture of probity, reduces opacity and strengthens the rule of law",
+      "feat1_title": "Constantly updated",
+      "feat1_desc": "Relevant information in real time",
+      "feat2_title": "Available 24/7",
+      "feat2_desc": "Active digital platforms",
+      "feat3_title": "Open Data",
+      "feat3_desc": "Transparent visualization",
+      "feat4_title": "Official follow-up",
+      "feat4_desc": "Institutional channels"
+    },
+    "principios": {
+      "tag": "What is this ecosystem based on?",
+      "title": "Principles and methodology",
+      "subtitle": "The fight against corruption is an essential pillar for sustainable development and the well-being of the Guatemalan people. This project was created to strengthen State institutions and promote transparency in each of their actions.",
+      "card1_title": "Specialized management and support",
+      "card1_desc": "Every Executive Branch institution has a Probity Affairs Unit that provides a comprehensive, specialized approach to preventing and fighting corruption",
+      "card2_title": "Anti-corruption commitment",
+      "card2_desc": "The drive for transparency and accountability turns the administration of the Executive Branch into concrete actions that are visible to citizens",
+      "card3_title": "Aligned with international standards",
+      "card3_desc": "The anti-corruption approach developed within the Executive Branch seeks to fulfill the international commitments undertaken by the State of Guatemala"
+    },
+    "acceso": {
+      "tag": "Direct access",
+      "title": "Go to our platforms",
+      "subtitle": "Each platform has a different purpose, but together they form a digital ecosystem to strengthen public integrity. You can start with any of them or go through them as you need.",
+      "directorio": {
+        "name": "Executive Branch Directory",
+        "desc": "Brings together contact details and mechanisms for accessing information",
+        "pill": "Access"
+      },
+      "codede": {
+        "name": "CODEDE Transparency",
+        "desc": "Proactively published public information of the Executive Branch",
+        "pill": "Explore"
+      },
+      "gobierno": {
+        "name": "Government in Numbers",
+        "desc": "Accountability dashboards with management indicators",
+        "pill": "Explore"
+      },
+      "radiografia": {
+        "name": "Corruption Radiography",
+        "desc": "Open data visualization of criminal complaints and lawsuits and their trends",
+        "pill": "Explore"
+      },
+      "riesgo": {
+        "name": "Risk Spotlight",
+        "desc": "Transparency in the management of corruption risks at the institutional level",
+        "pill": "Explore"
+      },
+      "acadeti": {
+        "name": "ACADETI Academy",
+        "desc": "Educational platform for integrity training",
+        "pill": "Learn"
+      },
+      "canales": {
+        "name": "Channels for Integrity",
+        "desc": "Interactive directory of administrative reporting channels",
+        "pill": "Report"
+      },
+      "vigilando": {
+        "name": "Vigilando la Integridad",
+        "desc": "Official 24/7 channel to file administrative complaints safely",
+        "pill": "Report"
+      }
+    }
+  },
+  "ui": {
+    "heroe": {
+      "region": "Portal introduction"
+    },
+    "metricas": {
+      "region": "The ecosystem in figures",
+      "anterior": "Previous figure",
+      "siguiente": "Next figure",
+      "irA": "Go to figure {numero}",
+      "valor": "{valor}{sufijo}",
+      "oficinasProbidad": {
+        "titulo": "Probity Affairs Units",
+        "descripcion": "Executive Branch institutions with a body specialized in probity"
+      },
+      "canalesDenuncia": {
+        "titulo": "Reporting channels",
+        "descripcion": "Email, telephone, forms and more"
+      },
+      "denunciasPenales": {
+        "titulo": "Criminal complaints or lawsuits",
+        "descripcion": "In progress and resolved"
+      },
+      "plataformasActivas": {
+        "titulo": "Active platforms",
+        "descripcion": "Integrated for transparency"
+      }
+    },
+    "porque": {
+      "imagen": "Active Integrity Portal - Government of Guatemala",
+      "ocultarInclusion": "Hide Universal Inclusion",
+      "y": "and"
+    },
+    "guia": {
+      "ocultar": "Hide resource",
+      "idiomas": "Language of the explanation",
+      "modulos": "Choose a Specific Module to Listen to:",
+      "velocidad": "Speed:",
+      "lento": "Slow",
+      "normal": "Normal",
+      "rapido": "Fast",
+      "escucharEn": "Listen in {idioma}",
+      "reproduciendo": "Listening ({idioma}): {titulo}",
+      "detener": "Stop",
+      "cargando": "Loading the guide…",
+      "nombresIdioma": {
+        "es": "Español",
+        "en": "English",
+        "kiche": "K'iche'",
+        "qeqchi": "Q'eqchi'",
+        "kaqchikel": "Kaqchikel",
+        "mam": "Mam"
+      },
+      "modulo": {
+        "full": "Overview",
+        "directorio": "Open Access Directory",
+        "vehiculos": "Vehicle Transparency",
+        "gobierno_numeros": "Government in Numbers",
+        "transparencia_codede": "CODEDE Transparency",
+        "canales_denuncias": "Vigilando la Integridad",
+        "canales_integridad": "Channels for Integrity",
+        "riesgo_mira": "Risk Spotlight",
+        "radiografia_corrupcion": "Corruption Radiography",
+        "acadeti": "ACADETI"
+      }
+    },
+    "comienza": {
+      "verbo1": "access",
+      "verbo2": "explore",
+      "verbo3": "learn",
+      "verbo4": "report"
+    },
+    "plataformas": {
+      "grupo1": "Access",
+      "grupo2": "Explore",
+      "grupo3": "Learn",
+      "grupo4": "Report",
+      "queEs": "What is it?",
+      "porQueImporta": "Why does it matter?",
+      "carrusel": "Our platforms",
+      "anterior": "Previous platforms",
+      "siguiente": "Next platforms",
+      "irA": "Go to group {numero} of {total}",
+      "detalle": "More information about {plataforma}",
+      "vehiculos": {
+        "title": "Vehicle Transparency",
+        "quote": "\"State vehicles: your right to know, your tool to demand accountability.\"",
+        "what_is": "Citizen platform to check license plates, the assigned institution and the compliance criteria of the official vehicle fleet.",
+        "why_matters": "Supports social oversight and timely reporting of the misuse of State resources.",
+        "cta": "Consult"
+      }
+    },
+    "funciona": {
+      "paso1": "Start",
+      "paso2": "Ecosystem",
+      "paso3": "Action",
+      "paso4": "Results",
+      "paso5": "Citizens",
+      "paso6": "Active Integrity"
+    },
+    "acceso": {
+      "carrusel": "Integrity platforms",
+      "anterior": "Previous platform",
+      "siguiente": "Next platform",
+      "irA": "Go to platform {numero}",
+      "puntos": "Platforms",
+      "posicion": "Platform {numero} of {total}: {nombre}",
+      "vehiculos": {
+        "name": "Vehicle Transparency",
+        "desc": "Transparent consultation and oversight of the State vehicle fleet.",
+        "pill": "Explore"
+      }
+    },
+    "pausar": "Pause automatic movement",
+    "reanudar": "Resume automatic movement"
+  }
+}

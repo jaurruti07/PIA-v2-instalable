@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "titulo": "Channels for Integrity | Active Integrity Portal",
+    "descripcion": "Public, up-to-date list of administrative complaint channels of the Executive Branch of Guatemala: phone, email, web form, in-person service and other means."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Government of Guatemala · Executive Branch",
+      "title_prefix": "Channels for",
+      "title_highlight": "Integrity",
+      "lema": "Your voice strengthens integrity",
+      "sub": "Public, up-to-date list of administrative complaint channels of the Executive Branch. Easily find where and how to report possible irregularities.",
+      "cta_primary": "Browse channels",
+      "cta_secondary": "What is Channels for Integrity?",
+      "security_label": "Secure and confidential handling:",
+      "security_text": "Your identity is protected and every complaint report is handled confidentially."
+    },
+    "stats": {
+      "ribbon_tag": "Module indicators"
+    },
+    "listado": {
+      "tag": "Complaint channels",
+      "title": "Complaint channels of the Executive Branch",
+      "sub_prefix": "Each institution may have one or more of the following channels enabled to receive only",
+      "sub_emphasis": "administrative complaints about the Executive Branch",
+      "sub_suffix": "(not for criminal complaints or for institutions outside the Executive Branch).",
+      "filters_title": "Search filters",
+      "pill1": "Phone",
+      "pill2": "Email",
+      "pill3": "Web form",
+      "pill4": "In person",
+      "pill5": "Other channel"
+    },
+    "sobre": {
+      "tag": "About the platform",
+      "lead_prefix": "In Guatemala, public integrity is a commitment of",
+      "lead_emphasis": "everyone",
+      "lead_suffix": ". That is why Channels for Integrity was created.",
+      "acc1_q": "What is Channels for Integrity?",
+      "acc1_a": "An interactive list that brings together the administrative complaint channels of the Executive Branch.",
+      "acc2_q": "Why does it matter?",
+      "acc2_a": "It strengthens transparency and citizen participation in public accountability.",
+      "acc3_q": "Who is it for?",
+      "acc3_a": "Everyone interested in reporting irregularities in the Executive Branch."
+    },
+    "definiciones": {
+      "tag": "Glossary",
+      "title": "Key definitions",
+      "sub": "Learn the basic concepts of administrative complaints and public integrity.",
+      "def1_title": "Administrative complaint",
+      "def1_desc": "A formal notice about possible irregularities in State institutions that triggers internal investigation mechanisms.",
+      "def2_title": "Irregularity",
+      "def2_desc": "An act or omission that departs from the rules, procedures or principles set by law.",
+      "def3_title": "Ethical misconduct",
+      "def3_desc": "Conduct contrary to the principles of integrity, honesty and transparency that govern public service.",
+      "def4_title": "Act of corruption",
+      "def4_desc": "Misuse of office, public resources or influence to obtain benefits for oneself or others.",
+      "def5_title": "Complaint channel",
+      "def5_desc": "An official mechanism set up by Executive Branch institutions to receive reports of administrative irregularities, promoting transparency and accountability."
+    },
+    "dashboard": {
+      "tag": "Transparency and indicators",
+      "title": "CNC Protocol Compliance Dashboard",
+      "sub": "Real-time monitoring of how widely the standard protocol of the National Commission Against Corruption (CNC) has been adopted in the Executive Branch.",
+      "toggle_hint": "Click to show or hide the compliance statistics and metrics",
+      "table_title": "Adoption detail by institution",
+      "table_sub": "Verified status of each agency according to the standards of the National Commission Against Corruption"
+    },
+    "vigilando": {
+      "eyebrow": "Official complaints platform",
+      "title_line1": "Did you spot an",
+      "title_line2": "irregularity?",
+      "title_em1": "Report it",
+      "title_em2": "online",
+      "desc_brand": "Vigilando la Integridad",
+      "desc_body": "is the official channel of the Government of Guatemala to receive and manage administrative complaints 24 hours a day. Learn what you can report, how the platform works and the tools available to you.",
+      "cta_primary": "Go to report",
+      "cta_secondary": "Learn more",
+      "badge": "100% Confidential",
+      "feat1_title": "Available 24/7",
+      "feat1_desc": "File your complaint at any time, from any device.",
+      "feat2_title": "Whistleblower protection",
+      "feat2_desc": "Your identity and personal data are protected by law.",
+      "feat3_title": "Online follow-up",
+      "feat3_desc": "Check the status of your complaint directly on the platform.",
+      "feat4_title": "Institutional handling",
+      "feat4_desc": "Each complaint is received by the corresponding Probity Office."
+    },
+    "faq": {
+      "tag": "Frequently asked questions",
+      "title": "We answer your questions",
+      "sub": "Answers to the most common questions about the platform.",
+      "q1": "Can I browse the channels without filing a complaint?",
+      "a1": "Yes. The platform lets you freely explore all enabled channels without entering personal data.",
+      "q2": "What can I report?",
+      "a2": "Acts that constitute ethical misconduct, corruption, abuse of authority or administrative irregularities in the Executive Branch.",
+      "q3": "Who receives the complaint?",
+      "a3": "The Probity Affairs Office of each institution is responsible for receiving and processing administrative complaints.",
+      "q4": "Do all institutions have channels?",
+      "a4": "Not all yet, but the platform is updated constantly as institutions enable their mechanisms.",
+      "q5": "What if my institution is not listed?",
+      "a5_prefix": "Write to us at",
+      "a5_suffix": "and we will arrange for it to be added."
+    }
+  },
+  "cinta": {
+    "ayuda": "About {titulo}",
+    "kpi": {
+      "totalCanales": {
+        "titulo": "Available channels",
+        "descripcion": "Total channels enabled by Executive Branch institutions to receive administrative complaints."
+      },
+      "totalInstituciones": {
+        "titulo": "Institutions",
+        "descripcion": "Total number of Executive Branch agencies and institutions listed in this directory."
+      },
+      "totalProtocolos": {
+        "titulo": "Institutions with an action protocol",
+        "descripcion": "Executive Branch institutions with a formal internal protocol for handling administrative complaints."
+      },
+      "accesoContinuo": {
+        "titulo": "Always available",
+        "descripcion": "The portal is online 24 hours a day, 7 days a week, to look up the official complaint channels."
+      },
+      "segura": {
+        "titulo": "Secure",
+        "descripcion": "Public lookup with no sign-up and direct access to each entity's official channels, handled confidentially."
+      },
+      "actualizada": {
+        "titulo": "Up to date",
+        "descripcion": "The directory is continuously reviewed as institutions report changes to their contact points and channels."
+      },
+      "validada": {
+        "titulo": "Data validated by the CNC",
+        "descripcion": "Information verified by the National Commission Against Corruption together with the Probity Affairs Offices."
+      }
+    }
+  },
+  "listado": {
+    "cargando": "Loading complaint channels…",
+    "errorCarga": "The complaint channels could not be loaded.",
+    "errorCargaDetalle": "Check your internet connection and try again in a few minutes.",
+    "vacio": "No institutions found.",
+    "vacioLista": "No institutions with enabled channels were found.",
+    "resultados": "{total, plural, =0 {No institution matches the filters} one {# institution found} other {# institutions found}}",
+    "vista": {
+      "grupo": "Display mode",
+      "tarjetas": "Cards",
+      "lista": "List",
+      "ayuda": "About the view selector",
+      "ayudaTexto": "Switch between the Cards view (interactive carousel with a quick profile) and the List view (paged table of 10 institutions per page)."
+    },
+    "tema": {
+      "boton": "Change theme",
+      "oscuro": "Theme changed to dark mode",
+      "claro": "Theme changed to light mode",
+      "ayuda": "About changing the theme",
+      "ayudaTexto": "Switch the directory between the light and dark theme to make reading easier."
+    }
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# active filter} other {# active filters}}",
+    "ayuda": "About this filter",
+    "tipo": "Institution type",
+    "tipoAyuda": "Filter institutions by government classification: Ministries, Secretariats, Departmental Governorates or Other agencies.",
+    "todosTipos": "All institution types",
+    "nombre": "Name",
+    "nombreAyuda": "Select a specific entity to see only its official contact and complaint channels.",
+    "todasInstituciones": "All institutions",
+    "busqueda": "Free search",
+    "busquedaAyuda": "Type keywords to find institutions by name, physical address, phone or receiving email.",
+    "busquedaMarcador": "Name, email, address…",
+    "limpiarTexto": "Clear text",
+    "restablecer": "Reset filters",
+    "buscar": "Search",
+    "pendientes": "Press “Search” or Enter to apply the filters.",
+    "quitar": "Remove filter: {filtro}",
+    "chipsEtiqueta": "Applied filters"
+  },
+  "voz": {
+    "buscar": "Voice search",
+    "detener": "Stop voice search",
+    "escuchando": "Listening… speak now",
+    "buscando": "Voice search: “{texto}”",
+    "error": "No speech was detected. Please try again.",
+    "sinPermiso": "The browser did not allow microphone access."
+  },
+  "contadores": {
+    "etiqueta": "Result indicators",
+    "instituciones": "Institutions",
+    "institucionesAyuda": "Number of Executive Branch institutions that match the selected filters.",
+    "canales": "Enabled channels",
+    "canalesAyuda": "Total channels enabled by the listed Executive Branch institutions to receive administrative complaints (phone, email, web form, in person or other).",
+    "protocolos": "With an action protocol",
+    "protocolosAyuda": "Number of listed institutions with an approved action protocol for handling administrative complaints.",
+    "ayuda": "About {titulo}",
+    "ocultar": "Hide indicators",
+    "mostrar": "Show indicators"
+  },
+  "comun": {
+    "activo": "Active",
+    "nd": "N/A",
+    "noDisponible": "Not available",
+    "noEspecificada": "Not specified",
+    "canalesN": "{total, plural, one {# channel} other {# channels}}",
+    "telefono": "Phone",
+    "correo": "Email",
+    "correoCorto": "Email",
+    "formulario": "Web form",
+    "presencial": "In person",
+    "atencionPresencial": "In-person service",
+    "otro": "Other channel",
+    "direccion": "Address",
+    "horario": "Hours",
+    "horarioAtencion": "Office hours",
+    "abrirFormulario": "Open form ↗",
+    "abrirFormularioOficial": "Open official form",
+    "abrirEnlace": "Open link ↗",
+    "protocolo": "Action protocol",
+    "protocoloEmitido": "Action protocol - Issued",
+    "protocoloProceso": "Action protocol - In progress",
+    "waze": "Waze",
+    "googleMaps": "Google Maps",
+    "abrirWaze": "Open in Waze",
+    "compartir": "Share",
+    "compartirDe": "Share the channels of {nombre}",
+    "pdf": "PDF",
+    "pdfDe": "Download the PDF profile of {nombre}",
+    "favorito": "Mark as favourite",
+    "favoritoQuitar": "Remove from favourites",
+    "favoritoDe": "Mark {nombre} as favourite",
+    "favoritoAgregado": "⭐ Added to favourites",
+    "favoritoQuitado": "Removed from favourites",
+    "nuevaVentana": "(opens in a new window)",
+    "si": "Yes",
+    "no": "No"
+  },
+  "tarjeta": {
+    "carrusel": "Institutions and their complaint channels",
+    "anterior": "Previous institutions",
+    "siguiente": "Next institutions",
+    "ampliar": "Expand",
+    "ampliarDe": "See the full profile of {nombre}"
+  },
+  "lista": {
+    "canalesDisponibles": "Available channels",
+    "enActualizacion": "Channels being updated",
+    "detalles": "Details",
+    "detallesDe": "See details of {nombre}"
+  },
+  "paginacion": {
+    "etiqueta": "Channel list pagination",
+    "resumen": "Showing <b>{desde}</b> - <b>{hasta}</b> of <b>{total}</b> institutions <span>(10 per page · Page {pagina} of {paginas})</span>",
+    "anterior": "Previous page",
+    "siguiente": "Next page",
+    "pagina": "Go to page {numero}"
+  },
+  "leyenda": {
+    "titulo": "Icon key: complaint channels available in the directory",
+    "telefono": "Direct phone line or institutional extension",
+    "correo": "Official address for receiving complaints by email",
+    "formulario": "Link to an online registration platform or portal",
+    "presencial": "Direct service at the office or probity unit",
+    "otro": "Physical mailbox, WhatsApp or other enabled means"
+  },
+  "exportar": {
+    "pdf": "Export PDF",
+    "excel": "Export Excel",
+    "generando": "Generating…",
+    "sinDatos": "There is no data to export.",
+    "excelListo": "Excel file downloaded",
+    "error": "The file could not be generated. Please try again.",
+    "archivo": "Directorio_Canales",
+    "hoja": "Directorio",
+    "tituloPdf": "Channels for Integrity - Government of Guatemala",
+    "generado": "Generated: {fecha}",
+    "pagina": "Page {pagina} of {total}",
+    "columnas": {
+      "institucion": "Institution",
+      "tipo": "Agency type",
+      "canales": "Channels",
+      "protocolo": "Action protocol",
+      "protocoloCorto": "Protocol",
+      "telefono": "Phone",
+      "correo": "Email",
+      "formulario": "Web form",
+      "otro": "Other means",
+      "tipocom": "Communication type",
+      "direccion": "Address",
+      "horario": "Hours"
+    }
+  },
+  "ficha": {
+    "cerrar": "Close",
+    "pestanas": "Profile sections",
+    "canales": "Channels",
+    "detalles": "Full information",
+    "ubicacion": "Location",
+    "datosGenerales": "General data",
+    "datosContacto": "Contact data",
+    "tipo": "Agency type",
+    "canalesHabilitados": "Enabled channels",
+    "tipoComunicacion": "Communication type",
+    "compartirWhatsapp": "Share on WhatsApp",
+    "exportarPdf": "Export profile to PDF",
+    "direccionCompleta": "Full address",
+    "mapaNoDisponible": "Map not available for this institution.",
+    "mapaNota": "Open the location in Waze or Google Maps (opens in another window)."
+  },
+  "fichaPdf": {
+    "gobierno": "GOVERNMENT OF GUATEMALA",
+    "subtitulo": "Channels for Integrity Portal — Institutional Profile",
+    "tipo": "Agency type: {valor}",
+    "canales": "Enabled channels: {valor}",
+    "protocolo": "Action protocol: {valor}",
+    "protocoloSi": "Yes (has a protocol)",
+    "protocoloNo": "Not registered",
+    "horario": "Office hours: {valor}",
+    "resumenProtocolo": "INTEGRITY AND ACTION PROTOCOL SUMMARY",
+    "resumen": "INSTITUTIONAL INTEGRITY SUMMARY",
+    "canalesTitulo": "COMPLAINT AND DIRECT SERVICE CHANNELS",
+    "telefono": "Complaints phone",
+    "correo": "Email",
+    "formulario": "Web form",
+    "presencial": "In-person service",
+    "presencialPorDefecto": "Public Information Access Unit",
+    "otros": "Other channels",
+    "noEspecificado": "Not specified",
+    "ubicacion": "OFFICIAL LOCATION AND ADDRESS",
+    "pie": "National Commission Against Corruption — Report generated on {fecha}",
+    "pagina": "Page {pagina} of {total}",
+    "archivo": "Integrity_Profile"
+  },
+  "compartir": {
+    "titulo": "Complaint channel — {nombre}",
+    "telefono": "Phone",
+    "correo": "Email",
+    "formulario": "Web form",
+    "presencial": "In-person service",
+    "otro": "Other channel",
+    "horario": "Office hours",
+    "direccion": "Address",
+    "protocolo": "Action protocol",
+    "pie": "Channels for Integrity · pia.gob.gt",
+    "copiado": "Information copied to the clipboard",
+    "error": "The information could not be shared."
+  },
+  "definiciones": {
+    "carrusel": "Key definitions",
+    "anterior": "Previous definitions",
+    "siguiente": "Next definitions"
+  },
+  "tablero": {
+    "mostrar": "Show CNC Compliance Dashboard",
+    "ocultar": "Hide CNC Compliance Dashboard",
+    "adopcion": "Protocol adoption",
+    "adopcionTexto": "{con} of {total} agencies adopted the protocol",
+    "registradas": "Registered institutions",
+    "organismo": "Executive Branch of Guatemala",
+    "canalesHabilitados": "Enabled channels",
+    "canalesTipos": "Phone, web, email and in person",
+    "cobertura": "24/7 digital coverage",
+    "coberturaTexto": "Online complaint intake",
+    "donutTitulo": "CNC protocol adoption",
+    "donutSub": "Overall share of Executive agencies with a verified protocol",
+    "donutDescripcion": "{emitido}: {con} ({porcentaje} %). {proceso}: {sin}.",
+    "barrasTitulo": "Compliance by agency type",
+    "barrasSub": "Adoption percentage by Ministries, Secretariats and other agencies",
+    "barraSector": "{sector}: {porcentaje} % ({con} of {total})",
+    "catalogo": "Filter by institution",
+    "todasCatalogo": "All institutions (full catalogue: {total})",
+    "filtroEstado": "Filter by protocol status",
+    "todas": "All",
+    "emitido": "Protocol issued",
+    "proceso": "In progress",
+    "colInstitucion": "Institution",
+    "colTipo": "Agency type",
+    "colCanales": "Active channels",
+    "colEstado": "CNC protocol status",
+    "sinResultados": "No institutions match the selected filter.",
+    "otrasDependencias": "Other agencies"
+  },
+  "vigilando": {
+    "nuevaVentana": "(opens in a new window)"
+  },
+  "sobre": {
+    "imagenAlt": "Channels for Integrity"
+  },
+  "faq": {
+    "correo": "info@pia.gob.gt"
+  }
+}

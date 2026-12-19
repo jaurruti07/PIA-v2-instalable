@@ -1,0 +1,88 @@
+{
+  "editables": {
+    "comienza": {
+      "card2_title": "Sik'ok",
+      "card3_title": "Tz'olek",
+      "card4_title": "Yehok Maak"
+    },
+    "obtienes": {
+      "highlight3_lbl": "Saqenil sa’ k’anjel"
+    },
+    "plataformas": {
+      "codede": {
+        "title": "Saqenil CODEDE"
+      },
+      "radiografia": {
+        "title": "Xcha'alil li Moko Tiik Ta"
+      },
+      "riesgo": {
+        "title": "Xk'amb'al li C'a'ux"
+      },
+      "acadeti": {
+        "title": "Tz'oleb'aal ACADETI"
+      },
+      "canales": {
+        "title": "B'e re Tiikilal"
+      }
+    },
+    "acceso": {
+      "codede": {
+        "name": "Saqenil CODEDE",
+        "pill": "Sik'ok"
+      },
+      "gobierno": {
+        "pill": "Sik'ok"
+      },
+      "radiografia": {
+        "name": "Xcha'alil li Moko Tiik Ta",
+        "pill": "Sik'ok"
+      },
+      "riesgo": {
+        "name": "Xk'amb'al li C'a'ux",
+        "pill": "Sik'ok"
+      },
+      "acadeti": {
+        "name": "Tz'oleb'aal ACADETI",
+        "pill": "Tz'olek"
+      },
+      "canales": {
+        "name": "B'e re Tiikilal",
+        "pill": "Yehok Maak"
+      },
+      "vigilando": {
+        "pill": "Yehok Maak"
+      }
+    }
+  },
+  "ui": {
+    "metricas": {
+      "canalesDenuncia": {
+        "titulo": "B'e re Yehok Maak"
+      }
+    },
+    "guia": {
+      "modulo": {
+        "vehiculos": "Saqenil li B'eleba'aal",
+        "transparencia_codede": "Saqenil CODEDE",
+        "canales_integridad": "B'e re Tiikilal",
+        "riesgo_mira": "Xk'amb'al li C'a'ux",
+        "radiografia_corrupcion": "Xcha'alil li Moko Tiik Ta",
+        "acadeti": "Tz'oleb'aal ACADETI"
+      }
+    },
+    "plataformas": {
+      "grupo2": "Sik'ok",
+      "grupo3": "Tz'olek",
+      "grupo4": "Yehok Maak",
+      "vehiculos": {
+        "title": "Saqenil li B'eleba'aal"
+      }
+    },
+    "acceso": {
+      "vehiculos": {
+        "name": "Saqenil li B'eleba'aal",
+        "pill": "Sik'ok"
+      }
+    }
+  }
+}

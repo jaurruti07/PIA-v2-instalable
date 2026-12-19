@@ -1,0 +1,95 @@
+/* Piezas compartidas de los listados del directorio y de canales (carrusel de tarjetas,
+   pestañas del diálogo, ayudas emergentes). Los estilos de las tarjetas son de cada página. */
+
+.carrusel-tarjetas {
+    position: relative;
+    padding: 0 30px;
+}
+.carrusel-pista {
+    list-style: none;
+    margin: 0;
+    padding: 6px 2px 18px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 40px) / 3);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+}
+.carrusel-item {
+    scroll-snap-align: start;
+    display: flex;
+    min-width: 0;
+}
+.carrusel-item > * { width: 100%; }
+.carrusel-boton {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--blue-bright);
+    box-shadow: var(--shadow-md);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.carrusel-boton.anterior { left: -8px; }
+.carrusel-boton.siguiente { right: -8px; }
+.carrusel-boton:disabled { opacity: 0.35; cursor: default; }
+.carrusel-boton:hover:not(:disabled) { background: var(--cyan); color: var(--navy); }
+.carrusel-vacio {
+    background: #fff;
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    text-align: center;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+@media (max-width: 1099px) {
+    .carrusel-pista { grid-auto-columns: calc((100% - 20px) / 2); }
+}
+@media (max-width: 767px) {
+    .carrusel-tarjetas { padding: 0 4px; }
+    .carrusel-pista { grid-auto-columns: 88%; }
+    .carrusel-boton { width: 36px; height: 36px; }
+    .carrusel-boton.anterior { left: -4px; }
+    .carrusel-boton.siguiente { right: -4px; }
+}
+
+/* Ayuda emergente accesible (botón "?" que muestra un texto; Esc la cierra). */
+.ayuda-emergente { position: relative; display: inline-flex; vertical-align: middle; }
+.ayuda-emergente-boton {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,194,224,0.45);
+    background: rgba(0,194,224,0.08);
+    color: var(--cyan-dim);
+    font-size: 0.55rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+    margin-left: 0.35rem;
+}
+.ayuda-emergente-texto {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1100;
+    width: max-content;
+    max-width: min(280px, 80vw);
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.45;
+    text-transform: none;
+    letter-spacing: normal;
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid rgba(0,194,224,0.35);
+    box-shadow: var(--shadow-lg);
+}

@@ -70,6 +70,20 @@ for (const d of MODULE_DIRS) {
 }
 for (const e of ADMIN_ENTRIES) copyEntry(e);
 
+// Entorno: sin `--entorno`, dist/ lleva la configuración ficticia `demo-pia` (emuladores).
+// Con `--entorno <nombre>` se sustituye por scripts/firebase/entornos/<nombre>.config.js.
+const entornoIdx = process.argv.indexOf('--entorno');
+if (entornoIdx !== -1) {
+  const entorno = String(process.argv[entornoIdx + 1] || '');
+  const origen = path.join(ROOT, 'scripts', 'firebase', 'entornos', `${entorno}.config.js`);
+  if (!/^[a-z0-9-]+$/.test(entorno) || !fs.existsSync(origen)) {
+    console.error(`[build] No existe la configuración del entorno "${entorno}" (${path.relative(ROOT, origen)}).`);
+    process.exit(1);
+  }
+  fs.copyFileSync(origen, path.join(DIST, 'js', 'firebase', 'config.js'));
+  console.log(`Configuración de Firebase: entorno "${entorno}".`);
+}
+
 // Resumen
 let files = 0;
 let bytes = 0;

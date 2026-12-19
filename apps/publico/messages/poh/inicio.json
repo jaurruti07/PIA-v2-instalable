@@ -1,0 +1,88 @@
+{
+  "editables": {
+    "comienza": {
+      "card2_title": "Sik'iik",
+      "card3_title": "Na'lb'iik",
+      "card4_title": "Q'orb'al Maak"
+    },
+    "obtienes": {
+      "highlight3_lbl": "Saqilal"
+    },
+    "plataformas": {
+      "codede": {
+        "title": "Saqilal CODEDE"
+      },
+      "radiografia": {
+        "title": "Rilb'al Maak"
+      },
+      "riesgo": {
+        "title": "Cha'jnil Elaq'"
+      },
+      "acadeti": {
+        "title": "Tijob'al ACADETI"
+      },
+      "canales": {
+        "title": "B'e re Jikomal"
+      }
+    },
+    "acceso": {
+      "codede": {
+        "name": "Saqilal CODEDE",
+        "pill": "Sik'iik"
+      },
+      "gobierno": {
+        "pill": "Sik'iik"
+      },
+      "radiografia": {
+        "name": "Rilb'al Maak",
+        "pill": "Sik'iik"
+      },
+      "riesgo": {
+        "name": "Cha'jnil Elaq'",
+        "pill": "Sik'iik"
+      },
+      "acadeti": {
+        "name": "Tijob'al ACADETI",
+        "pill": "Na'lb'iik"
+      },
+      "canales": {
+        "name": "B'e re Jikomal",
+        "pill": "Q'orb'al Maak"
+      },
+      "vigilando": {
+        "pill": "Q'orb'al Maak"
+      }
+    }
+  },
+  "ui": {
+    "metricas": {
+      "canalesDenuncia": {
+        "titulo": "B'e re Q'orb'al Maak"
+      }
+    },
+    "guia": {
+      "modulo": {
+        "vehiculos": "Saqilal Ch'ihch'",
+        "transparencia_codede": "Saqilal CODEDE",
+        "canales_integridad": "B'e re Jikomal",
+        "riesgo_mira": "Cha'jnil Elaq'",
+        "radiografia_corrupcion": "Rilb'al Maak",
+        "acadeti": "Tijob'al ACADETI"
+      }
+    },
+    "plataformas": {
+      "grupo2": "Sik'iik",
+      "grupo3": "Na'lb'iik",
+      "grupo4": "Q'orb'al Maak",
+      "vehiculos": {
+        "title": "Saqilal Ch'ihch'"
+      }
+    },
+    "acceso": {
+      "vehiculos": {
+        "name": "Saqilal Ch'ihch'",
+        "pill": "Sik'iik"
+      }
+    }
+  }
+}

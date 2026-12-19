@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "titulo": "Tu Gobierno en Números · Accountability Dashboards",
+    "descripcion": "Accountability dashboards of the institutions of Guatemala's Executive Branch: search, filters and links to the official sources."
+  },
+  "editables": {
+    "hero": {
+      "eyebrow": "Transparency and Accountability",
+      "title_prefix": "Explore",
+      "title_highlight": "Tu Gobierno en Números",
+      "lema": "Accountability dashboards",
+      "sub": "Prevention tools that promote accountability. They centralize and proactively publish key information on how resources are managed by the institutions of the Executive Branch.",
+      "cta_primary": "Browse Dashboards",
+      "cta_secondary": "Learn More"
+    },
+    "stats": {
+      "ribbon_tag": "Module indicators"
+    },
+    "sobre": {
+      "tag": "About the platform",
+      "title_prefix": "About",
+      "title_highlight": "Tu Gobierno en Números",
+      "p1": "It makes government information easier to access through clear, accessible and easy-to-understand dashboards, strengthening transparency and accountability.",
+      "p2": "Aimed at citizens, journalists, organizations, academia and authorities who need clear, consolidated information to learn about, analyze and follow up on the management and use of the Executive Branch's public resources.",
+      "feat1": "Up-to-date data",
+      "feat2": "Share information",
+      "feat3": "Export results",
+      "feat4": "Proactive transparency"
+    },
+    "tableros": {
+      "tag": "Data and transparency",
+      "title": "Accountability Dashboards",
+      "disclaimer": "The information shown has been provided under the responsibility of the Executive Branch offices in charge of access to public information. Each institution is responsible for keeping its links and content up to date.",
+      "filters_title": "Search Filters"
+    },
+    "glosario": {
+      "tag": "Key concepts",
+      "title": "Transparency and Accountability Glossary"
+    },
+    "faq": {
+      "tag": "Frequently asked questions",
+      "title": "We answer your questions",
+      "sub": "Answers to the most common questions about the platform and the accountability dashboards.",
+      "q1": "What information can I find?",
+      "a1": "Some dashboards show each institution's authorities, current and executed budget, salary payments, progress on priority projects, results or achievements, channels for suggestions and much more.",
+      "q2": "Who updates the dashboards?",
+      "a2": "Each institution is responsible for updating its dashboard and for the quality of the information it publishes. The platform only links to the official sources.",
+      "q3": "Can I download information?",
+      "a3": "Yes, you can export the filtered results as PDF or Excel with the export buttons in the directory section.",
+      "q4": "How do I share a dashboard?",
+      "a4": "Each card has a share button that builds a message with the institution's name and the dashboard link, ready to send by WhatsApp or copy to the clipboard.",
+      "q5": "Does the platform produce its own information?",
+      "a5": "No. The platform is a directory that links to each institution's official sources. It does not produce or change the published information."
+    }
+  },
+  "imagenes": {
+    "logo": "Tu Gobierno en Números",
+    "tablero": "Data and charts"
+  },
+  "indicadores": {
+    "totalInstituciones": "Registered institutions",
+    "totalTableros": "Available dashboards",
+    "totalMinisterios": "Ministries",
+    "totalSecretarias": "Secretariats",
+    "totalOtras": "Other agencies"
+  },
+  "vista": {
+    "etiqueta": "Results view",
+    "tarjetas": "Cards",
+    "lista": "List"
+  },
+  "tema": {
+    "cambiar": "Change theme",
+    "aviso": "Theme changed to {modo, select, oscuro {dark} other {light}} mode"
+  },
+  "tipos": {
+    "Ministerios": "Ministries",
+    "Secretarías": "Secretariats",
+    "Gobernaciones Departamentales": "Departmental Governorates",
+    "Otras dependencias": "Other agencies"
+  },
+  "filtros": {
+    "activos": "{total, plural, one {# active filter} other {# active filters}}",
+    "tipo": "Institution type",
+    "tipoTodos": "All institution types",
+    "institucion": "Institution",
+    "institucionTodas": "All institutions",
+    "unidad": "Executing unit",
+    "unidadTodas": "All executing units",
+    "busqueda": "Free search",
+    "busquedaPlaceholder": "Institution, acronym, description…",
+    "limpiarTexto": "Clear text",
+    "voz": "Voice search",
+    "vozDetener": "Stop voice search",
+    "vozEscuchando": "Listening… speak now",
+    "vozResultado": "Voice search: “{texto}”",
+    "vozError": "No speech was detected. Please try again.",
+    "quitar": "Remove filter: {valor}",
+    "chips": "Active filters",
+    "restablecer": "Reset filters"
+  },
+  "contadores": {
+    "etiqueta": "Results summary",
+    "instituciones": "Registered institutions",
+    "tableros": "Available dashboards",
+    "ministerios": "Ministries",
+    "secretarias": "Secretariats",
+    "otras": "Other agencies",
+    "filtrados": "Filtered results"
+  },
+  "resultados": {
+    "cargando": "Loading dashboards…",
+    "error": "The dashboards could not be loaded. Please try again later.",
+    "vacio": "No dashboards match the filters.",
+    "anuncio": "{total, plural, =0 {No dashboards match the filters} one {# dashboard matches the filters} other {# dashboards match the filters}}",
+    "paginacion": "Dashboard pages",
+    "pagina": "Page {numero}"
+  },
+  "tarjeta": {
+    "actualizacion": "Updated: {fecha}",
+    "sinFecha": "Not specified",
+    "consultar": "Open Dashboard",
+    "sinEnlace": "Link not available",
+    "detalles": "Details",
+    "detallesDe": "Details of {nombre}",
+    "compartir": "Share",
+    "compartirDe": "Share the dashboard of {nombre}",
+    "nuevaVentana": "(opens in a new window)",
+    "estadoNoDisponible": "Not available"
+  },
+  "detalle": {
+    "cerrar": "Close",
+    "institucion": "Institution",
+    "siglas": "Acronym",
+    "tipo": "Institution type",
+    "unidad": "Executing unit",
+    "descripcion": "Description",
+    "fecha": "Last updated",
+    "estado": "Status",
+    "url": "Dashboard URL",
+    "noDisponible": "Not available",
+    "abrir": "Open Dashboard",
+    "exportarPdf": "Export Sheet to PDF",
+    "copiar": "Copy Link",
+    "compartir": "Share"
+  },
+  "compartir": {
+    "titulo": "Dashboard - {nombre}",
+    "mensaje": "Tu Gobierno en Números\n{institucion}",
+    "sinEnlace": "Link not available",
+    "copiado": "Information copied to the clipboard",
+    "enlaceCopiado": "Link copied.",
+    "sinEnlaceCopiar": "There is no link to copy.",
+    "error": "Could not copy to the clipboard.",
+    "lineaUnidad": "Executing unit: {unidad}",
+    "consulte": "See the institutional dashboard:"
+  },
+  "exportar": {
+    "pdf": "Export PDF",
+    "excel": "Export Excel",
+    "sinDatos": "There is no data to export.",
+    "error": "The file could not be generated. Please try again.",
+    "excelListo": "Excel file downloaded",
+    "archivo": "Tu_Gobierno_Numeros",
+    "archivoFicha": "Ficha_Gobierno_Numeros",
+    "hoja": "Dashboards",
+    "tituloPdf": "Tu Gobierno en Números - Accountability Dashboards",
+    "generado": "Generated: {fecha}",
+    "pagina": "Page {pagina} of {total}",
+    "columnas": {
+      "institucion": "Institution",
+      "siglas": "Acronym",
+      "tipo": "Institution type",
+      "unidad": "Executing unit",
+      "estado": "Status",
+      "actualizacion": "Updated",
+      "fechaActualizacion": "Last updated",
+      "descripcion": "Description",
+      "enlace": "Link",
+      "enlaceTablero": "Dashboard link"
+    },
+    "ficha": {
+      "gobierno": "GOVERNMENT OF GUATEMALA",
+      "subtitulo": "Tu Gobierno en Números — Accountability Fact Sheet",
+      "resumen": "STATUS AND CLASSIFICATION SUMMARY",
+      "tipo": "Institution type: {valor}",
+      "unidad": "Executing unit: {valor}",
+      "estado": "Dashboard status: {valor}",
+      "fecha": "Last updated: {valor}",
+      "noEspecificado": "Not specified",
+      "noEspecificada": "Not specified",
+      "detalles": "ACCOUNTABILITY DASHBOARD DETAILS",
+      "unidadEtiqueta": "Executing unit",
+      "descripcion": "Dashboard description",
+      "enlace": "Direct link to the dashboard",
+      "disponibilidad": "Availability status",
+      "noDisponible": "Not available",
+      "pie": "Official sheet generated from Tu Gobierno en Números — Government of Guatemala",
+      "impresion": "Printed on: {fecha}"
+    }
+  },
+  "glosario": {
+    "rendicion": {
+      "titulo": "Accountability",
+      "descripcion": "the duty of public institutions and officials to report, explain and justify their decisions and results, taking responsibility for their actions and being subject to scrutiny and the corresponding consequences."
+    },
+    "gobiernoAbierto": {
+      "titulo": "Open Government",
+      "descripcion": "a public management model based on transparency, citizen participation, collaboration and innovation to build trust and improve public decision-making."
+    },
+    "datosAbiertos": {
+      "titulo": "Open data",
+      "descripcion": "public information available in open, accessible and reusable formats that can be freely used, shared and redistributed to create public value."
+    },
+    "indicador": {
+      "titulo": "Indicator",
+      "descripcion": "a quantitative or qualitative measure used to evaluate, monitor and communicate the performance, progress or results of a policy, program or process."
+    }
+  }
+}

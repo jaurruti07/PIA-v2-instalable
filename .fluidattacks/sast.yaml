@@ -1,0 +1,44 @@
+# Fluid Attacks SAST (escáner gratuito, imagen fluidattacks/sast) sobre el código NUEVO del portal.
+# Uso local y en .github/workflows/seguridad.yml (ver docs/seguridad/fluid-attacks.md):
+#   docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sast:latest sast scan /repo/.fluidattacks/sast.yaml
+# Rutas con sintaxis de .gitignore, relativas a working_dir. node_modules y .git se omiten siempre.
+namespace: pia-portal
+working_dir: /repo
+language: ES
+output:
+  file_path: /repo/resultados-fluid/sast.sarif
+  format: SARIF
+# Falla (código 1) solo con hallazgos de severidad alta o crítica; los demás quedan en el SARIF.
+strictness_threshold: high
+sast:
+  include:
+    - apps/
+    - packages/
+    - scripts/
+    - tests/
+    - .github/
+    - firestore.rules
+    - firebase.json
+    - firestore.indexes.json
+    - package.json
+    - playwright.config.ts
+    - eslint.config.mjs
+  exclude:
+    # Compilados y generados
+    - dist/
+    - dist-admin/
+    - apps/*/out/
+    - apps/*/.next/
+    - "**/*.tsbuildinfo"
+    - "**/next-env.d.ts"
+    # Terceros publicados tal cual (tesseract.js, WebAssembly): se revisan por SCA, no por SAST
+    - apps/publico/public/vendor/
+    # Imágenes y datos
+    - "**/*.webp"
+    - "**/*.png"
+    - "**/*.ico"
+    - "**/*.gz"
+    # Resultados de pruebas y del propio escáner
+    - test-results/
+    - playwright-report/
+    - resultados-fluid/

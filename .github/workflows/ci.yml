@@ -1,54 +1,152 @@
-name: Verificación (rama Firebase)
+# Integración continua de la rama Firebase del PIA (sitio público apps/publico + panel apps/admin).
+#
+# Corre en cada pull request hacia la rama de integración (`firebase`) y, como flujo reutilizable,
+# dentro de desplegar-pruebas.yml (que lo llama en cada push a `firebase` antes de desplegar).
+# No usa secretos ni credenciales de Google: todo corre contra los emuladores (proyecto demo-pia).
+# Detalle y configuración única en docs/pipeline.md.
+#
+# Acciones fijadas por SHA completo del commit (la versión va en el comentario); Dependabot
+# (.github/dependabot.yml) propone las actualizaciones.
+name: CI
 
 on:
-  push:
   pull_request:
+    branches: [firebase]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # En workflow_call el grupo lleva el prefijo del flujo que llama, para no cancelarse con él.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+  NEXT_TELEMETRY_DISABLED: "1"
+  FIREBASE_CLI_DISABLE_UPDATE_CHECK: "true"
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+
 jobs:
-  verificar:
-    runs-on: ubuntu-latest
+  estatico:
+    name: Lint, tipos, unitarias y compilación de publicación
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Obtener el repositorio
-        uses: actions/checkout@v4
-
-      - name: Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "22"
-          cache: "npm"
+          persist-credentials: false
 
-      # Los emuladores de Firebase (firebase-tools 15) necesitan Java 21.
-      - name: Java 21
-        uses: actions/setup-java@v4
+      - name: Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          distribution: "temurin"
-          java-version: "21"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
-      - name: Instalar dependencias
-        run: npm ci --no-audit --no-fund
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
 
-      - name: Sintaxis y reglas (npm run lint)
+      - name: Lint y tipos (npm run lint)
         run: npm run lint
 
-      - name: Pruebas unitarias
+      - name: Pruebas unitarias (npm run test:unit)
         run: npm run test:unit
 
-      - name: Compilar el sitio (dist/)
-        run: npm run build
+      # Compilación de publicación tal como se despliega en pruebas (--entorno dev): postbuild calcula
+      # la CSP por página y falla ante manejadores en línea; verificar-compilacion.mjs exige la CSP en
+      # cada página, ningún origen de emulador, ningún archivo interno y el proyecto correcto.
+      - name: Compilar el sitio público (--entorno dev)
+        run: npm run build:publico -- --entorno dev
 
-      - name: Revisar que dist/ no publique archivos internos
+      - name: Compilar el panel (--entorno dev)
+        run: npm run build:admin -- --entorno dev
+
+      - name: Revisar la compilación (CSP, sin emuladores, sin archivos internos)
+        run: npm run verificar:compilacion -- --entorno dev
+
+  emuladores:
+    name: Reglas, integración y e2e (emuladores)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Obtener el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # Los emuladores de firebase-tools 15 necesitan Java 21.
+      - name: Java ${{ env.JAVA_VERSION }} (emuladores)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Versiones de firebase-tools y Playwright (claves de caché)
+        id: versiones
         run: |
-          prohibidos=$(find dist \( -type f \( -name '*.json' -o -name '*.md' -o -name '*.sql' -o -name '*.rules' -o -name '.env*' -o -name '*.mjs' \) \) -o \( -type d \( -name scripts -o -name tests \) \) -print)
-          if [ -n "$prohibidos" ]; then
-            echo "dist/ contiene archivos que no deben publicarse:"
-            echo "$prohibidos"
-            exit 1
-          fi
-          echo "dist/ limpio: $(find dist -type f | wc -l) archivos."
+          echo "firebase=$(node -p "require('firebase-tools/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "playwright=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Pruebas de reglas de Firestore (emuladores)
+      - name: Caché de los emuladores de Firebase
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emuladores-firebase-${{ runner.os }}-${{ steps.versiones.outputs.firebase }}
+
+      - name: Caché del navegador de Playwright
+        id: cache-playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.versiones.outputs.playwright }}
+
+      - name: Instalar Chromium para Playwright
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npm run test:e2e:instalar -- --with-deps
+
+      - name: Dependencias del sistema de Chromium (con navegador en caché)
+        if: steps.cache-playwright.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # Emuladores propios (emulators:exec), vacíos: solo las pruebas de reglas.
+      - name: Pruebas de reglas de Firestore (npm run test:rules)
         run: npm run test:rules
+
+      # Emuladores nuevos: semilla + vehículos de prueba (tests/fixtures/) + guardia, integración de
+      # @pia/datos y Playwright de ambos proyectos (scripts/ci/pruebas-emulador.sh).
+      - name: Integración y e2e contra emuladores (npm run test:ci:emulador)
+        run: npm run test:ci:emulador
+
+      - name: Subir informe y trazas de Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Subir registros de los emuladores
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registros-emuladores-${{ github.run_id }}-${{ github.run_attempt }}
+          path: "*-debug.log"
+          retention-days: 7
+          if-no-files-found: ignore

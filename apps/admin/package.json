@@ -1,0 +1,28 @@
+{
+  "name": "@pia/admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Panel de administración del PIA (Next.js, exportación estática, Firebase Authentication + Firestore).",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/compilar.mjs dev",
+    "build": "node scripts/compilar.mjs build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pia/datos": "*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.15.0",
+    "eslint-config-next": "16.5.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
