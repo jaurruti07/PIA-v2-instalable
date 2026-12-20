@@ -2,12 +2,13 @@
 // Formularios de Riesgo en la Mira: una institución evaluada en un ciclo y un ciclo (año) nuevo.
 // La validación real está en validarInstitucionRiesgo / validarAnioRiesgo (@pia/datos/admin) y en
 // firestore.rules; la fecha de actualización es automática.
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
   ESTADOS_RECOLECCION, ESTADOS_RIESGO, NIVELES_RIESGO, SECTORES_RIESGO, VERIFICACIONES_CGC, fechaActualizacionHoy,
   type EntradaInstitucionRiesgo, type InstitucionRiesgoAdmin
 } from '@pia/datos/admin';
-import { Campo, CampoSeleccion, ErrorFormulario } from '@/components/Campo';
+import { Campo, CampoSeleccion } from '@/components/Campo';
+import { FormularioDialogo, SeccionFormulario } from '@/components/FormularioDialogo';
 
 function entradaInstitucion(r: InstitucionRiesgoAdmin | null): EntradaInstitucionRiesgo {
   return {
@@ -48,51 +49,48 @@ export function FormularioInstitucionRiesgo({ tituloId, anio, registro, error, c
   const check = (campo: 'identificacion' | 'analisis' | 'presentacion') =>
     (e: { target: { checked: boolean } }) => setV((x) => ({ ...x, checks: { ...x.checks, [campo]: e.target.checked } }));
 
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
-    onGuardar(v);
-  };
-
   return (
-    <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>{registro ? `Editar institución #${registro.id} (ciclo ${anio})` : `Nueva institución en el ciclo ${anio}`}</h2>
-      <ErrorFormulario mensaje={error} />
-      <div className="rejilla">
-        <Campo etiqueta="Siglas" value={v.siglas} onChange={texto('siglas')} error={campos.siglas} maxLength={100} placeholder="Ej. MINFIN" />
+    <FormularioDialogo tituloId={tituloId} modulo="riesgo" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
+      titulo={registro ? `Editar institución #${registro.id} (ciclo ${anio})` : `Nueva institución en el ciclo ${anio}`}
+      aviso="Registre el estado de cumplimiento y las etapas evaluadas; la fecha se actualiza automáticamente al guardar.">
+      <SeccionFormulario icono="edificio" titulo="Datos de la institución" />
+      <div className="rejilla-2-1">
+        <Campo etiqueta="Nombre de la institución" value={v.nombre} onChange={texto('nombre')} obligatorio error={campos.nombre} maxLength={300}
+          placeholder="Ej. Ministerio de Agricultura, Ganadería y Alimentación" ayuda="Mínimo 3 caracteres." />
+        <Campo etiqueta="Siglas" value={v.siglas} onChange={texto('siglas')} error={campos.siglas} maxLength={100} placeholder="Ej. MAGA" />
+      </div>
+      <div className="rejilla-2">
         <CampoSeleccion etiqueta="Sector" value={v.sector} onChange={texto('sector')} obligatorio error={campos.sector}>
           {opciones(simples(SECTORES_RIESGO), v.sector)}
-        </CampoSeleccion>
-      </div>
-      <Campo etiqueta="Nombre de la institución" value={v.nombre} onChange={texto('nombre')} obligatorio error={campos.nombre} maxLength={300} />
-      <div className="rejilla">
-        <CampoSeleccion etiqueta="Estado de cumplimiento" value={v.estado} onChange={texto('estado')} obligatorio error={campos.estado}>
-          {opciones(ESTADOS_RIESGO, v.estado)}
         </CampoSeleccion>
         <CampoSeleccion etiqueta="Nivel de madurez" value={v.nivel} onChange={texto('nivel')} obligatorio error={campos.nivel}>
           {opciones(simples(NIVELES_RIESGO), v.nivel)}
         </CampoSeleccion>
       </div>
-      <fieldset className="grupo">
-        <legend>Etapas de la Gestión de Riesgos de Corrupción cumplidas</legend>
-        <label className="casilla"><input type="checkbox" checked={v.checks.identificacion} onChange={check('identificacion')} /><span>Identificación</span></label>
-        <label className="casilla"><input type="checkbox" checked={v.checks.analisis} onChange={check('analisis')} /><span>Análisis</span></label>
-        <label className="casilla"><input type="checkbox" checked={v.checks.presentacion} onChange={check('presentacion')} /><span>Presentación</span></label>
-        <label className="casilla">
-          <input type="checkbox" checked={v.buenasPracticas} onChange={(e) => setV((x) => ({ ...x, buenasPracticas: e.target.checked }))} />
-          <span>Buenas prácticas GRC</span>
-        </label>
-      </fieldset>
-      <div className="rejilla">
-        <CampoSeleccion etiqueta="Verificación de hallazgos de la CGC" value={v.verificacionCGC} onChange={texto('verificacionCGC')} error={campos.verificacionCGC}>
-          {opciones(VERIFICACIONES_CGC, v.verificacionCGC ?? '')}
+      <div className="rejilla-2">
+        <CampoSeleccion etiqueta="Estado de cumplimiento" value={v.estado} onChange={texto('estado')} obligatorio error={campos.estado}>
+          {opciones(ESTADOS_RIESGO, v.estado)}
         </CampoSeleccion>
         <Campo etiqueta="Fecha de actualización (automática)" value={registro?.fechaActualizacion || hoy} readOnly ayuda={`Al guardar se registrará ${hoy}.`} />
       </div>
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      </div>
-    </form>
+
+      <SeccionFormulario icono="etapas" titulo="Etapas evaluadas y verificación" />
+      <fieldset className="grupo tarjeta-casillas">
+        <legend>Etapas de la Gestión de Riesgos de Corrupción cumplidas</legend>
+        <div className="casillas-2">
+          <label className="casilla"><input type="checkbox" checked={v.checks.identificacion} onChange={check('identificacion')} /><span>Identificación</span></label>
+          <label className="casilla"><input type="checkbox" checked={v.checks.analisis} onChange={check('analisis')} /><span>Análisis</span></label>
+          <label className="casilla"><input type="checkbox" checked={v.checks.presentacion} onChange={check('presentacion')} /><span>Presentación</span></label>
+          <label className="casilla">
+            <input type="checkbox" checked={v.buenasPracticas} onChange={(e) => setV((x) => ({ ...x, buenasPracticas: e.target.checked }))} />
+            <span>Buenas prácticas GRC</span>
+          </label>
+        </div>
+      </fieldset>
+      <CampoSeleccion etiqueta="Verificación de hallazgos de la CGC" value={v.verificacionCGC} onChange={texto('verificacionCGC')} error={campos.verificacionCGC}>
+        {opciones(VERIFICACIONES_CGC, v.verificacionCGC ?? '')}
+      </CampoSeleccion>
+    </FormularioDialogo>
   );
 }
 
@@ -110,25 +108,16 @@ export function FormularioCiclo({ tituloId, existentes, error, campos, guardando
   const siguiente = String(Math.max(new Date().getFullYear(), ...existentes.map(Number).filter(Number.isFinite)) + 1);
   const [anio, setAnio] = useState(siguiente);
   const [estado, setEstado] = useState('no_iniciado');
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
-    onGuardar(anio, estado);
-  };
   return (
-    <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>Nuevo ciclo de evaluación</h2>
-      <ErrorFormulario mensaje={error} />
-      <p className="ayuda">El ciclo se crea vacío; luego agregue las instituciones evaluadas. Ciclos existentes: {existentes.join(', ') || 'ninguno'}.</p>
-      <div className="rejilla">
+    <FormularioDialogo tituloId={tituloId} modulo="riesgo" titulo="Nuevo ciclo de evaluación" error={error} guardando={guardando}
+      textoGuardar="Crear ciclo" onEnviar={() => onGuardar(anio, estado)} onCancelar={onCancelar}
+      aviso={`El ciclo se crea vacío; luego agregue las instituciones evaluadas. Ciclos existentes: ${existentes.join(', ') || 'ninguno'}.`}>
+      <div className="rejilla-2">
         <Campo etiqueta="Año" inputMode="numeric" value={anio} onChange={(e) => setAnio(e.target.value)} obligatorio error={campos.anio} maxLength={4} />
         <CampoSeleccion etiqueta="Estado de recolección" value={estado} onChange={(e) => setEstado(e.target.value)} obligatorio error={campos.estadoRecoleccion}>
           {ESTADOS_RECOLECCION.map((s) => <option key={s.valor} value={s.valor}>{s.texto}</option>)}
         </CampoSeleccion>
       </div>
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Crear ciclo'}</button>
-      </div>
-    </form>
+    </FormularioDialogo>
   );
 }

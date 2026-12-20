@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Portal de Integridad Activa - PIA">
+  <defs>
+    <radialGradient id="piaBg" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#0F3356"/>
+      <stop offset="100%" stop-color="#05111F"/>
+    </radialGradient>
+    <linearGradient id="piaText" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00C2E0"/>
+      <stop offset="100%" stop-color="#2B82C9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#piaBg)"/>
+  <text x="256" y="314" text-anchor="middle" font-family="Sora, system-ui, -apple-system, sans-serif" font-size="184" font-weight="800" letter-spacing="6" fill="url(#piaText)">PIA</text>
+</svg>

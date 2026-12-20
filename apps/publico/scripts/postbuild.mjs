@@ -8,7 +8,10 @@
 //    como encabezados HTTP en firebase.json (ver docs/migracion-next.md).
 // 2. Páginas puente de las rutas heredadas sin idioma (p. ej. /vehiculos/ → /es/vehiculos/), sin
 //    script en línea: meta refresh + /redireccion-idioma.js (respeta el idioma guardado).
-// 3. Copia el resultado a dist/publico/ en la raíz del repositorio.
+// 3. Aplicación instalable (PWA): páginas «Sin conexión» por idioma (textos de
+//    messages/<idioma>/comun.json, `pwa.sinConexion`) y el service worker /sw.js con la versión de
+//    caché de esta compilación (scripts/pwa.mjs).
+// 4. Copia el resultado a dist/publico/ en la raíz del repositorio.
 //
 // El emulador local de Firestore solo entra en connect-src si la compilación se hizo con
 // `--entorno emulador` (PIA_EMULADOR=1, lo define scripts/compilar.mjs). Sin eso, la CSP es la de
@@ -18,6 +21,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { politicaCsp } from './csp.mjs';
+import { RECURSOS_PWA, RUTA_SIN_CONEXION, codigoServiceWorker, paginaSinConexion, versionCompilacion } from './pwa.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(app, 'out');
@@ -94,8 +98,35 @@ for (const ruta of RUTAS_PUENTE) paginaPuente(ruta);
 if (existsSync(path.join(out, 'index.html'))) throw new Error('out/index.html ya existe: la portada puente lo pisaría.');
 paginaPuente(RUTA_PORTADA_PUENTE);
 
+// Idiomas: las carpetas de messages/ (las mismas de src/i18n/idiomas.ts; generateStaticParams las exporta).
+const mensajes = path.join(app, 'messages');
+const idiomas = readdirSync(mensajes).filter((d) => statSync(path.join(mensajes, d)).isDirectory()).sort((a, b) =>
+  a === IDIOMA_POR_DEFECTO ? -1 : b === IDIOMA_POR_DEFECTO ? 1 : a.localeCompare(b));
+for (const idioma of idiomas) {
+  if (!existsSync(path.join(out, idioma, 'index.html'))) throw new Error(`Falta la portada de ${idioma}: messages/ y src/i18n/idiomas.ts no coinciden.`);
+}
+const textosSinConexion = (idioma) => {
+  const leer = (i) => JSON.parse(readFileSync(path.join(mensajes, i, 'comun.json'), 'utf8')).pwa?.sinConexion ?? {};
+  const base = leer(IDIOMA_POR_DEFECTO);
+  const propio = idioma === IDIOMA_POR_DEFECTO ? {} : leer(idioma);
+  return Object.fromEntries(Object.keys(base).map((k) => [k, typeof propio[k] === 'string' && propio[k].trim() ? propio[k] : base[k]]));
+};
+mkdirSync(path.join(out, RUTA_SIN_CONEXION), { recursive: true });
+for (const idioma of idiomas) {
+  const html = paginaSinConexion({ idioma, lang: idioma === 'es' ? 'es-GT' : idioma, textos: textosSinConexion(idioma) });
+  writeFileSync(path.join(out, RUTA_SIN_CONEXION, `${idioma}.html`), html);
+}
+for (const recurso of RECURSOS_PWA) {
+  if (!existsSync(path.join(out, recurso))) throw new Error(`Falta ${recurso} (recurso de la aplicación instalable).`);
+}
+const version = versionCompilacion([
+  ...archivosHtml(out).sort().map((a) => readFileSync(a)),
+  ...RECURSOS_PWA.map((r) => readFileSync(path.join(out, r)))
+]);
+writeFileSync(path.join(out, 'sw.js'), codigoServiceWorker({ version, idiomas, idiomaPorDefecto: IDIOMA_POR_DEFECTO }));
+
 rmSync(destino, { recursive: true, force: true });
 mkdirSync(path.dirname(destino), { recursive: true });
 cpSync(out, destino, { recursive: true });
 
-console.log(`CSP (${conEmulador ? 'con emulador' : 'producción'}) con hashes en ${paginas} páginas (${totalHashes} scripts en línea); puentes: /, ${RUTAS_PUENTE.join(', ')}; copiado a ${path.relative(path.resolve(app, '..', '..'), destino)}/`);
+console.log(`CSP (${conEmulador ? 'con emulador' : 'producción'}) con hashes en ${paginas} páginas (${totalHashes} scripts en línea); puentes: /, ${RUTAS_PUENTE.join(', ')}; service worker ${version} (${idiomas.length} páginas sin conexión); copiado a ${path.relative(path.resolve(app, '..', '..'), destino)}/`);

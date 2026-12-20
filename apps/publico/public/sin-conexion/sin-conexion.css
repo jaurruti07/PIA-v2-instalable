@@ -1,0 +1,30 @@
+/* Página «Sin conexión» de la aplicación instalable (aspecto de offline.html del heredado). Usa las
+   fuentes del sistema: las del sitio están en /_next/static y pueden no estar guardadas. */
+:root { --navy: #05111F; --cyan: #00C2E0; --texto: #E8F1F8; --tenue: #A9C2D4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: radial-gradient(circle at top, #0F2D4A 0%, var(--navy) 65%); color: var(--texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: center;
+}
+.tarjeta {
+  max-width: 460px; width: 100%; background: rgba(12, 32, 51, 0.92); border: 1px solid rgba(0, 194, 224, 0.24);
+  border-radius: 22px; padding: 2.25rem 2rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.marca { display: block; width: 68px; height: 68px; border-radius: 18px; margin: 0 auto 1.25rem; border: 1px solid rgba(0, 194, 224, 0.3); }
+h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.7rem; color: #FFFFFF; }
+p { font-size: 0.94rem; line-height: 1.58; color: var(--tenue); margin-bottom: 1.35rem; }
+.nota {
+  font-size: 0.8rem; line-height: 1.48; color: #C4D6E4; background: rgba(0, 194, 224, 0.08);
+  border: 1px solid rgba(0, 194, 224, 0.2); border-radius: 10px; padding: 0.75rem 0.95rem; text-align: left;
+}
+.acciones { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; padding: 0.72rem 1.4rem; border-radius: 50px;
+  font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none; border: 1px solid transparent;
+}
+.boton-primario { background: var(--cyan); color: var(--navy); }
+.boton-primario:hover { background: #14d7f5; }
+.boton-secundario { background: transparent; color: var(--texto); border-color: rgba(255, 255, 255, 0.3); }
+.boton-secundario:hover { background: rgba(255, 255, 255, 0.08); }
+.boton:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }

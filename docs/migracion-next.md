@@ -240,6 +240,58 @@ Funciones multilingües y de audio del sitio heredado (pendientes de migrar con 
 | Búsqueda por voz (`SpeechRecognition`) | vehículos, directorio, tableros, Canales | migrada en las cuatro (`src/lib/useBusquedaPorVoz.ts`, `es-ES`/`en`) |
 | Guía oculta de Canales (lectura de la página) | Canales | no migrada; la lectura de la página está en el panel de accesibilidad |
 
+## Recorrido guiado y aplicación instalable (port de origin/main, diciembre de 2026)
+
+El equipo de la CNC agregó al sitio heredado, después del commit del que se portó este sitio
+(`1fb2a85`), un recorrido guiado (`7a2d6a8`, `js/pia-tour.js`) y la aplicación instalable (`94fd931`,
+`js/pia-pwa.js`, `sw.js`, `manifest.json`, `offline.html`, `icons/`). Ambos están portados:
+
+**Recorrido guiado** (`src/features/recorrido/`, en el diseño raíz: todas las páginas):
+
+- Botón flotante «Recorrido guiado» abajo a la izquierda (mismo aspecto y posición); se abre solo la
+  primera vez que se visita cada página, a los 900 ms, si no hay otro diálogo abierto, y se recuerda
+  en `localStorage` con las claves del heredado (`pia_tour_seen_v1_<página>`, `portal` = portada).
+  Sale con Salir, ×, clic fuera o Esc; las flechas cambian de paso; «Finalizar» en el último.
+- Pasos por página en `pasos.ts` (los del heredado con los selectores de este sitio); los que no tienen
+  un elemento visible se omiten. Textos en `comun.recorrido` (español del original; inglés traducido;
+  en los idiomas mayas se ve el español hasta que se traduzca desde el panel).
+- Posición del foco y del globo: `posicionRecorrido` (`@pia/datos`, con pruebas), mismo algoritmo del
+  heredado; los valores se aplican por CSSOM (la CSP no admite estilos en línea).
+- Diferencias deliberadas: es un `<dialog>` modal nativo (foco atrapado, resto de la página inerte, el
+  foco vuelve al botón), con el paso anunciado (`aria-live`) y sin animaciones con
+  `prefers-reduced-motion`; la portada no tiene el paso «Asistente virtual PIA» (Lupita no se usa en
+  esta rama) y en su lugar presenta el panel de accesibilidad e idioma.
+
+**Aplicación instalable** (`src/features/pwa/`, `public/manifest.webmanifest`, `public/icons/` copiados de
+`origin/main:icons/`, `public/sin-conexion/`, `scripts/pwa.mjs`):
+
+- Botón «Instalar aplicación PIA» en la portada (acciones del encabezado) y en la franja inferior del
+  pie, como el original. Usa el diálogo nativo del navegador si lo ofreció (`beforeinstallprompt`); si
+  no, la guía por plataforma (iPhone/iPad, Android, Edge, Chrome/Windows; `detectarPlataforma` en
+  `@pia/datos`). Ya instalada: «Aplicación PIA instalada» / «PIA instalada»; dentro de la aplicación, el
+  de la portada se oculta y el del pie queda deshabilitado. Aviso «Sin conexión» mientras no hay red.
+- Manifiesto único para el sitio (`start_url` `/`: la página puente lleva al idioma guardado; atajos a
+  las páginas puente de Directorio, Canales, Tableros y Riesgo, como el original). En español.
+- `postbuild.mjs` genera `/sw.js` (versión de caché = huella de la compilación) y una página «Sin
+  conexión» por idioma (`/sin-conexion/<idioma>.html`, textos de `comun.pwa.sinConexion`, CSP propia,
+  sin scripts ni estilos en línea). Política del worker: red primero para la navegación sin guardar HTML
+  (sin red, la página «Sin conexión» del idioma), caché para `/_next/static/**`, nada de otros orígenes
+  (Firestore) ni de JSON. El registro solo ocurre en la exportación (`next dev` no lo tiene). Detalle y
+  análisis de seguridad en `docs/seguridad/owasp-top10.md` (A08).
+- Diferencias deliberadas: sin aviso «Hay una nueva versión… Actualizar» (el HTML nunca sale de la
+  caché, así que la versión nueva se activa sola sin dejar páginas viejas); el original guardaba CSS,
+  JS e imágenes de cualquier ruta y fuentes de CDN; aquí solo el cascarón con huella. El panel no lleva
+  manifiesto ni worker (el original enlazaba el manifiesto también en el panel).
+- Pruebas: `tests/unit/pwa-publico.test.mjs` (worker en un entorno simulado), `tests/e2e/recorrido-pwa.spec.ts`.
+  Las demás pruebas e2e del sitio corren con el recorrido marcado como visto y con los service workers
+  bloqueados (`playwright.config.ts`).
+
+**Pie:** como en el original, el logotipo de la franja inferior es el de cada página (portada: PIA;
+vehículos: Transparencia Vehicular; directorio, tableros, canales y riesgo: el suyo), el logotipo de
+Transparencia Vehicular junto a la frase solo está en vehículos, y Canales muestra la nota
+«Confidencialidad y Seguridad» (`comun.pie.seguridadTitulo/Texto`). El enlace «AdminPIA» se omite a
+propósito (el panel es un sitio aparte).
+
 ## Seguridad
 
 - **CSP** sin `unsafe-inline` ni `unsafe-eval`, en `<meta http-equiv="Content-Security-Policy">` de cada

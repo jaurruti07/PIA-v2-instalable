@@ -1,0 +1,194 @@
+/* Aplicación instalable: botones «Instalar aplicación PIA» (portada y pie), guía de instalación y aviso
+   «Sin conexión». Mismo aspecto que css/pia-pwa.css del heredado. */
+
+.pwa-boton-portada {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(0, 194, 224, 0.12);
+    color: #E8F8FC;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 194, 224, 0.55);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+.pwa-boton-portada:hover {
+    background: rgba(0, 194, 224, 0.24);
+    border-color: var(--cyan);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(0, 194, 224, 0.24);
+}
+.pwa-boton-portada:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.pwa-boton-portada.instalada { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.12); }
+.pwa-boton-portada.instalada i { color: #22C55E; }
+
+.pwa-boton-pie {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0.48rem 0.95rem;
+    border-radius: 8px;
+    background: rgba(0, 194, 224, 0.1);
+    border: 1px solid rgba(0, 194, 224, 0.36);
+    color: #D9F5FA;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pwa-boton-pie i { color: var(--cyan); font-size: 0.8rem; }
+.pwa-boton-pie:hover { background: rgba(0, 194, 224, 0.2); border-color: var(--cyan); color: #FFFFFF; }
+.pwa-boton-pie:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.pwa-boton-pie.instalada { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: #BBF7D0; }
+.pwa-boton-pie.instalada i { color: #22C55E; }
+.pwa-boton-pie:disabled { cursor: default; }
+.pwa-pie-instalar { display: inline-flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Guía de instalación (dentro del <dialog> compartido). */
+.pwa-guia.dialogo { max-width: min(500px, calc(100vw - 2rem)); }
+.pwa-guia-caja {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 18px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 24px 64px rgba(5, 17, 31, 0.36);
+    overflow: hidden;
+    font-family: var(--font-body);
+    animation: pwa-entrada 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pwa-entrada {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+.pwa-guia-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.25rem 1.4rem 1.05rem;
+    border-bottom: 1px solid #E2E8F0;
+    background: #F8FAFC;
+}
+.pwa-guia-logo { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; border: 1px solid rgba(15, 44, 89, 0.14); object-fit: cover; }
+.pwa-guia-cabecera-texto { flex: 1; min-width: 0; }
+.pwa-guia-titulo { margin: 0; font-family: var(--font-head); font-size: 1.05rem; font-weight: 700; color: #05111F; line-height: 1.25; }
+.pwa-guia-subtitulo { margin: 0.18rem 0 0; font-size: 0.8rem; color: #475569; }
+.pwa-guia-cerrar {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.pwa-guia-cerrar:hover { background: #F1F5F9; color: #05111F; }
+.pwa-guia-cuerpo { padding: 1.2rem 1.4rem; text-align: left; }
+.pwa-guia-plataforma {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.95rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0F2C59;
+    background: #F0F6FC;
+    border: 1px solid #DBEAFE;
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+}
+.pwa-guia-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.pwa-guia-paso { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.89rem; line-height: 1.45; color: #1E293B; }
+.pwa-guia-paso-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: #0F2C59;
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.pwa-guia-nota {
+    margin: 1rem 0 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    color: #475569;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+.pwa-guia-nota i { color: #0F2C59; margin-top: 2px; flex-shrink: 0; }
+.pwa-guia-pie { padding: 0.9rem 1.4rem; border-top: 1px solid #E2E8F0; background: #F8FAFC; display: flex; justify-content: flex-end; }
+.pwa-guia-entendido {
+    background: #0F2C59;
+    color: #FFFFFF;
+    border: 1px solid #0F2C59;
+    border-radius: 8px;
+    padding: 0.58rem 1.25rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pwa-guia-entendido:hover { background: #163B75; }
+.pwa-guia-cerrar:focus-visible,
+.pwa-guia-entendido:focus-visible { outline: 3px solid #0F2C59; outline-offset: 2px; }
+
+/* Aviso «Sin conexión»: encima del botón del recorrido, abajo a la izquierda. */
+.pwa-sin-conexion {
+    position: fixed;
+    left: 20px;
+    bottom: 78px;
+    z-index: 9001;
+    max-width: min(420px, calc(100vw - 40px));
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: #05111F;
+    color: #E8F1F8;
+    border: 1px solid rgba(245, 166, 35, 0.55);
+    box-shadow: 0 12px 30px rgba(5, 17, 31, 0.32);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.pwa-sin-conexion.visible { display: flex; }
+.pwa-sin-conexion i { color: var(--amber); }
+
+@media (max-width: 640px) {
+    .pwa-boton-portada { width: 100%; max-width: 310px; }
+    .pwa-sin-conexion { left: 12px; right: 12px; bottom: 68px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pwa-boton-portada, .pwa-boton-pie { transition: none; }
+    .pwa-guia-caja { animation: none; }
+}
+
+@media print {
+    .pwa-boton-portada, .pwa-boton-pie, .pwa-sin-conexion { display: none; }
+}

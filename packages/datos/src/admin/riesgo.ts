@@ -293,7 +293,10 @@ export type InstitucionRiesgoValidada = Omit<InstitucionRiesgo, 'id' | 'fechaAct
 export function validarInstitucionRiesgo(e: EntradaInstitucionRiesgo): InstitucionRiesgoValidada {
   const campos: Campos = {};
   const siglas = texto(campos, 'siglas', e.siglas, 'Las siglas', { max: 100 });
+  // Obligatorio y de al menos 3 caracteres tras recortar (como schema-validator.js del heredado,
+  // commit c5c9a61); firestore.rules exige lo mismo con nombre.trim().size() >= 3.
   const nombre = texto(campos, 'nombre', e.nombre, 'El nombre de la institución', { min: 3, max: 300 });
+  if (!nombre) campos.nombre = 'El nombre de la institución es obligatorio.';
   const sector = opcion(campos, 'sector', e.sector, SECTORES_RIESGO, 'El sector');
   const estado = opcion(campos, 'estado', e.estado, ESTADOS_RIESGO.map((x) => x.valor), 'El estado de cumplimiento');
   const nivel = opcion(campos, 'nivel', e.nivel, NIVELES_RIESGO, 'El nivel');

@@ -10,6 +10,10 @@ import { defineConfig, devices } from '@playwright/test';
 const PUERTO = 3200;
 // Panel de administración (apps/admin → dist-admin/): proyecto `admin`, servidor propio.
 const PUERTO_ADMIN = 3400;
+// El recorrido guiado se abre solo en la primera visita a cada página: en las demás pruebas se marca
+// como ya visto (tests/e2e/recorrido-pwa.spec.ts lo prueba con almacenamiento vacío).
+const RECORRIDO_VISTO = ['portal', 'directorio', 'canales', 'tableros', 'riesgo', 'vehiculos']
+  .map((p) => ({ name: `pia_tour_seen_v1_${p}`, value: '1' }));
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -30,7 +34,13 @@ export default defineConfig({
     {
       name: 'chromium',
       testIgnore: 'admin/**',
-      use: { ...devices['Desktop Chrome'], ...(process.env.CI ? {} : { channel: 'chrome' }) }
+      use: {
+        ...devices['Desktop Chrome'], ...(process.env.CI ? {} : { channel: 'chrome' }),
+        // Sin service worker salvo en las pruebas de la aplicación instalable (no debe ocultar
+        // peticiones a la red que las pruebas cuentan).
+        serviceWorkers: 'block',
+        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PUERTO}`, localStorage: RECORRIDO_VISTO }] }
+      }
     },
     {
       // npm run test:e2e:admin (compila el panel con --entorno emulador y corre solo este proyecto).

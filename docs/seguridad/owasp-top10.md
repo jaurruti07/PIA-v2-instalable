@@ -256,6 +256,28 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
 - Despliegues: lo hace el flujo de CI (otro agente); `seguridad.yml` no despliega. Imágenes de
   escáneres fijadas por digest y acciones por SHA.
 - Bitácora (A01-02, A09-01).
+- **Service worker del sitio público** (`/sw.js`, alcance `/`, agregado al portar la PWA del sitio de
+  la CNC, diciembre de 2026). Superficie nueva y cómo se acota (código en
+  `apps/publico/scripts/pwa.mjs`, pruebas en `tests/unit/pwa-publico.test.mjs` y
+  `tests/e2e/recorrido-pwa.spec.ts`):
+  - Lo genera la compilación (no se edita a mano) y se sirve desde el propio origen con
+    `Cache-Control: no-cache` (`firebase.json`); el navegador busca versiones nuevas en cada
+    navegación (`updateViaCache: 'none'`) y al volver a la pestaña. Se registra desde un archivo del
+    paquete de Next, sin script en línea; `worker-src 'self'` y `manifest-src 'self'` ya estaban en la
+    CSP, así que no cambió.
+  - No intercepta otros orígenes (Firestore, Identity Toolkit, Google APIs), ni peticiones que no sean
+    `GET`, ni direcciones con consulta, ni JSON: los datos siempre van a la red y siguen la caché propia
+    de `@pia/datos` (60 s). El HTML de las páginas nunca se guarda (red primero; sin red, la página
+    estática «Sin conexión»), así que no puede quedar una página vieja ni un texto editado sin
+    actualizar. Solo guarda `/_next/static/**` (nombres con huella), íconos, manifiesto y la página
+    «Sin conexión»; la caché lleva la versión de la compilación y las demás se borran al activarse.
+  - El panel es otro sitio de Hosting (otro origen): el worker no lo alcanza y el panel no registra
+    ninguno. Diferencia con el original de la CNC: aquel guardaba con «red primero» cualquier `.css`,
+    `.js` o imagen del sitio y fuentes de CDN (opacas), y su página sin conexión tenía estilos y un
+    manejador `onclick` en línea.
+  - Riesgo residual: un worker comprometido persistiría en los navegadores hasta su próxima
+    actualización (como cualquier archivo publicado, depende de la integridad del despliegue: A08).
+    Para retirarlo, publicar un `sw.js` que llame a `self.registration.unregister()`.
 
 ### A09:2025 Security Logging and Alerting Failures
 
@@ -299,6 +321,10 @@ Muchos archivos de `packages/datos/src` y `apps/*/src` citan `model.js` o `pia-u
 comentarios (procedencia del port); no son dependencias.
 
 ## Pruebas nuevas o cambiadas
+
+- `tests/unit/pwa-publico.test.mjs` y `tests/e2e/recorrido-pwa.spec.ts` (service worker: no
+  intercepta Firestore ni otros orígenes, no guarda HTML, página «Sin conexión» sin scripts ni estilos
+  en línea).
 
 - `tests/rules/auditoria-seguridad.test.mjs` (23 pruebas de ataque). Usa el proyecto
   `PIA_REGLAS_PROYECTO` (por defecto `demo-auditoria`) y se niega a correr contra `demo-pia`, para no

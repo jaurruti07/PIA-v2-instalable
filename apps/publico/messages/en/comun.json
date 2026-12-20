@@ -32,7 +32,13 @@
     "logoPia": "Active Integrity Portal",
     "logoVehicular": "Vehicle Transparency",
     "redes": "Social media of the Government of Guatemala",
-    "logoGobierno": "Government logo"
+    "logoGobierno": "Government logo",
+    "logoDirectorio": "Executive Access Directory",
+    "logoTableros": "Your Government in Numbers",
+    "logoCanales": "Channels for Integrity",
+    "logoRiesgo": "Risk in Sight",
+    "seguridadTitulo": "Confidentiality and security:",
+    "seguridadTexto": "We guarantee the confidential, secure and protected handling of every administrative complaint, in line with public integrity standards."
   },
   "heroe": {
     "diapositiva": "Slide {numero}",
@@ -93,5 +99,225 @@
     "region": "Translation notice",
     "texto": "Preliminary machine translation, pending review by native speakers.",
     "cerrar": "Close notice"
+  },
+  "recorrido": {
+    "abrir": "Guided tour",
+    "abrirEtiqueta": "Start the guided tour",
+    "dialogo": "Guided tour of the portal",
+    "paso": "Step {n} of {total}",
+    "salir": "Exit",
+    "salirEtiqueta": "Exit the tour",
+    "anterior": "Previous",
+    "siguiente": "Next",
+    "finalizar": "Finish",
+    "ayudaTeclado": "Use the left and right arrow keys to change step and Escape to exit.",
+    "paginas": {
+      "portal": "Home",
+      "directorio": "Directory",
+      "canales": "Channels",
+      "tableros": "Dashboards",
+      "riesgo": "Risks",
+      "vehiculos": "Vehicles"
+    },
+    "pasos": {
+      "portal": {
+        "menu": {
+          "titulo": "Navigation menu",
+          "descripcion": "Reach every module, organised in four areas: Access information, Explore data, Learn and Report irregularities."
+        },
+        "acciones": {
+          "titulo": "Main actions",
+          "descripcion": "Explore the ecosystem's platforms, file an administrative complaint or install the PIA app directly on your device."
+        },
+        "cifras": {
+          "titulo": "The ecosystem in figures",
+          "descripcion": "See an up-to-date summary of the main transparency, integrity and active-channel indicators."
+        },
+        "plataformas": {
+          "titulo": "Integrated platforms",
+          "descripcion": "Swipe and select any module to browse directories, accountability dashboards, risk management and complaint channels."
+        },
+        "accesibilidad": {
+          "titulo": "Accessibility and languages",
+          "descripcion": "Change the portal language, turn on high contrast, adjust the text size or listen to the page read aloud."
+        },
+        "instalar": {
+          "titulo": "Install the PIA app",
+          "descripcion": "From the footer you can also install the whole portal as an app, once, on Windows, Android or iPhone."
+        }
+      },
+      "directorio": {
+        "consulta": {
+          "titulo": "Quick lookup",
+          "descripcion": "Use this button to go straight to the list of Public Information Units (UIP) of the Executive Branch."
+        },
+        "cobertura": {
+          "titulo": "Directory coverage",
+          "descripcion": "See how many institutions have an official email, phone, online request and proactively published information."
+        },
+        "filtros": {
+          "titulo": "Filters and voice search",
+          "descripcion": "Filter by type of agency or institution, search by text or use the microphone to dictate your query."
+        },
+        "vista": {
+          "titulo": "View and theme",
+          "descripcion": "Switch between list and card view, as you prefer, to explore contact details and direct links."
+        },
+        "exportar": {
+          "titulo": "Export the list",
+          "descripcion": "Download the visible directory results as a PDF when you need to keep a reference."
+        }
+      },
+      "canales": {
+        "acceso": {
+          "titulo": "Official channels",
+          "descripcion": "Jump straight to the list of official complaint and probity channels of the Executive Branch."
+        },
+        "resumen": {
+          "titulo": "Channel summary",
+          "descripcion": "See the total number of enabled channels and of institutions registered in the module."
+        },
+        "filtros": {
+          "titulo": "Filters and smart search",
+          "descripcion": "Filter by type of entity or institution, type what you are looking for or use voice search; then press Search or Reset filters."
+        },
+        "vista": {
+          "titulo": "Change the view",
+          "descripcion": "Show the channels as detailed cards or as a compact table, and click any institution to see all its details."
+        },
+        "exportar": {
+          "titulo": "Download the directory",
+          "descripcion": "Export the filtered channels as PDF or Excel to share or consult them easily."
+        }
+      },
+      "tableros": {
+        "ir": {
+          "titulo": "Go to the dashboards",
+          "descripcion": "Jump straight to the catalogue of accountability dashboards published by the institutions."
+        },
+        "filtros": {
+          "titulo": "Search and filter dashboards",
+          "descripcion": "Filter by type of institution or specific entity, or search by acronym, name or description, even by voice."
+        },
+        "explorar": {
+          "titulo": "Explore each dashboard",
+          "descripcion": "Select any card to open the institution's details and reach the official link to its dashboard."
+        },
+        "exportar": {
+          "titulo": "Export results",
+          "descripcion": "Download the filtered catalogue as PDF or Excel for analysis or reference."
+        },
+        "glosario": {
+          "titulo": "Glossary",
+          "descripcion": "Read key definitions and concepts to better understand accountability information."
+        }
+      },
+      "riesgo": {
+        "ciclo": {
+          "titulo": "Choose a cycle",
+          "descripcion": "Pick the evaluation year to update the indicators and the list of institutions."
+        },
+        "indicadores": {
+          "titulo": "Compliance indicators",
+          "descripcion": "Get a quick overview of the institutions evaluated and their progress in risk management."
+        },
+        "catalogo": {
+          "titulo": "Institution catalogue",
+          "descripcion": "Search by name or acronym, filter by type of agency or compliance status and export the table to Excel or PDF."
+        },
+        "graficas": {
+          "titulo": "Charts and comparison",
+          "descripcion": "Explore institutional results visually and compare how they changed between evaluation cycles."
+        }
+      },
+      "vehiculos": {
+        "placa": {
+          "titulo": "Look up by plate number",
+          "descripcion": "Enter the official plate number and press Look up to check the vehicle's public information."
+        },
+        "camara": {
+          "titulo": "Camera, image or voice",
+          "descripcion": "Take a photo framing the plate, upload an image from your device or dictate the plate with the microphone."
+        },
+        "semaforo": {
+          "titulo": "Compliance traffic light",
+          "descripcion": "See how many institutions meet the vehicle transparency criteria, in real time."
+        },
+        "catalogo": {
+          "titulo": "Institution catalogue",
+          "descripcion": "Filter by type of institution, status or criterion to see compliance details."
+        }
+      }
+    }
+  },
+  "pwa": {
+    "instalar": "Install the PIA app",
+    "instalada": "PIA app installed",
+    "instaladaCorta": "PIA installed",
+    "instaladaAviso": "Portal de Integridad Activa installed successfully.",
+    "yaEnAplicacion": "You are already using the installed PIA app.",
+    "sinConexionAviso": "You are offline. Procedures, complaints and up-to-date data need an internet connection.",
+    "guia": {
+      "subtitulo": "Portal de Integridad Activa · One-time installation",
+      "cerrar": "Close",
+      "entendido": "Got it",
+      "logo": "PIA",
+      "nota": "A single installation includes every public page and module of PIA. Complaints and administrative procedures are always processed securely online.",
+      "instalada": {
+        "insignia": "App already installed on this device",
+        "titulo": "PIA is already installed",
+        "pasos": {
+          "1": "Look for the institutional <b>PIA (Portal de Integridad Activa)</b> icon on your desktop, Start menu or home screen.",
+          "2": "Open it from that shortcut to browse every page and module in its own window.",
+          "3": "There is no need to install it again; new versions are applied automatically."
+        }
+      },
+      "ios": {
+        "insignia": "iPhone / iPad (iOS · Safari)",
+        "titulo": "Install the PIA app on iPhone / iPad",
+        "pasos": {
+          "1": "Open the portal in <b>Safari</b> and tap the <b>Share</b> button in the bottom or top bar.",
+          "2": "Scroll down and choose <b>“Add to Home Screen”</b>.",
+          "3": "Confirm the name <b>PIA</b> and tap <b>Add</b> to reach the whole portal from a single institutional icon."
+        }
+      },
+      "android": {
+        "insignia": "Android (Google Chrome)",
+        "titulo": "Install the PIA app on Android",
+        "pasos": {
+          "1": "In <b>Google Chrome</b>, tap the three-dot menu (<b>⋮</b>) in the top right corner.",
+          "2": "Choose <b>“Install app”</b> or <b>“Add to Home screen”</b>.",
+          "3": "Confirm to create a single shortcut to every PIA module."
+        }
+      },
+      "edge": {
+        "insignia": "Windows 10/11 (Microsoft Edge)",
+        "titulo": "Install the PIA app in Microsoft Edge",
+        "pasos": {
+          "1": "Click the <b>Install app</b> icon at the right end of the address bar.",
+          "2": "You can also open the menu (<b>⋯</b>) → <b>Apps</b> → <b>Install Portal de Integridad Activa</b>.",
+          "3": "Confirm to open PIA in its own window on Windows with all its sections."
+        }
+      },
+      "general": {
+        "insignia": "Web browser",
+        "insigniaChromeWindows": "Windows 10/11 (Google Chrome)",
+        "insigniaWindows": "Windows 10/11",
+        "titulo": "Install the PIA app",
+        "pasos": {
+          "1": "In <b>Google Chrome</b> or <b>Microsoft Edge</b>, click the install icon in the address bar.",
+          "2": "You can also open the browser menu and choose <b>“Install Portal de Integridad Activa”</b> (or <i>Save and share → Install page as app</i>).",
+          "3": "Confirm the installation to have a single shortcut to the whole portal."
+        }
+      }
+    },
+    "sinConexion": {
+      "titulo": "No internet connection",
+      "texto": "The Portal de Integridad Activa could not be reached right now. Check your connection and try again.",
+      "nota": "For security and confidentiality, complaint channels, up-to-date institutional data and administrative modules need an active connection and are not stored offline.",
+      "reintentar": "Try again",
+      "inicio": "Go to the home page",
+      "logo": "Portal de Integridad Activa - PIA"
+    }
   }
 }

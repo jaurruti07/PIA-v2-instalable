@@ -2,12 +2,13 @@
 // Formulario de institución vehicular: datos básicos, los 7 criterios del lineamiento (estado y
 // documento de respaldo) y documentos públicos. La validación real está en validarInstitucion
 // (@pia/datos) y firestore.rules.
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { CRITERIOS_VEHICULARES } from '@pia/datos';
 import {
   MAX_DOCUMENTOS_PUBLICOS, TITULOS_CRITERIOS, type EntradaInstitucion, type InstitucionAdmin
 } from '@pia/datos/admin';
-import { Campo, CampoSeleccion, ErrorFormulario } from '@/components/Campo';
+import { Campo, CampoSeleccion } from '@/components/Campo';
+import { FormularioDialogo, SeccionFormulario } from '@/components/FormularioDialogo';
 import { EnlaceDocumento } from '@/components/EnlaceDocumento';
 
 const ESTADOS: { valor: string; texto: string }[] = [
@@ -48,24 +49,23 @@ export function FormularioInstitucion({ tituloId, inicial, editando, error, camp
   const documento = (i: number, campo: 'tipo' | 'titulo' | 'url', valor: string) =>
     setV((x) => ({ ...x, documentosPublicos: x.documentosPublicos.map((d, j) => (j === i ? { ...d, [campo]: valor } : d)) }));
 
-  const enviar = (e: FormEvent) => { e.preventDefault(); onGuardar(v); };
-
   return (
-    <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>{editando ? `Editar ${inicial.nombre}` : 'Nueva institución vehicular'}</h2>
-      <ErrorFormulario mensaje={error} />
-      <div className="rejilla">
+    <FormularioDialogo tituloId={tituloId} modulo="vehiculos_instituciones" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
+      titulo={editando ? `Editar ${inicial.nombre}` : 'Nueva institución vehicular'}
+      aviso="Registre el cumplimiento de cada criterio del lineamiento con su documento de respaldo y los documentos públicos de la institución.">
+      <SeccionFormulario icono="edificio" titulo="Datos de la institución" />
+      <div className="rejilla-2-1">
         <Campo etiqueta="Nombre" value={v.nombre} onChange={(e) => setV((x) => ({ ...x, nombre: e.target.value }))} obligatorio error={campos.nombre}
           readOnly={editando} maxLength={191} ayuda={editando ? 'El nombre es el identificador de la institución y no se puede cambiar.' : 'Debe coincidir con el nombre que usan los vehículos.'} />
         <Campo etiqueta="Siglas" value={v.siglas} onChange={(e) => setV((x) => ({ ...x, siglas: e.target.value }))} obligatorio error={campos.siglas} maxLength={100} />
-        <Campo etiqueta="Sector" value={v.sector} onChange={(e) => setV((x) => ({ ...x, sector: e.target.value }))} obligatorio error={campos.sector} maxLength={160} />
       </div>
+      <Campo etiqueta="Sector" value={v.sector} onChange={(e) => setV((x) => ({ ...x, sector: e.target.value }))} obligatorio error={campos.sector} maxLength={160} />
 
-      <h3>Criterios del lineamiento</h3>
+      <SeccionFormulario icono="escudo" titulo="Criterios del lineamiento" />
       {CRITERIOS_VEHICULARES.map((k) => {
         const c = v.criterios[k] ?? { estado: '' };
         return (
-          <fieldset key={k} className="grupo">
+          <fieldset key={k} className="grupo tarjeta-casillas">
             <legend>{TITULOS_CRITERIOS[k] ?? k}</legend>
             <div className="rejilla">
               <CampoSeleccion etiqueta="Estado" value={c.estado} onChange={(e) => criterio(k, 'estado', e.target.value)} error={campos[`criterio_${k}_estado`]}>
@@ -80,11 +80,11 @@ export function FormularioInstitucion({ tituloId, inicial, editando, error, camp
         );
       })}
 
-      <h3>Documentos públicos</h3>
+      <SeccionFormulario icono="documento" titulo="Documentos públicos" />
       {campos.documentosPublicos ? <p className="error-campo">{campos.documentosPublicos}</p> : null}
       {v.documentosPublicos.length === 0 ? <p className="tenue">Sin documentos.</p> : null}
       {v.documentosPublicos.map((d, i) => (
-        <fieldset key={i} className="grupo">
+        <fieldset key={i} className="grupo tarjeta-casillas">
           <legend>Documento {i + 1}</legend>
           <div className="rejilla">
             <Campo etiqueta="Tipo" value={d.tipo ?? ''} onChange={(e) => documento(i, 'tipo', e.target.value)} error={campos[`documento_${i}_tipo`]} maxLength={180} />
@@ -100,11 +100,6 @@ export function FormularioInstitucion({ tituloId, inicial, editando, error, camp
         onClick={() => setV((x) => ({ ...x, documentosPublicos: [...x.documentosPublicos, { tipo: '', titulo: '', url: '' }] }))}>
         Agregar documento
       </button>
-
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      </div>
-    </form>
+    </FormularioDialogo>
   );
 }

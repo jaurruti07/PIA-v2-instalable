@@ -1,0 +1,53 @@
+{
+  "id": "/",
+  "name": "Portal de Integridad Activa",
+  "short_name": "PIA",
+  "description": "Ecosistema digital de transparencia, datos abiertos, integridad pública y canales de denuncia del Gobierno de Guatemala.",
+  "lang": "es-GT",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#05111F",
+  "background_color": "#05111F",
+  "categories": ["government", "productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icons/pia-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pia-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pia-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/pia-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Directorio Acceso al Ejecutivo",
+      "short_name": "Directorio",
+      "description": "Unidades de Información Pública del Ejecutivo",
+      "url": "/directorio/",
+      "icons": [{ "src": "/icons/pia-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Canales por la Integridad",
+      "short_name": "Canales",
+      "description": "Canales oficiales de denuncia y probidad",
+      "url": "/canales-por-la-integridad/",
+      "icons": [{ "src": "/icons/pia-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tu Gobierno en Números",
+      "short_name": "Tableros",
+      "description": "Tableros de rendición de cuentas",
+      "url": "/gobierno_en_numeros/",
+      "icons": [{ "src": "/icons/pia-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Riesgo en la Mira",
+      "short_name": "Riesgos",
+      "description": "Gestión de riesgos de corrupción",
+      "url": "/riesgo/",
+      "icons": [{ "src": "/icons/pia-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

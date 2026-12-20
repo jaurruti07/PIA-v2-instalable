@@ -22,3 +22,6 @@ export * from './guia-multilingue';
 export * from './textos-editables';
 export * from './grafica';
 export * from './textos-i18n';
+// Recorrido guiado y aplicación instalable (PWA) del sitio público.
+export * from './recorrido';
+export * from './pwa';

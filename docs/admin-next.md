@@ -212,9 +212,37 @@ absolutas desde la raíz: el panel debe servirse en la raíz de su sitio, no baj
 4. **Permiso**: agregar la `Pantalla` en `permisos.ts` (`puedeVerPantalla`) y la ruta en
    `apps/admin/src/lib/rutas.ts`.
 5. **Pantalla** en `apps/admin/src/app/(panel)/<ruta>/`: `page.tsx` (metadatos) + componente cliente
-   que usa `useCarga`, `Campo`, `Dialogo`, `useConfirmar`, `useAvisos` y `avisoResultado`.
+   que usa `useCarga`, `Campo`, `Dialogo`, `useConfirmar`, `useAvisos` y `avisoResultado`. El formulario
+   de alta/edición dentro del `Dialogo` usa `FormularioDialogo` + `SeccionFormulario` (ver «Aspecto de
+   los formularios en diálogo»); agregue el subtítulo del módulo en `SUBTITULOS_MODULO`.
 6. **Pruebas**: unitarias en `packages/datos/test/admin/`, integración contra emuladores y un caso e2e
    en `tests/e2e/admin/`.
+
+## Aspecto de los formularios en diálogo (port del commit c5c9a61)
+
+La CNC rediseñó el modal CRUD del panel heredado en el commit `c5c9a61` de `origin/main` («unified
+institutional CRUD modal and risk validation»). Se portó su aspecto, no su código, a los formularios de
+directorio, canales, tableros, riesgo (institución y ciclo), vehículos e instituciones vehiculares:
+
+- `apps/admin/src/components/FormularioDialogo.tsx`: encabezado con título y **subtítulo por módulo**
+  (mismos textos que el heredado, p. ej. «Módulo Riesgo en la Mira · Vigilancia y Gestión de Riesgos»),
+  aviso informativo breve, cuerpo desplazable, **pie fijo** con Cancelar/Guardar y botón «Cerrar
+  ventana». `SeccionFormulario` dibuja los encabezados de sección con ícono; `Icono.tsx` son íconos SVG
+  propios dentro del HTML (el panel no carga Font Awesome: CSP sin terceros). Estilos en
+  `src/styles/admin.css` (`.formulario-dialogo`, `.rejilla-2`, `.rejilla-2-1`, `.tarjeta-casillas`,
+  `.casillas-2`…), con una sola columna por debajo de 640 px.
+- Accesibilidad conservada: `<dialog>` nativo, etiquetas asociadas, errores por campo, error general con
+  `role="alert"` (el cuerpo vuelve arriba al aparecer). El botón «Cerrar ventana» está al final del DOM y
+  se dibuja arriba a la derecha, para que el foco inicial siga en el primer campo.
+- Diferencias deliberadas: textos en mayúscula de oración (no «Title Case»); etiquetas de los campos sin
+  cambios (las usan las pruebas e2e); se conservan las listas cerradas y reglas propias (sector, nivel,
+  estado y verificación de la CGC en riesgo; el heredado tiene «Verificación CGC / Observaciones» como
+  texto libre); no hay «Datos Sombra» en canales (ver abajo) ni campo «Canales habilitados» editable (se
+  calcula); sin tema oscuro (el panel no lo tiene).
+- Validación nueva de riesgo, como `schema-validator.js` del heredado: el nombre de la institución es
+  obligatorio y debe tener **al menos 3 caracteres** tras recortar (`validarInstitucionRiesgo`, error por
+  campo). `firestore.rules` exige lo mismo (`nombre.trim().size() >= 3` en `pia_riesgo_instituciones`),
+  con su prueba de ataque en `tests/rules/auditoria-seguridad.test.mjs`. La semilla cumple (mínimo 22).
 
 ## Diferencias con el panel heredado (notas históricas)
 
@@ -319,6 +347,8 @@ emuladores en `test/admin/textos-ui-multilingue.integracion.test.ts`; e2e en
   (`payload.size() <= 80`; la semilla usa 45) y los términos se limitan a 64 caracteres (`MAX_LARGO_TERMINO`,
   como recortaba el modelo heredado), así que los
   textos más largos no se pueden traducir con el diccionario; el heredado solo aceptaba 45 términos fijos. Los textos
-  `footer.security_title/text` de Canales del heredado no existen en el sitio nuevo. El ícono del KPI no
+  `footer.security_title/text` de Canales del heredado no se migran como textos editables del panel (la
+nota del pie de Canales está en el catálogo, `comun.pie.seguridadTitulo/Texto`, y se edita en «Textos e
+idiomas»). El ícono del KPI no
   se dibuja en la cinta del sitio nuevo. Los gestores heredados de estos módulos no tenían exportación
   propia; entran en la exportación global (`conjuntosExportacion`).

@@ -511,6 +511,12 @@ table tbody tr:hover {
     display: block;
 }
 .footer-brand p { font-size: 0.85rem; line-height: 1.7; }
+.footer-brand .footer-seguridad {
+    display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 1rem; padding: 0.75rem 0.9rem;
+    border-radius: 10px; border: 1px solid rgba(0,194,224,0.18); background: rgba(0,194,224,0.06);
+    font-size: 0.8rem; line-height: 1.55;
+}
+.footer-brand .footer-seguridad i { color: var(--cyan); margin-top: 0.2rem; flex-shrink: 0; }
 .footer-col .footer-titulo {
     font-family: var(--font-head);
     font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em;

@@ -32,7 +32,13 @@
     "logoPia": "Portal Integridad Activa",
     "logoVehicular": "Transparencia Vehicular",
     "redes": "Redes sociales del Gobierno de Guatemala",
-    "logoGobierno": "Logo gobierno"
+    "logoGobierno": "Logo gobierno",
+    "logoDirectorio": "Directorio de Acceso al Ejecutivo",
+    "logoTableros": "Tu Gobierno en Números",
+    "logoCanales": "Canales por la Integridad",
+    "logoRiesgo": "Riesgo en la Mira",
+    "seguridadTitulo": "Confidencialidad y Seguridad:",
+    "seguridadTexto": "Garantizamos el tratamiento reservado, seguro y protegido de cada denuncia administrativa en apego a los estándares de integridad pública."
   },
   "heroe": {
     "diapositiva": "Diapositiva {numero}",
@@ -93,5 +99,225 @@
     "region": "Aviso sobre la traducción",
     "texto": "Traducción preliminar automática, pendiente de revisión por hablantes nativos.",
     "cerrar": "Cerrar aviso"
+  },
+  "recorrido": {
+    "abrir": "Recorrido guiado",
+    "abrirEtiqueta": "Iniciar recorrido guiado",
+    "dialogo": "Recorrido guiado del portal",
+    "paso": "Paso {n} de {total}",
+    "salir": "Salir",
+    "salirEtiqueta": "Salir del recorrido",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "finalizar": "Finalizar",
+    "ayudaTeclado": "Use las flechas izquierda y derecha para cambiar de paso y Escape para salir.",
+    "paginas": {
+      "portal": "Inicio",
+      "directorio": "Directorio",
+      "canales": "Canales",
+      "tableros": "Tableros",
+      "riesgo": "Riesgos",
+      "vehiculos": "Vehículos"
+    },
+    "pasos": {
+      "portal": {
+        "menu": {
+          "titulo": "Menú de navegación",
+          "descripcion": "Accede a todos los módulos organizados en cuatro áreas: Accede a la información, Explora datos, Aprende y Reporta irregularidades."
+        },
+        "acciones": {
+          "titulo": "Acciones principales",
+          "descripcion": "Explora las plataformas del ecosistema, presenta una denuncia administrativa o instala la aplicación PIA directamente en tu dispositivo."
+        },
+        "cifras": {
+          "titulo": "Ecosistema en cifras",
+          "descripcion": "Consulta un resumen actualizado con los principales indicadores de transparencia, integridad y canales activos."
+        },
+        "plataformas": {
+          "titulo": "Plataformas integradas",
+          "descripcion": "Desliza y selecciona cualquier módulo para consultar directorios, tableros de rendición de cuentas, gestión de riesgos y canales de denuncia."
+        },
+        "accesibilidad": {
+          "titulo": "Accesibilidad e idiomas",
+          "descripcion": "Cambia el idioma del portal, activa el alto contraste, ajusta el tamaño del texto o escucha la página en voz alta."
+        },
+        "instalar": {
+          "titulo": "Instalar aplicación PIA",
+          "descripcion": "Desde el pie de página también puedes instalar el portal completo como aplicación una sola vez para Windows, Android o iPhone."
+        }
+      },
+      "directorio": {
+        "consulta": {
+          "titulo": "Consulta rápida",
+          "descripcion": "Usa este botón para ir directamente al listado de Unidades de Información Pública (UIP) del Organismo Ejecutivo."
+        },
+        "cobertura": {
+          "titulo": "Cobertura del directorio",
+          "descripcion": "Revisa cuántas instituciones cuentan con correo oficial, teléfono, solicitud en línea e información pública de oficio."
+        },
+        "filtros": {
+          "titulo": "Filtros y búsqueda por voz",
+          "descripcion": "Filtra por tipo de dependencia o institución, busca por texto o utiliza el micrófono para dictar tu consulta."
+        },
+        "vista": {
+          "titulo": "Vista y tema",
+          "descripcion": "Alterna entre vista de lista o tarjetas según tu preferencia para explorar los datos de contacto y enlaces directos."
+        },
+        "exportar": {
+          "titulo": "Exportar listado",
+          "descripcion": "Descarga en formato PDF los resultados visibles del directorio cuando necesites conservar una referencia."
+        }
+      },
+      "canales": {
+        "acceso": {
+          "titulo": "Acceso a canales oficiales",
+          "descripcion": "Desplázate directamente al listado de vías oficiales de denuncia y probidad del Organismo Ejecutivo."
+        },
+        "resumen": {
+          "titulo": "Resumen de canales",
+          "descripcion": "Consulta el total de canales habilitados y de instituciones registradas en el módulo."
+        },
+        "filtros": {
+          "titulo": "Filtros y búsqueda inteligente",
+          "descripcion": "Filtra por tipo de entidad o institución, escribe lo que buscas o usa la búsqueda por voz; luego presiona Buscar o Restablecer filtros."
+        },
+        "vista": {
+          "titulo": "Cambiar visualización",
+          "descripcion": "Visualiza los canales en tarjetas detalladas o en una tabla compacta, y haz clic en cualquier institución para ver todos sus datos."
+        },
+        "exportar": {
+          "titulo": "Descargar directorio",
+          "descripcion": "Exporta los canales filtrados en formato PDF o Excel para compartir o consultar fácilmente."
+        }
+      },
+      "tableros": {
+        "ir": {
+          "titulo": "Ir a los tableros",
+          "descripcion": "Salta directamente al catálogo de tableros de rendición de cuentas publicados por las instituciones."
+        },
+        "filtros": {
+          "titulo": "Buscar y filtrar tableros",
+          "descripcion": "Filtra por tipo de institución, entidad específica o busca por siglas, nombre o descripción incluso usando voz."
+        },
+        "explorar": {
+          "titulo": "Explorar cada tablero",
+          "descripcion": "Selecciona cualquier tarjeta para abrir el detalle de la institución y acceder al enlace oficial de su tablero."
+        },
+        "exportar": {
+          "titulo": "Exportar resultados",
+          "descripcion": "Descarga el catálogo filtrado en PDF o Excel para análisis o consulta."
+        },
+        "glosario": {
+          "titulo": "Glosario informativo",
+          "descripcion": "Consulta definiciones y conceptos clave para interpretar mejor la información de rendición de cuentas."
+        }
+      },
+      "riesgo": {
+        "ciclo": {
+          "titulo": "Seleccionar ciclo",
+          "descripcion": "Elige el año de evaluación para actualizar los indicadores y el listado institucional."
+        },
+        "indicadores": {
+          "titulo": "Indicadores de cumplimiento",
+          "descripcion": "Visualiza rápidamente el panorama general de instituciones evaluadas y sus avances en gestión de riesgos."
+        },
+        "catalogo": {
+          "titulo": "Catálogo institucional",
+          "descripcion": "Busca por nombre o siglas, filtra por tipo de dependencia o estado de cumplimiento y exporta la tabla a Excel o PDF."
+        },
+        "graficas": {
+          "titulo": "Gráficas y comparativa",
+          "descripcion": "Explora visualmente los resultados institucionales y compara la evolución entre ciclos de evaluación."
+        }
+      },
+      "vehiculos": {
+        "placa": {
+          "titulo": "Consulta por número de placa",
+          "descripcion": "Ingresa el número de placa oficial y presiona Consultar para verificar la información pública del vehículo."
+        },
+        "camara": {
+          "titulo": "Cámara, imagen o voz",
+          "descripcion": "Toma una fotografía encuadrando la placa, sube una imagen desde tu dispositivo o dicta la placa con el micrófono."
+        },
+        "semaforo": {
+          "titulo": "Semáforo de cumplimiento",
+          "descripcion": "Revisa cuántas instituciones cumplen los criterios de transparencia vehicular en tiempo real."
+        },
+        "catalogo": {
+          "titulo": "Catálogo institucional",
+          "descripcion": "Filtra por tipo de institución, estado o criterio evaluado para consultar el detalle de cumplimiento."
+        }
+      }
+    }
+  },
+  "pwa": {
+    "instalar": "Instalar aplicación PIA",
+    "instalada": "Aplicación PIA instalada",
+    "instaladaCorta": "PIA instalada",
+    "instaladaAviso": "Portal de Integridad Activa instalado correctamente.",
+    "yaEnAplicacion": "Ya está utilizando la aplicación instalada de PIA.",
+    "sinConexionAviso": "Sin conexión. Los trámites, denuncias y datos actualizados requieren internet.",
+    "guia": {
+      "subtitulo": "Portal de Integridad Activa · Instalación única",
+      "cerrar": "Cerrar",
+      "entendido": "Entendido",
+      "logo": "PIA",
+      "nota": "Una sola instalación incluye todas las páginas y módulos públicos de PIA. Las denuncias y gestiones administrativas siempre se procesan de forma segura en línea.",
+      "instalada": {
+        "insignia": "Aplicación ya instalada en este dispositivo",
+        "titulo": "PIA ya se encuentra instalada",
+        "pasos": {
+          "1": "Busque el ícono institucional de <b>PIA (Portal de Integridad Activa)</b> en su escritorio, menú Inicio o pantalla de inicio.",
+          "2": "Ábrala desde ese acceso directo para navegar por todas las páginas y módulos en ventana independiente.",
+          "3": "No es necesario instalarla nuevamente; las nuevas versiones se aplicarán automáticamente."
+        }
+      },
+      "ios": {
+        "insignia": "iPhone / iPad (iOS · Safari)",
+        "titulo": "Instalar aplicación PIA en iPhone / iPad",
+        "pasos": {
+          "1": "Abra el portal en <b>Safari</b> y toque el botón <b>Compartir</b> en la barra inferior o superior.",
+          "2": "Deslice hacia abajo y seleccione <b>«Añadir a pantalla de inicio»</b>.",
+          "3": "Confirme el nombre <b>PIA</b> y toque <b>Añadir</b> para acceder a todo el portal desde un único ícono institucional."
+        }
+      },
+      "android": {
+        "insignia": "Android (Google Chrome)",
+        "titulo": "Instalar aplicación PIA en Android",
+        "pasos": {
+          "1": "En <b>Google Chrome</b>, toque el menú de tres puntos (<b>⋮</b>) en la esquina superior derecha.",
+          "2": "Seleccione <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.",
+          "3": "Confirme para crear un único acceso directo con acceso a todos los módulos de PIA."
+        }
+      },
+      "edge": {
+        "insignia": "Windows 10/11 (Microsoft Edge)",
+        "titulo": "Instalar aplicación PIA en Microsoft Edge",
+        "pasos": {
+          "1": "Haga clic en el ícono de <b>Instalar aplicación</b> en el extremo derecho de la barra de direcciones.",
+          "2": "También puede abrir el menú (<b>⋯</b>) → <b>Aplicaciones</b> → <b>Instalar Portal de Integridad Activa</b>.",
+          "3": "Confirme para abrir PIA en una ventana independiente en Windows con todas sus secciones integradas."
+        }
+      },
+      "general": {
+        "insignia": "Navegador web",
+        "insigniaChromeWindows": "Windows 10/11 (Google Chrome)",
+        "insigniaWindows": "Windows 10/11",
+        "titulo": "Instalar aplicación PIA",
+        "pasos": {
+          "1": "En <b>Google Chrome</b> o <b>Microsoft Edge</b>, haga clic en el ícono de instalación ubicado en la barra de direcciones.",
+          "2": "También puede abrir el menú del navegador y elegir <b>«Instalar Portal de Integridad Activa»</b> (o <i>Guardar y compartir → Instalar página como aplicación</i>).",
+          "3": "Confirme la instalación para contar con un único acceso directo a todo el portal."
+        }
+      }
+    },
+    "sinConexion": {
+      "titulo": "Sin conexión a internet",
+      "texto": "No fue posible conectarse al Portal de Integridad Activa en este momento. Verifique su conexión e intente nuevamente.",
+      "nota": "Por seguridad y confidencialidad, los canales de denuncia, los datos institucionales actualizados y los módulos administrativos requieren conexión activa y no se almacenan sin conexión.",
+      "reintentar": "Reintentar",
+      "inicio": "Ir al inicio",
+      "logo": "Portal de Integridad Activa - PIA"
+    }
   }
 }

@@ -190,6 +190,19 @@ describe('riesgo: validación', () => {
     }));
     expect(Object.keys(e.campos ?? {}).sort()).toEqual(['estado', 'identificacion', 'nivel', 'nombre', 'sector', 'verificacionCGC']);
   });
+  it('nombre de la institución: obligatorio y de al menos 3 caracteres tras recortar', () => {
+    expect(errorDe(() => validarInstitucionRiesgo({ ...base, nombre: '' })).campos).toEqual({ nombre: 'El nombre de la institución es obligatorio.' });
+    expect(errorDe(() => validarInstitucionRiesgo({ ...base, nombre: '   ' })).campos).toEqual({ nombre: 'El nombre de la institución es obligatorio.' });
+    expect(errorDe(() => validarInstitucionRiesgo({ ...base, nombre: '  ab  ' })).campos)
+      .toEqual({ nombre: 'El nombre de la institución debe tener al menos 3 caracteres.' });
+    expect(validarInstitucionRiesgo({ ...base, nombre: '  MEM  ' }).nombre).toBe('MEM');
+  });
+  it('la semilla de riesgo cumple la validación del nombre', () => {
+    const nombres = (semilla('riesgo') as { years: Record<string, { instituciones: { nombre: string }[] }> }).years;
+    const todos = Object.values(nombres).flatMap((y) => y.instituciones.map((i) => i.nombre));
+    expect(todos.length).toBeGreaterThan(0);
+    for (const n of todos) expect(validarInstitucionRiesgo({ ...base, nombre: n }).nombre.length).toBeGreaterThanOrEqual(3);
+  });
   it('año del ciclo', () => {
     expect(validarAnioRiesgo(' 2029 ')).toBe('2029');
     expect(errorDe(() => validarAnioRiesgo('29')).campos).toHaveProperty('anio');

@@ -20,7 +20,12 @@ agentes de programación: [`AGENTS.md`](AGENTS.md).
 | Panel (`apps/admin`) | sitio aparte, solo en español | Edición de los módulos, textos e idiomas, visibilidad de páginas, usuarios y bitácora |
 
 Cada página pública puede ocultarse desde el panel (*Visibilidad de páginas*). En los datos iniciales
-Transparencia Vehicular está **oculta**.
+Transparencia Vehicular está **visible** (como en el sitio de la CNC desde el 18 de diciembre de 2026).
+
+El sitio público incluye además, como el sitio de la CNC: un **recorrido guiado** por página (botón
+flotante abajo a la izquierda; se abre solo en la primera visita) y la **aplicación instalable** (PWA:
+botón «Instalar aplicación PIA» en la portada y el pie, manifiesto, íconos, service worker y página «Sin
+conexión»). Detalle en `docs/migracion-next.md` («Recorrido guiado» y «Aplicación instalable»).
 
 ## Arquitectura
 
@@ -85,6 +90,8 @@ lectura y nadie puede descargar la flota. Chasis y motor nunca son públicos.
 - **Bitácora:** cada cambio del panel agrega una entrada en `pia_audit_logs`; nadie puede editarlas
   ni borrarlas.
 - **CSP estricta** por página (calculada al compilar), sin estilos ni scripts en línea.
+- **Service worker** del sitio público solo para el cascarón estático: nunca guarda HTML, ni respuestas
+  de Firestore u otros orígenes; el panel no lo lleva (ver `docs/seguridad/owasp-top10.md`, A08).
 - Auditoría OWASP Top 10, escáneres de Fluid Attacks y ajustes de consola: `docs/seguridad/`.
 
 ## Desarrollo local

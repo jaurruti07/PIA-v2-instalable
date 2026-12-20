@@ -1,0 +1,144 @@
+// Recorrido guiado y aplicación instalable (PWA) del sitio público, portados del sitio de la CNC
+// (commits 7a2d6a8 y 94fd931 de origin/main).
+import { expect, test, type Page } from '@playwright/test';
+import { fijarVisibilidad } from './apoyo';
+
+let violacionesCsp: string[] = [];
+
+test.beforeEach(({ page }) => {
+  violacionesCsp = [];
+  page.on('console', (m) => { if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violacionesCsp.push(m.text()); });
+});
+
+test.afterEach(() => {
+  expect(violacionesCsp, 'violaciones de CSP en consola').toEqual([]);
+});
+
+const recorrido = (page: Page) => page.getByRole('dialog', { name: 'Recorrido guiado del portal' });
+
+test.describe('recorrido guiado (primera visita)', () => {
+  // Almacenamiento vacío: el recorrido aún no se vio en ninguna página.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('se abre solo, avanza con botones y flechas, Esc lo cierra y se recuerda', async ({ page }) => {
+    await page.goto('/es/');
+    const dialogo = recorrido(page);
+    await expect(dialogo).toBeVisible();
+    await expect(dialogo.getByText(/Paso 1 de \d+/)).toBeVisible();
+    await expect(dialogo.getByRole('heading', { name: 'Menú de navegación' })).toBeVisible();
+    // El foco queda en el botón principal, dentro del diálogo.
+    await expect(dialogo.getByRole('button', { name: 'Siguiente' })).toBeFocused();
+    await dialogo.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(dialogo.getByRole('heading', { name: 'Acciones principales' })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialogo.getByRole('heading', { name: 'Ecosistema en cifras' })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialogo.getByRole('heading', { name: 'Acciones principales' })).toBeVisible();
+    await expect(dialogo.getByRole('button', { name: 'Anterior' })).toBeVisible();
+    // Sin asistente Lupita: ningún paso lo menciona.
+    await expect(dialogo.getByText('Asistente virtual')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(dialogo).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('pia_tour_seen_v1_portal'))).toBe('1');
+
+    // Ya visto: no se abre solo; el botón flotante lo abre y, al salir, el foco vuelve al botón.
+    await page.reload();
+    await page.waitForTimeout(1500);
+    await expect(dialogo).toBeHidden();
+    const boton = page.getByRole('button', { name: 'Iniciar recorrido guiado' });
+    await boton.click();
+    await expect(dialogo).toBeVisible();
+    await dialogo.getByRole('button', { name: 'Salir del recorrido' }).click();
+    await expect(dialogo).toBeHidden();
+    await expect(boton).toBeFocused();
+  });
+
+  test('cada página tiene sus pasos; Finalizar cierra en el último', async ({ page }) => {
+    const restaurar = await fijarVisibilidad({ vehiculos: true });
+    try {
+      await page.goto('/es/vehiculos/');
+      const dialogo = recorrido(page);
+      await expect(dialogo).toBeVisible();
+      await expect(dialogo.getByRole('heading', { name: 'Consulta por número de placa' })).toBeVisible();
+      const total = Number((await dialogo.getByText(/Paso 1 de \d+/).textContent())?.match(/de (\d+)/)?.[1]);
+      expect(total).toBeGreaterThanOrEqual(3);
+      for (let i = 1; i < total; i++) await dialogo.getByRole('button', { name: 'Siguiente' }).click();
+      await dialogo.getByRole('button', { name: 'Finalizar' }).click();
+      await expect(dialogo).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('pia_tour_seen_v1_vehiculos'))).toBe('1');
+      // Otra página sigue sin verse: se abre allí.
+      await page.goto('/en/directorio/');
+      await expect(page.getByRole('dialog', { name: 'Guided tour of the portal' })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: 'Guided tour of the portal' }).getByRole('button', { name: 'Next' })).toBeVisible();
+    } finally {
+      await restaurar();
+    }
+  });
+});
+
+test('botón «Instalar aplicación PIA» en la portada y el pie: abre la guía de instalación', async ({ page }) => {
+  await page.goto('/es/');
+  // Manifiesto enlazado y servido.
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(href).toBe('/manifest.webmanifest');
+  const manifiesto = await (await page.request.get(href ?? '')).json() as { short_name: string; start_url: string; icons: unknown[] };
+  expect(manifiesto.short_name).toBe('PIA');
+  expect(manifiesto.start_url).toBe('/');
+  expect(manifiesto.icons.length).toBe(4);
+
+  const portada = page.locator('#inicio').getByRole('button', { name: 'Instalar aplicación PIA' });
+  const pie = page.locator('footer').getByRole('button', { name: 'Instalar aplicación PIA' });
+  await expect(portada).toBeVisible();
+  await expect(pie).toBeVisible();
+  // Sin el diálogo nativo del navegador (beforeinstallprompt), se muestra la guía por plataforma.
+  await pie.click();
+  const guia = page.getByRole('dialog', { name: /Instalar aplicación PIA/ });
+  await expect(guia).toBeVisible();
+  await expect(guia.getByRole('listitem')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(guia).toBeHidden();
+  await expect(pie).toBeFocused();
+  // El pie no enlaza al panel de administración.
+  await expect(page.locator('footer').getByRole('link', { name: /Admin/i })).toHaveCount(0);
+});
+
+test.describe('service worker', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('se registra, no intercepta Firestore y sin red muestra la página «Sin conexión» del idioma', async ({ page, context }) => {
+    await page.goto('/es/');
+    const registro = await page.evaluate(async () => {
+      const r = await navigator.serviceWorker.ready;
+      return { alcance: r.scope, script: r.active?.scriptURL ?? '' };
+    });
+    expect(registro.alcance).toBe('http://127.0.0.1:3200/');
+    expect(registro.script).toBe('http://127.0.0.1:3200/sw.js');
+    await page.reload();
+    expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    // Las lecturas de Firestore van directo a la red (el worker no las responde).
+    const firestore = page.waitForResponse((r) => r.url().includes('127.0.0.1:8085'));
+    await page.goto('/es/directorio/');
+    expect((await firestore).fromServiceWorker()).toBe(false);
+    // La caché del worker solo guarda el cascarón: nada de HTML de páginas ni de Firestore.
+    const guardadas = await page.evaluate(async () => {
+      const urls: string[] = [];
+      for (const nombre of await caches.keys()) {
+        for (const req of await (await caches.open(nombre)).keys()) urls.push(new URL(req.url).pathname);
+      }
+      return urls;
+    });
+    expect(guardadas).toContain('/sin-conexion/es.html');
+    expect(guardadas.filter((u) => /^\/(es|en)\//.test(u) || u.includes('8085'))).toEqual([]);
+
+    await context.setOffline(true);
+    try {
+      await page.goto('/en/riesgo/');
+      await expect(page.getByRole('heading', { level: 1, name: 'No internet connection' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/en/');
+    } finally {
+      await context.setOffline(false);
+    }
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { level: 1 }).first()).not.toHaveText('No internet connection');
+  });
+});

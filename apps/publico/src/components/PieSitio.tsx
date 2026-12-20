@@ -1,8 +1,13 @@
 'use client';
 // Pie compartido. Los textos con clave `footer.*` son editables desde el panel (useTextosSitio).
-// A diferencia del sitio heredado, no enlaza al panel de administración: es un sitio aparte.
+// A diferencia del sitio heredado, no enlaza al panel de administración («AdminPIA»): es un sitio aparte.
+// Como en el heredado, el logotipo de la franja inferior es el de cada página, Canales lleva la nota de
+// confidencialidad y el pie tiene el botón «Instalar aplicación PIA».
 import { useLocale, useTranslations } from 'next-intl';
-import { ENLACES_EXTERNOS, PAGINAS, hrefPagina, type ClavePagina } from '@/lib/rutas';
+import { BotonInstalar } from '@/features/pwa/BotonInstalar';
+import { usePathname } from '@/i18n/navigation';
+import { urlImagen } from '@/lib/imagenes';
+import { ENLACES_EXTERNOS, PAGINAS, hrefPagina, paginaDeRuta, type ClavePagina } from '@/lib/rutas';
 import { useVisibilidadPaginas } from '@/lib/visibilidad';
 import { useTextosSitio } from '@/lib/useTextosSitio';
 
@@ -14,6 +19,16 @@ function useEnlacePagina() {
     return { href: hrefPagina(clave, idioma), visible: vis ? paginas[vis] : true };
   };
 }
+
+// Logotipo de la franja inferior del pie por página (el del heredado en cada una).
+const LOGO_PAGINA = {
+  inicio: { src: '/img/logoPIA.png', alt: 'logoPia' },
+  vehiculos: { src: '/img/LogotransparenciaVH.png', alt: 'logoVehicular' },
+  directorio: { src: '/img/logodirectorio2.png', alt: 'logoDirectorio' },
+  tableros: { src: '/img/gobierno_en_numerosV2.png', alt: 'logoTableros' },
+  canales: { src: '/img/L2.png', alt: 'logoCanales' },
+  riesgo: { src: '/img/Logo%20RM%20sin%20fondo-transparente.png', alt: 'logoRiesgo' }
+} as const satisfies Record<ClavePagina, { src: string; alt: string }>;
 
 function Externo({ clave, children }: { clave: 'codede' | 'radiografia' | 'acadeti' | 'vigilando'; children: React.ReactNode }) {
   const t = useTranslations('comun.menu');
@@ -30,6 +45,8 @@ export function PieSitio() {
   const ts = useTextosSitio();
   const idioma = useLocale();
   const enlace = useEnlacePagina();
+  const pagina = paginaDeRuta(usePathname()) ?? 'inicio';
+  const logo = LOGO_PAGINA[pagina];
   const correo = ts('footer.contact_email').trim();
   // Como en el sitio heredado, el texto del sitio web es editable y el enlace lleva a la portada.
   const web = ts('footer.contact_web').trim();
@@ -46,9 +63,15 @@ export function PieSitio() {
             <div className="logos-row">
               <img src="/img/L1.webp" alt={tm('logoGobierno')} loading="lazy" />
               <img src="/img/logoPIA.webp" alt={t('logoPia')} loading="lazy" />
-              <img src="/img/LogotransparenciaVH.webp" alt={t('logoVehicular')} loading="lazy" />
+              {pagina === 'vehiculos' ? <img src="/img/LogotransparenciaVH.webp" alt={t('logoVehicular')} loading="lazy" /> : null}
             </div>
             <p>{ts('footer.brand_phrase')}</p>
+            {pagina === 'canales' ? (
+              <p className="footer-seguridad">
+                <i className="fas fa-shield-halved" aria-hidden="true" />
+                <span><strong>{t('seguridadTitulo')}</strong> {t('seguridadTexto')}</span>
+              </p>
+            ) : null}
           </div>
           <div className="footer-col">
             <h2 className="footer-titulo">{ts('footer.col3_title')}</h2>
@@ -95,9 +118,12 @@ export function PieSitio() {
         </div>
         <div className="footer-bottom">
           <p>{ts('footer.copyright')}</p>
+          <div className="pwa-pie-instalar">
+            <BotonInstalar ubicacion="pie" className="pwa-boton-pie" />
+          </div>
           <div className="footer-logos">
             <img src="/img/L1.webp" alt={t('logoGobierno')} loading="lazy" />
-            <img src="/img/LogotransparenciaVH.webp" alt={t('logoVehicular')} loading="lazy" />
+            <img src={urlImagen(logo.src)} alt={t(logo.alt)} loading="lazy" />
           </div>
         </div>
       </div>

@@ -275,7 +275,7 @@ service cloud.firestore {
         data.id is int && data.id >= 0 && data.id <= 1000000 &&
         isReqString(data.anio, 12) &&
         isOptString(data.siglas, 100) &&
-        isReqString(data.nombre, 300) &&
+        isReqString(data.nombre, 300) && data.nombre.trim().size() >= 3 &&
         isOptString(data.sector, 160) &&
         isOptString(data.estado, 80) &&
         isOptString(data.nivel, 100) &&

@@ -294,6 +294,28 @@ describe('Forma de los documentos (campos extra, tipos, tamaños, IDs)', () => {
     await assertFails(deleteDoc(ref));
   });
 
+  it('riesgo: el nombre de la institución exige al menos 3 caracteres sin contar espacios (como el panel)', async () => {
+    const op = { uid: 'uid_riesgo', email: 'riesgo@pia-auditoria.test' };
+    const ciclo = { docId: 'ciclo_2099', anio: '2099', estado_recoleccion: 'no_iniciado', fecha_actualizacion: '', ribbon_stats: [] };
+    const institucion = (nombre) => ({
+      docId: 'riesgo_2099_1', fk_ciclo_doc_id: 'ciclo_2099', id: 1, anio: '2099', siglas: '', nombre, sector: 'Ministerios',
+      estado: 'cumple', nivel: 'Básico', check_identificacion: false, check_analisis: false, check_presentacion: false,
+      buenas_practicas: false, verificacion_cgc: '', fecha_actualizacion: '2099-01-01'
+    });
+    await env.withSecurityRulesDisabled(async (c) => {
+      const d = c.firestore();
+      await setDoc(doc(d, 'pia_users_roles', op.uid), ts(rol(op.uid, op.email, 'data_operator', ['riesgo'], 'active', 7)));
+      await setDoc(doc(d, 'pia_riesgo_ciclos', ciclo.docId), ts(ciclo));
+    });
+    const ref = doc(db(op), 'pia_riesgo_instituciones', 'riesgo_2099_1');
+    await assertFails(setDoc(ref, ts(institucion('x'))));
+    await assertFails(setDoc(ref, ts(institucion('ab'))));
+    await assertFails(setDoc(ref, ts(institucion('   ab   '))));
+    await assertSucceeds(setDoc(ref, ts(institucion('Ministerio de Prueba'))));
+    // Tampoco se puede acortar al editar.
+    await assertFails(setDoc(ref, ts(institucion('  '))));
+  });
+
   it('documento de casi 1 MiB por REST: el paquete se limita a 900,000 caracteres', async () => {
     const grande = 'x'.repeat(900_001);
     const status = await rest('PATCH', '/published_data/canales', {

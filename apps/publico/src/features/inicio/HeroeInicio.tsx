@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { FondoHeroe, type Fondo } from '@/components/FondoHeroe';
 import { EnlaceExterno } from '@/components/EnlaceExterno';
 import { ENLACES_EXTERNOS } from '@/lib/rutas';
+import { BotonInstalar } from '@/features/pwa/BotonInstalar';
 import { useTextosInicio } from './useTextosInicio';
 
 // Fondos por defecto (los de la portada heredada); el panel los reemplaza con `ui_config`.
@@ -36,6 +37,7 @@ export function HeroeInicio() {
           <EnlaceExterno href={ENLACES_EXTERNOS.vigilando} className="btn-primary" avisoVentana={tm('abreNuevaVentana')}>
             <i className="fas fa-flag-checkered" aria-hidden="true" /> {te('hero.cta_report')}
           </EnlaceExterno>
+          <BotonInstalar ubicacion="portada" className="pwa-boton-portada" />
         </div>
       </div>
     </section>

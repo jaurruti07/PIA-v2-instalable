@@ -1,11 +1,11 @@
 {
   "pages": {
     "directorio": true,
-    "vehiculos": false,
+    "vehiculos": true,
     "tableros": true,
     "riesgo": true,
     "canales": true
   },
-  "updatedAt": "2026-12-17T20:29:03.702Z",
-  "updatedBy": "deteccionydenuncia@cnc.gob.gt"
+  "updatedAt": "2026-12-18T14:27:45.092Z",
+  "updatedBy": "cloud-sync"
 }
