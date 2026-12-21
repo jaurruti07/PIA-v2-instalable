@@ -8,6 +8,7 @@ import {
   MAX_LARGO_TERMINO, idiomasSitio, traduccionVisible,
   type EntradaTexto, type EstadoMultilingue, type FuenteTraduccion, type ModuloTextos
 } from '@pia/datos/admin';
+import { plural } from '@/lib/formato';
 
 export interface TextoParaTraducir extends Pick<EntradaTexto, 'clave' | 'etiqueta' | 'porDefecto' | 'traducciones'> {
   modulo: ModuloTextos;
@@ -78,7 +79,7 @@ export function EstadoTraducciones({ textos, estado, aviso, onProponer }: Props)
         </div>
       </div>
       <details>
-        <summary>{faltantes.length} texto(s) sin traducción o con traducción desactualizada en {elegido?.idioma.nombre}</summary>
+        <summary>{plural(faltantes.length, 'texto', 'textos')} sin traducción o con traducción desactualizada en {elegido?.idioma.nombre}</summary>
         <ul className="lista-pendientes">
           {faltantes.map(({ t, v }) => (
             <li key={`${t.modulo}:${t.clave}`}>

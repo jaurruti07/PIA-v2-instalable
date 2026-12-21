@@ -9,22 +9,25 @@
 //   seguro (idempotente) y la deja completa. Una sola entrada de bitácora con el resumen.
 // - Lecturas: abrir un idioma lee sus sobrescrituras y las del español (una lectura por documento; con
 //   el sitio sin sobrescrituras, casi nada). El catálogo estático viene en el código del panel.
-import { collection, doc, runTransaction, serverTimestamp, setDoc, where, type DocumentReference, type DocumentSnapshot } from 'firebase/firestore/lite';
+import { normalizarEspaciosEnLinea } from '../limpiar-texto';
+import { collection, doc, serverTimestamp, where, type DocumentReference, type DocumentSnapshot } from 'firebase/firestore/lite';
 import {
   ESPACIOS_TEXTOS, GRUPOS_ES, GRUPOS_ES_LISTA, coercePaqueteI18n, docIdTextoI18n, esClaveTexto, esEspacioTextos,
   esIdiomaTextos, huellaTexto, paqueteDeTextos, problemaMarcadores, problemaTextoPlano,
   type ClaveI18n, type IdiomaTextos, type PaqueteI18n, type ResumenCobertura
 } from '../../textos-i18n';
 import { COLECCION_PAQUETES, MAX_CARACTERES_PAQUETE, VERSION_ESQUEMA } from '../constantes';
-import { ErrorDatos } from '../errores';
+import { ErrorDatos, MENSAJES, aErrorDatos } from '../errores';
 import { puedeGestionar } from '../permisos';
 import {
-  COLECCION_TEXTOS_I18N, NOMBRES_IDIOMA_TEXTOS, cargarCatalogoTextos, construirFilas, docASobrescritura,
+  COLECCION_TEXTOS_I18N, NOMBRES_IDIOMA_TEXTOS, cambioSinEfecto, cargarCatalogoTextos, construirFilas, docASobrescritura,
   estadoCatalogoDe, idFila, idiomaDePaquete, mapaSobrescrituras, moduloTextos, payloadPaqueteTextos, puedeEditarTextos,
   resumenCobertura, sobrescrituraADoc, totalesDe, versionSobrescritura,
   type AdminDataTraducciones, type CatalogoIdiomaGenerado, type CambioTraduccion, type ResultadoLote, type SobrescrituraTexto, type VistaIdioma
 } from '../traducciones';
 import type { ContextoEscritura } from './textos-contexto';
+import type { EntradaAuditoria } from './auditoria';
+import type { DocPia } from '../modelo';
 
 type Obj = Record<string, unknown>;
 const LOTE = 100;
@@ -32,7 +35,7 @@ const LOTE = 100;
 /** Documento de published_data para un paquete i18n (misma forma que paqueteADoc). */
 function paqueteI18nADoc(clave: ClaveI18n, payload: PaqueteI18n): Obj {
   const texto = JSON.stringify(payload);
-  if (texto.length > MAX_CARACTERES_PAQUETE) throw new Error(`El paquete "${clave}" excede ${MAX_CARACTERES_PAQUETE} caracteres.`);
+  if (texto.length > MAX_CARACTERES_PAQUETE) throw new ErrorDatos('validacion', `El paquete "${clave}" excede ${MAX_CARACTERES_PAQUETE} caracteres.`);
   const itemCount = Object.values(payload.textos).reduce((n, t) => n + Object.keys(t ?? {}).length, 0);
   return { docId: clave, payload: texto, itemCount, schemaVersion: VERSION_ESQUEMA, updatedAt: serverTimestamp() };
 }
@@ -44,6 +47,17 @@ function leerPayload(s: DocumentSnapshot | undefined): PaqueteI18n {
   } catch {
     return { textos: {} };
   }
+}
+
+/**
+ * Los espacios especiales (de no separación, finos, ideográficos…) del texto se guardan como espacios
+ * comunes, igual que en los demás formularios (docs/convenciones.md); los saltos de línea, los espacios
+ * repetidos y los bordes quedan como se escribieron (el texto se compara con el original).
+ */
+function conEspaciosComunes(c: CambioTraduccion): { cambio: CambioTraduccion; n: number } {
+  if (typeof c.valor !== 'string') return { cambio: c, n: 0 };
+  const { valor, n } = normalizarEspaciosEnLinea(c.valor);
+  return { cambio: n ? { ...c, valor } : c, n };
 }
 
 function validarCambio(c: CambioTraduccion): void {
@@ -100,7 +114,10 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
   /** Reconstruye un paquete desde los documentos fuente (y el resumen con el catálogo). */
   async function publicar(clave: ClaveI18n): Promise<void> {
     const d = await datosIdioma(idiomaDePaquete(clave));
-    await setDoc(refPaquete(clave), paqueteI18nADoc(clave, payloadPaqueteTextos(clave, d.propias.values(), d.idioma === 'es' ? undefined : filasDe(d))));
+    // Por ctx.escribirDoc: control optimista contra otra publicación simultánea y borra la marca de
+    // publicación pendiente del paquete.
+    const { updatedAt: _sello, ...datos } = paqueteI18nADoc(clave, payloadPaqueteTextos(clave, d.propias.values(), d.idioma === 'es' ? undefined : filasDe(d)));
+    await ctx.escribirDoc({ collection: COLECCION_PAQUETES, id: clave, data: datos } as unknown as DocPia);
   }
 
   function exigirPermiso(c: CambioTraduccion): void {
@@ -118,10 +135,10 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
    * Con `paquete` (guardado individual) actualiza también el paquete público en la misma transacción
    * y, si hay conflicto, no escribe nada.
    */
-  async function escribirLote(cambios: readonly CambioTraduccion[], paquete?: { clave: ClaveI18n; resumen?: ResumenCobertura }): Promise<string[]> {
+  async function escribirLote(cambios: readonly CambioTraduccion[], entrada: (aplicados: number, conflictos: number) => EntradaAuditoria, paquete?: { clave: ClaveI18n; resumen?: ResumenCobertura }): Promise<string[]> {
     const correo = ctx.correo();
     let conflictos: string[] = [];
-    await runTransaction(ctx.db, async (tx) => {
+    await ctx.transaccion(async (tx) => {
       conflictos = [];
       const refs: DocumentReference[] = cambios.map(refTexto);
       const snaps: DocumentSnapshot[] = [];
@@ -150,7 +167,7 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
       if (paquete && payload) {
         tx.set(refPaquete(paquete.clave), paqueteI18nADoc(paquete.clave, { textos: payload.textos, ...(paquete.resumen ? { resumen: paquete.resumen } : {}) }));
       }
-    });
+    }, () => entrada(cambios.length - conflictos.length, conflictos.length));
     return conflictos;
   }
 
@@ -162,7 +179,8 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
       return armarVista(await datosIdioma(idioma));
     }),
 
-    guardarTexto: (cambio) => ctx.protegido(async () => {
+    guardarTexto: (enviado) => ctx.protegido(async () => {
+      const { cambio, n: espaciosNormalizados } = conEspaciosComunes(enviado);
       validarCambio(cambio);
       exigirPermiso(cambio);
       const p = ctx.perfil();
@@ -170,34 +188,47 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
       const d = await datosIdioma(cambio.idioma);
       // Estado con el cambio aplicado: da el resumen del paquete y la vista nueva sin volver a leer.
       const id = idFila(cambio.espacio, cambio.clave);
+      const fila = filasDe(d).find((f) => f.espacio === cambio.espacio && f.clave === cambio.clave);
+      if (fila && cambioSinEfecto(fila, cambio)) throw new ErrorDatos('sin-cambios', MENSAJES.sinCambios);
       const nueva = nuevaSobrescritura(cambio);
       const propias = new Map(d.propias);
       if (nueva) propias.set(id, nueva); else propias.delete(id);
       const despues: DatosIdioma = { ...d, propias, es: cambio.idioma === 'es' ? propias : d.es };
       const resumen = cambio.idioma === 'es' ? undefined : resumenCobertura(filasDe(despues));
-      await escribirLote([cambio], { clave, ...(resumen ? { resumen } : {}) });
-      const r = await ctx.terminar(armarVista(despues), () => Promise.resolve([]), {
-        action: cambio.valor === null ? 'RESTAURACIÓN' : 'ACTUALIZACIÓN', module: moduloTextos(cambio.idioma, cambio.espacio),
-        target: `${COLECCION_TEXTOS_I18N} (FIREBASE)`, recordId: docIdTextoI18n(cambio.idioma, cambio.espacio, cambio.clave).slice(0, 150),
+      await escribirLote([cambio], () => ({
+        action: cambio.valor === null ? 'RESTAURACIÓN' : 'ACTUALIZACIÓN', module: 'textos',
+        target: etiqueta(cambio).slice(0, 250), recordId: docIdTextoI18n(cambio.idioma, cambio.espacio, cambio.clave).slice(0, 150),
         details: `${cambio.valor === null ? 'Texto restaurado al original' : cambio.estado === 'no_traducir' ? 'Texto marcado «no requiere traducción»' : 'Texto guardado'}: ${etiqueta(cambio)} por ${ctx.firma(p)}`
-      });
-      return { vista: r.valor, bitacoraFallida: r.bitacoraFallida };
+      }), { clave, ...(resumen ? { resumen } : {}) });
+      return { vista: armarVista(despues), bitacoraFallida: false, espaciosNormalizados };
     }),
 
-    aplicarCambiosTextos: (cambios, descripcion, progreso) => ctx.protegido(async () => {
+    aplicarCambiosTextos: (enviados, descripcion, progreso) => ctx.protegido(async () => {
+      const normalizados = enviados.map(conEspaciosComunes);
+      const cambios = normalizados.map((x) => x.cambio);
+      const espaciosNormalizados = normalizados.reduce((a, x) => a + x.n, 0);
       for (const c of cambios) { validarCambio(c); exigirPermiso(c); }
       const p = ctx.perfil();
-      const res: ResultadoLote = { aplicados: 0, conflictos: [], fallidos: [], paquetesPendientes: [], bitacoraFallida: false };
+      const res: ResultadoLote = { aplicados: 0, conflictos: [], fallidos: [], paquetesPendientes: [], bitacoraFallida: false, ...(espaciosNormalizados ? { espaciosNormalizados } : {}) };
       const afectados = new Set<ClaveI18n>();
+      const idiomas = [...new Set(cambios.map((c) => c.idioma))].map((i) => NOMBRES_IDIOMA_TEXTOS[i]).join(', ');
+      const lotes = Math.ceil(cambios.length / LOTE);
       for (let i = 0; i < cambios.length; i += LOTE) {
         const lote = cambios.slice(i, i + LOTE);
+        const n = i / LOTE + 1;
         try {
-          const conflictos = await escribirLote(lote);
+          // Cada lote es una transacción con su propia entrada de bitácora (antes y después de cada texto).
+          const conflictos = await escribirLote(lote, (aplicados, nConflictos) => ({
+            action: 'IMPORTACIÓN', module: 'textos',
+            target: `Textos (${idiomas})${lotes > 1 ? ` · lote ${n} de ${lotes}` : ''}`.slice(0, 250), recordId: 'batch_textos_i18n',
+            details: `${descripcion}${lotes > 1 ? ` (lote ${n} de ${lotes})` : ''}: ${aplicados} textos aplicados (${idiomas})${nConflictos ? `, ${nConflictos} con conflicto` : ''} por ${ctx.firma(p)}`.slice(0, 1500)
+          }));
           res.conflictos.push(...conflictos);
           res.aplicados += lote.length - conflictos.length;
           for (const c of lote) afectados.add(paqueteDeTextos(c.idioma, c.espacio));
         } catch (err) {
-          const motivo = err instanceof Error ? err.message : String(err);
+          // Mismo traductor de errores que el resto del panel: nunca el mensaje interno de Firebase.
+          const motivo = aErrorDatos(err).message;
           for (const c of lote) res.fallidos.push({ id: docIdTextoI18n(c.idioma, c.espacio, c.clave), motivo });
         }
         progreso?.(Math.min(i + LOTE, cambios.length), cambios.length);
@@ -205,17 +236,13 @@ export function crearTraduccionesFirebase(ctx: ContextoEscritura): AdminDataTrad
       for (const k of afectados) {
         try { await publicar(k); } catch { res.paquetesPendientes.push(k); }
       }
-      if (res.aplicados) {
-        const idiomas = [...new Set(cambios.map((c) => c.idioma))].map((i) => NOMBRES_IDIOMA_TEXTOS[i]).join(', ');
-        // res.aplicados > 0 implica al menos un cambio.
-        const primero = cambios[0];
-        const modulo = cambios.some((c) => c.idioma !== 'es') || !primero ? 'multilingual-guide' : moduloTextos('es', primero.espacio);
-        const r = await ctx.terminar(null, () => Promise.resolve([]), {
-          action: 'IMPORTACIÓN', module: modulo,
-          target: `${COLECCION_TEXTOS_I18N} (FIREBASE)`, recordId: 'batch_textos_i18n',
-          details: `${descripcion}: ${res.aplicados} textos aplicados (${idiomas})${res.conflictos.length ? `, ${res.conflictos.length} con conflicto` : ''}${res.fallidos.length ? `, ${res.fallidos.length} fallidos` : ''} por ${ctx.firma(p)}`.slice(0, 1500)
-        });
-        res.bitacoraFallida = r.bitacoraFallida;
+      if (lotes > 1 && res.aplicados) {
+        // Resumen de la importación completa (cada lote ya quedó anotado con sus cambios).
+        res.bitacoraFallida = !(await ctx.bitacora({
+          action: 'IMPORTACIÓN', module: 'textos',
+          target: `Textos (${idiomas}) · resumen`.slice(0, 250), recordId: 'batch_textos_i18n',
+          details: `${descripcion}: ${res.aplicados} textos aplicados en ${lotes} lotes (${idiomas})${res.conflictos.length ? `, ${res.conflictos.length} con conflicto` : ''}${res.fallidos.length ? `, ${res.fallidos.length} fallidos` : ''} por ${ctx.firma(p)}`.slice(0, 1500)
+        }));
       }
       return res;
     }),

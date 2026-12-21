@@ -1,10 +1,12 @@
 'use client';
 // Formulario de una métrica del portal. La validación real está en validarMetrica (@pia/datos/admin)
-// y en firestore.rules. El ícono es una clase Font Awesome que dibuja la portada pública; este panel
-// no carga Font Awesome (CSP sin terceros), así que se elige por nombre en la galería.
+// y en firestore.rules. El ícono es una clase Font Awesome que dibuja la portada pública (selector
+// compartido con los KPI: components/SelectorIcono.tsx).
 import { useState, type FormEvent } from 'react';
-import { GALERIA_ICONOS_METRICAS, type EntradaMetrica, type MetricaPortal } from '@pia/datos/admin';
-import { Campo, CampoSeleccion, ErrorFormulario } from '@/components/Campo';
+import { type EntradaMetrica, type MetricaPortal } from '@pia/datos/admin';
+import { Campo, ErrorFormulario } from '@/components/Campo';
+import { SelectorIcono } from '@/components/SelectorIcono';
+import { PieFormulario } from '@/components/FormularioDialogo';
 
 const SUFIJOS = ['+', '%', 'N/A'];
 
@@ -31,7 +33,6 @@ export function FormularioMetrica({ tituloId, registro, total, error, campos, gu
   }));
   const texto = (campo: 'valor' | 'sufijo' | 'titulo' | 'descripcion' | 'icono' | 'orden') =>
     (e: { target: { value: string } }) => setV((x) => ({ ...x, [campo]: e.target.value }));
-  const enGaleria = GALERIA_ICONOS_METRICAS.some((g) => g.clase === v.icono);
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
@@ -40,7 +41,7 @@ export function FormularioMetrica({ tituloId, registro, total, error, campos, gu
 
   return (
     <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>{registro ? `Editar métrica #${registro.id}` : 'Nueva métrica'}</h2>
+      <h2 id={tituloId}>{registro ? `Editar métrica «${registro.titulo}»` : 'Nueva métrica'}</h2>
       <ErrorFormulario mensaje={error} />
       <div className="rejilla">
         <Campo etiqueta="Valor" inputMode="numeric" value={v.valor} onChange={texto('valor')} obligatorio error={campos.valor} maxLength={8}
@@ -51,14 +52,7 @@ export function FormularioMetrica({ tituloId, registro, total, error, campos, gu
       </div>
       <Campo etiqueta="Título" value={v.titulo} onChange={texto('titulo')} obligatorio error={campos.titulo} maxLength={120} />
       <Campo etiqueta="Texto debajo de la métrica (opcional)" value={v.descripcion} onChange={texto('descripcion')} error={campos.descripcion} maxLength={240} />
-      <div className="rejilla">
-        <CampoSeleccion etiqueta="Ícono de la galería" value={enGaleria ? v.icono : ''} onChange={(e) => { if (e.target.value) setV((x) => ({ ...x, icono: e.target.value })); }}>
-          {enGaleria ? null : <option value="">Otro (clase escrita a mano)</option>}
-          {GALERIA_ICONOS_METRICAS.map((g) => <option key={g.clase} value={g.clase}>{g.etiqueta} ({g.clase})</option>)}
-        </CampoSeleccion>
-        <Campo etiqueta="Clase del ícono (Font Awesome)" value={v.icono} onChange={texto('icono')} obligatorio error={campos.icono} maxLength={100}
-          ayuda="Ej. fas fa-shield-alt" />
-      </div>
+      <SelectorIcono valor={v.icono} onCambiar={(icono) => setV((x) => ({ ...x, icono }))} obligatorio error={campos.icono} maxLength={100} />
       <div className="rejilla">
         <Campo etiqueta="Posición" inputMode="numeric" value={v.orden} onChange={texto('orden')} error={campos.orden} maxLength={3}
           ayuda={`1 = primera. Hay ${total} métricas.`} />
@@ -69,10 +63,7 @@ export function FormularioMetrica({ tituloId, registro, total, error, campos, gu
           </label>
         </div>
       </div>
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      </div>
+      <PieFormulario guardando={guardando} onCancelar={onCancelar} />
     </form>
   );
 }

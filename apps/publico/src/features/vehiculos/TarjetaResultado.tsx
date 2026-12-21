@@ -25,6 +25,10 @@ export function TarjetaResultado({ resultado, onCerrar }: { resultado: Resultado
   const tituloId = `resultado-${resultado.tipo}`;
 
   let encabezado: { placa: string; sufijo: string; clase: string; icono: string; insignia: string };
+  // «Reportar» queda en la auditoría de visitas con la placa y el resultado (RegistroVisitas).
+  const auditoria = resultado.tipo === 'encontrado'
+    ? { placa: resultado.vehiculo.plate, resultado: 'encontrada' }
+    : { placa: resultado.placa, resultado: resultado.tipo === 'noEncontrado' ? 'no_encontrada' : 'error' };
   let cuerpo: React.ReactNode;
   let pie: React.ReactNode = null;
 
@@ -95,7 +99,7 @@ export function TarjetaResultado({ resultado, onCerrar }: { resultado: Resultado
       {cuerpo}
       {pie}
       <div className="result-card-actions">
-        <a href={hrefPagina('canales', idioma, '#directorio')} className="btn-report"><i className="fas fa-flag" aria-hidden="true" /> {t('reportar')}</a>
+        <a href={hrefPagina('canales', idioma, '#directorio')} className="btn-report" data-visita="denuncia" data-placa={auditoria.placa} data-resultado={auditoria.resultado}><i className="fas fa-flag" aria-hidden="true" /> {t('reportar')}</a>
         <button type="button" className="btn-close-result" onClick={onCerrar}><i className="fas fa-times" aria-hidden="true" /> {t('cerrar')}</button>
       </div>
     </article>

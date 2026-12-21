@@ -2,6 +2,7 @@
 // (commits 7a2d6a8 y 94fd931 de origin/main).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
+import { revisarSeguimiento } from './seguimiento-recorrido';
 
 let violacionesCsp: string[] = [];
 
@@ -17,8 +18,9 @@ test.afterEach(() => {
 const recorrido = (page: Page) => page.getByRole('dialog', { name: 'Recorrido guiado del portal' });
 
 test.describe('recorrido guiado (primera visita)', () => {
-  // Almacenamiento vacío: el recorrido aún no se vio en ninguna página.
-  test.use({ storageState: { cookies: [], origins: [] } });
+  // Almacenamiento vacío: el recorrido aún no se vio en ninguna página (Google Analytics ya rechazado:
+  // su aviso se prueba en analitica.spec.ts).
+  test.use({ storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:3200', localStorage: [{ name: 'pia_analitica_v1', value: 'rechazado' }] }] } });
 
   test('se abre solo, avanza con botones y flechas, Esc lo cierra y se recuerda', async ({ page }) => {
     await page.goto('/es/');
@@ -26,6 +28,8 @@ test.describe('recorrido guiado (primera visita)', () => {
     await expect(dialogo).toBeVisible();
     await expect(dialogo.getByText(/Paso 1 de \d+/)).toBeVisible();
     await expect(dialogo.getByRole('heading', { name: 'Menú de navegación' })).toBeVisible();
+    // Se marca como visto al abrirse solo: recargar o cambiar de página sin cerrarlo no lo repite.
+    expect(await page.evaluate(() => localStorage.getItem('pia_tour_seen_v1_portal'))).toBe('1');
     // El foco queda en el botón principal, dentro del diálogo.
     await expect(dialogo.getByRole('button', { name: 'Siguiente' })).toBeFocused();
     await dialogo.getByRole('button', { name: 'Siguiente' }).click();
@@ -75,6 +79,55 @@ test.describe('recorrido guiado (primera visita)', () => {
     }
   });
 });
+
+// El recuadro sigue al elemento del paso al desplazarse (rueda y teclado, en los dos sentidos) y al
+// cambiar el tamaño de la ventana, también con el navegador a 200 % y con zoom de pellizco. Antes se
+// recortaba a la ventana y quedaba «pegado» arriba al desplazarse.
+for (const v of [
+  { nombre: '1366', viewport: { width: 1366, height: 768 }, escala: 1, pellizco: 1 },
+  { nombre: '390', viewport: { width: 390, height: 844 }, escala: 3, pellizco: 1 },
+  { nombre: 'zoom 200 %', viewport: { width: 760, height: 640 }, escala: 2, pellizco: 1 },
+  { nombre: 'pellizco 150 %', viewport: { width: 1366, height: 768 }, escala: 1, pellizco: 1.5 }
+] as const) {
+  test(`recorrido: el recuadro sigue al elemento al desplazarse y al cambiar la ventana (${v.nombre})`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const contexto = await browser.newContext({
+      viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: 'http://127.0.0.1:3200',
+      storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:3200', localStorage: [
+        { name: 'pia_analitica_v1', value: 'rechazado' },
+        ...['portal', 'vehiculos'].map((p) => ({ name: `pia_tour_seen_v1_${p}`, value: '1' }))
+      ] }] }
+    });
+    const page = await contexto.newPage();
+    const restaurar = await fijarVisibilidad({ vehiculos: true });
+    try {
+      if (v.pellizco !== 1) {
+        const cdp = await contexto.newCDPSession(page);
+        await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: v.pellizco });
+      }
+      const fallas: string[] = [];
+      for (const ruta of ['/es/', '/es/vehiculos/']) {
+        await page.goto(ruta);
+        for (const n of [1, 2, 3]) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.getByRole('button', { name: 'Iniciar recorrido guiado' }).click();
+          const dialogo = recorrido(page);
+          await expect(dialogo).toBeVisible();
+          for (let i = 1; i < n; i++) await page.keyboard.press('ArrowRight');
+          await expect(dialogo.getByText(new RegExp(`Paso ${n} de \\d+`))).toBeVisible();
+          await page.waitForTimeout(450); // fin del desplazamiento suave del paso y de la transición
+          fallas.push(...await revisarSeguimiento(page, `${ruta} paso ${n} (${v.nombre})`, { foco: '.recorrido .recorrido-foco', globo: '.recorrido .recorrido-globo' }));
+          await page.keyboard.press('Escape');
+          await expect(dialogo).toBeHidden();
+        }
+      }
+      expect(fallas).toEqual([]);
+    } finally {
+      await restaurar();
+      await contexto.close();
+    }
+  });
+}
 
 test('botón «Instalar aplicación PIA» en la portada y el pie: abre la guía de instalación', async ({ page }) => {
   await page.goto('/es/');
@@ -141,4 +194,27 @@ test.describe('service worker', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('heading', { level: 1 }).first()).not.toHaveText('No internet connection');
   });
+});
+
+// Rondas 6-7: con la barra de Google Analytics abierta, en el teléfono (vertical y apaisado) el botón
+// flotante del recorrido espera a la decisión (tapaba «Instalar aplicación PIA» o rozaba la caja de la
+// placa en la primera pantalla); vuelve al aceptar o rechazar.
+test.describe('botón flotante y barra de Google Analytics', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  const GOOGLE = /^https?:\/\/([a-z0-9-]+\.)*(googletagmanager\.com|google-analytics\.com|google\.com|doubleclick\.net)(:\d+)?\//;
+  for (const [ancho, alto] of [[390, 844], [844, 390]] as const) {
+    test(`${ancho}×${alto}: oculto mientras la barra espera, visible después`, async ({ page, context }) => {
+      await context.route(GOOGLE, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await page.setViewportSize({ width: ancho, height: alto });
+      await page.goto('/es/vehiculos/');
+      const barra = page.getByRole('region', { name: 'Medición con Google Analytics' });
+      await expect(barra).toBeVisible();
+      await expect(page.locator('.recorrido-boton')).toBeHidden();
+      await barra.getByRole('button', { name: 'Rechazar' }).click();
+      await expect(barra).toBeHidden();
+      // Tras decidir se abre solo el recorrido (primera visita): al cerrarlo, el botón está.
+      await page.getByRole('dialog', { name: 'Recorrido guiado del portal' }).getByRole('button', { name: 'Salir', exact: true }).click();
+      await expect(page.locator('.recorrido-boton')).toBeVisible();
+    });
+  }
 });

@@ -11,18 +11,20 @@ import { normalizePlate } from '../placa';
 import { toSafeDocId, vehicleDocToJson, vehiculoInstitucionDocId } from '../firebase/modelo';
 import { BUNDLE_KEYS, type BundleKey } from '../tipos';
 import { canalesADocs, configCanalesADocs, docsACanales, docsAConfigCanales } from './canales';
-import { COLECCIONES, type ClaveModulo } from './constantes';
+import { COLECCIONES, COLECCION_PUBLICACION_PENDIENTE, COLECCION_SELLOS_BITACORA, type ClaveModulo } from './constantes';
+import { esAdmin, puedeGestionar, type PerfilOperador } from './permisos';
 import { esObjeto, int, num, str, type Obj } from './conversion';
 import { directorioADocs, docsADirectorio } from './directorio';
 import { docsAPortal, portalADocs } from './metricas';
 import {
-  docsACatalogo, docsAVisibilidad, institucionADocs, paqueteADoc, vehiculoADoc, visibilidadADocs,
+  docAPerfil, docsACatalogo, docsAVisibilidad, institucionADocs, paqueteADoc, vehiculoADoc, visibilidadADocs,
   type DocPaquete, type DocPia, type VehiculoJson
 } from './modelo';
 import { docsAMultilingue, multilingueADocs, type MultilingueJson } from './multilingue';
 import { docsARiesgo, riesgoADocs } from './riesgo';
 import { docsATableros, tablerosADocs } from './tableros';
 import { MODULOS_TEXTOS, docsATextos, esModuloTextos, textosADocs, type TextosJson } from './textos';
+import { COLECCION_TEXTOS_I18N, docASobrescritura } from './traducciones';
 import { docsAUiConfig, uiConfigADocs, type UiConfigJson } from './ui-config';
 
 /** Conjuntos JSON de la carga inicial (scripts/firebase/datos-iniciales/, leídos por datos-semilla.mjs). */
@@ -241,20 +243,85 @@ export function paquetesDeConjuntos(ds: ConjuntosJson): DocPia<DocPaquete>[] {
 // «Exportar todo» (panel)
 // ============================================================================
 
-/** Conjuntos de «Exportar todo»: nombre -> [colecciones, módulos que pueden leerlo (null = cualquiera)]. */
-export const CONJUNTOS_EXPORTACION: Readonly<Record<string, readonly [readonly string[], readonly ClaveModulo[] | null]>> = {
+/** Quién puede llevarse un conjunto en «Exportar todo»: módulos que lo gestionan, cualquiera, o solo administradores. */
+export type AccesoExportacion = readonly ClaveModulo[] | null | 'admin';
+
+/**
+ * Conjuntos de «Exportar todo»: nombre -> [colecciones, acceso (null = cualquier operador)]. El
+ * respaldo debe llevar TODO lo que el panel edita: test/admin/respaldo-completo.test.ts falla si una
+ * colección con escritura permitida en firestore.rules no está aquí ni en COLECCIONES_FUERA_DEL_RESPALDO.
+ *
+ * `texts` (pia_site_texts) se conserva aunque ninguna pantalla lo edite ya: en el proyecto del CNC
+ * guarda las ediciones en español hechas con el panel heredado, que son la entrada de
+ * scripts/firebase/migrar-textos-i18n.mjs (ese script no las borra); el respaldo las preserva.
+ */
+export const CONJUNTOS_EXPORTACION: Readonly<Record<string, readonly [readonly string[], AccesoExportacion]>> = {
   canales: [[COLECCIONES.canales], ['canales']],
   directorio: [[COLECCIONES.directorio, COLECCIONES.directorioEnlaces], ['directorio']],
   tableros: [[COLECCIONES.tableros], ['tableros']],
   riesgo: [[COLECCIONES.riesgoCiclos, COLECCIONES.riesgoInstituciones, COLECCIONES.riesgoFrecuentes], ['riesgo']],
-  vehiculos: [[COLECCIONES.vehiculosInstituciones, COLECCIONES.vehiculosCriterios, COLECCIONES.vehiculosDocumentos, COLECCIONES.vehiculos], ['vehiculos']],
+  // Sin la flota: `vehicles` sale vacío en «Exportar todo». La flota va aparte (CONJUNTO_FLOTA).
+  vehiculos: [[COLECCIONES.vehiculosInstituciones, COLECCIONES.vehiculosCriterios, COLECCIONES.vehiculosDocumentos], ['vehiculos']],
+  // La flota completa (~4 700 lecturas): solo administradores, con aviso de costo (exportarFlota).
+  flota: [[COLECCIONES.vehiculos, COLECCIONES.vehiculosInstituciones], 'admin'],
   portal: [[COLECCIONES.portalMetricas], ['portal']],
   pagesVisibility: [[COLECCIONES.pagesVisibility], ['portal', 'page-visibility']],
   canalesSettings: [[COLECCIONES.canalesConfig], ['canales']],
   uiConfig: [[COLECCIONES.uiKpis, COLECCIONES.uiBackgrounds, COLECCIONES.uiSectionImages], null],
   texts: [[COLECCIONES.siteTexts], null],
-  multilingual: [[COLECCIONES.multilingualGuide], ['guide', 'multilingual-guide', 'portal', 'canales']]
+  multilingual: [[COLECCIONES.multilingualGuide], ['guide', 'multilingual-guide', 'portal', 'canales']],
+  // Textos e idiomas: todas las sobrescrituras (español y traducciones). Las lee cualquier operador.
+  textosI18n: [[COLECCION_TEXTOS_I18N], null],
+  // Cuentas del panel (correo, rol, módulos, estado): solo administradores.
+  usuarios: [[COLECCIONES.usersRoles], 'admin']
 };
+
+/** Nombre de cada conjunto del respaldo, para decir qué lleva el archivo antes de descargarlo. */
+export const NOMBRES_CONJUNTO: Readonly<Record<string, string>> = Object.freeze({
+  canales: 'Canales por la Integridad',
+  directorio: 'Directorio (con sus enlaces)',
+  tableros: 'Tu Gobierno en Números',
+  riesgo: 'Riesgo en la Mira (ciclos e instituciones)',
+  vehiculos: 'Instituciones vehiculares (con criterios y documentos; sin la flota)',
+  flota: 'Flota completa de vehículos (solo administradores, descarga aparte)',
+  portal: 'Métricas de portada',
+  pagesVisibility: 'Visibilidad de páginas',
+  canalesSettings: 'Configuración de la página de Canales',
+  uiConfig: 'KPIs e imágenes de fondo',
+  texts: 'Textos del sitio',
+  multilingual: 'Guía multilingüe',
+  textosI18n: 'Textos e idiomas (cambios y traducciones)',
+  usuarios: 'Cuentas del panel (correo, rol, módulos, estado)'
+});
+
+/** Conjunto de la flota completa: fuera de «Exportar todo» (ver AdminData.exportarFlota). */
+export const CONJUNTO_FLOTA = 'flota';
+
+/** Conjuntos que el perfil puede llevarse en «Exportar todo» (clave y nombre), en orden; sin la flota. */
+export function conjuntosExportables(p: PerfilOperador): { clave: string; nombre: string }[] {
+  return Object.entries(CONJUNTOS_EXPORTACION)
+    .filter(([clave, [, acceso]]) => clave !== CONJUNTO_FLOTA && puedeExportar(p, acceso))
+    .map(([clave]) => ({ clave, nombre: NOMBRES_CONJUNTO[clave] ?? clave }));
+}
+
+/**
+ * Colecciones que el panel escribe y que el respaldo deja fuera a propósito (colección -> motivo).
+ * - published_data: paquetes públicos derivados; «Republicar todo» los regenera desde lo respaldado.
+ * - pia_audit_logs: bitácora inmutable (nadie la edita), crece sin límite y se consulta en su pantalla.
+ */
+export const COLECCIONES_FUERA_DEL_RESPALDO: Readonly<Record<string, string>> = {
+  published_data: 'Paquetes públicos derivados: se regeneran con «Republicar todo».',
+  [COLECCIONES.auditLogs]: 'Bitácora inmutable: no es contenido editable y crece sin límite.',
+  [COLECCION_SELLOS_BITACORA]: 'Sello técnico de la última entrada de bitácora de cada cuenta: no es contenido.',
+  [COLECCION_PUBLICACION_PENDIENTE]: 'Marcas temporales de paquetes sin publicar: se borran al publicar.'
+};
+
+/** true si el perfil puede llevarse un conjunto con ese acceso. */
+export function puedeExportar(p: PerfilOperador, acceso: AccesoExportacion): boolean {
+  if (acceso === null) return true;
+  if (acceso === 'admin') return esAdmin(p);
+  return puedeGestionar(p, acceso);
+}
 
 type PorColeccion = Readonly<Record<string, readonly Obj[]>>;
 
@@ -280,12 +347,18 @@ export function conjuntosExportacion(porColeccion: PorColeccion, nombres: readon
     tableros: () => docsATableros(c(COLECCIONES.tableros)),
     riesgo: () => docsARiesgo(c(COLECCIONES.riesgoCiclos), c(COLECCIONES.riesgoInstituciones), c(COLECCIONES.riesgoFrecuentes)),
     vehiculos: () => vehiculosExportacion(c),
+    flota: () => (vehiculosExportacion(c) as { vehicles: unknown[] }).vehicles,
     portal: () => docsAPortal(c(COLECCIONES.portalMetricas)),
     pagesVisibility: () => docsAVisibilidad(c(COLECCIONES.pagesVisibility)),
     canalesSettings: () => docsAConfigCanales(c(COLECCIONES.canalesConfig)),
     uiConfig: () => docsAUiConfig(c(COLECCIONES.uiKpis), c(COLECCIONES.uiBackgrounds), c(COLECCIONES.uiSectionImages)),
     texts: () => docsATextos(c(COLECCIONES.siteTexts)),
-    multilingual: () => docsAMultilingue(c(COLECCIONES.multilingualGuide))
+    multilingual: () => docsAMultilingue(c(COLECCIONES.multilingualGuide)),
+    textosI18n: () => c(COLECCION_TEXTOS_I18N)
+      .map((d) => docASobrescritura(d))
+      .filter((x) => x !== null)
+      .sort((a, b) => `${a.idioma}.${a.espacio}.${a.clave}`.localeCompare(`${b.idioma}.${b.espacio}.${b.clave}`)),
+    usuarios: () => c(COLECCIONES.usersRoles).map(docAPerfil).sort((a, b) => a.indiceOperador - b.indiceOperador)
   };
   return Object.fromEntries(nombres.map((n) => [n, armar[n]?.()]));
 }

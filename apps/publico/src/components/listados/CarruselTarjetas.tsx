@@ -48,7 +48,15 @@ export function CarruselTarjetas({ etiqueta, anterior, siguiente, children, vaci
       <button type="button" className="carrusel-boton anterior" onClick={() => mover(-1)} disabled={extremos.inicio} aria-label={anterior}>
         <i className="fas fa-chevron-left" aria-hidden="true" />
       </button>
-      <ul ref={pista} className="carrusel-pista" onScroll={medir}>
+      {/* La pista se desplaza: enfocable para moverla con el teclado (WCAG 2.1.1). */}
+      <ul
+        ref={pista}
+        className="carrusel-pista"
+        onScroll={medir}
+        aria-label={etiqueta}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- región desplazable: debe poder enfocarse para desplazarla con el teclado (axe scrollable-region-focusable)
+        tabIndex={0}
+      >
         {children.map((c, i) => <li key={i} className="carrusel-item">{c}</li>)}
       </ul>
       <button type="button" className="carrusel-boton siguiente" onClick={() => mover(1)} disabled={extremos.fin} aria-label={siguiente}>

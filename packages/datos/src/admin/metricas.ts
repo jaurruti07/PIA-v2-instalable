@@ -1,4 +1,4 @@
-// Métricas del portal principal (pia_portal_metricas/portal_1, paquete `portal`): conversión,
+// Métricas de portada principal (pia_portal_metricas/portal_1, paquete `portal`): conversión,
 // validación y la parte de AdminData del módulo `portal` (cinta «El ecosistema en cifras» del inicio).
 //
 // La conversión es port del modelo heredado (portalToDocs, docsToPortal) y la normalización y
@@ -6,7 +6,7 @@
 // validate, create, update, reorder, remove). Todas las métricas viven en UN documento, así que la
 // concurrencia es por documento (igual que el ETag del módulo en el heredado).
 
-import { sanitizeIconClass } from '../seguridad';
+import { iconoFormaCorta, sanitizeIconClass } from '../seguridad';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
 import type { DocPia } from './modelo';
@@ -204,9 +204,9 @@ export type MetricaValidada = Omit<MetricaPortal, 'id' | 'clave' | 'orden'> & { 
 const ICONO_RE = /^fa(?:s|r|b|l|d|ss|sr)?\s+fa-[a-z0-9-]+$/i;
 const ICONO_CORTO_RE = /^fa-[a-z0-9-]+$/i;
 
-/** true si el texto es una clase Font Awesome aceptada («fas fa-gavel» o «fa-gavel»). */
+/** true si el texto es una clase Font Awesome aceptada («fas fa-gavel», «fa-solid fa-gavel» o «fa-gavel»). */
 export function iconoMetricaValido(v: unknown): boolean {
-  const t = limpiarTexto(v);
+  const t = iconoFormaCorta(limpiarTexto(v));
   return ICONO_RE.test(t) || ICONO_CORTO_RE.test(t);
 }
 
@@ -224,7 +224,7 @@ export function validarMetrica(e: EntradaMetrica): MetricaValidada {
   }
   let icono = ICONO_METRICA_POR_DEFECTO;
   if (!iconoMetricaValido(e.icono)) {
-    campos.icono = 'El ícono debe ser una clase Font Awesome válida (por ejemplo «fas fa-shield-alt»).';
+    campos.icono = 'El ícono debe ser una clase Font Awesome válida (por ejemplo «fas fa-shield-alt», «fa-solid fa-car» o «fa-car»).';
   } else {
     icono = sanitizeIconClass(e.icono, ICONO_METRICA_POR_DEFECTO);
   }

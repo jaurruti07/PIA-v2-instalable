@@ -36,7 +36,7 @@ const cifras = (page: Page) => page.getByRole('list', { name: `Cifras del ciclo 
 
 test('operador de riesgo: ciclo nuevo, instituciones, cifras recalculadas, estado del ciclo y paquete', async ({ page }) => {
   await ingresar(page, operador);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
   await expect(menu.getByRole('link', { name: 'Tu Gobierno en Números' })).toHaveCount(0);
   await menu.getByRole('link', { name: 'Riesgo en la Mira' }).click();
@@ -100,6 +100,8 @@ test('operador de riesgo: ciclo nuevo, instituciones, cifras recalculadas, estad
   await fila.getByRole('button', { name: 'Eliminar Institución E2E de riesgo' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
   await expect(page.getByText('0 de 0 instituciones.')).toBeVisible();
-  const logs = await db.collection('pia_audit_logs').where('module', '==', 'riesgo').where('record_id', '==', '1').get();
-  expect(logs.docs.map((d) => String(d.get('action'))).sort()).toEqual(expect.arrayContaining(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']));
+  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  // (institución de riesgo: rinst_<año>_<id>).
+  const logs = (await db.collection('pia_audit_logs').where('module', '==', 'riesgo').get()).docs.filter((d) => /^rinst_\d+_1$/.test(String(d.get('record_id'))));
+  expect(logs.map((d) => String(d.get('action'))).sort()).toEqual(expect.arrayContaining(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']));
 });

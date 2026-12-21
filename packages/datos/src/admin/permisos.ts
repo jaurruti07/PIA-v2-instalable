@@ -4,6 +4,7 @@
 
 import type { BundleKey } from '../tipos';
 import { MODULOS_DE_PAQUETE, type ClaveModulo } from './constantes';
+import { puedeVerVisitas } from '../visitas/acceso';
 
 export type Rol = 'admin' | 'data_operator';
 export type EstadoUsuario = 'active' | 'inactive';
@@ -53,7 +54,9 @@ export type Pantalla =
   | 'guia-tecnica'
   | 'textos'
   | 'apariencia'
-  | 'guia-multilingue';
+  | 'guia-multilingue'
+  | 'ayuda'
+  | 'visitas';
 
 /** Port de hasAccessToModule (admin/js/app.js) para las pantallas de este panel. */
 export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pantalla: Pantalla): boolean {
@@ -61,6 +64,7 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
   switch (pantalla) {
     case 'tablero':
     case 'cuenta':
+    case 'ayuda':
       return true;
     case 'usuarios':
       return esAdmin(perfil);
@@ -82,7 +86,9 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
     case 'metricas':
       return puedeGestionar(perfil, 'portal');
     case 'guia-tecnica':
-      return puedeGestionar(perfil, 'guide');
+      // Detalle técnico (arquitectura, reglas, despliegue): solo administración. El módulo 'guide' ya no
+      // la abre; sigue dando acceso a la «Guía multilingüe». La ayuda de uso diario es la pantalla 'ayuda'.
+      return esAdmin(perfil);
     case 'textos':
       // «Textos e idiomas»: el español de cada página lo edita su módulo; las traducciones, el de idiomas.
       return puedeGestionar(perfil, ['portal', 'directorio', 'tableros', 'canales', 'riesgo', 'vehiculos', 'multilingual-guide']);
@@ -90,6 +96,9 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
       return puedeGestionar(perfil, ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos']);
     case 'guia-multilingue':
       return puedeGestionar(perfil, ['multilingual-guide', 'guide', 'portal', 'canales']);
+    case 'visitas':
+      // Administración, o el módulo `visits` asignado a propósito («todos los módulos» no lo incluye).
+      return puedeVerVisitas(perfil);
   }
 }
 
@@ -106,4 +115,29 @@ export function rolBitacora(perfil: Pick<PerfilOperador, 'rol' | 'indiceOperador
 export const ETIQUETAS_ROL: Readonly<Record<Rol, string>> = Object.freeze({
   admin: 'Administrador(a)',
   data_operator: 'Operador(a) de datos'
+});
+
+/**
+ * Nombre de cada pantalla tal como lo dice el menú del panel: el menú (apps/admin/src/lib/rutas.ts),
+ * la bitácora y los nombres de los archivos exportados lo toman de aquí.
+ */
+export const NOMBRES_PANTALLA: Readonly<Record<Pantalla, string>> = Object.freeze({
+  tablero: 'Inicio',
+  cuenta: 'Mi cuenta',
+  vehiculos: 'Vehículos',
+  'vehiculos-instituciones': 'Instituciones vehiculares',
+  directorio: 'Directorio',
+  canales: 'Canales',
+  paginas: 'Visibilidad de páginas',
+  usuarios: 'Usuarios',
+  bitacora: 'Bitácora',
+  tableros: 'Tu Gobierno en Números',
+  riesgo: 'Riesgo en la Mira',
+  metricas: 'Métricas de portada',
+  'guia-tecnica': 'Guía técnica',
+  textos: 'Textos e idiomas',
+  apariencia: 'KPIs e imágenes',
+  'guia-multilingue': 'Guía multilingüe',
+  ayuda: 'Ayuda',
+  visitas: 'Visitas'
 });

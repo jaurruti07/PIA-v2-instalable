@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 import { huellaTexto } from '../../src/textos-i18n';
 import {
-  construirFilas, filtrarFilas, payloadPaqueteTextos, prepararValor, resumenCobertura, textoEditable, totalesDe,
+  cambioSinEfecto, construirFilas, filtrarFilas, payloadPaqueteTextos, prepararValor, resumenCobertura, textoEditable, totalesDe,
   type CatalogoIdiomaGenerado, type FilaTexto, type SobrescrituraTexto
 } from '../../src/admin/traducciones';
 import {
@@ -104,6 +104,12 @@ describe('edición con saltillos (trampa del apóstrofo de ICU)', () => {
     expect(prepararValor(f, 'Uxaq {jun}').error).toMatch(/Falta el marcador/);
     expect(prepararValor(f, '<script>').error).toMatch(/texto plano/);
   });
+  it('caracteres invisibles u homógrafos: rechazados; tildes, ñ y saltillos mayas, aceptados', () => {
+    const f = fila(filas('quc'), CLAVE_PLANA);
+    expect(prepararValor(f, 'Ri\u200bk\'iche\'').error).toMatch(/^El texto contiene caracteres invisibles/);
+    expect(prepararValor(f, 'Portal de integrid\u0430d').error).toMatch(/otro alfabeto/);
+    expect(prepararValor(f, "Ri ajq'ij, Ñuñoa, pingüino, K'iche'").error).toBeUndefined();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -176,6 +182,22 @@ describe('Excel: importación', () => {
     expect(v.porIdioma.quc).toMatchObject({ nuevos: 1, cambiados: 2, rechazados: 0 });
   });
 
+  it('un borrador automático no pasa a «Revisado» por importarse; sí si la hoja lo marca «Revisado»', async () => {
+    // Sin sobrescrituras: «menu.abrir» es el borrador automático del catálogo.
+    const sinSob = { filas: { es: filas('es'), quc: filas('quc') }, puedeEditar: () => true };
+    const hojas = hojasExportacion({ es: filas('es'), quc: filas('quc') });
+    expect(celdaDe(hojas, 'comun', 'menu.abrir', 'Estado (quc)').value).toBe('Borrador automático');
+    celdaDe(hojas, 'comun', 'menu.abrir', "K'iche' (quc)").value = 'Kajaqik ri cholbal (corregido)';
+    let v = analizarImportacion(await idaYVuelta(hojas), sinSob);
+    expect(v.cambios.map((c) => [c.clave, c.estado])).toEqual([['menu.abrir', 'borrador']]);
+
+    // Mismo texto del borrador, Estado «Revisado»: un solo cambio, que lo da por revisado.
+    const otra = hojasExportacion({ es: filas('es'), quc: filas('quc') });
+    celdaDe(otra, 'comun', 'menu.abrir', 'Estado (quc)').value = 'Revisado';
+    v = analizarImportacion(await idaYVuelta(otra), sinSob);
+    expect(v.cambios.map((c) => [c.clave, c.estado, c.tipo])).toEqual([['menu.abrir', 'revisado', 'nuevo']]);
+  });
+
   it('archivo malicioso o con errores: se rechaza cada fila con su motivo y nada pasa a cambios', async () => {
     const hojas = hojasExportacion({ es: filas('es'), quc: filas('quc') });
     const h = hojas[1]!;
@@ -224,5 +246,29 @@ describe('Excel: importación', () => {
     const bomba = zipSync({ 'xl/worksheets/sheet1.xml': new Uint8Array(70 * 1024 * 1024) }, { level: 9 });
     expect(bomba.byteLength).toBeLessThan(5 * 1024 * 1024);
     await expect(leerExcelTextos(bomba)).rejects.toThrow(/demasiado grande/);
+  });
+});
+
+describe('guardar sin efecto (6.ª ronda, Carlos): no crea una sobrescritura idéntica', () => {
+  const fila = { esCatalogo: 'Buscar placa', esVigente: 'Buscar placa' };
+  const sobrescritura = { valor: 'Buscar una placa', estado: 'revisado' } as SobrescrituraTexto;
+
+  it('español igual al catálogo tras ajustar espacios finales: sin efecto', () => {
+    const p = prepararValor(fila, 'Buscar placa  ');
+    expect(p.valor).toBe('Buscar placa');
+    expect(cambioSinEfecto(fila, { idioma: 'es', valor: p.valor ?? null, estado: 'revisado' })).toBe(true);
+    expect(cambioSinEfecto(fila, { idioma: 'es', valor: 'Buscar placas', estado: 'revisado' })).toBe(false);
+  });
+
+  it('con sobrescritura: mismo texto y estado sin efecto; otro estado o restaurar, sí', () => {
+    const f = { ...fila, sobrescritura };
+    expect(cambioSinEfecto(f, { idioma: 'en', valor: 'Buscar una placa', estado: 'revisado' })).toBe(true);
+    expect(cambioSinEfecto(f, { idioma: 'en', valor: 'Buscar una placa', estado: 'borrador' })).toBe(false);
+    expect(cambioSinEfecto(f, { idioma: 'en', valor: null, estado: 'revisado' })).toBe(false);
+    expect(cambioSinEfecto(fila, { idioma: 'en', valor: null, estado: 'revisado' })).toBe(true);
+  });
+
+  it('otro idioma sin sobrescritura: guardar el texto del catálogo lo marca (sí tiene efecto)', () => {
+    expect(cambioSinEfecto(fila, { idioma: 'quc', valor: 'Buscar placa', estado: 'no_traducir' })).toBe(false);
   });
 });

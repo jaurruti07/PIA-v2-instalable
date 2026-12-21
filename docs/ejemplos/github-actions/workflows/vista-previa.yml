@@ -1,0 +1,113 @@
+# EJEMPLO (inactivo): GitHub solo lo ejecuta si se copia a .github/ del repositorio.
+# Cómo adaptarlo y activarlo: docs/ejemplos/github-actions/LEEME.md y docs/pipeline.md.
+#
+# Vista previa del SITIO PÚBLICO por pull request, en un canal de vista previa de Firebase Hosting del
+# proyecto de pruebas (pia-dev-6ffaa), que caduca solo a los 7 días.
+#
+# - Solo el sitio público: el panel (apps/admin) NO se previsualiza; un canal del panel tendría el
+#   login real del proyecto de pruebas en una URL temporal (ver docs/pipeline.md).
+# - Nunca para forks: un pull request desde un fork no recibe token OIDC ni variables, y además se
+#   descarta con la condición del trabajo.
+# - Inactivo hasta que se configure: corre solo si la variable de repositorio VISTA_PREVIA_ACTIVA es
+#   'true'. Usa el entorno de GitHub `vista-previa`, con su propia cuenta de servicio (solo Hosting).
+# - No despliega reglas ni datos. El canal lee Firestore de pruebas como cualquier visitante anónimo.
+#
+# Variables del entorno `vista-previa`: FIREBASE_PROJECT_ID, GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT.
+name: Vista previa (sitio público)
+
+on:
+  pull_request:
+    branches: [firebase]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vista-previa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  FIREBASE_CLI_DISABLE_UPDATE_CHECK: "true"
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+
+jobs:
+  canal:
+    name: Canal de vista previa del sitio público
+    if: >-
+      vars.VISTA_PREVIA_ACTIVA == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: vista-previa
+    permissions:
+      contents: read
+      id-token: write # Solo para el token OIDC de Workload Identity Federation.
+    steps:
+      - name: Comprobar la configuración del entorno `vista-previa`
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+          PROVEEDOR: ${{ vars.GCP_WIF_PROVIDER }}
+          CUENTA: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$PROYECTO" ] || [ -z "$PROVEEDOR" ] || [ -z "$CUENTA" ]; then
+            echo "::error::Faltan FIREBASE_PROJECT_ID / GCP_WIF_PROVIDER / GCP_SERVICE_ACCOUNT en el entorno 'vista-previa'. Ver docs/pipeline.md."
+            exit 1
+          fi
+          # Las vistas previas solo existen en el proyecto de pruebas.
+          if [ "$PROYECTO" != "pia-dev-6ffaa" ]; then
+            echo "::error::Las vistas previas solo se publican en pia-dev-6ffaa (FIREBASE_PROJECT_ID='$PROYECTO')."
+            exit 1
+          fi
+
+      - name: Obtener el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js (versión de .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Compilar el sitio público (--entorno dev)
+        run: npm run build:publico -- --entorno dev
+
+      - name: Compilar el panel (solo para la revisión; no se publica)
+        run: npm run build:admin -- --entorno dev
+
+      - name: Revisar la compilación
+        run: npm run verificar:compilacion -- --entorno dev
+
+      - name: Autenticarse en Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          project_id: ${{ vars.FIREBASE_PROJECT_ID }}
+
+      # --no-authorized-domains: el sitio público no usa Firebase Authentication; así la cuenta de
+      # servicio no necesita permisos sobre Auth.
+      - name: Publicar el canal pr-${{ github.event.pull_request.number }} (caduca en 7 días)
+        id: canal
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+          CANAL: pr-${{ github.event.pull_request.number }}
+        run: |
+          npx firebase hosting:channel:deploy "$CANAL" --non-interactive \
+            --project "$PROYECTO" --only publico --expires 7d --no-authorized-domains --json > canal.json
+          url=$(node -e "const r = require('./canal.json'); const s = Object.values(r.result || {})[0] || {}; console.log(s.url || '')")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Vista previa del sitio público"
+            echo "- Canal: \`$CANAL\` en \`$PROYECTO\` (caduca en 7 días)"
+            echo "- URL: $url"
+            echo "- El panel de administración no se previsualiza."
+          } >> "$GITHUB_STEP_SUMMARY"

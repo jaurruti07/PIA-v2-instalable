@@ -13,16 +13,16 @@ export function ValorCanal({ tipo, valor, textoFormulario }: { tipo: TipoCanal; 
   if (canalNoDisponible(valor)) return <span className="channel-unavailable-text">{valor.trim() || t('noDisponible')}</span>;
   if (tipo === 'telefono') {
     const href = hrefTelefono(valor);
-    return href ? <a href={href}>{valor}</a> : <>{valor}</>;
+    return href ? <a href={href} data-visita-canal="telefono">{valor}</a> : <>{valor}</>;
   }
   if (tipo === 'correo') {
     const href = hrefCorreo(valor);
-    return href ? <a href={href}>{valor}</a> : <>{valor}</>;
+    return href ? <a href={href} data-visita-canal="correo">{valor}</a> : <>{valor}</>;
   }
   if (tipo === 'formulario') {
     const href = hrefWeb(valor);
     return href
-      ? <EnlaceExterno href={href} avisoVentana={t('nuevaVentana')}>{textoFormulario ?? t('abrirFormulario')}</EnlaceExterno>
+      ? <EnlaceExterno href={href} avisoVentana={t('nuevaVentana')} data-visita-canal="formulario">{textoFormulario ?? t('abrirFormulario')}</EnlaceExterno>
       : <>{valor}</>;
   }
   return <>{valor}</>;

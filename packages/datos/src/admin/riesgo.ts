@@ -7,6 +7,7 @@
 // instituciones del ciclo. Las pruebas de paridad están en test/admin/tableros-riesgo-metricas.test.ts.
 
 import { toSafeDocId } from '../firebase/modelo';
+import { aniosRiesgo, anioMasRecienteConDatos, coerceRiesgo, tieneDatos } from '../riesgo';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
 import type { DocPia } from './modelo';
@@ -224,6 +225,20 @@ export function docsARiesgo(ciclos: readonly Obj[] = [], instituciones: readonly
   return { years, riesgosFrecuentes };
 }
 
+/**
+ * Ciclo vigente de Riesgo en la Mira para el tablero del panel: el año más reciente con instituciones,
+ * la misma regla con que el sitio público elige el año inicial (anioMasRecienteConDatos). Los años
+ * salen de los ciclos publicados (pia_riesgo_ciclos -> paquete `riesgo`). Sin paquete o sin ningún año
+ * con instituciones: ciclo null y el total del paquete (`itemCount`) como respaldo.
+ */
+export function resumenCicloRiesgo(payload: unknown, totalPaquete: number | null): { total: number | null; ciclo: string | null } {
+  if (payload === null || payload === undefined) return { total: totalPaquete, ciclo: null };
+  const datos = coerceRiesgo(payload);
+  if (!aniosRiesgo(datos).some((a) => tieneDatos(datos, a))) return { total: totalPaquete, ciclo: null };
+  const ciclo = anioMasRecienteConDatos(datos);
+  return { total: datos.years[ciclo]?.instituciones.length ?? 0, ciclo };
+}
+
 /** Payload del paquete público `riesgo` (misma ida y vuelta que buildBundlePayload del heredado). */
 export function payloadRiesgo(ciclos: readonly Obj[], instituciones: readonly Obj[], frecuentes: readonly Obj[]): RiesgoJson {
   const docs = riesgoADocs(docsARiesgo(ciclos, instituciones, frecuentes));
@@ -296,7 +311,6 @@ export function validarInstitucionRiesgo(e: EntradaInstitucionRiesgo): Instituci
   // Obligatorio y de al menos 3 caracteres tras recortar (como schema-validator.js del heredado,
   // commit c5c9a61); firestore.rules exige lo mismo con nombre.trim().size() >= 3.
   const nombre = texto(campos, 'nombre', e.nombre, 'El nombre de la institución', { min: 3, max: 300 });
-  if (!nombre) campos.nombre = 'El nombre de la institución es obligatorio.';
   const sector = opcion(campos, 'sector', e.sector, SECTORES_RIESGO, 'El sector');
   const estado = opcion(campos, 'estado', e.estado, ESTADOS_RIESGO.map((x) => x.valor), 'El estado de cumplimiento');
   const nivel = opcion(campos, 'nivel', e.nivel, NIVELES_RIESGO, 'El nivel');

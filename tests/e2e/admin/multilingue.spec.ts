@@ -26,7 +26,7 @@ type Multi = { i18n: Record<string, Record<string, string>>; portal: Record<stri
 test('operador de la guía: diccionario por idioma y guía de la portada', async ({ page }) => {
   const sufijo = Date.now().toString(36);
   await ingresar(page, guia);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'Guía multilingüe' }).click();
   await expect(page.getByRole('heading', { name: 'Guía multilingüe', level: 1 })).toBeVisible();
   // Sin acceso a textos guardados: se avisa que se usa el texto original.
@@ -41,7 +41,7 @@ test('operador de la guía: diccionario por idioma y guía de la portada', async
   await page.getByRole('button', { name: 'Agregar a la lista' }).click();
   await expect(page.getByText(/46 de 80 términos/)).toBeVisible();
   await page.getByRole('button', { name: 'Guardar diccionario' }).click();
-  await expect(page.getByText(/1 cambio\(s\) guardados/)).toBeVisible();
+  await expect(page.getByText(/1 cambio guardado/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guardar diccionario' })).toHaveCount(0);
   expect((await paqueteJson<Multi>('multilingual')).i18n.kiche?.[termino]).toBe(`Tijonik ${sufijo}`);
 
@@ -58,11 +58,21 @@ test('operador de la guía: diccionario por idioma y guía de la portada', async
   await expect(page.getByText(/45 de 80 términos/)).toBeVisible();
   await expect.poll(async () => (await paqueteJson<Multi>('multilingual')).i18n.kiche?.[termino]).toBeUndefined();
 
-  // Guía de la portada en inglés.
+  // Guía de la portada en inglés. El término rechazado sigue escrito: cambiar de pestaña lo
+  // descartaría, así que se pregunta antes (mecanismo único de cambios sin guardar).
   await page.getByRole('tab', { name: 'Guía de la portada' }).click();
+  const descartar = page.getByRole('dialog', { name: 'Hay cambios sin guardar' });
+  await expect(descartar).toBeVisible();
+  await descartar.getByRole('button', { name: 'Descartar cambios' }).click();
+  await expect(page.getByRole('tab', { name: 'Guía de la portada' })).toHaveAttribute('aria-selected', 'true');
   await page.getByLabel('Idioma', { exact: true }).selectOption('en');
+  // Se escribe SIN esperar a que aparezca la guía en inglés (rondas 6-7): mientras se resuelve el cambio
+  // de idioma los campos están deshabilitados (Guias.tsx, useIdiomaGuia) y `fill` espera a que se puedan
+  // editar. Antes, lo escrito caía en el formulario anterior y se perdía sin aviso; el guardado y el
+  // paquete de abajo comprueban que llega a la guía en inglés.
   const titulo = page.getByRole('textbox', { name: 'Título' }).first();
   await titulo.fill(`Guide ${sufijo}`);
+  await expect(page.getByRole('textbox', { name: 'Nombre del idioma' })).toHaveValue(/English/);
   await page.getByRole('button', { name: 'Guardar guía' }).click();
   await expect(page.getByText(/Guía de la portada \(Inglés\) guardada/)).toBeVisible();
   expect((await paqueteJson<Multi>('multilingual')).portal.en?.modules.full?.title).toBe(`Guide ${sufijo}`);

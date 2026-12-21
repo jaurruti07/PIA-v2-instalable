@@ -36,9 +36,11 @@ después. Los cambios de encabezados de `firebase.json` se aplican al desplegar.
 | Id | Categoría | Hallazgo | Severidad | Estado |
 |---|---|---|---|---|
 | A01-01 | A01 | Un operador podía firmar entradas de la bitácora con `user_role: 'admin'` | Media | **Corregido** (`firestore.rules` + prueba) |
-| A01-02 | A01 / A09 | `timestamp_iso` de la bitácora era texto libre: se podía antedatar o posdatar (y ordenar la bitácora a conveniencia) | Media | **Corregido** (`firestore.rules` + prueba) |
+| A01-02 | A01 / A09 | `timestamp_iso` de la bitácora era texto libre: se podía antedatar o posdatar (y ordenar la bitácora a conveniencia) | Media | **Corregido** (`firestore.rules` + prueba); además, desde 2026-12-20 la pantalla Bitácora ordena y filtra por `updatedAt` (hora del servidor), no por `timestamp_iso` |
 | A01-03 | A01 | Un operador con `modules: []` administra todos los módulos, incluida la lectura de la bitácora | Info | Por diseño; documentado |
-| A01-04 | A01 / A06 | Los paquetes compartidos `ui_config` y `multilingual` los puede sobrescribir cualquier operador de uno de sus módulos (p. ej. uno de `directorio` reescribe la configuración de `vehiculos`); el payload del paquete es opaco para las reglas | Media | Abierto (riesgo residual) para esos dos. **No aplica** a los paquetes nuevos de textos (`i18n_*`): un módulo escritor por paquete |
+| A01-04 | A01 / A06 | El contenido de los paquetes públicos lo arma el navegador del operador (el payload es opaco para las reglas): puede diferir de las colecciones hasta la siguiente publicación; además `ui_config` y `multilingual` los puede sobrescribir cualquier operador de uno de sus módulos | Media | **Mitigado** (2.ª ronda): toda escritura de un paquete va sellada con su entrada `PUBLICACIÓN` bajo la pantalla dueña (rastro de quién y cuándo) y «Verificar publicación» detecta diferencias con las colecciones. Abierto: impedirlo requiere generar los paquetes en un servidor; los paquetes por módulo (ola 3) solo cierran la parte entre módulos |
+| A01-06 | A01 | Ocho colecciones sin uso en el panel (`pia_chatbot_knowledge`, `pia_chatbot_settings`, `pia_chatbot_conversations`, `pia_page_visits`, `pia_page_visit_events`, `pia_storage_migrations`, `pia_ui_media_assets`, `pia_site_texts`) seguían abiertas a escritura para operadores con los módulos heredados (`chatbot`, `visits`, `database`, `portal`) o con «todos los módulos» | Baja | **Corregido** (`firestore.rules` + 9 pruebas de ataque que fallan con las reglas anteriores): nadie escribe; lectura solo de administradores (`pia_site_texts`: cualquier operador) |
+| A01-07 | A01 / A09 | «Exportar todo» no respaldaba `pia_textos_i18n` (todas las ediciones de textos y traducciones) ni las cuentas | Media (integridad / recuperación) | **Corregido**: el respaldo las incluye (las cuentas, solo si exporta un administrador); una prueba unitaria falla si una colección escribible según `firestore.rules` falta en el respaldo |
 | A01-05 | A01 / A05 | Textos e idiomas (`pia_textos_i18n`, paquetes `i18n_*`): edición de todos los textos del sitio en 8 idiomas e importación de Excel | — | **Diseñado con controles** (reglas por módulo, forma exacta, texto plano, autor amarrado; Excel validado antes de escribir; pruebas de ataque) |
 | A02-01 | A02 | El HTML de URL de carpeta (`/es/vehiculos/`) se cacheaba 1 h: un despliegue urgente (p. ej. ocultar datos) tardaba hasta una hora en verse | Baja | **Corregido** (`firebase.json`) |
 | A02-02 | A02 | El worker de Tesseract (`/vendor/tesseract/**`) no tenía CSP propia (un worker no hereda la de la página) | Baja | **Corregido** (`firebase.json` + prueba e2e con mutación) |
@@ -46,18 +48,23 @@ después. Los cambios de encabezados de `firebase.json` se aplican al desplegar.
 | A02-04 | A02 | La CSP completa va en `<meta>` (con hashes por página); el encabezado HTTP solo tenía `frame-ancestors`, y los escáneres (DAST de Fluid) reportan `object-src`, `upgrade-insecure-requests` y `script-src` ausentes | Baja | **Corregido** en parte: el encabezado ahora lleva `object-src 'none'`, `base-uri`, `form-action` y `upgrade-insecure-requests`. `script-src` sigue solo en la `<meta>` (falso positivo; ver fluid-attacks.md) |
 | A02-05 | A02 | `img-src https:` en el sitio público y `safeImageUrl` admiten cualquier imagen https (píxeles de rastreo puestos por un operador) | Baja | Abierto |
 | A02-06 | A02 | Suites TLS 1.2 CBC y certificado comodín `*.web.app` | Info | Aceptado: los administra Google; con dominio propio el certificado es propio |
-| A02-07 | A02 | Registro abierto de cuentas en Authentication (necesario hoy porque el panel crea cuentas con el SDK de cliente) | Media | Abierto; mitigado: una cuenta sin documento de rol no tiene ningún acceso (probado) |
+| A02-07 | A02 | Registro abierto de cuentas en Authentication (el panel creaba cuentas con el SDK de cliente y por eso necesitaba el registro público) | Media | **Corregido en código y aplicado en desarrollo**: el panel ya no crea cuentas; las crea un administrador con `npm run usuarios:crear` (Admin SDK) y el registro se cierra con `configurar-auth.mjs`. Verificado el 2026-12-20 en `pia-dev-6ffaa` (`--verificar` salida 0; `accounts:signUp` anónimo rechazado con HTTP 400 `ADMIN_ONLY_OPERATION`). **Pendiente en el proyecto de producción** cuando exista: correr el cierre y comprobarlo igual (el emulador no aplica el ajuste). Mitigación que sigue: una cuenta sin documento de rol no tiene ningún acceso (probado) |
 | A03-01 | A03 | Dependencias vulnerables: 3 en producción (websocket-driver crítica, protobufjs moderada, minimatch baja) y 18 en total | Alta (en papel) | **Corregido** en producción (`npm audit fix`, 0 restantes). Quedan 16 en herramientas de desarrollo bajo `firebase-tools` 15 |
 | A03-02 | A03 | 222 entradas de `package-lock.json` sin `resolved`/`integrity` | Media | Abierto |
-| A03-03 | A03 | Sin actualizaciones automáticas ni escaneo continuo de dependencias | Media | **Corregido**: `.github/dependabot.yml` y `.github/workflows/seguridad.yml` |
+| A03-03 | A03 | Sin actualizaciones automáticas ni escaneo continuo de dependencias | Media | **Configuración entregada como ejemplo**: `docs/ejemplos/github-actions/dependabot.yml` y `docs/ejemplos/github-actions/workflows/seguridad.yml` (inactivos); solo surte efecto cuando TI del CNC los active en su repositorio |
 | A03-04 | A03 | Sitio heredado: recursos de CDN sin SRI (40 casos) | Media (solo heredado) | **Cerrado**: el sitio heredado se borró del repositorio (ver «Retiro del sitio heredado») |
 | A04-01 | A04 | Clave de API web de Firebase en el historial | Info | Pública por diseño; restringirla por referer (consola) |
 | A05-01 | A05 | Fórmulas CSV: `protegerCelda` no cubre un `=` precedido de espacios | Baja | Abierto |
+| A01-08 | A01 / A04 / A07 | Alta de usuarios desde el panel (2026-12-20): Cloud Function `crearUsuario` con el Admin SDK, que **no pasa por `firestore.rules`** (nuevo límite de confianza) | — | **Diseñado con controles** ([`alta-de-usuarios.md`](../alta-de-usuarios.md), «Modelo de amenazas»): token verificado por Firebase; rol `admin` activo leído en el servidor; contraseña escrita hace ≤ 300 s (`auth_time`); 10 altas por hora por cuenta y `maxInstances: 2`; misma validación que el formulario (correos solo ASCII); duplicado sin revelar datos; rol + entrada + sello en un lote, con la cuenta borrada si falla; enlace de un solo uso nunca registrado; CORS con los orígenes del panel del entorno y la CSP del panel abre solo ese origen. **6.ª ronda (R6-B1, corregido):** 10 llamadas simultáneas pasaban todas el límite y repetían el N.º de operador; ahora el límite y el N.º se deciden en **una transacción** sobre `pia_contadores` (N.º únicos, a lo sumo 10 por hora, sin cuentas huérfanas; probado con 20 llamadas simultáneas contra el emulador), las reglas prohíben crear roles desde el navegador y cambiar `operator_index`, y `pia_contadores` está cerrado al cliente. **7.ª ronda (R7-B1, corregido):** ráfagas de 50 y 30 llamadas respondían 500 por tiempo límite y dejaban decenas de cuentas de acceso sin rol que bloqueaban esos correos; ahora hay rechazo temprano (429/503 en milisegundos: cupo leído sin transacción y 5 turnos de alta en todo el panel tomados con escrituras condicionadas), una marca `pia_altas_en_curso/<hash del correo>` escrita antes de crear la cuenta y borrada al confirmar, la cuenta se crea deshabilitada, el alta tiene un plazo interno de 20 s con limpieza (límite de la plataforma 60 s) y una cuenta inconclusa (sin rol, con marca vencida) se reemplaza en el siguiente intento; probado con ráfagas 50+5 y 30 contra el emulador (solo 200/409/429/503, ≤ 10 por cuenta, ninguna cuenta sin rol) y con un corte inyectado entre crear la cuenta y confirmar. **8.ª ronda (R8-B1, corregido):** con 3 llamadas simultáneas del mismo correo, las perdedoras respondían «cuenta sin rol» (la cuenta se miraba fuera de la transacción y la ganadora ya había borrado su marca); ahora la marca y el rol de la cuenta se leen dentro de la reserva: «alta en curso» con una marca de < 90 s (de cualquier uid), «ya es usuario» si la otra terminó, «sin rol» solo sin marca o con marca vencida de otro uid (probado 10 × 3 en el emulador). La validación y la consulta del correo van antes de tomar turno (un 400/409 ya no ocupa uno de los 5); **riesgo residual aceptado:** una administración autenticada, con contraseña reciente y cupo, puede retrasar las altas de otras con altas válidas simultáneas (acotado por su límite de 10 por hora y registrado en la bitácora). `operator_index` sube a 999 999 (antes 1000, y al pasar el tope la función respondía 500); agotado → `out-of-range` «avise a TI», sin cuenta creada. Si una respuesta se pierde después de confirmar, el panel dice cómo comprobarlo y «Restablecer contraseña» envía un enlace nuevo. CORS: el emulador no lo aplica (refleja cualquier origen); verificado con `curl` en `pia-dev-6ffaa` el 2026-12-21. Pendiente de comprobar tras desplegar: JSON mal formado debe responder 400 sin traza (en el emulador sale HTML con traza; ocurre antes del código de la función). A02-07 **sigue cerrado**. Pruebas: unitarias con dobles (matriz de autorización), configuración/CSP, emulador de funciones y e2e. Abierto: App Check (`enforceAppCheck`) y cuenta de servicio propia de mínimo privilegio en producción |
 | A07-01 | A07 | Política de contraseñas, protección contra enumeración de correos y MFA dependen de la consola | Media | Abierto (consola) |
 | A08-01 | A08 | Integridad de paquetes publicados: cualquier operador del módulo puede publicar cualquier contenido en su paquete | Baja | Mitigado: el sitio trata los paquetes como no confiables (probado con XSS) |
-| A09-01 | A09 | La bitácora la escribe el navegador después de cada operación: no es atómica y un operador que use el SDK directo puede omitirla | Media | Abierto; recomendado: Cloud Audit Logs (Data Access) de Firestore |
+| A09-01 | A09 | La bitácora la escribía el navegador después de cada operación: no era atómica y un operador que usara el SDK directo podía omitirla | Media | **Corregido en reglas** (2026-12-20): cada escritura de datos `pia_*` exige, en la misma operación, su entrada de bitácora y el sello `pia_audit_sellos/{uid}` (`sellado()`, `getAfter`); el panel escribe dato, entrada (con antes/después) y sello en una transacción; pruebas de ataque en `tests/rules/bitacora-obligatoria.test.mjs`. **Reforzado tras la prueba de aceptación de la ola 2** (entradas forjadas por REST): la pantalla de la entrada debe ser la dueña de cada documento escrito; una acción de datos exige que su documento principal se haya creado/actualizado/borrado en esa misma solicitud; sin datos, solo una lista cerrada (ingreso con contraseña de ≤ 5 min); todo campo cambiado debe figurar en `cambios`; rol exacto y hora ±2 h. **Reforzado tras la 2.ª ronda de pruebas de usuarios**: los valores crudos antes/después del documento principal (`valores`) se comparan con el documento real (MapDiff, costo fijo) y la pantalla muestra esos, no los declarados; cuentas con correo y nombre; la marca «(más campos)» solo con el tope lleno; `record_id` = id de `rutas[0]`; `rutas[1]` escrita y las demás de la misma pantalla; paquetes públicos sellados. **Reforzado tras la 3.ª ronda**: un borrado exige el registro borrado completo en `valores.antes`; lo declarado y no comprobado (documentos secundarios, «(más campos)», claves que `valores` no respalda) se muestra aparte, rotulado como tal, en la pantalla y en el CSV; un texto largo que cambia tras el recorte muestra el tramo distinto (antes y después nunca iguales); «Verificar publicación» nombra elemento y campo y puede verificar una sola parte. **Reforzado tras la 4.ª ronda**: caracteres engañosos (homógrafos cirílicos, invisibles) rechazados al validar y, en direcciones web, correos y teléfonos de lo publicado, también en las reglas (solo ASCII visible); «Ver cambios» y el CSV los marcan con su código y avisan cuando antes y después se ven iguales; una ACTUALIZACIÓN de un solo documento sin cambio real se niega; los largos de las reglas son los del formulario; «Verificar publicación» lista todas las diferencias (primero registros solo publicados o solo en el panel) y anota en la Bitácora conteos por parte; los documentos secundarios se nombran en palabras; los valores largos se despliegan enteros y la exportación JSON los lleva completos. **Reforzado tras la 5.ª ronda**: todo texto de un cambio lleva, en pantalla y en el CSV, la posición y el código de los caracteres que cambiaron (no depende de reconocer parecidos; propiedad probada con 3 000 pares); las reglas niegan controles e invisibles (`\p{Cf}`, bidi) en todo texto; el formulario niega palabras enteras en otro alfabeto y direcciones web no ASCII dentro de textos libres; guardar sin cambios no escribe y lo dice (`sin-cambios`), y un rechazo de las reglas ya no se presenta como «sin permiso». **Riesgo residual**: las reglas aceptan letras de otros alfabetos en los textos libres (nombre, siglas, dirección, horario, «Ubicación»…; el formulario las niega y la Bitácora las marca); valores de documentos secundarios (incluida la mitad del intercambio al reordenar KPI) y la cuenta de «(más campos)» (declarados, mostrados como no comprobados), rutas de la 3.ª en adelante (misma pantalla; también paquetes públicos o marcas de publicación pendiente que no se escribieron), `target` y `details` los declara el cliente; contenido de los paquetes (A01-04, detectable con «Verificar publicación»); cierres de sesión y exportaciones no son verificables; los ingresos fallidos y las sesiones cerradas con la pestaña no quedan; la depuración de visitas por REST deja su marca pero no entrada de Bitácora. Recomendado además: Cloud Audit Logs (Data Access) |
 | A09-02 | A09 | Sin alertas de presupuesto ni de cuota | Media | Abierto (consola) |
 | A10-01 | A10 | Agotamiento de la cuota gratuita: ~50 000 lecturas anónimas al día detienen el sitio | Media | Abierto; App Check + alertas (consola) |
+| VIS-01 | A01 / A06 | Auditoría de visitas (Realtime Database): base de escritura anónima por diseño; lectura de datos de comportamiento ciudadano | — | **Diseñado con controles**: solo agregar eventos validados del día (hora del servidor, campos cerrados, sin sobrescribir ni borrar); lectura solo con entrada en `/visitas_acceso` (revocación inmediata); depuración solo de administración, nunca de los últimos 30 días y siempre con su marca inmutable (quién y cuándo) en la misma escritura; la lista completa de lectores solo la lee la administración; 29 pruebas de ataque (`tests/rules/visitas.test.mjs`). Sin IP, nombres ni huella digital |
+| VIS-03 | A09 | Depuración de visitas fuera del panel: con privilegios de propietario (consola de Firebase, Admin SDK, cuenta de servicio) se pueden borrar días y sus marcas sin rastro en la base | Baja | Abierto (riesgo residual): un borrado con una cuenta del panel, también por la API REST, exige la marca `/visitas/depuraciones/{día}` (reglas); lo de propietario no pasa por las reglas. Mitigación del CNC: pocos propietarios y registros de auditoría de Google Cloud |
+| GA-01 | A03 / A02 | Google Analytics 4 en el sitio público: script de un tercero (gtag.js de `www.googletagmanager.com`) y CSP ampliada (`script-src` + `www.googletagmanager.com`; `connect-src` + `www.googletagmanager.com`, `*.google-analytics.com`, `*.google.com`) | Baja | **Aceptado con controles**: solo se descarga tras «Aceptar» (modo de consentimiento básico); los orígenes son exactamente los que Google publica para GA4 sin anuncios y solo entran si la compilación tiene ID; el panel nunca los lleva (`verificar-compilacion.mjs`); sin `'unsafe-inline'`; nunca se envían placas, ids propios ni texto libre (lista cerrada de parámetros, pruebas unitarias y e2e). Riesgo residual: un compromiso de gtag.js ejecutaría código en el sitio público (no hay SRI posible: Google cambia el archivo); `*.google.com` en connect-src es amplio (solo conexiones). Ver `docs/google-analytics.md` |
+| VIS-02 | A04 / A10 | Visitas falsas: cualquiera puede inflar los números o gastar la cuota de Realtime Database con `curl` | Baja | Abierto (riesgo residual): App Check no implementado (el envío es REST); ver `docs/auditoria-de-visitas.md`, «Visitas falsas y App Check» |
 | INF-01 | — | Datos públicos con correos de contacto con nombre de persona o de webmail (`@gmail.com`) en directorio y canales | Baja | Abierto (decisión del CNC) |
 | INF-02 | — | Mapas y listas anidados sin límite de profundidad en algunas reglas (`ribbon_stats`, `metricas`, `features`, payload) | Baja | Abierto (el tamaño total sí está limitado) |
 
@@ -100,6 +107,25 @@ Verificado (todo con pruebas contra el emulador):
   ≤ 900 000 caracteres (también por REST: 403).
 - Bitácora: inmutable (sin `update`/`delete`), autor amarrado a la sesión, rol y fecha corregidos
   (A01-01, A01-02).
+- **Colecciones cerradas (A01-06).** Las ocho colecciones que ninguna pantalla ni script escribe con el
+  SDK de cliente (búsqueda en `packages/`, `apps/`, `scripts/`; la carga inicial usa el Admin SDK, que
+  no pasa por las reglas) tienen `allow create, update, delete: if false`. Lectura: solo administradores,
+  salvo `pia_site_texts` (la leen los operadores: guía multilingüe, «Republicar todo», «Exportar todo»).
+  Pruebas: `tests/rules/auditoria-seguridad.test.mjs`, «Colecciones cerradas»: un operador con todos
+  los módulos, uno con los módulos heredados y el administrador intentan crear, editar y borrar en cada
+  una. El contador de visitas heredado sigue cerrado; el nuevo está en Realtime Database (VIS-01).
+- **Auditoría de visitas (VIS-01).** `database.rules.json`: nadie lee ni escribe la raíz; un anónimo solo
+  crea eventos nuevos en el nodo del día de hoy (calculado con `now`), con tipos, valores, longitudes y
+  rangos cerrados, `ts === now` y ningún campo extra; leer exige estar en `/visitas_acceso` (lista que
+  mantienen los administradores del panel, nunca la propia entrada; cada cuenta lee solo su entrada y
+  la lista completa solo un `admin`); depurar exige rol `admin` en la lista, respeta los últimos 30
+  días y exige escribir en la misma operación la marca `/visitas/depuraciones/{día}` con
+  `por === auth.uid` y `ts === now`, que después no se puede cambiar ni borrar (VIS-03). «Todos los módulos» no da acceso a las visitas. Detalle:
+  [`../auditoria-de-visitas.md`](../auditoria-de-visitas.md).
+- **Mensajes internos.** Ningún texto de un `FirebaseError` llega a la interfaz: todo pasa por
+  `aErrorDatos` (también el motivo de los lotes fallidos de «Textos e idiomas», que antes mostraba
+  «Missing or insufficient permissions.»). Prueba: `packages/datos/test/admin/errores-firebase.test.ts`
+  (Firestore simulado que rechaza todo + guardia estática contra `err.message` en `src/admin`).
 - **Textos e idiomas (A01-05).** `pia_textos_i18n/<idioma>.<espacio>.<clave>`: lectura solo de
   operadores activos (listas ≤ 500); escritura y borrado solo del módulo dueño (`multilingual-guide`
   para idiomas distintos del español; el módulo de la página para el español). Forma exacta (`docId` =
@@ -114,12 +140,26 @@ Verificado (todo con pruebas contra el emulador):
 
 Residual:
 
-- **A01-04.** `ui_config` lo regeneran 6 módulos y `multilingual` 4. Un operador de `directorio`
+- **A01-04.** Actualización de la segunda ronda de pruebas: un probador reescribió `published_data/canales`
+  con un correo falso de MAGA con un solo `set`, el sitio lo mostró y no quedó nada en la bitácora. Desde
+  entonces cada escritura de un paquete exige su entrada de bitácora en la misma operación
+  (`selladoPaquete()`), bajo la pantalla dueña del paquete, y el administrador tiene «Verificar
+  publicación» (recalcula sin escribir y compara; ver `docs/base-de-datos-firebase.md`). El contenido
+  sigue sin poder validarse en las reglas. Lo que sigue es el análisis de los paquetes compartidos.
+  `ui_config` lo regeneran 6 módulos y `multilingual` 4. Un operador de `directorio`
   puede reescribir el paquete entero, incluida la parte de `vehiculos`. Las reglas no pueden validar
-  el contenido (es un JSON serializado) sin partir el paquete por módulo. Recomendación: un documento
-  por módulo (`ui_config_<módulo>`) o restringir esos paquetes a administradores. Hoy la prueba
-  «A01-04 (riesgo residual)» lo documenta con `assertSucceeds`, para que el día que se corrija se
-  cambie a `assertFails`.
+  el contenido (es un JSON serializado) sin partir el paquete por módulo. Revisado el 2026-12-20: la
+  regeneración es parte del trabajo diario normal — cada guardado de KPIs, fondos o imagen de sección
+  (pantalla «Apariencia», operador del módulo de la página) republica `ui_config`, y cada guardado de
+  la guía o del diccionario (operadores de `guide`, `multilingual-guide`, `portal`, `canales`)
+  republica `multilingual`. Restringirlos a administradores rompería ese trabajo (el cambio quedaría
+  como «publicación pendiente» hasta que un administrador republicara). Opciones pendientes de
+  decisión: (a) paquetes por módulo (`ui_config_<módulo>`, `multilingual_<sección>`), cierra el
+  hallazgo sin cambiar permisos, a costa de cambiar el sitio público (leer el paquete de su página) y
+  la semilla, y de 5–6 claves nuevas en las reglas; (b) solo administradores, sin cambio de forma, a
+  costa de que los operadores no publiquen sus propios KPIs/guías. Hoy la prueba «A01-04 (riesgo
+  residual)» lo documenta con `assertSucceeds`, para que el día que se corrija se cambie a
+  `assertFails`.
 - **A01-03.** `modules: []` significa «todos los módulos», también `audit`. Es la semántica del
   sistema anterior; conviene que el formulario de usuarios lo diga claramente.
 
@@ -153,8 +193,26 @@ Cambios (en `firebase.json`; también los usan los servidores de las pruebas e2e
   puede poner en el encabezado sin `unsafe-inline` (los hashes cambian por página); con
   `unsafe-inline` el DAST lo marca igual (probado).
 
-Abierto: A02-05 (imágenes https arbitrarias), A02-06 (TLS/certificado de Google), A02-07 (registro
-abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
+- A02-07 sigue cerrado con el alta desde el panel (A01-08): la función `crearUsuario` crea cuentas con el
+  Admin SDK en el servidor, nunca con el registro público; el navegador no recupera
+  `createUserWithEmailAndPassword`.
+- A02-07: registro de cuentas cerrado. El panel ya no llama a `createUserWithEmailAndPassword` (se
+  borró `packages/datos/src/admin/firebase/cuentas.ts` y `crearUsuario` de `AdminData`); la pantalla
+  Usuarios solo edita, activa/desactiva, envía restablecimientos y quita. Las cuentas las crea
+  `scripts/firebase/crear-usuario.mjs` (`npm run usuarios:crear`) con el Admin SDK desde una máquina de
+  confianza, con una contraseña aleatoria que nadie conoce y un enlace de un solo uso para que la persona
+  defina la suya. `scripts/firebase/configurar-auth.mjs` fija `client.permissions.disabledUserSignup =
+  true` (Identity Toolkit `projects.updateConfig`, solo ese campo) y lo verifica con `--verificar`.
+  Pruebas: `tests/unit/alta-usuarios.test.mjs` (argumentos, destino, llamadas a la API, y una guardia que
+  falla si el panel o `@pia/datos` vuelven a crear cuentas con el SDK de cliente) y
+  `tests/emulador/alta-usuarios.test.mjs` (alta completa contra el emulador, duplicados, enlace de un solo
+  uso). La **prueba de ataque** (registro anónimo por la API REST con el registro cerrado) existe pero se
+  omite en el emulador: firebase-tools 15 guarda `disabledUserSignup` pero no lo aplica (comprobado el
+  2026-12-20); se activa sola si el emulador empieza a aplicarlo. En un proyecto real la comprobación es
+  manual (ver [configuracion-firebase.md](configuracion-firebase.md)).
+
+Abierto: A02-05 (imágenes https arbitrarias), A02-06 (TLS/certificado de Google); A02-07 está aplicado en
+desarrollo y queda pendiente solo en el proyecto de producción cuando exista.
 
 ### A03:2025 Software Supply Chain Failures
 
@@ -175,10 +233,14 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
   package-lock.json && npm install`) y revisar el diff; o activar `npm ci --audit` en CI.
 - Paquetes con scripts de instalación: `@firebase/util`, `@parcel/watcher`, `@swc/core`, `core-js`,
   `fsevents`, `protobufjs`, `re2`, `tesseract.js`. Todos conocidos.
-- Nuevo: `.github/dependabot.yml` (npm y acciones, semanal, agrupado) y
-  `.github/workflows/seguridad.yml` (SAST, SCA, secretos, npm audit y DAST programado; acciones
+- Ejemplos (inactivos, en `docs/ejemplos/github-actions/`; surten efecto solo si TI del CNC los activa en
+  su repositorio): `dependabot.yml` (npm y acciones, semanal, agrupado) y
+  `workflows/seguridad.yml` (SAST, SCA, secretos, npm audit y DAST programado; acciones
   fijadas por SHA, imágenes por digest, permisos mínimos).
 - Tesseract y sus modelos se sirven desde el propio sitio (`/vendor/tesseract/`), sin CDN.
+- **GA-01.** Única excepción a «sin scripts de terceros»: gtag.js de Google Analytics en el sitio público,
+  solo tras el consentimiento del visitante y solo con ID de medición en la compilación. No admite SRI
+  (Google lo actualiza sin versión). Controles y CSP exacta en `docs/google-analytics.md`.
 
 ### A04:2025 Cryptographic Failures
 
@@ -229,21 +291,32 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
   son proyectos separados, sin servicios de pago (OCR en el navegador).
 - A01-04 (paquetes compartidos entre módulos) es un problema de diseño: el permiso es por módulo pero
   el dato publicado no.
-- A09-01 (bitácora del lado del cliente) también: sin servidor no hay forma de que la bitácora sea
-  atómica con el cambio. Opciones: escribir cambio y bitácora en un `batch` y exigir en las reglas
-  (`existsAfter`/`getAfter`) que exista la entrada de bitácora del mismo lote; o Cloud Functions (no
-  está en el plan gratuito).
+- A09-01 (bitácora del lado del cliente): **corregido** con la primera opción. El cambio, la entrada y
+  el sello `pia_audit_sellos/{uid}` van en una transacción y las reglas exigen con `getAfter` que la
+  entrada de esa misma operación nombre cada documento escrito (detalle en
+  [base-de-datos-firebase.md](../base-de-datos-firebase.md), «Bitácora obligatoria» y «Coherencia de la
+  entrada con lo escrito»). Desde la prueba de aceptación de la ola 2 las reglas también atan la
+  pantalla al documento, exigen que la acción corresponda a lo que pasó (creado, borrado, escrito),
+  cierran la lista de acciones sin datos y exigen que todo campo cambiado figure en `cambios`. Queda:
+  los valores «antes/después», `target` y `details` los declara el cliente; un cierre de sesión o una
+  exportación pueden anotarse sin haber ocurrido; los intentos fallidos de ingreso solo están en los
+  registros de Identity Platform; las sesiones que terminan cerrando la pestaña no se anotan.
+- Reautenticación: escribir `pia_users_roles` exige `auth_time` de ≤ 5 minutos (reglas) y el panel pide
+  la contraseña antes de cambiar, desactivar o quitar una cuenta.
 
 ### A07:2025 Authentication Failures
 
 - Correo y contraseña de Firebase Authentication. Mensajes de error genéricos; el restablecimiento
-  responde igual exista o no la cuenta; se obliga a cambiar la contraseña inicial
-  (`passwordUpdatedAt` ≈ `createdAt`).
-- Las cuentas las crea un administrador (`cuentas.ts`) con una app secundaria del SDK. Si el correo
-  ya existe, falla (no hay toma de cuentas). Esto **exige** que el registro público esté activo
-  (A02-07): cualquiera puede crear una cuenta llamando a la API, aunque esa cuenta no obtiene ningún
-  permiso. Recomendación: desactivar el registro y crear cuentas con `firebase-admin` desde un
-  script de operador, o aceptar el riesgo (solo consume cuota de Authentication).
+  responde igual exista o no la cuenta; se obliga a cambiar una contraseña inicial puesta por un
+  administrador (`passwordUpdatedAt` ≈ `createdAt`; p. ej. la cuenta de la semilla). Las cuentas de
+  `usuarios:crear` no la tienen: la persona define la suya con el enlace.
+- Desde el panel, «Nuevo usuario» (función `crearUsuario`, A01-08) exige contraseña escrita hace ≤ 5 min
+  y devuelve el enlace de un solo uso solo a quien lo pidió (además envía el correo estándar).
+- Las cuentas las crea un administrador con el Admin SDK (`npm run usuarios:crear`, ver
+  [admin-next.md](../admin-next.md)): nadie elige ni ve una contraseña al crearla; la persona define la
+  suya con un enlace de restablecimiento de un solo uso. Si el correo ya tiene cuenta o rol, el script
+  se niega (no hay toma de cuentas ni reutilización de cuentas huérfanas). Con esto el registro público
+  se puede cerrar (A02-07, `configurar-auth.mjs`): nadie puede crearse una cuenta llamando a la API.
 - Abierto en consola (A07-01): política de contraseñas, protección contra enumeración de correos,
   MFA para administradores (requiere pasar a Firebase Authentication con Identity Platform),
   dominios autorizados.
@@ -281,8 +354,10 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
 
 ### A09:2025 Security Logging and Alerting Failures
 
-- `pia_audit_logs` es solo de alta, inmutable y ahora con autor, rol y fecha verificados. Pero no es
-  completa (A09-01): un operador con conocimientos puede escribir con el SDK sin pasar por el panel.
+- `pia_audit_logs` es solo de alta e inmutable, con autor, rol exacto y hora verificados; ningún cambio
+  de datos se guarda sin su entrada, y la entrada debe corresponder a lo escrito (pantalla, tipo de
+  acción, campos cambiados). Lo que aún puede mentir: los valores «antes/después» y los textos libres
+  (A09-01, riesgo residual).
 - Recomendado (consola): Cloud Audit Logs «Data Access» de Firestore (lecturas y escrituras de
   datos; aún sin verificar si registra la identidad del usuario final o solo la del servicio),
   alertas de presupuesto y de uso de cuota, exportar los registros de Authentication.
@@ -297,6 +372,9 @@ abierto de cuentas; ver [configuracion-firebase.md](configuracion-firebase.md)).
   App Check con reCAPTCHA (el nivel gratuito da 10 000 evaluaciones al mes; no detiene navegadores
   reales automatizados), alertas de uso y, en producción, un plan de pago con presupuesto y tope.
   Paquetes públicos: una lectura por página, también cuentan.
+- **VIS-02.** La auditoría de visitas usa otra base (Realtime Database) con su propia cuota (1 GB
+  guardado, 10 GB descargados al mes en el plan gratuito). Si se agota, el registro de visitas falla en
+  silencio y **el sitio sigue funcionando**: el envío es «dispara y olvida», nunca bloquea la página.
 
 ## Retiro del sitio heredado
 
@@ -321,6 +399,10 @@ Muchos archivos de `packages/datos/src` y `apps/*/src` citan `model.js` o `pia-u
 comentarios (procedencia del port); no son dependencias.
 
 ## Pruebas nuevas o cambiadas
+
+- Google Analytics (GA-01): `tests/unit/csp-analitica.test.mjs` (CSP exacta con y sin ID, panel sin
+  Google), `packages/datos/test/analitica.test.ts` (nunca placa, ids ni texto libre) y
+  `tests/e2e/analitica.spec.ts` (hosts de Google interceptados: nada antes de aceptar ni tras rechazar).
 
 - `tests/unit/pwa-publico.test.mjs` y `tests/e2e/recorrido-pwa.spec.ts` (service worker: no
   intercepta Firestore ni otros orígenes, no guarda HTML, página «Sin conexión» sin scripts ni estilos

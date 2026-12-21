@@ -23,9 +23,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, getDocs, query, where,
-  limit, orderBy, documentId, serverTimestamp, Timestamp
+  doc, getDoc, collection, collectionGroup, getDocs, query, where, limit, orderBy, documentId, serverTimestamp, Timestamp
 } from 'firebase/firestore';
+import { comoAutor, setDoc, updateDoc, deleteDoc } from './apoyo-bitacora.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROJECT_ID = process.env.PIA_REGLAS_PROYECTO || 'demo-auditoria';
@@ -47,7 +47,7 @@ const INACTIVE = { uid: 'uid_inactivo', email: 'inactivo@pia-auditoria.test' };
 const NOROLE = { uid: 'uid_sin_rol', email: 'atacante@pia-auditoria.test' };
 
 const ts = (data) => ({ ...data, updatedAt: serverTimestamp() });
-const db = (u) => (u ? env.authenticatedContext(u.uid, { email: u.email }).firestore() : env.unauthenticatedContext().firestore());
+const db = (u) => (u ? comoAutor(env.authenticatedContext(u.uid, { email: u.email, auth_time: Math.floor(Date.now() / 1000) }).firestore(), { ...u, rol: u.uid === 'uid_admin' ? 'admin' : 'data_operator' }) : env.unauthenticatedContext().firestore());
 
 // --- documentos válidos escritos a mano (forma exigida por firestore.rules) -------------------------
 
@@ -83,8 +83,9 @@ const hoyIso = () => new Date().toISOString();
 function bitacora(u, { role = 'data_operator_2', timestamp = hoyIso(), logId = `log_${Math.random().toString(36).slice(2)}` } = {}) {
   return {
     docId: `audit_${logId}`, log_id: logId, user_oid: u.uid, user_email: u.email, user_role: role,
-    action: 'EDITAR', module: 'directorio', target: 'pia_directorio_acceso (FIREBASE)', record_id: '1',
-    details: 'prueba', timestamp_iso: timestamp
+    // Entrada sin cambio de datos (lista cerrada de firestore.rules): una exportación del directorio.
+    action: 'EXPORTACIÓN', module: 'directorio', target: 'Directorio', record_id: 'directorio',
+    details: 'prueba', timestamp_iso: timestamp, cambios: {}, rutas: [], valores: { antes: {}, despues: {} }
   };
 }
 
@@ -332,7 +333,21 @@ describe('Roles: el administrador', () => {
     await assertFails(setDoc(doc(d, 'pia_users_roles', 'uid_n'), ts({ ...rol('uid_n', 'n@x.test', 'data_operator', []), superuser: true })));
     await assertFails(setDoc(doc(d, 'pia_users_roles', 'uid_n'), ts(rol('uid_n', 'n@x.test', 'owner', []))));
     await assertFails(setDoc(doc(d, 'pia_users_roles', 'uid_n'), ts({ ...rol('uid_n', 'n@x.test', 'data_operator', []), modules: 'todos' })));
-    await assertSucceeds(setDoc(doc(d, 'pia_users_roles', 'uid_n'), ts(rol('uid_n', 'n@x.test', 'data_operator', ['riesgo']))));
+    // Ni un rol válido: las cuentas se crean solo en el servidor (crearUsuario / script), que asigna el
+    // N.º de operador con el contador (6.ª ronda, R6-B1).
+    await assertFails(setDoc(doc(d, 'pia_users_roles', 'uid_n'), ts(rol('uid_n', 'n@x.test', 'data_operator', ['riesgo']))));
+  });
+
+  it('no cambia el N.º de operador de una cuenta (la firma data_operator_N es única) ni toca los contadores', async () => {
+    const d = db(ADMIN);
+    await assertFails(setDoc(doc(d, 'pia_users_roles', DIR_OP.uid), ts(rol(DIR_OP.uid, DIR_OP.email, 'data_operator', ['directorio'], 'active', 3))));
+    await assertFails(getDoc(doc(d, 'pia_contadores', 'usuarios')));
+    await assertFails(setDoc(doc(d, 'pia_contadores', 'usuarios'), { docId: 'usuarios', siguiente_operador: 1 }));
+    await assertFails(setDoc(doc(d, `pia_contadores`, `altas_${ADMIN.uid}`), { marcas: [] }));
+    // 7.ª ronda: marcas de alta en curso, también cerradas.
+    await assertFails(getDoc(doc(d, 'pia_altas_en_curso', 'x')));
+    await assertFails(setDoc(doc(d, 'pia_altas_en_curso', 'x'), { uid: 'x', inicio_ms: 0 }));
+    await assertFails(setDoc(doc(d, 'pia_contadores', 'turno_alta_0'), { id: 'x', ms: 0 }));
   });
 });
 
@@ -361,6 +376,11 @@ describe('Bitácora: integridad', () => {
     await assertFails(setDoc(doc(d, 'pia_audit_logs', falso.docId), ts(falso)));
     const raro = bitacora(DIR_OP, { role: 'superusuario' });
     await assertFails(setDoc(doc(d, 'pia_audit_logs', raro.docId), ts(raro)));
+    // El número de operador debe ser el de SU documento de roles (operator_index 2), no otro ni ninguno.
+    for (const role of ['data_operator', 'data_operator_9', 'data_operator_02']) {
+      const otro = bitacora(DIR_OP, { role });
+      await assertFails(setDoc(doc(d, 'pia_audit_logs', otro.docId), ts(otro)));
+    }
     // Y el administrador firma como admin.
     const adm = bitacora(ADMIN, { role: 'data_operator_1' });
     await assertFails(setDoc(doc(db(ADMIN), 'pia_audit_logs', adm.docId), ts(adm)));
@@ -372,9 +392,83 @@ describe('Bitácora: integridad', () => {
     await assertFails(setDoc(doc(d, 'pia_audit_logs', futuro.docId), ts(futuro)));
     const pasado = bitacora(DIR_OP, { timestamp: '2020-01-01T00:00:00.000Z' });
     await assertFails(setDoc(doc(d, 'pia_audit_logs', pasado.docId), ts(pasado)));
+    // Margen de ±2 h con el reloj del servidor (antes se aceptaba todo el día siguiente).
+    for (const horas of [-3, 3, 20]) {
+      const corrido = bitacora(DIR_OP, { timestamp: new Date(Date.now() + horas * 3600_000).toISOString() });
+      await assertFails(setDoc(doc(d, 'pia_audit_logs', corrido.docId), ts(corrido)));
+    }
+    const cerca = bitacora(DIR_OP, { timestamp: new Date(Date.now() + 90 * 60_000).toISOString() });
+    await assertSucceeds(setDoc(doc(d, 'pia_audit_logs', cerca.docId), ts(cerca)));
     const basura = bitacora(DIR_OP, { timestamp: 'mañana' });
     await assertFails(setDoc(doc(d, 'pia_audit_logs', basura.docId), ts(basura)));
     const ahora = bitacora(DIR_OP, { timestamp: hoyIso() });
     await assertSucceeds(setDoc(doc(d, 'pia_audit_logs', ahora.docId), ts(ahora)));
+  });
+});
+
+describe('Colecciones cerradas (sin uso en el panel; docs/base-de-datos-firebase.md)', () => {
+  // Operador con TODOS los módulos (lista vacía = todos) y además con los módulos heredados que antes
+  // abrían estas colecciones (chatbot, visits, database). Ni así puede escribir.
+  const TODO_OP = { uid: 'uid_todo', email: 'todo@pia-auditoria.test' };
+  const CERRADAS = {
+    pia_chatbot_knowledge: { docId: 'kb_1', id: 'kb_1', title: 'x', category: 'General', content: 'x', keywords: [], link: '/' },
+    pia_chatbot_settings: {
+      docId: 'settings_1', id: 1, model: 'x', temperature: 0.2, max_tokens: 1024, system_prompt: '', enabled: false,
+      features: {}, updated_at_iso: ''
+    },
+    pia_chatbot_conversations: {
+      docId: 'conv_1', id: 'conv_1', session_id: 's', user_message: 'hola', bot_response: 'hola', response_time_ms: 1,
+      matched_count: 0, rating: '', created_at_iso: ''
+    },
+    pia_page_visits: { docId: 'visit_inicio', page_path: '/', page_name: 'Inicio', visits: 1, last_visit_iso: '' },
+    pia_page_visit_events: {
+      docId: 'ev_1', fk_visit_page_doc_id: 'visit_inicio', id: 'ev_1', page_path: '/', page_name: 'Inicio',
+      masked_ip: '', user_agent: '', timestamp_iso: ''
+    },
+    pia_storage_migrations: {
+      docId: 'mig_1', direction: 'json->firebase', module_name: 'todo', conflict_mode: 'x', inserted_count: 0,
+      updated_count: 0, skipped_count: 0, error_count: 0, executed_by: 'x', details: ''
+    },
+    pia_ui_media_assets: { docId: 'img_1', filename: 'a.png', mime_type: 'image/png', size_bytes: 1, public_url: 'https://x/a.png', uploaded_by: '' },
+    pia_site_texts: {
+      docId: 'txt_portal_hero', module_key: 'portal', text_key: 'hero', text_value: 'x', updated_by: '', updated_at_iso: ''
+    }
+  };
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      const d = c.firestore();
+      await setDoc(doc(d, 'pia_users_roles', TODO_OP.uid), ts(rol(TODO_OP.uid, TODO_OP.email, 'data_operator', [], 'active', 7)));
+      await setDoc(doc(d, 'pia_users_roles', 'uid_heredado'), ts(rol('uid_heredado', 'heredado@pia-auditoria.test', 'data_operator',
+        ['chatbot', 'visits', 'database', 'portal', 'canales'], 'active', 8)));
+      // Un documento existente en cada una, para probar update y delete.
+      for (const [col, data] of Object.entries(CERRADAS)) await setDoc(doc(d, col, data.docId), ts(data));
+    });
+  });
+
+  for (const [col, data] of Object.entries(CERRADAS)) {
+    it(`${col}: ni un operador con todos los módulos ni el administrador crean, editan o borran`, async () => {
+      const heredado = { uid: 'uid_heredado', email: 'heredado@pia-auditoria.test' };
+      for (const u of [TODO_OP, heredado, ADMIN]) {
+        const d = db(u);
+        const nuevo = { ...data, docId: `${data.docId}_nuevo` };
+        if ('id' in nuevo && typeof nuevo.id === 'string') nuevo.id = nuevo.docId;
+        await assertFails(setDoc(doc(d, col, nuevo.docId), ts(nuevo)));
+        await assertFails(setDoc(doc(d, col, data.docId), ts(data)));
+        await assertFails(deleteDoc(doc(d, col, data.docId)));
+      }
+    });
+  }
+
+  it('lectura: pia_site_texts la lee cualquier operador (guía multilingüe, respaldo); las demás solo el administrador', async () => {
+    await assertSucceeds(getDoc(doc(db(DIR_OP), 'pia_site_texts', CERRADAS.pia_site_texts.docId)));
+    await assertFails(getDoc(doc(db(null), 'pia_site_texts', CERRADAS.pia_site_texts.docId)));
+    for (const [col, data] of Object.entries(CERRADAS)) {
+      if (col === 'pia_site_texts') continue;
+      await assertFails(getDoc(doc(db(TODO_OP), col, data.docId)));
+      await assertSucceeds(getDoc(doc(db(ADMIN), col, data.docId)));
+      await assertSucceeds(getDocs(query(collection(db(ADMIN), col), limit(10))));
+      await assertFails(getDocs(query(collection(db(TODO_OP), col), limit(10))));
+    }
   });
 });

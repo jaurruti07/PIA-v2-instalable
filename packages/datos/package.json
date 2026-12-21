@@ -9,7 +9,10 @@
     ".": "./src/index.ts",
     "./firebase": "./src/firebase/index.ts",
     "./admin": "./src/admin/index.ts",
-    "./admin/firebase": "./src/admin/firebase/index.ts"
+    "./admin/firebase": "./src/admin/firebase/index.ts",
+    "./admin/servidor": "./src/admin/servidor/index.ts",
+    "./visitas": "./src/visitas/index.ts",
+    "./visitas/firebase": "./src/visitas/firebase.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -26,6 +29,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "firebase-admin": "^14.7.0"
   }
 }

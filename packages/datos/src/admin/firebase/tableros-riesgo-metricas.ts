@@ -1,5 +1,5 @@
 // AdminData de la rama Firebase para Tu Gobierno en Números (módulo `tableros`), Riesgo en la Mira
-// (módulo `riesgo`) y las Métricas del portal principal (módulo `portal`).
+// (módulo `riesgo`) y las Métricas de portada principal (módulo `portal`).
 //
 // Port de admin/js/api-local/handlers/modules.js (specs `tableros` y `riesgo`) y de
 // handlers/portal-metricas.js, con las diferencias deliberadas del panel nuevo:
@@ -14,7 +14,7 @@
 // ./datos.ts crea el contexto (sesión, bitácora, publicación) y mezcla estas operaciones en AdminData.
 
 import {
-  doc, getDoc, runTransaction, serverTimestamp, Timestamp, where,
+  doc, getDoc, serverTimestamp, Timestamp, where,
   type DocumentData, type Firestore, type QueryConstraint
 } from 'firebase/firestore/lite';
 import type { BundleKey } from '../../tipos';
@@ -26,10 +26,11 @@ import {
   quitarMetrica, reordenarMetricasPortal, validarMetrica,
   type AdminDataMetricas, type EstadoMetricasPortal, type MetricaPortal, type PortalJson
 } from '../metricas';
+import { nombreConSiglas } from '../bitacora';
 import { paqueteADoc, type DocPia } from '../modelo';
 import type { PerfilOperador } from '../permisos';
 import {
-  cicloRiesgoADoc, cicloRiesgoDocId, cintaRiesgo, docAInstitucionRiesgo, docARiesgoFrecuente, docsARiesgo,
+  ESTADOS_RECOLECCION, cicloRiesgoADoc, cicloRiesgoDocId, cintaRiesgo, docAInstitucionRiesgo, docARiesgoFrecuente, docsARiesgo,
   institucionRiesgoADoc, institucionRiesgoDocId, payloadRiesgo, registroInstitucionRiesgo, validarAnioRiesgo,
   validarEstadoRecoleccion, validarInstitucionRiesgo,
   type AdminDataRiesgo, type CicloRiesgoAdmin, type InstitucionRiesgo, type InstitucionRiesgoAdmin
@@ -40,11 +41,19 @@ import {
 } from '../tableros';
 import { hoyIso, porNumero } from '../tableros-riesgo-metricas-comun';
 import { versionDe } from '../utilidades';
+import type { Auditoria, EntradaAuditoria } from './auditoria';
 
 type Obj = Record<string, unknown>;
 
-/** Entrada de bitácora (misma forma que bitacora() de ./datos.ts). */
-interface EntradaBitacoraTRM { action: string; module: string; recordId?: string; details?: string; target?: string }
+/** «Ministerio de Finanzas Públicas (MINFIN) · Unidad X»: el tablero en palabras para la bitácora. */
+function nombreTablero(t: { nombre_institucion: string; siglas: string; dependencia: string }): string {
+  const base = nombreConSiglas(t.nombre_institucion, t.siglas);
+  return t.dependencia.trim() ? `${base} · ${t.dependencia.trim()}` : base;
+}
+
+const textoRecoleccion = (v: string) => ESTADOS_RECOLECCION.find((e) => e.valor === v)?.texto ?? v;
+
+type EntradaBitacoraTRM = EntradaAuditoria;
 
 /** Lo que ./datos.ts comparte con estos módulos (las mismas funciones internas que usan vehículos). */
 export interface ContextoTRM {
@@ -54,7 +63,10 @@ export interface ContextoTRM {
   listarTodo(nombre: string, ...filtros: QueryConstraint[]): Promise<Obj[]>;
   escribirDoc(d: DocPia): Promise<void>;
   regenerar(claves: readonly BundleKey[], regenerador: (k: BundleKey) => Promise<void>): Promise<BundleKey[]>;
-  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>, entrada: EntradaBitacoraTRM): Promise<ResultadoEscritura<T>>;
+  /** Transacción con la bitácora en la misma escritura (./auditoria.ts). */
+  transaccion: Auditoria['transaccion'];
+  /** Publica después de guardar y arma el ResultadoEscritura (la bitácora ya se escribió). */
+  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>): Promise<ResultadoEscritura<T>>;
   firma(p: PerfilOperador): string;
 }
 
@@ -158,20 +170,21 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
         const id = siguienteId(await ctx.listarTodo(COLECCIONES.tableros));
         const d = tableroADoc(registroTablero(id, v) as unknown as Obj);
         const ref = doc(db, d.collection, d.id);
+        const nombre = nombreTablero(docATablero(d.data as unknown as Obj));
         try {
-          await runTransaction(db, async (tx) => {
+          await ctx.transaccion(async (tx) => {
             if ((await tx.get(ref)).exists()) throw new Reintentar();
             tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
+          }, {
+            action: 'CREACIÓN', module: 'tableros', recordId: String(id), target: nombre,
+            details: `Tablero #${id} «${nombre}» creado por ${ctx.firma(p)}.`
           });
         } catch (e) {
           if (e instanceof Reintentar) continue;
           throw e;
         }
         const valor = await leerTablero(id);
-        return ctx.terminar(valor, publicarClave('tableros'), {
-          action: 'CREACIÓN', module: 'tableros', recordId: String(id),
-          details: `Registro ID ${id} creado en FIREBASE por ${ctx.firma(p)}`
-        });
+        return ctx.terminar(valor, publicarClave('tableros'));
       }
       throw new ErrorDatos('conflicto', 'Otros operadores están creando tableros al mismo tiempo. Intente de nuevo.');
     }),
@@ -180,33 +193,38 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const p = ctx.exigirModulo('tableros');
       const v = validarTablero(entrada);
       const ref = refTablero(id);
-      await runTransaction(db, async (tx) => {
+      let antes = '';
+      const d = tableroADoc(registroTablero(id, v) as unknown as Obj);
+      const nombre = nombreTablero(docATablero(d.data as unknown as Obj));
+      await ctx.transaccion(async (tx) => {
         const actual = await tx.get(ref);
         if (!actual.exists()) throw new ErrorDatos('no-encontrado', MENSAJES.noEncontrado);
         if (versionTablero(actual.data()) !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
-        const d = tableroADoc(registroTablero(id, v) as unknown as Obj);
+        antes = nombreTablero(docATablero(actual.data()));
         tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
-      });
+      }, () => ({
+        action: 'ACTUALIZACIÓN', module: 'tableros', recordId: String(id), target: nombre,
+        details: `Tablero #${id} «${nombre}» actualizado${antes && antes !== nombre ? ` (antes «${antes}»)` : ''} por ${ctx.firma(p)}.`
+      }));
       const valor = await leerTablero(id);
-      return ctx.terminar(valor, publicarClave('tableros'), {
-        action: 'ACTUALIZACIÓN', module: 'tableros', recordId: String(id),
-        details: `Registro ID ${id} actualizado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicarClave('tableros'));
     }),
 
     eliminarTablero: (id, version) => ctx.protegido(async () => {
       const p = ctx.exigirModulo('tableros');
       const ref = refTablero(id);
-      await runTransaction(db, async (tx) => {
+      let nombre = '';
+      await ctx.transaccion(async (tx) => {
         const actual = await tx.get(ref);
         if (!actual.exists()) throw new ErrorDatos('no-encontrado', MENSAJES.noEncontrado);
         if (versionTablero(actual.data()) !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
+        nombre = nombreTablero(docATablero(actual.data()));
         tx.delete(ref);
-      });
-      return ctx.terminar(null, publicarClave('tableros'), {
-        action: 'ELIMINACIÓN', module: 'tableros', recordId: String(id),
-        details: `Registro ID ${id} eliminado en FIREBASE por ${ctx.firma(p)}`
-      });
+      }, () => ({
+        action: 'ELIMINACIÓN', module: 'tableros', recordId: String(id), target: nombre,
+        details: `Tablero #${id} «${nombre}» eliminado por ${ctx.firma(p)}.`
+      }));
+      return ctx.terminar(null, publicarClave('tableros'));
     })
   };
 
@@ -238,8 +256,9 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
    */
   async function mutarInstitucion(
     anio: string,
-    op: { id: number | null; version?: string; registro?: (id: number) => InstitucionRiesgo; borrar?: boolean }
-  ): Promise<number> {
+    op: { id: number | null; version?: string; registro?: (id: number) => InstitucionRiesgo; borrar?: boolean },
+    entrada: (id: number, previo: InstitucionRiesgo | undefined) => EntradaAuditoria
+  ): Promise<{ id: number; previo: InstitucionRiesgo | undefined }> {
     const rCiclo = refCiclo(anio);
     for (let intento = 0; intento < INTENTOS; intento++) {
       const [cicloSnap, docs] = await Promise.all([
@@ -249,6 +268,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const marcaCiclo = marca(cicloSnap.data());
       const lista = [...docs].sort(porNumero('id')).map(docAInstitucionRiesgo);
       const id = op.id ?? siguienteId(lista);
+      const previoInst = lista.find((i) => i.id === id);
       let nueva: InstitucionRiesgo[];
       let docInst: DocPia | null = null;
       if (op.borrar) {
@@ -265,7 +285,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       });
       const ref = refInstRiesgo(anio, id);
       try {
-        await runTransaction(db, async (tx) => {
+        await ctx.transaccion(async (tx) => {
           const c = await tx.get(rCiclo);
           if (!c.exists() || marca(c.data()) !== marcaCiclo) throw new Reintentar();
           const actual = await tx.get(ref);
@@ -278,8 +298,8 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
           if (docInst) tx.set(ref, { ...docInst.data, updatedAt: serverTimestamp() });
           else tx.delete(ref);
           tx.set(rCiclo, { ...docCiclo.data, updatedAt: serverTimestamp() });
-        });
-        return id;
+        }, () => entrada(id, previoInst));
+        return { id, previo: previoInst };
       } catch (e) {
         if (e instanceof Reintentar) continue;
         throw e;
@@ -309,15 +329,15 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const estadoRecoleccion = validarEstadoRecoleccion(estado);
       const ref = refCiclo(anio);
       const d = cicloRiesgoADoc(anio, { estadoRecoleccion, fechaActualizacion: hoyIso(), ribbonStats: cintaRiesgo([], anio) });
-      await runTransaction(db, async (tx) => {
+      await ctx.transaccion(async (tx) => {
         if ((await tx.get(ref)).exists()) throw new ErrorDatos('duplicado', `Ya existe el ciclo ${anio}.`, { anio: 'Ya existe un ciclo con este año.' });
         tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
+      }, {
+        action: 'CREACIÓN', module: 'riesgo', recordId: `ciclo ${anio}`, target: `Ciclo ${anio}`,
+        details: `Ciclo ${anio} de Riesgo en la Mira creado (recolección: ${textoRecoleccion(estadoRecoleccion)}) por ${ctx.firma(p)}.`
       });
       const valor = await leerCiclo(anio);
-      return ctx.terminar(valor, publicarClave('riesgo'), {
-        action: 'CREACIÓN', module: 'riesgo', recordId: `ciclo ${anio}`,
-        details: `Ciclo ${anio} de Riesgo en la Mira creado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicarClave('riesgo'));
     }),
 
     actualizarCicloRiesgo: (anioEntrada, estado, version) => ctx.protegido(async () => {
@@ -325,19 +345,19 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const anio = anioValido(anioEntrada);
       const estadoRecoleccion = validarEstadoRecoleccion(estado);
       const ref = refCiclo(anio);
-      await runTransaction(db, async (tx) => {
+      await ctx.transaccion(async (tx) => {
         const actual = await tx.get(ref);
         if (!actual.exists()) throw new ErrorDatos('no-encontrado', `No existe el ciclo ${anio}.`);
         if (versionCiclo(actual.data()) !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
         const previo = cicloJson(actual.data());
         const d = cicloRiesgoADoc(anio, { estadoRecoleccion, fechaActualizacion: hoyIso(), ribbonStats: previo.ribbonStats });
         tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
+      }, {
+        action: 'ACTUALIZACIÓN', module: 'riesgo', recordId: `ciclo ${anio}`, target: `Ciclo ${anio}`,
+        details: `Estado de recolección del ciclo ${anio}: ${textoRecoleccion(estadoRecoleccion)}. Por ${ctx.firma(p)}.`
       });
       const valor = await leerCiclo(anio);
-      return ctx.terminar(valor, publicarClave('riesgo'), {
-        action: 'ACTUALIZACIÓN', module: 'riesgo', recordId: `ciclo ${anio}`,
-        details: `Estado de recolección del ciclo ${anio}: ${estadoRecoleccion}. Actualizado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicarClave('riesgo'));
     }),
 
     listarInstitucionesRiesgo: (anioEntrada) => ctx.protegido(async () => {
@@ -353,34 +373,42 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const p = ctx.exigirModulo('riesgo');
       const anio = anioValido(anioEntrada);
       const v = validarInstitucionRiesgo(entrada);
-      const id = await mutarInstitucion(anio, { id: null, registro: (n) => registroInstitucionRiesgo(n, v) });
+      const nombre = nombreConSiglas(v.nombre, v.siglas);
+      const { id } = await mutarInstitucion(anio, { id: null, registro: (n) => registroInstitucionRiesgo(n, v) }, (n) => ({
+        action: 'CREACIÓN', module: 'riesgo', recordId: String(n), target: `${nombre} · ciclo ${anio}`,
+        details: `Institución #${n} «${nombre}» agregada al ciclo ${anio} por ${ctx.firma(p)}.`
+      }));
       const valor = await leerInstRiesgo(anio, id);
-      return ctx.terminar(valor, publicarClave('riesgo'), {
-        action: 'CREACIÓN', module: 'riesgo', recordId: String(id),
-        details: `Registro ID ${id} (ciclo ${anio}) creado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicarClave('riesgo'));
     }),
 
     actualizarInstitucionRiesgo: (anioEntrada, id, entrada, version) => ctx.protegido(async () => {
       const p = ctx.exigirModulo('riesgo');
       const anio = anioValido(anioEntrada);
       const v = validarInstitucionRiesgo(entrada);
-      await mutarInstitucion(anio, { id, version, registro: (n) => registroInstitucionRiesgo(n, v) });
-      const valor = await leerInstRiesgo(anio, id);
-      return ctx.terminar(valor, publicarClave('riesgo'), {
-        action: 'ACTUALIZACIÓN', module: 'riesgo', recordId: String(id),
-        details: `Registro ID ${id} (ciclo ${anio}) actualizado en FIREBASE por ${ctx.firma(p)}`
+      const nombre = nombreConSiglas(v.nombre, v.siglas);
+      await mutarInstitucion(anio, { id, version, registro: (n) => registroInstitucionRiesgo(n, v) }, (_n, previo) => {
+        const antes = previo ? nombreConSiglas(previo.nombre, previo.siglas) : '';
+        return {
+          action: 'ACTUALIZACIÓN', module: 'riesgo', recordId: String(id), target: `${nombre} · ciclo ${anio}`,
+          details: `Institución #${id} «${nombre}» del ciclo ${anio} actualizada${antes && antes !== nombre ? ` (antes «${antes}»)` : ''} por ${ctx.firma(p)}.`
+        };
       });
+      const valor = await leerInstRiesgo(anio, id);
+      return ctx.terminar(valor, publicarClave('riesgo'));
     }),
 
     eliminarInstitucionRiesgo: (anioEntrada, id, version) => ctx.protegido(async () => {
       const p = ctx.exigirModulo('riesgo');
       const anio = anioValido(anioEntrada);
-      await mutarInstitucion(anio, { id, version, borrar: true });
-      return ctx.terminar(null, publicarClave('riesgo'), {
-        action: 'ELIMINACIÓN', module: 'riesgo', recordId: String(id),
-        details: `Registro ID ${id} (ciclo ${anio}) eliminado en FIREBASE por ${ctx.firma(p)}`
+      await mutarInstitucion(anio, { id, version, borrar: true }, (_n, previo) => {
+        const nombre = previo ? nombreConSiglas(previo.nombre, previo.siglas) : `#${id}`;
+        return {
+          action: 'ELIMINACIÓN', module: 'riesgo', recordId: String(id), target: `${nombre} · ciclo ${anio}`,
+          details: `Institución #${id} «${nombre}» quitada del ciclo ${anio} por ${ctx.firma(p)}.`
+        };
       });
+      return ctx.terminar(null, publicarClave('riesgo'));
     }),
 
     listarRiesgosFrecuentes: () => ctx.protegido(async () => {
@@ -405,12 +433,12 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
   /** Aplica `cambio` al estado vigente si la versión coincide, y escribe portal_1 normalizado. */
   async function mutarPortal(
     version: string,
-    cambio: (actual: PortalJson) => { portal: PortalJson; bitacora: Omit<EntradaBitacoraTRM, 'module' | 'target'> }
+    cambio: (actual: PortalJson) => { portal: PortalJson; bitacora: Omit<EntradaBitacoraTRM, 'module'> }
   ): Promise<ResultadoEscritura<EstadoMetricasPortal>> {
-    ctx.exigirModulo('portal');
+    const p = ctx.exigirModulo('portal');
     const ref = refPortal();
-    let entrada: Omit<EntradaBitacoraTRM, 'module' | 'target'> = { action: '' };
-    await runTransaction(db, async (tx) => {
+    let entrada: Omit<EntradaBitacoraTRM, 'module'> = { action: '' };
+    await ctx.transaccion(async (tx) => {
       const snap = await tx.get(ref);
       const data = snap.exists() ? snap.data() : undefined;
       if (versionPortal(data) !== version) throw new ErrorDatos('conflicto', 'Otro operador modificó las métricas después de que usted las abrió. Se recargó la lista: revise y repita la acción.');
@@ -419,9 +447,11 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const [d] = portalADocs(normalizarPortal(r.portal as PortalJson & Obj));
       if (!d) throw new ErrorDatos('interno', MENSAJES.interno);
       tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
-    });
+    }, () => ({
+      ...entrada, module: 'metricas', target: entrada.target ?? 'Métricas de portada', details: `${entrada.details ?? ''} Por ${ctx.firma(p)}.`.trim()
+    }));
     const valor = await leerPortal();
-    return ctx.terminar(valor, publicarClave('portal'), { ...entrada, module: 'portal', target: 'data_portal (FIREBASE)' });
+    return ctx.terminar(valor, publicarClave('portal'));
   }
 
   const sufijoDe = (m: Pick<MetricaPortal, 'valor' | 'sufijo'>) => `${m.valor}${m.sufijo}`;
@@ -439,8 +469,8 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
         return {
           portal,
           bitacora: {
-            action: 'CREACIÓN', recordId: String(id),
-            details: `Nueva métrica creada en el Portal Principal: '${v.titulo}' (${sufijoDe(v)})`
+            action: 'CREACIÓN', recordId: String(id), target: v.titulo,
+            details: `Métrica #${id} «${v.titulo}» (${sufijoDe(v)}) creada en la portada.`
           }
         };
       });
@@ -450,7 +480,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const v = validarMetrica(entrada);
       return mutarPortal(version, (actual) => ({
         portal: cambiarMetrica(actual, id, v),
-        bitacora: { action: 'ACTUALIZACIÓN', recordId: String(id), details: `Métrica #${id} ('${v.titulo}') actualizada en el Portal Principal` }
+        bitacora: { action: 'ACTUALIZACIÓN', recordId: String(id), target: v.titulo, details: `Métrica #${id} «${v.titulo}» actualizada en la portada.` }
       }));
     }),
 
@@ -461,7 +491,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
         const titulo = portal.metricas.find((m) => m.id === id)?.titulo ?? '';
         return {
           portal,
-          bitacora: { action: 'ACTUALIZACIÓN', recordId: String(id), details: `Métrica #${id} ('${titulo}') ${activo ? 'visible' : 'oculta'} en el Portal Principal` }
+          bitacora: { action: 'ACTUALIZACIÓN', recordId: String(id), target: titulo, details: `Métrica #${id} «${titulo}» ${activo ? 'visible' : 'oculta'} en la portada.` }
         };
       });
     }),
@@ -470,7 +500,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const lista = Array.isArray(ids) ? ids.filter((n) => Number.isInteger(n) && n > 0) : [];
       return mutarPortal(version, (actual) => ({
         portal: reordenarMetricasPortal(actual, lista),
-        bitacora: { action: 'ACTUALIZACIÓN', recordId: 'reorder', details: `Orden de métricas del Portal Principal actualizado (${lista.join(', ')})` }
+        bitacora: { action: 'ACTUALIZACIÓN', recordId: 'reorder', target: 'Orden de las métricas', details: `Orden de las métricas de la portada cambiado (${lista.map((n) => `#${n}`).join(', ')}).` }
       }));
     }),
 
@@ -478,7 +508,7 @@ export function operacionesTRM(ctx: ContextoTRM): OperacionesTRM {
       const { portal, quitada } = quitarMetrica(actual, id);
       return {
         portal,
-        bitacora: { action: 'ELIMINACIÓN', recordId: String(id), details: `Métrica #${id} ('${quitada.titulo}') eliminada del Portal Principal` }
+        bitacora: { action: 'ELIMINACIÓN', recordId: String(id), target: quitada.titulo, details: `Métrica #${id} «${quitada.titulo}» eliminada de la portada.` }
       };
     }))
   };

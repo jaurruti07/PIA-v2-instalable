@@ -11,7 +11,8 @@
 //   la dañada `img/gestion-de-riesgo.png`) se marca «no disponible»: el sitio la omite del carrusel.
 //   Una imagen nueva o cambiada que no esté disponible se rechaza al guardar.
 
-import { safeImageUrl } from '../seguridad';
+import { problemaAscii, problemaCaracteres } from '../caracteres';
+import { iconoFormaCorta, safeImageUrl } from '../seguridad';
 import { toSafeDocId } from '../firebase/modelo';
 import type { UiBackground, UiKpi } from '../tipos';
 import type { ResultadoEscritura } from './admin-data';
@@ -42,7 +43,7 @@ export function duenoUi(m: string): ClaveModulo {
 /**
  * Valores automáticos que calcula cada página pública (MODULE_KPI_AUTO_CATALOG del panel heredado).
  * Coinciden con lo que entregan Directorio.tsx, IndicadoresTableros.tsx, IndicadoresRiesgo.tsx,
- * Canales.tsx y Semaforo.tsx del sitio nuevo. Los KPI del portal son las «Métricas del portal».
+ * Canales.tsx y Semaforo.tsx del sitio nuevo. Los KPI del portal son las «Métricas de portada».
  */
 export const AUTOMATICOS_KPI: Readonly<Record<ModuloUi, readonly { clave: string; etiqueta: string }[]>> = Object.freeze({
   portal: [],
@@ -304,7 +305,7 @@ export const DESCRIPCION_ESTADO_IMAGEN: Readonly<Record<EstadoImagen, string>> =
 const ICONO_RE = /^fa(?:s|r|b|l|d|ss|sr)?\s+fa-[a-z0-9-]+$/i;
 
 function normalizarIcono(raw: unknown, porDefecto = 'fas fa-chart-line'): string {
-  const t = str(raw).trim().replace(/\s+/g, ' ');
+  const t = iconoFormaCorta(str(raw));
   if (!t) return porDefecto;
   if (ICONO_RE.test(t)) return t.toLowerCase();
   if (/^fa-[a-z0-9-]+$/i.test(t)) return `fas ${t.toLowerCase()}`;
@@ -312,7 +313,7 @@ function normalizarIcono(raw: unknown, porDefecto = 'fas fa-chart-line'): string
 }
 
 export function iconoValido(raw: unknown): boolean {
-  const t = str(raw).trim().replace(/\s+/g, ' ');
+  const t = iconoFormaCorta(str(raw));
   return ICONO_RE.test(t) || /^fa-[a-z0-9-]+$/i.test(t);
 }
 
@@ -390,14 +391,14 @@ function fallar(campos: Record<string, string>): void {
   if (n) throw new ErrorDatos('validacion', n === 1 ? (Object.values(campos)[0] ?? '') : `Revise los ${n} campos marcados.`, campos);
 }
 
-const limpiar = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim();
+const limpiar = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').normalize('NFC').replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /**
  * Valida la lista completa de KPIs de un módulo (mismos límites que el panel heredado, más
  * estrictos que firestore.rules). Errores por campo: `kpi.<id>.<campo>`.
  */
 export function validarKpis(m: ModuloUi, lista: readonly KpiAdmin[]): KpiAdmin[] {
-  if (m === 'portal') throw new ErrorDatos('validacion', 'Los indicadores del portal se editan en «Métricas del portal».');
+  if (m === 'portal') throw new ErrorDatos('validacion', 'Los indicadores del portal se editan en «Métricas de portada».');
   if (!esLista(lista) || lista.length === 0) throw new ErrorDatos('validacion', 'Debe permanecer al menos un KPI registrado en el módulo.');
   if (lista.length > 50) throw new ErrorDatos('validacion', 'Un módulo admite como máximo 50 KPI.');
   const permitidos = new Set(AUTOMATICOS_KPI[m].map((a) => a.clave));
@@ -424,6 +425,7 @@ export function validarKpis(m: ModuloUi, lista: readonly KpiAdmin[]): KpiAdmin[]
     if (icono && !iconoValido(icono)) campos[`${p}.icono`] = 'El ícono debe ser una clase de Font Awesome (por ejemplo «fas fa-chart-line»).';
     for (const [campo, t] of [['titulo', titulo], ['valor', valor], ['sufijo', sufijo], ['descripcion', descripcion]] as const) {
       if (tieneMarcadoSimple(t)) campos[`${p}.${campo}`] = 'Solo se admite texto plano (sin etiquetas HTML).';
+      else if (problemaCaracteres(t)) campos[`${p}.${campo}`] = `El texto ${problemaCaracteres(t)}`;
     }
     const r: KpiAdmin = {
       id, clave: limpiar(k?.clave).slice(0, 60) || `custom_${id}`, modoValor: modoValor ?? 'manual',
@@ -464,6 +466,8 @@ export function validarFondos(lista: readonly FondoAdmin[], anteriores: readonly
     const titulo = limpiar(b?.titulo);
     if (titulo.length > 100) campos[`${p}.titulo`] = 'El título admite como máximo 100 caracteres.';
     else if (tieneMarcadoSimple(titulo)) campos[`${p}.titulo`] = 'Solo se admite texto plano (sin etiquetas HTML).';
+    else if (problemaCaracteres(titulo)) campos[`${p}.titulo`] = `El título ${problemaCaracteres(titulo)}`;
+    if (url && problemaAscii(url)) campos[`${p}.url`] = problemaAscii(url);
     return { id, url, titulo: titulo || `Fondo ${i + 1}`, activo: b?.activo !== false, orden: i + 1 };
   });
   fallar(campos);
@@ -474,6 +478,10 @@ export function validarFondos(lista: readonly FondoAdmin[], anteriores: readonly
 export function validarImagenSeccion(m: ModuloUi, clave: string, url: unknown, anterior = ''): string {
   if (!SECCIONES_IMAGEN[m].some((s) => s.clave === clave)) throw new ErrorDatos('validacion', 'Esta sección no tiene imagen configurable.');
   const v = typeof url === 'string' ? url.trim() : '';
+  if (v && problemaAscii(v)) {
+    const msg = problemaAscii(v);
+    throw new ErrorDatos('validacion', msg, { [`seccion.${clave}`]: msg });
+  }
   const estado = estadoImagen(v);
   if (estado === 'invalida' || (estado === 'no-publicada' && v !== anterior)) {
     const msg = estado === 'invalida' ? 'Elija una imagen del sitio o escriba una dirección https:// válida.' : DESCRIPCION_ESTADO_IMAGEN['no-publicada'];

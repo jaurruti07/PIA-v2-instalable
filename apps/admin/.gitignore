@@ -3,3 +3,5 @@
 out/
 next-env.d.ts
 *.tsbuildinfo
+# Generadas por scripts/miniaturas.mjs desde apps/publico/recursos/img
+public/miniaturas/

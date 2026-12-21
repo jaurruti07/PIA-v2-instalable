@@ -120,7 +120,7 @@
         .pagina-directorio .section-tag {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-            text-transform: uppercase; color: var(--cyan);
+            text-transform: uppercase; color: var(--cyan-texto);
             margin-bottom: 0.75rem;
         }
         .pagina-directorio .section-tag::before { content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px; }
@@ -706,14 +706,16 @@
             background: var(--blue-bright);
             transform: translateY(-1px);
         }
+        /* Mismo verde WhatsApp que «Compartir» de las tarjetas (heredado: #DCFCE7/#15803D, se veía
+           desactivado). Texto oscuro: el blanco sobre #25D366 no llega a 4.5:1. */
         .pagina-directorio .btn-list-share {
-            background: #DCFCE7;
-            color: #15803D;
-            padding: 0.55rem 0.8rem;
+            background: #25D366;
+            color: var(--navy);
         }
         .pagina-directorio .btn-list-share:hover {
-            background: #22C55E;
-            color: #fff;
+            background: #1DBE5A;
+            color: var(--navy);
+            transform: translateY(-1px);
         }
         .pagina-directorio #directorio.theme-dark .dir-list-item {
             background: #0F1E2E;
@@ -957,7 +959,7 @@
         }
         .pagina-directorio .acceso-badge.si {
             background: rgba(34,197,94,0.12);
-            color: #16A34A;
+            color: #166534;
             border: 1px solid rgba(34,197,94,0.25);
         }
         .pagina-directorio .acceso-badge.no {
@@ -975,6 +977,21 @@
             color: #94A3B8;
             border-color: rgba(148,163,184,0.2);
         }
+        /* Insignias sobre la franja oscura de la tarjeta: el verde oscuro de la vista de lista
+           (#166534, para fondo blanco) no se lee sobre azul marino. */
+        .pagina-directorio .card-strip .acceso-badge.si {
+            background: rgba(34,197,94,0.18);
+            color: #86EFAC;
+            border-color: rgba(34,197,94,0.4);
+        }
+        .pagina-directorio .card-strip .acceso-badge.no {
+            background: rgba(148,163,184,0.14);
+            color: #CBD5E1;
+            border-color: rgba(148,163,184,0.3);
+        }
+        /* Hueco para el botón «Ampliar» (absoluto dentro de .card-meta); en el heredado tapaba una
+           insignia. */
+        .pagina-directorio .card-strip .card-meta { padding-right: 3rem; }
         .pagina-directorio .btn-expand-card {
             position: absolute; top: 0.9rem; right: 1rem;
             width: 32px; height: 32px; border-radius: 50%;
@@ -1036,7 +1053,7 @@
         .pagina-directorio .back-foot { padding: 0 1.4rem 1.4rem; display: flex; gap: 0.6rem; }
         .pagina-directorio .btn-share {
             flex: 1; padding: 0.7rem;
-            background: #25D366; color: #fff;
+            background: #25D366; color: var(--navy); /* texto oscuro: blanco sobre este verde no llega a 4.5:1 */
             font-family: var(--font-head); font-weight: 700; font-size: 0.82rem;
             border: none; border-radius: 50px;
             display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1076,7 +1093,7 @@
             transition: all 0.2s;
         }
         .pagina-directorio .btn-export:hover { background: var(--navy); color: #fff; }
-        .pagina-directorio .btn-export.excel { color: #16A34A; border-color: #16A34A; }
+        .pagina-directorio .btn-export.excel { color: #15803D; border-color: #15803D; }
         .pagina-directorio .btn-export.excel:hover { background: #16A34A; color: #fff; }
         .pagina-directorio .faq-wrap { max-width: 740px; margin: 0 auto; }
         .pagina-directorio .faq-item { border-bottom: 1px solid var(--border); }
@@ -1232,7 +1249,7 @@
             font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 50px;
         }
         .pagina-directorio .status-active { background: #DCFCE7; color: #16A34A; }
-        .pagina-directorio .status-inactive { background: #F1F5F9; color: #94A3B8; }
+        .pagina-directorio .status-inactive { background: #F1F5F9; color: #576579; }
         .pagina-directorio .modal-detail-section { margin-bottom: 1.75rem; }
         .pagina-directorio .modal-detail-section-title {
             font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
@@ -1309,7 +1326,7 @@
         .pagina-directorio .modal-action-btn.waze:hover { background: #00b8dc; transform: translateY(-2px); }
         .pagina-directorio .modal-action-btn.gmaps { background: var(--surface); color: var(--navy); border: 1.5px solid var(--border); }
         .pagina-directorio .modal-action-btn.gmaps:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
-        .pagina-directorio .modal-action-btn.whatsapp { background: #25D366; color: #fff; }
+        .pagina-directorio .modal-action-btn.whatsapp { background: #25D366; color: var(--navy); }
         .pagina-directorio .modal-action-btn.whatsapp:hover { background: #1DBE5A; transform: translateY(-2px); }
         .pagina-directorio #directorio.theme-dark .card-modal { background: #0F1E2E; }
         .pagina-directorio #directorio.theme-dark .modal-tabs { background: #0F1E2E; border-color: rgba(0,194,224,0.12); }
@@ -1415,7 +1432,7 @@
 .pagina-directorio .input-clear-wrapper { flex: 1; }
 .pagina-directorio .input-clear-btn.visible { display: flex; }
 .pagina-directorio .voz-estado { font-size: 0.75rem; color: var(--text-muted); margin: 0.35rem 0 0; min-height: 1em; }
-.pagina-directorio .dir-sin-dato { color: var(--text-light); }
+.pagina-directorio .dir-sin-dato { color: var(--text-muted); }
 .pagina-directorio .dir-horario { font-size: 0.78rem; }
 .pagina-directorio .dir-list-avail .acceso-badge { margin: 2px 0; }
 .pagina-directorio .dir-resultados { margin-bottom: 2rem; }

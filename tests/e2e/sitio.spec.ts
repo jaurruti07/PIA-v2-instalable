@@ -80,11 +80,14 @@ test('sin ediciones, el pie muestra la frase de marca del catálogo', async ({ p
   await expect(page.getByRole('contentinfo').getByText(/Donde hay vigilancia, hay menos corrupción/)).toBeVisible();
 });
 
-test('CSP de la compilación de pruebas: solo el emulador en connect-src', async ({ page }) => {
+test('CSP de la compilación de pruebas: solo los emuladores (Firestore y visitas) en connect-src', async ({ page }) => {
   await page.goto('/es/');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   const connect = /connect-src ([^;]+)/.exec(csp ?? '')?.[1]?.trim();
-  expect(connect).toBe("'self' http://127.0.0.1:8085");
+  // Más los orígenes de Google Analytics si la compilación lleva el ID de prueba (test:e2e); la CSP
+  // exacta con Google la comprueba analitica.spec.ts.
+  const sinGoogle = (connect ?? '').split(' ').filter((o) => !o.includes('google')).join(' ');
+  expect(sinGoogle).toBe("'self' http://127.0.0.1:8085 http://127.0.0.1:9000");
   expect(csp).not.toContain('unsafe-inline');
 });
 

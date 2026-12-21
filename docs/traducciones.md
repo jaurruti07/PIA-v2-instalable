@@ -60,7 +60,7 @@ requiere traducción». El porcentaje del selector de idioma del sitio usa la mi
 
 ## Pantalla «Textos e idiomas» (panel)
 
-- Selector de idioma, filtros por página y estado, búsqueda sin acentos (texto, español o clave);
+- Selector de idioma, filtros por página y estado, búsqueda sin acentos «Buscar texto» (en la traducción, el español y, sin mostrarla, la clave técnica);
   totales por estado (clicables); el español vigente al lado de cada traducción; contexto de cada texto.
 - Guardar por texto con **concurrencia optimista**: si otro operador cambió el mismo texto, se avisa y no
   se pisa. Cada guardado escribe la sobrescritura, el paquete (con su resumen) y la bitácora.

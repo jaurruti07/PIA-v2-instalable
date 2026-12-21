@@ -51,8 +51,20 @@ export function safeImageUrl(raw: unknown): string | null {
 const SAFE_ICON_RE = /^fa(?:s|r|b|l|d|ss|sr)?\s+fa-[a-z0-9-]+$/i;
 
 /** Clase de ícono Font Awesome segura (p. ej. `fas fa-check-circle`); si no, el valor por defecto. */
+/**
+ * Clase Font Awesome escrita con el prefijo largo de la versión 6 («fa-solid fa-car») a la forma corta
+ * que guarda el portal («fas fa-car»). Lo que no es un prefijo largo queda igual.
+ */
+export function iconoFormaCorta(raw: unknown): string {
+  const largos: Readonly<Record<string, string>> = { 'fa-solid': 'fas', 'fa-regular': 'far', 'fa-brands': 'fab', 'fa-light': 'fal', 'fa-duotone': 'fad' };
+  const t = toText(raw).trim().replace(/\s+/g, ' ');
+  const [prefijo = '', ...resto] = t.split(' ');
+  const corto = largos[prefijo.toLowerCase()];
+  return corto && resto.length ? [corto, ...resto].join(' ') : t;
+}
+
 export function sanitizeIconClass(raw: unknown, fallback = 'fas fa-chart-line'): string {
-  const cleaned = toText(raw).trim().replace(/\s+/g, ' ');
+  const cleaned = iconoFormaCorta(raw);
   if (!cleaned) return fallback;
   if (SAFE_ICON_RE.test(cleaned)) return cleaned.toLowerCase();
   if (/^fa-[a-z0-9-]+$/i.test(cleaned)) return `fas ${cleaned.toLowerCase()}`;

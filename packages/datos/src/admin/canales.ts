@@ -175,11 +175,18 @@ export function docsAConfigCanales(docs: readonly Obj[] = []): ConfigCanalesJson
 // ---------------------------------------------------------------------------
 
 /** Modalidades que ofrecía el formulario heredado (se conserva cualquier otro valor ya guardado). */
+/**
+ * Largo máximo de los textos largos de un canal (el panel muestra un contador al acercarse). Más corto
+ * que lo que aceptan las reglas (600/300): con más, la tarjeta pública se desborda. La semilla llega a
+ * 127 caracteres.
+ */
+export const LARGOS_CANAL = Object.freeze({ otro: 200, direccion: 250, ubicacion: 250, horario: 120 });
+
 export const MODALIDADES_CANALES: readonly string[] = Object.freeze([
   'Verbal y escrita', 'Escrita', 'Digital y telefónica', 'Verbal, escrita y digital', 'Electrónica'
 ]);
 
-/** Horario que el formulario heredado proponía para un registro nuevo. */
+/** Horario que el formulario heredado proponía para un registro nuevo (hoy solo es el ejemplo del campo). */
 export const HORARIO_CANALES_POR_DEFECTO = 'Lunes a viernes, de 08:00 a 16:30 horas';
 
 export interface EntradaCanal {
@@ -225,10 +232,10 @@ export function validarCanal(e: EntradaCanal): CanalValidado {
   const telefono = telefonoCampo(campos, 'telefono', e.telefono, 'El teléfono', { max: 200, permitirNoDisponible: true });
   const formulario = urlCampo(campos, 'formulario', e.formulario, 'El formulario web', { max: 700, permitirNoDisponible: true });
   const tipocom = textoCampo(campos, 'tipocom', e.tipocom, 'La modalidad', { max: 250 });
-  const otro = textoCampo(campos, 'otro', e.otro, 'Otros canales', { max: 600 });
-  const direccion = textoCampo(campos, 'direccion', e.direccion, 'La dirección', { max: 600 });
-  const ubicacion = textoCampo(campos, 'ubicacion', e.ubicacion, 'La ubicación', { max: 600 });
-  const horario = textoCampo(campos, 'horario', e.horario, 'El horario', { max: 300 });
+  const otro = textoCampo(campos, 'otro', e.otro, 'Otros canales', { max: LARGOS_CANAL.otro });
+  const direccion = textoCampo(campos, 'direccion', e.direccion, 'La dirección', { max: LARGOS_CANAL.direccion });
+  const ubicacion = textoCampo(campos, 'ubicacion', e.ubicacion, 'La ubicación', { max: LARGOS_CANAL.ubicacion });
+  const horario = textoCampo(campos, 'horario', e.horario, 'El horario', { max: LARGOS_CANAL.horario });
   const claves = Object.keys(campos);
   if (claves.length) {
     throw new ErrorDatos('validacion', claves.length === 1 ? (campos[claves[0] ?? ''] ?? '') : `Revise los ${claves.length} campos marcados.`, campos);

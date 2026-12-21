@@ -7,7 +7,7 @@
 // - Restaurar escribe los valores por defecto (no borra): las reglas solo dejan borrar a quien
 //   gestiona 'guide' o 'multilingual-guide', y quien gestiona 'portal' o 'canales' también puede
 //   restaurar en el panel heredado.
-import { doc, runTransaction, serverTimestamp, type DocumentSnapshot } from 'firebase/firestore/lite';
+import { doc, serverTimestamp, type DocumentSnapshot } from 'firebase/firestore/lite';
 import type { BundleKey } from '../../tipos';
 import type { ClaveModulo } from '../constantes';
 import { COLECCIONES } from '../constantes';
@@ -57,25 +57,26 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
     return p && typeof p === 'object' && !Array.isArray(p) ? (p as Obj) : {};
   };
 
-  const terminar = (valor: EstadoMultilingue, seccion: SeccionMultilingue, action: string, recordId: string, details: string) =>
-    ctx.terminar(valor, () => ctx.regenerar(['multilingual'], publicarMultilingue), {
-      action, module: 'multilingual-guide', recordId, target: `pia_multilingual_guide (${seccion})`, details
-    });
+  const terminar = (valor: EstadoMultilingue) => ctx.terminar(valor, () => ctx.regenerar(['multilingual'], publicarMultilingue));
+  const entrada = (seccion: SeccionMultilingue, action: string, recordId: string, details: string) => ({
+    action, module: 'guia-multilingue', recordId, target: NOMBRE_SECCION[seccion], details
+  });
 
-  /** Escribe la guía de un idioma si nadie la cambió desde `version`. */
-  async function guardarGuia(seccion: 'portal' | 'canales', idioma: string, payload: Obj, version: string): Promise<boolean> {
+  /** Escribe la guía de un idioma si nadie la cambió desde `version` (con su entrada de bitácora). */
+  async function guardarGuia(seccion: 'portal' | 'canales', idioma: string, payload: Obj, version: string, details: string): Promise<boolean> {
     let cambio = false;
-    await runTransaction(ctx.db, async (tx) => {
+    await ctx.transaccion(async (tx) => {
       const ref = refDe(seccion, idioma);
       const actual = payloadDe(await tx.get(ref));
       if (versionPayload(actual) !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
       cambio = versionPayload(actual) !== versionPayload(payload);
       if (cambio) tx.set(ref, datosDoc(seccion, idioma, payload));
-    });
+    }, entrada(seccion, 'ACTUALIZACIÓN', `${seccion}_${idioma}`, details));
     return cambio;
   }
 
-  const sinCambios = (valor: EstadoMultilingue) => ({ valor, publicacionPendiente: [] as BundleKey[], bitacoraFallida: false });
+  // Nada que escribir: se dice con su código, igual que en los demás módulos (R5-B4).
+  const sinCambios = (_valor: EstadoMultilingue): never => { throw new ErrorDatos('sin-cambios', MENSAJES.sinCambios); };
 
   return {
     publicarMultilingue,
@@ -88,25 +89,29 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
     guardarGuiaPortal: (idioma, guia, version) => ctx.protegido(async () => {
       const p = exigir();
       const valida = validarGuiaPortal(idioma, guia);
-      if (!(await guardarGuia('portal', idioma, valida as unknown as Obj, version))) return sinCambios(await leer());
-      return terminar(await leer(), 'portal', 'ACTUALIZACIÓN', `portal_${idioma}`,
-        `Guía multilingüe de la portada actualizada (${NOMBRES_IDIOMA[idioma] ?? idioma}) por ${ctx.firma(p)}`);
+      if (!(await guardarGuia('portal', idioma, valida as unknown as Obj, version,
+        `Guía multilingüe de la portada actualizada (${NOMBRES_IDIOMA[idioma] ?? idioma}) por ${ctx.firma(p)}`))) return sinCambios(await leer());
+      return terminar(await leer());
     }),
 
     guardarGuiaCanales: (idioma, guia, version) => ctx.protegido(async () => {
       const p = exigir();
       if (!IDIOMAS_CANALES.includes(idioma)) throw new ErrorDatos('validacion', 'Idioma no válido para la guía de Canales.');
       const valida = validarGuiaCanales(idioma, guia, guiaCanalesEfectiva(idioma, null));
-      if (!(await guardarGuia('canales', idioma, valida as unknown as Obj, version))) return sinCambios(await leer());
-      return terminar(await leer(), 'canales', 'ACTUALIZACIÓN', `canales_${idioma}`,
-        `Guía multilingüe de Canales actualizada (${NOMBRES_IDIOMA[idioma] ?? idioma}) por ${ctx.firma(p)}`);
+      if (!(await guardarGuia('canales', idioma, valida as unknown as Obj, version,
+        `Guía multilingüe de Canales actualizada (${NOMBRES_IDIOMA[idioma] ?? idioma}) por ${ctx.firma(p)}`))) return sinCambios(await leer());
+      return terminar(await leer());
     }),
 
     guardarDiccionario: (idioma, cambios) => ctx.protegido(async () => {
       const p = exigir();
       const v = validarCambiosDiccionario(idioma, cambios);
       const aplicados: string[] = [];
-      await runTransaction(ctx.db, async (tx) => {
+      const detalle = () => {
+        const lista = `${aplicados.slice(0, 5).join(' | ')}${aplicados.length > 5 ? '...' : ''}`.slice(0, 600);
+        return `Diccionario multilingüe actualizado (${NOMBRES_IDIOMA[idioma] ?? idioma}, ${aplicados.length}): ${lista} por ${ctx.firma(p)}`;
+      };
+      await ctx.transaccion(async (tx) => {
         aplicados.length = 0;
         const ref = refDe('i18n', idioma);
         const snap = await tx.get(ref);
@@ -129,12 +134,10 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
           throw new ErrorDatos('validacion', `El diccionario de un idioma admite como máximo ${MAX_TERMINOS_POR_IDIOMA} términos (límite de las reglas de Firestore). Quite términos que ya no se usen antes de agregar otros.`);
         }
         if (aplicados.length) tx.set(ref, datosDoc('i18n', idioma, siguiente));
-      });
+      }, () => entrada('i18n', 'ACTUALIZACIÓN', `i18n_${idioma}`, detalle()));
       const valor = await leer();
       if (!aplicados.length) return sinCambios(valor);
-      const lista = `${aplicados.slice(0, 5).join(' | ')}${aplicados.length > 5 ? '...' : ''}`.slice(0, 600);
-      return terminar(valor, 'i18n', 'ACTUALIZACIÓN', `i18n_${idioma}`,
-        `Diccionario multilingüe actualizado (${NOMBRES_IDIOMA[idioma] ?? idioma}, ${aplicados.length}): ${lista} por ${ctx.firma(p)}`);
+      return terminar(valor);
     }),
 
     restaurarMultilingue: (seccion, idioma, versiones) => ctx.protegido(async () => {
@@ -144,7 +147,8 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
       if (idioma !== null && !todos.includes(idioma)) throw new ErrorDatos('validacion', 'Idioma no válido para esta sección.');
       const idiomas = idioma === null ? todos : [idioma];
       let cambio = false;
-      await runTransaction(ctx.db, async (tx) => {
+      const que = idioma === null ? 'todos los idiomas' : (NOMBRES_IDIOMA[idioma] ?? idioma);
+      await ctx.transaccion(async (tx) => {
         cambio = false;
         const snaps: DocumentSnapshot[] = [];
         for (const l of idiomas) snaps.push(await tx.get(refDe(seccion, l)));
@@ -161,12 +165,11 @@ export function crearMultilingueFirebase(ctx: ContextoEscritura): MultilingueFir
           cambio = true;
           tx.set(refDe(seccion, l), datosDoc(seccion, l, base));
         });
-      });
+      }, entrada(seccion, 'RESTAURACIÓN', idioma === null ? seccion : `${seccion}_${idioma}`,
+        `${NOMBRE_SECCION[seccion]} restaurada a valores originales (${que}) por ${ctx.firma(p)}`));
       const valor = await leer();
       if (!cambio) return sinCambios(valor);
-      const que = idioma === null ? 'todos los idiomas' : (NOMBRES_IDIOMA[idioma] ?? idioma);
-      return terminar(valor, seccion, 'RESTAURACIÓN', idioma === null ? seccion : `${seccion}_${idioma}`,
-        `${NOMBRE_SECCION[seccion]} restaurada a valores originales (${que}) por ${ctx.firma(p)}`);
+      return terminar(valor);
     })
   };
 }

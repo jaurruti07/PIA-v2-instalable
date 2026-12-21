@@ -31,3 +31,16 @@ test('--entorno emulador: solo los emuladores locales de Firestore y Auth', asyn
 test('un nombre de entorno con caracteres no permitidos se rechaza', async () => {
   await assert.rejects(() => resolverEntorno('../x'), /no válido/);
 });
+
+test('alta de usuarios: la CSP abre exactamente el origen de la función del entorno (y nada sin ella)', async () => {
+  const dev = await resolverEntorno('dev');
+  assert.deepEqual(dev.funciones, { region: 'us-east1', origen: 'https://us-east1-pia-dev-6ffaa.cloudfunctions.net' });
+  const csp = politicaCsp({ hashes: [], emulador: false, origenFunciones: dev.funciones.origen });
+  assert.equal(directiva(csp, 'connect-src'),
+    "'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://us-east1-pia-dev-6ffaa.cloudfunctions.net");
+  assert.ok(!/cloudfunctions\.net/.test(politicaCsp({ hashes: [], emulador: false })), 'sin función, ningún origen de funciones');
+  assert.ok(!/\*/.test(csp), 'sin comodines');
+  const emu = await resolverEntorno('emulador');
+  assert.equal(emu.funciones.origen, 'http://127.0.0.1:5001');
+  assert.equal((await resolverEntorno('')).funciones, null);
+});

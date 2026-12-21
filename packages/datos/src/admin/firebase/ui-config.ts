@@ -4,7 +4,7 @@
 // Concurrencia: `version` es la huella de todos los documentos de UI del módulo; si cambió desde que
 // el operador lo abrió, 'conflicto'. La transacción relee cada documento afectado (los actuales y los
 // que se van a crear) y vuelve a rechazar si alguno cambió entre la lectura y la escritura.
-import { doc, runTransaction, serverTimestamp, where, type DocumentSnapshot } from 'firebase/firestore/lite';
+import { doc, serverTimestamp, where, type DocumentSnapshot } from 'firebase/firestore/lite';
 import type { BundleKey } from '../../tipos';
 import { COLECCIONES } from '../constantes';
 import { ErrorDatos, MENSAJES } from '../errores';
@@ -82,7 +82,7 @@ export function crearUiConfigFirebase(ctx: ContextoEscritura): UiConfigFirebase 
       return !previo || huellaDoc(previo) !== huellaDoc(d.data);
     });
     if (!borrar.length && !escribirLista.length) return { cambio: false, valor: actual };
-    await runTransaction(ctx.db, async (tx) => {
+    await ctx.transaccion(async (tx) => {
       const rutas = [...new Set([...porRuta.keys(), ...deseadosPorRuta.keys()])];
       const snaps = new Map<string, DocumentSnapshot>();
       for (const r of rutas) {
@@ -99,14 +99,15 @@ export function crearUiConfigFirebase(ctx: ContextoEscritura): UiConfigFirebase 
         tx.delete(doc(ctx.db, col, id));
       }
       for (const [, d] of escribirLista) tx.set(doc(ctx.db, d.collection, d.id), { ...d.data, updatedAt: serverTimestamp() });
-    });
+    }, { target: `KPIs e imágenes · ${NOMBRES_MODULO_UI[m]}`, ...bitacora, module: 'apariencia' });
     const valor = vista(m, await leerDocs(m));
-    return { cambio: true, valor, bitacora: { ...bitacora, module: m } };
+    return { cambio: true, valor };
   }
 
   async function concluir(r: Awaited<ReturnType<typeof escribir>>) {
-    if (!r.cambio || !('bitacora' in r) || !r.bitacora) return { valor: r.valor, publicacionPendiente: [] as BundleKey[], bitacoraFallida: false };
-    return ctx.terminar(r.valor, () => ctx.regenerar(['ui_config'], publicarUiConfig), { target: 'ui_config (FIREBASE)', ...r.bitacora });
+    // Nada que escribir: se dice (antes respondía «actualizado» sin escribir ni anotar; R5-B4).
+    if (!r.cambio) throw new ErrorDatos('sin-cambios', MENSAJES.sinCambios);
+    return ctx.terminar(r.valor, () => ctx.regenerar(['ui_config'], publicarUiConfig));
   }
 
   const firmaDe = () => ctx.firma(ctx.perfil());
@@ -151,7 +152,7 @@ export function crearUiConfigFirebase(ctx: ContextoEscritura): UiConfigFirebase 
 
     restaurarUi: (modulo, parte, version) => ctx.protegido(async () => {
       const m = exigirModuloUi(modulo);
-      if (parte === 'kpis' && m === 'portal') throw new ErrorDatos('validacion', 'Los indicadores del portal se editan en «Métricas del portal».');
+      if (parte === 'kpis' && m === 'portal') throw new ErrorDatos('validacion', 'Los indicadores del portal se editan en «Métricas de portada».');
       const partes: Parte[] = parte === 'kpis' ? ['kpis'] : m === 'portal' ? ['fondos', 'secciones'] : ['fondos'];
       const secciones = Object.fromEntries(SECCIONES_IMAGEN[m].map((s) => {
         const crudo = UI_PREDETERMINADA.sectionImages[m];

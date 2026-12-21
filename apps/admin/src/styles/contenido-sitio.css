@@ -12,7 +12,7 @@
   justify-content: space-between;
   padding: 0.75rem 1rem;
   margin: 1rem 0 0;
-  background: var(--azul);
+  background: var(--navy);
   color: var(--blanco);
   border-radius: var(--radio);
 }
@@ -20,7 +20,7 @@
 .barra-cambios { flex-direction: row-reverse; }
 .barra-cambios p { margin: 0; font-weight: 600; }
 .barra-cambios .boton.secundario { background: transparent; color: var(--blanco); border-color: var(--blanco); }
-.barra-cambios .boton.primario { background: var(--foco); color: var(--texto); border-color: var(--foco); }
+.barra-cambios .boton.primario { background: var(--ambar); color: var(--navy); border-color: var(--ambar); }
 
 .lista-textos { list-style: none; margin: 0; padding: 0; }
 .texto-editable {
@@ -31,7 +31,7 @@
   margin: 0 0 0.75rem;
 }
 .texto-editable.modificado { border-left: 4px solid var(--azul); }
-.texto-editable.con-cambio { border-left: 4px solid var(--foco); }
+.texto-editable.con-cambio { border-left: 4px solid var(--ambar); }
 .texto-editable.con-error { border-left: 4px solid var(--rojo); }
 .texto-cabecera { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; justify-content: space-between; }
 .texto-cabecera h3 { margin: 0; font-size: 1rem; }
@@ -49,11 +49,11 @@
 .contador { font-size: 0.8rem; color: var(--tenue); text-align: right; margin: 0.15rem 0 0; }
 .texto-pie { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; margin-top: 0.25rem; }
 
-.insignia { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--fondo); color: var(--tenue); border: 1px solid var(--borde); }
-.insignia.azul { background: var(--azul-claro); color: var(--azul); border-color: var(--azul-claro); }
-.insignia.verde { background: var(--verde-claro); color: var(--verde); border-color: var(--verde-claro); }
-.insignia.roja { background: var(--rojo-claro); color: var(--rojo); border-color: var(--rojo-claro); }
-.insignia.ambar { background: #fff4d6; color: #6b4a00; border-color: #f2d38a; }
+.insignia { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--neutro-claro); color: var(--neutro); }
+.insignia.azul { background: var(--info-claro); color: var(--info); }
+.insignia.verde { background: var(--verde-claro); color: var(--verde); }
+.insignia.roja { background: var(--rojo-claro); color: var(--rojo); }
+.insignia.ambar { background: var(--ambar-claro); color: var(--ambar-texto); }
 
 .pestanas { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 2px solid var(--borde); margin: 0 0 1rem; }
 .pestanas button { font: inherit; padding: 0.5rem 1rem; border: 0; background: none; color: var(--tenue); border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; }
@@ -74,6 +74,8 @@
 .lista-pendientes { margin: 0.5rem 0 0; padding-left: 1.25rem; }
 .lista-pendientes li { margin: 0 0 0.4rem; }
 
+/* Contenedor de los campos de una guía: solo para deshabilitarlos juntos (al guardar o cambiar de idioma). */
+.campos-guia { border: 0; padding: 0; margin: 0; min-width: 0; }
 .bloque-guia { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--blanco); padding: 0.75rem 1rem; margin: 0 0 1rem; }
 .bloque-guia h3 { margin-top: 0; }
 .bloque-guia textarea { min-height: 6rem; }
@@ -81,5 +83,5 @@
 /* «Textos e idiomas» */
 .totales-idioma { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; margin: 0.75rem 0; }
 .totales-idioma .enlace { padding: 0; }
-.dialogo-ancho { width: min(1000px, 96vw); }
+.dialogo-ancho { width: 96vw; }
 .boton.deshabilitado { opacity: 0.6; pointer-events: none; }

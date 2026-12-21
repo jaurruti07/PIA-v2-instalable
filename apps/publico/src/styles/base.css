@@ -3,15 +3,19 @@
     --navy-mid:   #0C2033;
     --navy-light: #163250;
     --blue:       #1A5C8F;
-    --blue-bright:#2B82C9;
+    /* Azul de texto y botones: oscurecido de #2B82C9 a #2271B3 para contraste 4.5:1 (WCAG 1.4.3)
+       sobre blanco y sobre las superficies claras. */
+    --blue-bright:#2271B3;
     --cyan:       #00C2E0;
     --cyan-dim:   #0093AA;
+    /* Cian para texto sobre fondos claros (el --cyan no llega a 4.5:1 sobre blanco). */
+    --cyan-texto: #007A8C;
     --amber:      #F5A623;
     --green:      #22C55E;
     --surface:    #F0F5FB;
     --surface-card:#FFFFFF;
     --text-main:  #0C1F30;
-    --text-muted: #5E7A8E;
+    --text-muted: #4F6A7D; /* oscurecido de #5E7A8E: 4.5:1 sobre las superficies claras */
     --text-light: #A8BFCC;
     --border:     rgba(26,92,143,0.14);
     --radius-xl:  24px;
@@ -293,27 +297,37 @@ table tbody tr:hover {
     transform: translateX(-50%);
     z-index: 3;
     display: flex;
-    gap: 8px;
-    padding: 5px 12px;
+    gap: 0;
+    padding: 0 6px;
     background: rgba(5, 17, 31, 0.55);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 194, 224, 0.25);
     border-radius: 50px;
 }
+/* Área de toque de 24×24 px (WCAG 2.5.8); el punto visible es el ::before. */
 .hero-dot {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+.hero-dot::before {
+    content: '';
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.35);
-    border: none;
-    cursor: pointer;
     transition: all 0.3s ease;
-    padding: 0;
 }
-.hero-dot:hover {
+.hero-dot:hover::before {
     background: rgba(0, 194, 224, 0.8);
 }
-.hero-dot.active {
+.hero-dot.active::before {
     width: 24px;
     border-radius: 12px;
     background: var(--cyan);
@@ -330,7 +344,7 @@ table tbody tr:hover {
 .section-header .tag {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--cyan);
+    text-transform: uppercase; color: var(--cyan-texto);
     margin-bottom: 0.5rem;
 }
 .section-header .tag::before {
@@ -574,7 +588,7 @@ table tbody tr:hover {
     gap: 1rem;
     padding-top: 1.5rem;
     font-size: 0.75rem;
-    color: rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.6);
 }
 .footer-logos {
     display: flex;
@@ -762,9 +776,9 @@ main:focus { outline: none; }
 }
 .badge-neutro { background: var(--surface); color: var(--text-muted); }
 .badge-cian { background: var(--surface-card); color: var(--cyan); font-weight: 700; }
-.badge-verde { background: rgba(34,197,94,0.10); color: #16a34a; font-weight: 700; }
+.badge-verde { background: rgba(34,197,94,0.10); color: #166534; font-weight: 700; }
 .badge-verde.fuerte { background: rgba(34,197,94,0.15); }
-.badge-ambar { background: rgba(245,166,35,0.15); color: #d97706; font-weight: 700; }
+.badge-ambar { background: rgba(245,166,35,0.15); color: #92400E; font-weight: 700; }
 .badge-rojo { background: rgba(239,68,68,0.15); color: #dc2626; font-weight: 700; }
 
 /* 404 */

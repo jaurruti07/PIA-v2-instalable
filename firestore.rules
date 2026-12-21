@@ -15,9 +15,13 @@ rules_version = '2';
 // - Los documentos los producen las conversiones de packages/datos/src/admin/ (panel, semilla y
 //   cargador de vehículos).
 //
-// Nota sobre exists(): las reglas ven el estado ANTERIOR al lote/transacción.
-// Por eso los documentos padre (instituciones, ciclos, directorio) se escriben en un
-// lote previo al de sus hijos (criterios, documentos, instituciones de riesgo, enlaces, vehículos).
+// Llaves foráneas con existsAfter(): el padre debe existir al TERMINAR el lote/transacción, así el
+// padre y sus hijos (criterios, documentos, instituciones de riesgo, enlaces, vehículos) se crean en
+// UNA sola transacción y nunca queda un registro a medio crear.
+//
+// Bitácora obligatoria (sección 4b, hallazgo A09-01): cada escritura en una colección de datos pia_*
+// debe ir en la misma transacción que su entrada de pia_audit_logs y el sello pia_audit_sellos/{uid}
+// que apunta a ella; la entrada debe nombrar el documento en `rutas`.
 // =============================================================================
 
 service cloud.firestore {
@@ -85,12 +89,38 @@ service cloud.firestore {
         id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    // Todo texto que se guarda: sin caracteres de control (salvo tabulador y saltos de línea) ni de
+    // formato invisibles (\p{Cf}: ancho cero, controles de dirección bidi, BOM…). Lo mismo exige el
+    // formulario (problemaCaracteres); aquí cubre a quien escriba con el SDK o la API REST (R5 c).
+    function sinInvisibles(val) {
+      // Los rangos explícitos cubren lo que la tabla Unicode del motor de reglas aún no clasifica como Cf
+      // (los aislamientos bidi U+2066-2069 pasaban).
+      return !val.matches('(?s).*[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F\\p{Cf}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{206F}\\x{FEFF}].*');
+    }
+
     function isOptString(val, maxLen) {
-      return val is string && val.size() <= maxLen;
+      return val is string && val.size() <= maxLen && sinInvisibles(val);
     }
 
     function isReqString(val, maxLen) {
-      return val is string && val.size() >= 1 && val.size() <= maxLen;
+      return val is string && val.size() >= 1 && val.size() <= maxLen && sinInvisibles(val);
+    }
+
+    // Direcciones web y correos de lo que se publica: solo ASCII visible (sin letras de otros alfabetos
+    // que parecen latinas ni caracteres invisibles: un enlace con «о» cirílica lleva a otro sitio). Las
+    // direcciones .gob.gt no usan nombres de dominio con tildes (IDN). Igual que problemaAscii() del panel.
+    function isAsciiString(val, maxLen) {
+      return isOptString(val, maxLen) && val.matches('[ -~]*');
+    }
+
+    function isReqAsciiString(val, maxLen) {
+      return isReqString(val, maxLen) && val.matches('[ -~]*');
+    }
+
+    // Teléfonos: ASCII visible más las letras con tilde de «extensión» y la raya «–» que traen los
+    // datos (problemaTelefono() del panel es más estricto: solo números, signos y palabras de extensión).
+    function isTelefonoString(val, maxLen) {
+      return isOptString(val, maxLen) && val.matches('[ -~áéíóúÁÉÍÓÚñÑ–]*');
     }
 
     function isHomologatedSector(val) {
@@ -101,10 +131,6 @@ service cloud.firestore {
     // Dueño de un documento de UI: su module_key si es un módulo de datos; si no, 'portal'.
     function uiOwner(moduleKey) {
       return moduleKey in ['canales', 'directorio', 'tableros', 'riesgo', 'vehiculos'] ? moduleKey : 'portal';
-    }
-
-    function isTextModule(val) {
-      return val is string && val in ['portal', 'directorio', 'tableros', 'canales', 'riesgo'];
     }
 
     // Placa canónica: TIPO-123ABC (estándar) o TIPO-1234 (formato antiguo).
@@ -178,9 +204,14 @@ service cloud.firestore {
     match /published_data/{key} {
       allow get: if isBundleKey(key);
       allow list: if false;
+      // Sellado como los datos (A01-04/A09-01): la escritura va con una entrada de bitácora de la misma
+      // solicitud que la nombra (PUBLICACIÓN del paquete, o los textos que se guardan con su paquete),
+      // bajo la pantalla dueña del paquete (pantallaDePaquete). El CONTENIDO lo arma el panel: las reglas
+      // no pueden recalcularlo; «Verificar publicación» lo compara con las colecciones.
       allow create, update: if isBundleKey(key) &&
         canManageAny(bundleModules(key)) &&
-        isValidBundle(incoming(), key);
+        isValidBundle(incoming(), key) &&
+        selladoPaquete(key);
       allow delete: if false;
     }
 
@@ -195,14 +226,15 @@ service cloud.firestore {
         isReqString(data.institucion, 300) &&
         isHomologatedSector(data.tipo) &&
         data.canales is int && data.canales >= 0 && data.canales <= 500 &&
-        isOptString(data.correo, 300) &&
-        isOptString(data.telefono, 200) &&
-        isOptString(data.formulario, 700) &&
+        isAsciiString(data.correo, 300) &&
+        isTelefonoString(data.telefono, 200) &&
+        isAsciiString(data.formulario, 700) &&
         isOptString(data.tipocom, 250) &&
-        isOptString(data.otro, 600) &&
-        isOptString(data.direccion, 600) &&
-        isOptString(data.ubicacion, 600) &&
-        isOptString(data.horario, 300) &&
+        // Largos = los del formulario (LARGOS_CANAL de packages/datos/src/admin/canales.ts).
+        isOptString(data.otro, 200) &&
+        isOptString(data.direccion, 250) &&
+        isOptString(data.ubicacion, 250) &&
+        isOptString(data.horario, 120) &&
         data.protocolo_actuacion is bool &&
         data.updatedAt == request.time;
     }
@@ -215,13 +247,14 @@ service cloud.firestore {
         isReqString(data.nombre_institucion, 300) &&
         isOptString(data.siglas, 100) &&
         isHomologatedSector(data.sector) &&
-        isOptString(data.correo, 300) &&
-        isOptString(data.telefono, 200) &&
-        isOptString(data.direccion, 600) &&
-        isOptString(data.horario_atencion, 300) &&
+        isAsciiString(data.correo, 300) &&
+        isTelefonoString(data.telefono, 200) &&
+        // Largos = los del formulario (LARGOS_DIRECTORIO de packages/datos/src/admin/directorio.ts).
+        isOptString(data.direccion, 250) &&
+        isOptString(data.horario_atencion, 120) &&
         data.solicitud_en_linea is bool &&
         data.informacion_publica_oficio is bool &&
-        isOptString(data.sitio_web, 600) &&
+        isAsciiString(data.sitio_web, 600) &&
         data.latitud is number && data.latitud >= -90 && data.latitud <= 90 &&
         data.longitud is number && data.longitud >= -180 && data.longitud <= 180 &&
         isOptString(data.ultima_actualizacion, 50) &&
@@ -235,7 +268,7 @@ service cloud.firestore {
         isValidId(data.fk_directorio_doc_id) &&
         data.directorio_id is int && data.directorio_id >= 0 && data.directorio_id <= 1000000 &&
         data.tipo_enlace is string && data.tipo_enlace in ['solicitud', 'oficio'] &&
-        isReqString(data.url, 800) &&
+        isReqAsciiString(data.url, 800) &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
         data.updatedAt == request.time;
     }
@@ -246,13 +279,14 @@ service cloud.firestore {
         isValidId(data.docId) && data.docId == docId &&
         data.id is int && data.id >= 0 && data.id <= 1000000 &&
         isReqString(data.nombre_institucion, 300) &&
-        isOptString(data.siglas, 100) &&
+        // Largos = los del formulario (LIMITES_TABLERO de packages/datos/src/admin/tableros.ts).
+        isOptString(data.siglas, 80) &&
         isHomologatedSector(data.tipo_dependencia) &&
-        isOptString(data.dependencia, 350) &&
-        isOptString(data.link_tablero, 700) &&
+        isOptString(data.dependencia, 300) &&
+        isAsciiString(data.link_tablero, 600) &&
         isOptString(data.descripcion, 2000) &&
         isOptString(data.fecha_actualizacion, 50) &&
-        isOptString(data.estado, 80) &&
+        isOptString(data.estado, 60) &&
         data.updatedAt == request.time;
     }
 
@@ -323,7 +357,7 @@ service cloud.firestore {
         isReqString(data.label, 350) &&
         data.cumple is bool &&
         data.estado is string && data.estado in ['', 'cumple', 'proceso', 'nocumple'] &&
-        isOptString(data.doc_url, 700) &&
+        isAsciiString(data.doc_url, 700) &&
         isOptString(data.doc_nombre, 350) &&
         data.updatedAt == request.time;
     }
@@ -336,7 +370,7 @@ service cloud.firestore {
         isReqString(data.institucion_id, 191) &&
         isOptString(data.tipo, 180) &&
         isReqString(data.titulo, 350) &&
-        isOptString(data.url, 700) &&
+        isAsciiString(data.url, 700) &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
         data.updatedAt == request.time;
     }
@@ -428,7 +462,7 @@ service cloud.firestore {
         isValidId(data.docId) && data.docId == docId &&
         isReqString(data.module_key, 40) &&
         data.bg_id is int && data.bg_id >= 0 && data.bg_id <= 100000 &&
-        isReqString(data.url, 600) &&
+        isReqAsciiString(data.url, 600) &&
         isOptString(data.titulo, 150) &&
         data.activo is bool &&
         data.orden is int && data.orden >= 0 && data.orden <= 500 &&
@@ -441,32 +475,8 @@ service cloud.firestore {
         isValidId(data.docId) && data.docId == docId &&
         isReqString(data.module_key, 40) &&
         isReqString(data.section_key, 80) &&
-        isOptString(data.image_url, 600) &&
+        isAsciiString(data.image_url, 600) &&
         isOptString(data.updated_by, 150) &&
-        data.updatedAt == request.time;
-    }
-
-    function isValidPiaUiMediaAssets(data, docId) {
-      return data.keys().hasAll(['docId', 'filename', 'mime_type', 'size_bytes', 'public_url', 'uploaded_by', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'filename', 'mime_type', 'size_bytes', 'public_url', 'uploaded_by', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.filename, 200) &&
-        isReqString(data.mime_type, 80) &&
-        data.size_bytes is int && data.size_bytes >= 0 && data.size_bytes <= 25000000 &&
-        isReqString(data.public_url, 600) &&
-        isOptString(data.uploaded_by, 150) &&
-        data.updatedAt == request.time;
-    }
-
-    function isValidPiaSiteTexts(data, docId) {
-      return data.keys().hasAll(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'module_key', 'text_key', 'text_value', 'updated_by', 'updated_at_iso', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        isTextModule(data.module_key) &&
-        isReqString(data.text_key, 150) &&
-        isOptString(data.text_value, 4000) &&
-        isOptString(data.updated_by, 150) &&
-        isOptString(data.updated_at_iso, 50) &&
         data.updatedAt == request.time;
     }
 
@@ -535,49 +545,6 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
-    function isValidPiaChatbotKnowledge(data, docId) {
-      return data.keys().hasAll(['docId', 'id', 'title', 'category', 'content', 'keywords', 'link', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'id', 'title', 'category', 'content', 'keywords', 'link', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.id, 100) &&
-        isReqString(data.title, 250) &&
-        isOptString(data.category, 100) &&
-        isReqString(data.content, 4000) &&
-        data.keywords is list && data.keywords.size() <= 50 &&
-        isOptString(data.link, 400) &&
-        data.updatedAt == request.time;
-    }
-
-    function isValidPiaChatbotSettings(data, docId) {
-      return data.keys().hasAll(['docId', 'id', 'model', 'temperature', 'max_tokens', 'system_prompt', 'enabled', 'features', 'updated_at_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'id', 'model', 'temperature', 'max_tokens', 'system_prompt', 'enabled', 'features', 'updated_at_iso', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        data.id is int && data.id == 1 &&
-        isReqString(data.model, 100) &&
-        data.temperature is number && data.temperature >= 0 && data.temperature <= 2 &&
-        data.max_tokens is int && data.max_tokens >= 64 && data.max_tokens <= 32768 &&
-        isOptString(data.system_prompt, 5000) &&
-        data.enabled is bool &&
-        data.features is map && data.features.size() <= 20 &&
-        isOptString(data.updated_at_iso, 50) &&
-        data.updatedAt == request.time;
-    }
-
-    function isValidPiaChatbotConversations(data, docId) {
-      return data.keys().hasAll(['docId', 'id', 'session_id', 'user_message', 'bot_response', 'response_time_ms', 'matched_count', 'rating', 'created_at_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'id', 'session_id', 'user_message', 'bot_response', 'response_time_ms', 'matched_count', 'rating', 'created_at_iso', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.id, 100) &&
-        isOptString(data.session_id, 100) &&
-        isOptString(data.user_message, 500) &&
-        isOptString(data.bot_response, 1000) &&
-        data.response_time_ms is int && data.response_time_ms >= 0 && data.response_time_ms <= 600000 &&
-        data.matched_count is int && data.matched_count >= 0 && data.matched_count <= 200 &&
-        isOptString(data.rating, 20) &&
-        isOptString(data.created_at_iso, 50) &&
-        data.updatedAt == request.time;
-    }
-
     // ID del documento = uid de Firebase Authentication. Sin hashes de contraseña.
     function isValidPiaUsersRoles(data, docId) {
       return data.keys().hasAll(['docId', 'email', 'display_name', 'role', 'modules', 'status', 'operator_index', 'updated_at_iso', 'updatedAt']) &&
@@ -588,7 +555,7 @@ service cloud.firestore {
         data.role is string && data.role in ['admin', 'data_operator'] &&
         data.modules is list && data.modules.size() <= 30 &&
         data.status is string && data.status in ['active', 'inactive'] &&
-        data.operator_index is int && data.operator_index >= 1 && data.operator_index <= 1000 &&
+        data.operator_index is int && data.operator_index >= 1 && data.operator_index <= 999999 &&
         isOptString(data.updated_at_iso, 50) &&
         data.updatedAt == request.time;
     }
@@ -603,8 +570,7 @@ service cloud.firestore {
     }
 
     // timestamp_iso (ISO 8601 en UTC, como new Date().toISOString()) debe caer en el día UTC del
-    // servidor, con un día de margen a cada lado por relojes desajustados. La bitácora del panel se
-    // ordena por este campo: sin esto, un operador podría antedatar o posdatar sus entradas.
+    // servidor, con un día de margen a cada lado por relojes desajustados (textos: updated_at_iso).
     function isRecentIsoTimestamp(val) {
       return val is string &&
         val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$') &&
@@ -615,34 +581,285 @@ service cloud.firestore {
         ];
     }
 
-    // user_role debe corresponder al rol real del autor: 'admin' o 'data_operator[_N]'.
-    function isOwnAuditRole(val) {
+    // timestamp_iso de la bitácora: a lo sumo ±2 horas del reloj del servidor. Es informativo: la
+    // pantalla, el orden y las exportaciones usan `updatedAt` (hora del servidor).
+    function isAuditIsoTimestamp(val) {
       return val is string &&
-        (roleDoc().role == 'admin'
+        val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$') &&
+        math.abs((request.time - (timestamp.date(int(val[0:4]), int(val[5:7]), int(val[8:10])) +
+          duration.value(int(val[11:13]) * 60 + int(val[14:16]), 'm'))).seconds()) <= 7260;
+    }
+
+    // user_role debe ser EXACTAMENTE el rol del documento del autor: 'admin', o 'data_operator_N' con
+    // N = su operator_index (rolBitacora() de packages/datos/src/admin/permisos.ts; sin índice, 1).
+    function isOwnAuditRole(val, rol) {
+      return val is string &&
+        (rol.role == 'admin'
           ? val == 'admin'
-          : val.matches('^data_operator(_[0-9]{1,4})?$'));
+          : val == 'data_operator_' + string(rol.get('operator_index', 1)));
     }
 
     // Bitácora: el autor declarado (uid, correo y rol) debe ser el usuario autenticado y la fecha, la
-    // del servidor (ver isRecentIsoTimestamp).
-    function isValidPiaAuditLogs(data, docId) {
-      return data.keys().hasAll(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'updatedAt']) &&
+    // del servidor (ver isAuditIsoTimestamp). La coherencia con lo escrito la exige entradaCoherente().
+    function isValidPiaAuditLogs(data, docId, rol) {
+      return data.keys().hasAll(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'cambios', 'rutas', 'valores', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'log_id', 'user_oid', 'user_email', 'user_role', 'action', 'module', 'target', 'record_id', 'details', 'timestamp_iso', 'cambios', 'rutas', 'valores', 'updatedAt']) &&
         isValidId(data.docId) && data.docId == docId &&
         isReqString(data.log_id, 64) &&
         data.user_oid == request.auth.uid &&
         data.user_email == request.auth.token.email &&
         isReqString(data.user_role, 60) &&
-        isOwnAuditRole(data.user_role) &&
+        isOwnAuditRole(data.user_role, rol) &&
         isReqString(data.action, 150) &&
         isReqString(data.module, 80) &&
         isOptString(data.target, 250) &&
         isOptString(data.record_id, 150) &&
         isOptString(data.details, 1500) &&
-        isRecentIsoTimestamp(data.timestamp_iso) &&
+        isAuditIsoTimestamp(data.timestamp_iso) &&
+        // Antes y después de cada campo (packages/datos/src/admin/auditoria.ts): a lo sumo 60 campos
+        // (+1 línea de «más campos»); cada valor ya viene recortado a 300 caracteres. El tamaño total lo
+        // acota además el límite de 1 MiB por documento.
+        data.cambios is map && data.cambios.size() <= 61 &&
+        // Documentos escritos con la entrada ('coleccion/docId'); un lote admite 500 escrituras.
+        data.rutas is list && data.rutas.size() <= 500 &&
+        // Valores crudos del documento principal: su forma y contenido los exige cambiosDeclarados() en la
+        // regla del documento (aquí solo el tipo: esta regla está cerca del tope de 1000 expresiones,
+        // medido con un alta del directorio).
+        data.valores is map &&
         data.updatedAt == request.time;
     }
 
+    // -------------------------------------------------------------------------
+    // 4b. Bitácora obligatoria y reautenticación
+    // -------------------------------------------------------------------------
+
+    // true si en ESTA misma escritura (lote o transacción) el autor escribió su sello
+    // pia_audit_sellos/{uid} y la entrada de bitácora a la que apunta, creada ahora por él, nombra
+    // `ruta` ('coleccion/docId'). getAfter() ve el estado al terminar la escritura; la bitácora es
+    // inmutable, así que `updatedAt == request.time` solo lo cumple una entrada creada en esta escritura.
+    // Sin sello o sin entrada, getAfter() devuelve null y la regla falla (se rechaza).
+    //
+    // Además: la pantalla (`module`) de la entrada debe ser la dueña de la colección del documento
+    // (pantallasDeColeccion), y si el documento es el principal de la entrada (rutas[0]) y se está
+    // ACTUALIZANDO, todo campo que cambió debe figurar en `cambios` (cambiosDeclarados).
+    function sellado(ruta) {
+      let sello = getAfter(/databases/$(database)/documents/pia_audit_sellos/$(request.auth.uid)).data;
+      let entrada = getAfter(/databases/$(database)/documents/pia_audit_logs/$(sello.bitacora_doc_id)).data;
+      return sello.updatedAt == request.time &&
+        entrada.updatedAt == request.time &&
+        entrada.user_oid == request.auth.uid &&
+        ruta in entrada.rutas &&
+        pantallaDeColeccion(ruta.split('/')[0], entrada.module) &&
+        (ruta != entrada.rutas[0] || cambiosDeclarados(entrada));
+    }
+
+    // sellado() de un paquete público: bajo la pantalla dueña del paquete; su entrada no detalla campos
+    // (el paquete se deriva de las colecciones).
+    function selladoPaquete(key) {
+      let sello = getAfter(/databases/$(database)/documents/pia_audit_sellos/$(request.auth.uid)).data;
+      let entrada = getAfter(/databases/$(database)/documents/pia_audit_logs/$(sello.bitacora_doc_id)).data;
+      return sello.updatedAt == request.time &&
+        entrada.updatedAt == request.time &&
+        entrada.user_oid == request.auth.uid &&
+        ('published_data/' + key) in entrada.rutas &&
+        pantallaDePaquete(key, entrada.module);
+    }
+
+    // pantallaDeColeccion, y para published_data la pantalla dueña de CADA paquete.
+    function pantallaDeRuta(ruta, p) {
+      return ruta.split('/')[0] == 'published_data'
+        ? pantallaDePaquete(ruta.split('/')[1], p)
+        : pantallaDeColeccion(ruta.split('/')[0], p);
+    }
+
+    // Igual que pantallaDePaquete() de packages/datos/src/admin/constantes.ts.
+    function pantallaDePaquete(key, p) {
+      return p is string && (key + ':' + p).matches('^((i18n_[a-z_]+|texts_[a-z]+):textos|(canales|canales_settings):canales|directorio:directorio|tableros:tableros|riesgo:riesgo|portal:metricas|vehiculos_instituciones:vehiculos-instituciones|ui_config:apariencia|pages_visibility:paginas|multilingual:guia-multilingue)$');
+    }
+
+    // Pantalla del panel (`module` de la bitácora, `Pantalla` de packages/datos/src/admin/permisos.ts)
+    // dueña de cada colección: una entrada no puede «esconder» un cambio bajo otra pantalla. Una sola
+    // expresión regular (las reglas cuentan a lo sumo 1000 expresiones por evaluación; un mapa literal
+    // de 21 entradas cuesta decenas). published_data: solo los paquetes de idioma que «Textos e
+    // idiomas» escribe junto con los textos. Igual que PANTALLA_DE_COLECCION de tests/rules/apoyo-bitacora.mjs.
+    function pantallaDeColeccion(col, p) {
+      return p is string && (col + ':' + p).matches('^(pia_canales_(integridad|config):canales|pia_directorio_(acceso|enlaces):directorio|pia_tableros_gobierno:tableros|pia_riesgo_(ciclos|instituciones|frecuentes):riesgo|pia_vehiculos_(instituciones|institucion_criterios|institucion_documentos):vehiculos-instituciones|pia_vehiculos:vehiculos|pia_portal_metricas:metricas|pia_pages_visibility:paginas|pia_modules_ui_(kpis|backgrounds|section_images):apariencia|pia_multilingual_guide:guia-multilingue|pia_textos_i18n:textos|pia_users_roles:usuarios)$');
+    }
+
+    // Documento principal de la entrada (rutas[0]): lo que la bitácora muestra de él es cierto.
+    // La entrada lleva `valores` = { antes, despues }: los valores CRUDOS de cada campo de primer nivel
+    // que cambió (valoresCambiados de packages/datos/src/admin/auditoria.ts). Se comparan con el
+    // documento real con MapDiff, a costo fijo (sin recorrer campos: recorrer 16 campos uno por uno no
+    // cabe en las 1000 expresiones, medido) y la pantalla de la bitácora muestra el antes/después del
+    // documento principal calculado de `valores`, no lo declarado en `cambios` (docABitacora).
+    // - Al crear: `despues` = todos los campos escritos, iguales.
+    // - Al actualizar: exactamente los campos que cambiaron (ni uno de más ni de menos), con su valor
+    //   anterior y el nuevo reales; `cambios` nombra todos ellos o llega al tope (60 + «(más campos)»).
+    // - Al borrar: `antes` = el registro borrado completo (todos sus campos salvo las marcas técnicas), igual.
+    // Se ignoran las marcas técnicas (las mismas que IGNORADOS del panel).
+    function cambiosDeclarados(entrada) {
+      let v = entrada.valores;
+      let ign = ['updatedAt', 'docId', 'updated_at_iso', 'updated_by', 'last_update', 'ultima_actualizacion', 'hash_es'].toSet();
+      return request.method == 'delete'
+        // Borrado: el registro borrado COMPLETO (todos sus campos salvo las marcas técnicas, iguales).
+        ? v.antes.keys().toSet() == existing().keys().toSet().difference(ign) &&
+          existing().diff(v.antes).unchangedKeys().hasAll(v.antes.keys()) && v.despues.size() == 0
+        : (request.method == 'create'
+          ? valoresDespues(v, incoming().keys().toSet().difference(ign))
+          : valoresActualizados(v, entrada.cambios, incoming().diff(existing()).affectedKeys().difference(ign), entrada.rutas.size()));
+    }
+
+    // `despues` tiene exactamente los campos `ch` que siguen en el documento, con su valor real.
+    function valoresDespues(v, ch) {
+      let quedan = ch.intersection(incoming().keys().toSet());
+      return v.despues.keys().toSet() == quedan &&
+        quedan.difference(incoming().diff(v.despues).unchangedKeys()).size() == 0;
+    }
+
+    // Una actualización del documento principal cambia algo de verdad (no solo marcas técnicas), salvo
+    // que la operación escriba también otros documentos (editar solo un enlace reescribe el registro igual).
+    function valoresActualizados(v, c, ch, nRutas) {
+      let habia = ch.intersection(existing().keys().toSet());
+      return (ch.size() > 0 || nRutas > 1) &&
+        valoresDespues(v, ch) &&
+        v.antes.keys().toSet() == habia &&
+        habia.difference(existing().diff(v.antes).unchangedKeys()).size() == 0 &&
+        ((c.size() == 61 && '(más campos)' in c) || ch.difference(c.keys().toSet()).size() == 0);
+    }
+
+    // ---- Coherencia de cada entrada nueva de la bitácora con lo que se escribió (pia_audit_logs) ----
+
+    function rutaDoc(ruta) {
+      return /databases/$(database)/documents/$(ruta.split('/')[0])/$(ruta.split('/')[1]);
+    }
+
+    // Escrito (updatedAt == hora de esta solicitud) o borrado en ESTA misma solicitud.
+    // La ruta del documento se arma una vez (let): cada armado cuesta varias expresiones.
+    function tocadaAhora(ruta) {
+      let r = rutaDoc(ruta);
+      return existsAfter(r) ? getAfter(r).data.updatedAt == request.time : exists(r);
+    }
+
+    function creadaAhora(ruta) {
+      let r = rutaDoc(ruta);
+      return !exists(r) && existsAfter(r) && getAfter(r).data.updatedAt == request.time;
+    }
+
+    function borradaAhora(ruta) {
+      let r = rutaDoc(ruta);
+      return exists(r) && !existsAfter(r);
+    }
+
+    // Acciones que cambian datos (llevan `rutas`). PUBLICACIÓN: un paquete público regenerado (rutas[0]
+    // en published_data, escrito ahora; ver escribirPaquete del panel). Las métricas de portada son elementos de UN documento:
+    // crear o quitar una métrica actualiza ese documento.
+    function accionDeDatosValida(accion, ruta) {
+      let col = ruta.split('/')[0];
+      return accion is string && (accion == 'PUBLICACIÓN' ? col == 'published_data' && tocadaAhora(ruta) : (
+        accion.matches('^(ACTUALIZACIÓN( DE (USUARIO|ROL|PERMISOS))?|(ACTIVACIÓN|DESACTIVACIÓN) DE USUARIO|RESTAURACIÓN|IMPORTACIÓN|PÁGINA (MOSTRADA|OCULTADA))$')
+          ? tocadaAhora(ruta)
+          : (accion == 'CREACIÓN'
+            ? (col == 'pia_portal_metricas' ? tocadaAhora(ruta) : creadaAhora(ruta))
+            : (accion.matches('^ELIMINACIÓN( DE USUARIO)?$')
+              ? (col == 'pia_portal_metricas' ? tocadaAhora(ruta) : borradaAhora(ruta))
+              : false))));
+    }
+
+    // Acciones SIN cambio de datos (sin `rutas` ni `cambios`): lista cerrada, cada una en su pantalla.
+    // El ingreso exige que la contraseña se haya escrito hace a lo sumo 5 minutos (auth_time).
+    function accionSinDatosValida(d, rol) {
+      return d.cambios.size() == 0 && (
+        d.module == 'sesion'
+          ? (d.action in ['CIERRE DE SESIÓN', 'CIERRE POR INACTIVIDAD', 'CIERRE POR 12 HORAS'] ||
+             (d.action == 'INICIO DE SESIÓN' && autenticacionReciente()))
+          : (d.action == 'EXPORTACIÓN' ||
+             (d.action in ['PUBLICACIÓN', 'VERIFICACIÓN DE PUBLICACIÓN'] && d.module == 'tablero' && rol.role == 'admin') ||
+             (d.action == 'RESTABLECIMIENTO DE CONTRASEÑA' && d.module == 'usuarios') ||
+             (d.action == 'DEPURACIÓN DE VISITAS' && d.module == 'visitas' && rol.role == 'admin')));
+    }
+
+    // La cuenta puede usar la pantalla de la entrada (puedeVerPantalla de permisos.ts). `rol` es su
+    // documento de roles, leído UNA vez (la regla ya exigió isOperator()): llamar a isAdmin()/canManageAny()
+    // aquí repetía la comprobación de operador activo y la regla de la bitácora pasaba del tope de 1000
+    // expresiones (medido con un alta del directorio).
+    function puedePantalla(p, rol) {
+      let lista = modulosDePantalla(p);
+      return p in ['tablero', 'sesion'] ? true
+        : p == 'usuarios' ? rol.role == 'admin'
+        : p == 'visitas' ? (rol.role == 'admin' || 'visits' in rol.modules)
+        : lista != null && (rol.role == 'admin' || rol.modules.size() == 0 || rol.modules.hasAny(lista));
+    }
+
+    // Módulos de permiso de cada pantalla; null si la pantalla no existe.
+    function modulosDePantalla(p) {
+      return p in ['vehiculos', 'vehiculos-instituciones'] ? ['vehiculos']
+        : p in ['directorio', 'canales', 'tableros', 'riesgo'] ? [p]
+        : p == 'metricas' ? ['portal']
+        : p == 'paginas' ? ['page-visibility', 'portal']
+        : p == 'bitacora' ? ['audit']
+        : p == 'textos' ? ['portal', 'directorio', 'tableros', 'canales', 'riesgo', 'vehiculos', 'multilingual-guide']
+        : p == 'apariencia' ? ['portal', 'canales', 'directorio', 'tableros', 'riesgo', 'vehiculos']
+        : p == 'guia-multilingue' ? ['multilingual-guide', 'guide', 'portal', 'canales']
+        : null;
+    }
+
+    // Entrada nueva: pantalla permitida a la cuenta y, según lleve rutas o no, una acción de datos cuyo
+    // documento principal (rutas[0], de una colección de esa pantalla) se escribió/creó/borró en esta
+    // misma solicitud, o una acción de la lista cerrada sin datos. Los demás documentos de `rutas` los
+    // ata sellado() a la pantalla en su propia regla.
+    function entradaCoherente(d, rol) {
+      return puedePantalla(d.module, rol) && (
+        d.rutas.size() == 0
+          ? accionSinDatosValida(d, rol)
+          : (d.rutas[0] is string && d.rutas[0].matches('^[a-z0-9_]+/[^/]{1,200}$') &&
+             d.record_id == d.rutas[0].split('/')[1] &&
+             pantallaDeRuta(d.rutas[0], d.module) &&
+             accionDeDatosValida(d.action, d.rutas[0]) &&
+             rutasEscritas(d)));
+    }
+
+    // Rutas de la entrada (G, segunda ronda de pruebas): no se puede «colgar» de la entrada el registro
+    // de otro operador ni de otra pantalla.
+    // - rutas[0] (accionDeDatosValida) y rutas[1] se escribieron o borraron en ESTA solicitud. Comprobar
+    //   más rutas así no cabe: cada una cuesta hasta 3 llamadas de acceso y una institución con sus hijos
+    //   ya agota las 20 de una transacción (medido con las pruebas de reglas).
+    // - Con más de 2 rutas (lotes: textos, instituciones con criterios y documentos, restaurar), TODAS
+    //   son de colecciones de la pantalla de la entrada, seguidas a lo sumo de paquetes públicos y marcas
+    //   de publicación pendiente (una expresión regular sobre la lista unida: costo fijo). Lo que queda
+    //   sin comprobar: que la ruta 3.ª en adelante, de la MISMA pantalla, se haya escrito de verdad.
+    function rutasEscritas(d) {
+      let r = d.rutas;
+      return (r.size() <= 1 || tocadaAhora(r[1])) && (
+        r.size() <= 2 ||
+        (d.module + '#' + r.join('|')).matches('^(canales#pia_canales_(integridad|config)/[^|/]+(\\|pia_canales_(integridad|config)/[^|/]+)*|directorio#pia_directorio_(acceso|enlaces)/[^|/]+(\\|pia_directorio_(acceso|enlaces)/[^|/]+)*|tableros#pia_tableros_gobierno/[^|/]+(\\|pia_tableros_gobierno/[^|/]+)*|riesgo#pia_riesgo_(ciclos|instituciones|frecuentes)/[^|/]+(\\|pia_riesgo_(ciclos|instituciones|frecuentes)/[^|/]+)*|vehiculos-instituciones#pia_vehiculos_institucion(es|_criterios|_documentos)/[^|/]+(\\|pia_vehiculos_institucion(es|_criterios|_documentos)/[^|/]+)*|vehiculos#pia_vehiculos/[^|/]+(\\|pia_vehiculos/[^|/]+)*|metricas#pia_portal_metricas/[^|/]+(\\|pia_portal_metricas/[^|/]+)*|paginas#pia_pages_visibility/[^|/]+(\\|pia_pages_visibility/[^|/]+)*|apariencia#pia_modules_ui_(kpis|backgrounds|section_images)/[^|/]+(\\|pia_modules_ui_(kpis|backgrounds|section_images)/[^|/]+)*|guia-multilingue#pia_multilingual_guide/[^|/]+(\\|pia_multilingual_guide/[^|/]+)*|textos#pia_textos_i18n/[^|/]+(\\|pia_textos_i18n/[^|/]+)*|usuarios#pia_users_roles/[^|/]+(\\|pia_users_roles/[^|/]+)*)(\\|published_data/[^|/]+)*(\\|pia_publicacion_pendiente/[^|/]+)*$'));
+    }
+
+    // Acciones sensibles (cuentas del panel): la contraseña se escribió hace a lo sumo 5 minutos
+    // (`auth_time` del token, en segundos; reauthenticateWithCredential lo renueva; renovar el token no).
+    function autenticacionReciente() {
+      return request.auth.token.auth_time is int &&
+        request.time.toMillis() - request.auth.token.auth_time * 1000 <= 300000;
+    }
+
+    function isValidSelloBitacora(data, uid) {
+      return data.keys().hasAll(['docId', 'bitacora_doc_id', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'bitacora_doc_id', 'updatedAt']) &&
+        data.docId == uid &&
+        isValidId(data.bitacora_doc_id) &&
+        data.updatedAt == request.time;
+    }
+
+    // Marca «publicación pendiente» de un paquete público (la ve todo el panel).
+    function isValidPublicacionPendiente(data, key) {
+      return data.keys().hasAll(['docId', 'marcado_por', 'updatedAt']) &&
+        data.keys().hasOnly(['docId', 'marcado_por', 'updatedAt']) &&
+        data.docId == key &&
+        data.marcado_por == request.auth.token.email &&
+        data.updatedAt == request.time;
+    }
+
+    // Contador de visitas heredado: sin escritura por ahora (las reglas de abajo lo niegan). Se conserva
+    // como referencia hasta que la siguiente ola defina el contador nuevo, que tendrá otra forma.
     function isValidPiaPageVisits(data, docId) {
       return data.keys().hasAll(['docId', 'page_path', 'page_name', 'visits', 'last_visit_iso', 'updatedAt']) &&
         data.keys().hasOnly(['docId', 'page_path', 'page_name', 'visits', 'last_visit_iso', 'updatedAt']) &&
@@ -668,22 +885,6 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
-    function isValidPiaStorageMigrations(data, docId) {
-      return data.keys().hasAll(['docId', 'direction', 'module_name', 'conflict_mode', 'inserted_count', 'updated_count', 'skipped_count', 'error_count', 'executed_by', 'details', 'updatedAt']) &&
-        data.keys().hasOnly(['docId', 'direction', 'module_name', 'conflict_mode', 'inserted_count', 'updated_count', 'skipped_count', 'error_count', 'executed_by', 'details', 'updatedAt']) &&
-        isValidId(data.docId) && data.docId == docId &&
-        isReqString(data.direction, 40) &&
-        isReqString(data.module_name, 100) &&
-        isReqString(data.conflict_mode, 50) &&
-        data.inserted_count is int && data.inserted_count >= 0 && data.inserted_count <= 1000000 &&
-        data.updated_count is int && data.updated_count >= 0 && data.updated_count <= 1000000 &&
-        data.skipped_count is int && data.skipped_count >= 0 && data.skipped_count <= 1000000 &&
-        data.error_count is int && data.error_count >= 0 && data.error_count <= 1000000 &&
-        isReqString(data.executed_by, 160) &&
-        isOptString(data.details, 1500) &&
-        data.updatedAt == request.time;
-    }
-
     // -------------------------------------------------------------------------
     // 5. Colecciones relacionales (fuente de verdad del panel de administración)
     //    Sin lectura pública, salvo `get` de pia_vehiculos.
@@ -692,19 +893,25 @@ service cloud.firestore {
     match /pia_canales_integridad/{docId} {
       allow get: if isValidId(docId) && canManage('canales');
       allow list: if canManage('canales') && validListLimit();
-      allow create: if isValidId(docId) && canManage('canales') && isValidPiaCanalesIntegridad(incoming(), docId);
+      allow create: if isValidId(docId) && canManage('canales') && isValidPiaCanalesIntegridad(incoming(), docId) &&
+        sellado('pia_canales_integridad/' + docId);
       allow update: if isValidId(docId) && canManage('canales') && isValidPiaCanalesIntegridad(incoming(), docId) &&
-        incoming().id == existing().id;
-      allow delete: if isValidId(docId) && canManage('canales');
+        incoming().id == existing().id &&
+        sellado('pia_canales_integridad/' + docId);
+      allow delete: if isValidId(docId) && canManage('canales') &&
+        sellado('pia_canales_integridad/' + docId);
     }
 
     match /pia_directorio_acceso/{docId} {
       allow get: if isValidId(docId) && canManage('directorio');
       allow list: if canManage('directorio') && validListLimit();
-      allow create: if isValidId(docId) && canManage('directorio') && isValidPiaDirectorioAcceso(incoming(), docId);
+      allow create: if isValidId(docId) && canManage('directorio') && isValidPiaDirectorioAcceso(incoming(), docId) &&
+        sellado('pia_directorio_acceso/' + docId);
       allow update: if isValidId(docId) && canManage('directorio') && isValidPiaDirectorioAcceso(incoming(), docId) &&
-        incoming().id == existing().id;
-      allow delete: if isValidId(docId) && canManage('directorio');
+        incoming().id == existing().id &&
+        sellado('pia_directorio_acceso/' + docId);
+      allow delete: if isValidId(docId) && canManage('directorio') &&
+        sellado('pia_directorio_acceso/' + docId);
     }
 
     match /pia_directorio_enlaces/{docId} {
@@ -712,29 +919,38 @@ service cloud.firestore {
       allow list: if canManage('directorio') && validListLimit();
       allow create: if isValidId(docId) && canManage('directorio') &&
         isValidPiaDirectorioEnlaces(incoming(), docId) &&
-        exists(/databases/$(database)/documents/pia_directorio_acceso/$(incoming().fk_directorio_doc_id));
+        existsAfter(/databases/$(database)/documents/pia_directorio_acceso/$(incoming().fk_directorio_doc_id)) &&
+        sellado('pia_directorio_enlaces/' + docId);
       allow update: if isValidId(docId) && canManage('directorio') &&
         isValidPiaDirectorioEnlaces(incoming(), docId) &&
-        incoming().fk_directorio_doc_id == existing().fk_directorio_doc_id;
-      allow delete: if isValidId(docId) && canManage('directorio');
+        incoming().fk_directorio_doc_id == existing().fk_directorio_doc_id &&
+        sellado('pia_directorio_enlaces/' + docId);
+      allow delete: if isValidId(docId) && canManage('directorio') &&
+        sellado('pia_directorio_enlaces/' + docId);
     }
 
     match /pia_tableros_gobierno/{docId} {
       allow get: if isValidId(docId) && canManage('tableros');
       allow list: if canManage('tableros') && validListLimit();
-      allow create: if isValidId(docId) && canManage('tableros') && isValidPiaTablerosGobierno(incoming(), docId);
+      allow create: if isValidId(docId) && canManage('tableros') && isValidPiaTablerosGobierno(incoming(), docId) &&
+        sellado('pia_tableros_gobierno/' + docId);
       allow update: if isValidId(docId) && canManage('tableros') && isValidPiaTablerosGobierno(incoming(), docId) &&
-        incoming().id == existing().id;
-      allow delete: if isValidId(docId) && canManage('tableros');
+        incoming().id == existing().id &&
+        sellado('pia_tableros_gobierno/' + docId);
+      allow delete: if isValidId(docId) && canManage('tableros') &&
+        sellado('pia_tableros_gobierno/' + docId);
     }
 
     match /pia_riesgo_ciclos/{docId} {
       allow get: if isValidId(docId) && canManage('riesgo');
       allow list: if canManage('riesgo') && validListLimit();
-      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoCiclos(incoming(), docId);
+      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoCiclos(incoming(), docId) &&
+        sellado('pia_riesgo_ciclos/' + docId);
       allow update: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoCiclos(incoming(), docId) &&
-        incoming().anio == existing().anio;
-      allow delete: if isValidId(docId) && canManage('riesgo');
+        incoming().anio == existing().anio &&
+        sellado('pia_riesgo_ciclos/' + docId);
+      allow delete: if isValidId(docId) && canManage('riesgo') &&
+        sellado('pia_riesgo_ciclos/' + docId);
     }
 
     match /pia_riesgo_instituciones/{docId} {
@@ -742,29 +958,38 @@ service cloud.firestore {
       allow list: if canManage('riesgo') && validListLimit();
       allow create: if isValidId(docId) && canManage('riesgo') &&
         isValidPiaRiesgoInstituciones(incoming(), docId) &&
-        exists(/databases/$(database)/documents/pia_riesgo_ciclos/$(incoming().fk_ciclo_doc_id));
+        existsAfter(/databases/$(database)/documents/pia_riesgo_ciclos/$(incoming().fk_ciclo_doc_id)) &&
+        sellado('pia_riesgo_instituciones/' + docId);
       allow update: if isValidId(docId) && canManage('riesgo') &&
         isValidPiaRiesgoInstituciones(incoming(), docId) &&
         incoming().fk_ciclo_doc_id == existing().fk_ciclo_doc_id &&
-        incoming().anio == existing().anio;
-      allow delete: if isValidId(docId) && canManage('riesgo');
+        incoming().anio == existing().anio &&
+        sellado('pia_riesgo_instituciones/' + docId);
+      allow delete: if isValidId(docId) && canManage('riesgo') &&
+        sellado('pia_riesgo_instituciones/' + docId);
     }
 
     match /pia_riesgo_frecuentes/{docId} {
       allow get: if isValidId(docId) && canManage('riesgo');
       allow list: if canManage('riesgo') && validListLimit();
-      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId);
-      allow update: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('riesgo');
+      allow create: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId) &&
+        sellado('pia_riesgo_frecuentes/' + docId);
+      allow update: if isValidId(docId) && canManage('riesgo') && isValidPiaRiesgoFrecuentes(incoming(), docId) &&
+        sellado('pia_riesgo_frecuentes/' + docId);
+      allow delete: if isValidId(docId) && canManage('riesgo') &&
+        sellado('pia_riesgo_frecuentes/' + docId);
     }
 
     match /pia_vehiculos_instituciones/{docId} {
       allow get: if isValidId(docId) && canManage('vehiculos');
       allow list: if canManage('vehiculos') && validListLimit();
-      allow create: if isValidId(docId) && canManage('vehiculos') && isValidPiaVehiculosInstituciones(incoming(), docId);
+      allow create: if isValidId(docId) && canManage('vehiculos') && isValidPiaVehiculosInstituciones(incoming(), docId) &&
+        sellado('pia_vehiculos_instituciones/' + docId);
       allow update: if isValidId(docId) && canManage('vehiculos') && isValidPiaVehiculosInstituciones(incoming(), docId) &&
-        incoming().id == existing().id;
-      allow delete: if isValidId(docId) && canManage('vehiculos');
+        incoming().id == existing().id &&
+        sellado('pia_vehiculos_instituciones/' + docId);
+      allow delete: if isValidId(docId) && canManage('vehiculos') &&
+        sellado('pia_vehiculos_instituciones/' + docId);
     }
 
     match /pia_vehiculos_institucion_criterios/{docId} {
@@ -772,11 +997,14 @@ service cloud.firestore {
       allow list: if canManage('vehiculos') && validListLimit();
       allow create: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosCriterios(incoming(), docId) &&
-        exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
+        existsAfter(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)) &&
+        sellado('pia_vehiculos_institucion_criterios/' + docId);
       allow update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosCriterios(incoming(), docId) &&
-        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id;
-      allow delete: if isValidId(docId) && canManage('vehiculos');
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
+        sellado('pia_vehiculos_institucion_criterios/' + docId);
+      allow delete: if isValidId(docId) && canManage('vehiculos') &&
+        sellado('pia_vehiculos_institucion_criterios/' + docId);
     }
 
     match /pia_vehiculos_institucion_documentos/{docId} {
@@ -784,11 +1012,14 @@ service cloud.firestore {
       allow list: if canManage('vehiculos') && validListLimit();
       allow create: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosDocumentos(incoming(), docId) &&
-        exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id));
+        existsAfter(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)) &&
+        sellado('pia_vehiculos_institucion_documentos/' + docId);
       allow update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculosDocumentos(incoming(), docId) &&
-        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id;
-      allow delete: if isValidId(docId) && canManage('vehiculos');
+        incoming().fk_institucion_doc_id == existing().fk_institucion_doc_id &&
+        sellado('pia_vehiculos_institucion_documentos/' + docId);
+      allow delete: if isValidId(docId) && canManage('vehiculos') &&
+        sellado('pia_vehiculos_institucion_documentos/' + docId);
     }
 
     // Consulta ciudadana: un `get` por placa exacta. El listado (descarga masiva) queda cerrado
@@ -799,28 +1030,34 @@ service cloud.firestore {
       allow create, update: if isValidId(docId) && canManage('vehiculos') &&
         isValidPiaVehiculos(incoming(), docId) &&
         (incoming().fk_institucion_doc_id == '' ||
-         exists(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id)));
-      allow delete: if isValidId(docId) && canManage('vehiculos');
+         existsAfter(/databases/$(database)/documents/pia_vehiculos_instituciones/$(incoming().fk_institucion_doc_id))) &&
+        sellado('pia_vehiculos/' + docId);
+      allow delete: if isValidId(docId) && canManage('vehiculos') &&
+        sellado('pia_vehiculos/' + docId);
     }
 
     match /pia_portal_metricas/{docId} {
       allow get: if isValidId(docId) && canManage('portal');
       allow list: if canManage('portal') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('portal') && isValidPiaPortalMetricas(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('portal');
+      allow create, update: if isValidId(docId) && canManage('portal') && isValidPiaPortalMetricas(incoming(), docId) &&
+        sellado('pia_portal_metricas/' + docId);
+      allow delete: if isValidId(docId) && canManage('portal') &&
+        sellado('pia_portal_metricas/' + docId);
     }
 
     match /pia_pages_visibility/{docId} {
       allow get: if isValidId(docId) && canManageAny(['portal', 'page-visibility']);
       allow list: if canManageAny(['portal', 'page-visibility']) && validListLimit();
-      allow create, update: if isValidId(docId) && canManageAny(['portal', 'page-visibility']) && isValidPiaPagesVisibility(incoming(), docId);
+      allow create, update: if isValidId(docId) && canManageAny(['portal', 'page-visibility']) && isValidPiaPagesVisibility(incoming(), docId) &&
+        sellado('pia_pages_visibility/' + docId);
       allow delete: if false;
     }
 
     match /pia_canales_config/{docId} {
       allow get: if isValidId(docId) && canManage('canales');
       allow list: if canManage('canales') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('canales') && isValidPiaCanalesConfig(incoming(), docId);
+      allow create, update: if isValidId(docId) && canManage('canales') && isValidPiaCanalesConfig(incoming(), docId) &&
+        sellado('pia_canales_config/' + docId);
       allow delete: if false;
     }
 
@@ -830,62 +1067,71 @@ service cloud.firestore {
       allow get: if isValidId(docId) && isOperator();
       allow list: if isOperator() && validListLimit();
       allow create: if isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) &&
-        canManage(uiOwner(incoming().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_kpis/' + docId);
       allow update: if isValidId(docId) && isValidPiaModulesUiKpis(incoming(), docId) &&
         incoming().module_key == existing().module_key &&
-        canManage(uiOwner(incoming().module_key));
-      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_kpis/' + docId);
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key)) &&
+        sellado('pia_modules_ui_kpis/' + docId);
     }
 
     match /pia_modules_ui_backgrounds/{docId} {
       allow get: if isValidId(docId) && isOperator();
       allow list: if isOperator() && validListLimit();
       allow create: if isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) &&
-        canManage(uiOwner(incoming().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_backgrounds/' + docId);
       allow update: if isValidId(docId) && isValidPiaModulesUiBackgrounds(incoming(), docId) &&
         incoming().module_key == existing().module_key &&
-        canManage(uiOwner(incoming().module_key));
-      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_backgrounds/' + docId);
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key)) &&
+        sellado('pia_modules_ui_backgrounds/' + docId);
     }
 
     match /pia_modules_ui_section_images/{docId} {
       allow get: if isValidId(docId) && isOperator();
       allow list: if isOperator() && validListLimit();
       allow create: if isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) &&
-        canManage(uiOwner(incoming().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_section_images/' + docId);
       allow update: if isValidId(docId) && isValidPiaModulesUiSectionImages(incoming(), docId) &&
         incoming().module_key == existing().module_key &&
-        canManage(uiOwner(incoming().module_key));
-      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key));
+        canManage(uiOwner(incoming().module_key)) &&
+        sellado('pia_modules_ui_section_images/' + docId);
+      allow delete: if isValidId(docId) && canManage(uiOwner(existing().module_key)) &&
+        sellado('pia_modules_ui_section_images/' + docId);
     }
 
-    // Sin Cloud Storage en el plan gratuito: se conserva solo como referencia de operadores.
+    // Sin Cloud Storage en el plan gratuito: sin uso; se conserva solo como referencia.
     match /pia_ui_media_assets/{docId} {
-      allow get: if isValidId(docId) && canManage('portal');
-      allow list: if canManage('portal') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('portal') && isValidPiaUiMediaAssets(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('portal');
+      // Colección sin uso (docs/base-de-datos-firebase.md, «Colecciones cerradas»): ninguna pantalla,
+      // script ni prueba la escribe con el SDK de cliente. Solo la carga inicial (Admin SDK, que no pasa
+      // por estas reglas) puede escribirla.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
-    // Textos del sitio: cada módulo gestiona los suyos (los del portal, el módulo portal).
+    // Textos del sitio del panel heredado (paquetes texts_<módulo>): de solo lectura. Los reemplazó
+    // pia_textos_i18n («Textos e idiomas»). Los leen la guía multilingüe, «Republicar todo» y «Exportar
+    // todo»; ninguna pantalla los escribe ya (la carga inicial los escribe con el Admin SDK).
     match /pia_site_texts/{docId} {
       allow get: if isValidId(docId) && isOperator();
       allow list: if isOperator() && validListLimit();
-      allow create: if isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) &&
-        canManage(incoming().module_key);
-      allow update: if isValidId(docId) && isValidPiaSiteTexts(incoming(), docId) &&
-        incoming().module_key == existing().module_key &&
-        incoming().text_key == existing().text_key &&
-        canManage(incoming().module_key);
-      allow delete: if isValidId(docId) && canManage(existing().module_key);
+      allow create, update, delete: if false;
     }
 
     match /pia_multilingual_guide/{docId} {
       allow get: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']);
       allow list: if canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']) && validListLimit();
       allow create, update: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide', 'portal', 'canales']) &&
-        isValidPiaMultilingualGuide(incoming(), docId);
-      allow delete: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide']);
+        isValidPiaMultilingualGuide(incoming(), docId) &&
+        sellado('pia_multilingual_guide/' + docId);
+      allow delete: if isValidId(docId) && canManageAny(['guide', 'multilingual-guide']) &&
+        sellado('pia_multilingual_guide/' + docId);
     }
 
     // Textos e idiomas: los lee cualquier operador (son textos públicos); escribe y borra solo el módulo
@@ -894,29 +1140,37 @@ service cloud.firestore {
       allow get: if isOperator() && docId.size() <= 200;
       allow list: if isOperator() && validListLimit();
       allow create, update: if isValidPiaTextosI18n(incoming(), docId) &&
-        canManage(i18nModule(incoming().idioma, incoming().espacio));
-      allow delete: if docId.size() <= 200 && canManage(i18nModule(existing().idioma, existing().espacio));
+        canManage(i18nModule(incoming().idioma, incoming().espacio)) &&
+        sellado('pia_textos_i18n/' + docId);
+      allow delete: if docId.size() <= 200 && canManage(i18nModule(existing().idioma, existing().espacio)) &&
+        sellado('pia_textos_i18n/' + docId);
     }
 
     match /pia_chatbot_knowledge/{docId} {
-      allow get: if isValidId(docId) && canManage('chatbot');
-      allow list: if canManage('chatbot') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotKnowledge(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('chatbot');
+      // Colección sin uso (docs/base-de-datos-firebase.md, «Colecciones cerradas»): ninguna pantalla,
+      // script ni prueba la escribe con el SDK de cliente. Solo la carga inicial (Admin SDK, que no pasa
+      // por estas reglas) puede escribirla.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
     match /pia_chatbot_settings/{docId} {
-      allow get: if isValidId(docId) && canManage('chatbot');
-      allow list: if canManage('chatbot') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotSettings(incoming(), docId);
-      allow delete: if false;
+      // Colección sin uso (docs/base-de-datos-firebase.md, «Colecciones cerradas»): ninguna pantalla,
+      // script ni prueba la escribe con el SDK de cliente. Solo la carga inicial (Admin SDK, que no pasa
+      // por estas reglas) puede escribirla.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
     match /pia_chatbot_conversations/{docId} {
-      allow get: if isValidId(docId) && canManage('chatbot');
-      allow list: if canManage('chatbot') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('chatbot') && isValidPiaChatbotConversations(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('chatbot');
+      // Colección sin uso (docs/base-de-datos-firebase.md, «Colecciones cerradas»): ninguna pantalla,
+      // script ni prueba la escribe con el SDK de cliente. Solo la carga inicial (Admin SDK, que no pasa
+      // por estas reglas) puede escribirla.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
     // Roles: cada usuario autenticado lee SOLO su propio documento (para cargar su perfil al entrar).
@@ -925,44 +1179,84 @@ service cloud.firestore {
     match /pia_users_roles/{uid} {
       allow get: if isValidId(uid) && isSignedIn() && (uid == request.auth.uid || isAdmin());
       allow list: if isAdmin() && validListLimit();
-      allow create: if isValidId(uid) && isAdmin() && isValidPiaUsersRoles(incoming(), uid);
+      // Las cuentas solo se crean en el servidor (función crearUsuario o script, Admin SDK), que asigna
+      // el N.º de operador con el contador pia_contadores/usuarios en una transacción. El navegador no
+      // crea roles ni cambia el N.º: así no puede repetir la firma data_operator_N de otra cuenta.
+      allow create: if false;
       allow update: if isValidId(uid) && isAdmin() && isValidPiaUsersRoles(incoming(), uid) &&
-        (uid != request.auth.uid || (incoming().role == 'admin' && incoming().status == 'active'));
-      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+        incoming().operator_index == existing().operator_index &&
+        (uid != request.auth.uid || (incoming().role == 'admin' && incoming().status == 'active')) &&
+        sellado('pia_users_roles/' + uid) &&
+        autenticacionReciente();
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid &&
+        sellado('pia_users_roles/' + uid) &&
+        autenticacionReciente();
     }
 
     // Bitácora inmutable: crea cualquier operador activo con su propio uid y correo; nadie edita ni borra.
     match /pia_audit_logs/{docId} {
       allow get: if isValidId(docId) && canManage('audit');
       allow list: if canManage('audit') && validListLimit();
-      allow create: if isValidId(docId) && isOperator() && isValidPiaAuditLogs(incoming(), docId);
+      allow create: if isValidId(docId) && isOperator() && isValidPiaAuditLogs(incoming(), docId, roleDoc()) &&
+        entradaCoherente(incoming(), roleDoc());
       allow update, delete: if false;
+    }
+
+    // Contadores del servidor (N.º de operador, altas por hora, altas en curso): solo Admin SDK.
+    match /pia_contadores/{docId} {
+      allow read, write: if false;
+    }
+
+    // Marcas de alta en curso (una por correo; la función crearUsuario las escribe antes de crear la
+    // cuenta y las borra al confirmar): solo Admin SDK.
+    match /pia_altas_en_curso/{docId} {
+      allow read, write: if false;
+    }
+
+    // Sello de la última entrada de bitácora de cada cuenta (ver sellado()). Solo el propio operador
+    // lo escribe, nadie lo lee con el SDK de cliente ni lo borra.
+    match /pia_audit_sellos/{uid} {
+      allow read: if false;
+      allow create, update: if isValidId(uid) && isOperator() && uid == request.auth.uid &&
+        isValidSelloBitacora(incoming(), uid);
+      allow delete: if false;
+    }
+
+    // Publicación pendiente: la deja quien no pudo regenerar el paquete; la lee cualquier operador
+    // (el panel muestra solo las de sus módulos) y solo se borra JUNTO con una escritura del paquete
+    // en la misma operación (getAfter): no se puede «apagar» el aviso sin publicar.
+    match /pia_publicacion_pendiente/{key} {
+      allow get: if isBundleKey(key) && isOperator();
+      allow list: if isOperator() && validListLimit();
+      allow create, update: if isBundleKey(key) && canManageAny(bundleModules(key)) &&
+        isValidPublicacionPendiente(incoming(), key);
+      allow delete: if isBundleKey(key) && canManageAny(bundleModules(key)) &&
+        getAfter(/databases/$(database)/documents/published_data/$(key)).data.updatedAt == request.time;
     }
 
     match /pia_page_visits/{docId} {
-      allow get: if isValidId(docId) && canManage('visits');
-      allow list: if canManage('visits') && validListLimit();
-      allow create, update: if isValidId(docId) && canManage('visits') && isValidPiaPageVisits(incoming(), docId);
-      allow delete: if isValidId(docId) && canManage('visits');
+      // Contador de visitas heredado: cerrado (nadie lo escribe). La siguiente ola define un contador
+      // nuevo con otra forma; el bloque se conserva hasta entonces.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
     match /pia_page_visit_events/{docId} {
-      allow get: if isValidId(docId) && canManage('visits');
-      allow list: if canManage('visits') && validListLimit();
-      allow create: if isValidId(docId) && canManage('visits') &&
-        isValidPiaPageVisitEvents(incoming(), docId) &&
-        exists(/databases/$(database)/documents/pia_page_visits/$(incoming().fk_visit_page_doc_id));
-      allow update: if isValidId(docId) && canManage('visits') &&
-        isValidPiaPageVisitEvents(incoming(), docId) &&
-        incoming().fk_visit_page_doc_id == existing().fk_visit_page_doc_id;
-      allow delete: if isValidId(docId) && canManage('visits');
+      // Contador de visitas heredado: cerrado (nadie lo escribe). La siguiente ola define un contador
+      // nuevo con otra forma; el bloque se conserva hasta entonces.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
 
     match /pia_storage_migrations/{docId} {
-      allow get: if isValidId(docId) && canManage('database');
-      allow list: if canManage('database') && validListLimit();
-      allow create: if isValidId(docId) && canManage('database') && isValidPiaStorageMigrations(incoming(), docId);
-      allow update, delete: if false;
+      // Colección sin uso (docs/base-de-datos-firebase.md, «Colecciones cerradas»): ninguna pantalla,
+      // script ni prueba la escribe con el SDK de cliente. Solo la carga inicial (Admin SDK, que no pasa
+      // por estas reglas) puede escribirla.
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin() && validListLimit();
+      allow create, update, delete: if false;
     }
   }
 }

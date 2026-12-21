@@ -1,0 +1,151 @@
+# EJEMPLO (inactivo): GitHub solo lo ejecuta si se copia a .github/ del repositorio.
+# Cómo adaptarlo y activarlo: docs/ejemplos/github-actions/LEEME.md y docs/pipeline.md.
+#
+# Despliegue al entorno de PRUEBAS (proyecto Firebase pia-dev-6ffaa).
+#
+# En cada push a la rama de integración `firebase` (o a mano, desde esa rama) corre la CI completa
+# (ci.yml como flujo reutilizable: lint, unitarias, reglas, integración y e2e) y, solo si pasa,
+# compila ambas aplicaciones con `--entorno dev` y despliega:
+#   1. reglas e índices de Firestore (después de que las pruebas de reglas pasaron en esta corrida);
+#   2. el sitio público (destino hosting `publico`) y el panel (destino `admin`).
+# Nunca carga datos: la semilla y la flota de vehículos son manuales (docs/pipeline.md).
+#
+# Credenciales: Workload Identity Federation (google-github-actions/auth), sin llave JSON. Todo lo que
+# identifica al proyecto está en variables (vars) del entorno de GitHub `pruebas`:
+#   FIREBASE_PROJECT_ID      p. ej. pia-dev-6ffaa
+#   GCP_WIF_PROVIDER         projects/<número>/locations/global/workloadIdentityPools/<pool>/providers/<proveedor>
+#   GCP_SERVICE_ACCOUNT      cuenta de servicio de despliegue (correo)
+name: Desplegar en pruebas
+
+on:
+  push:
+    branches: [firebase]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Un despliegue a la vez; uno en curso no se cancela a medias.
+  group: desplegar-pruebas
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  FIREBASE_CLI_DISABLE_UPDATE_CHECK: "true"
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_FUND: "false"
+  ENTORNO: dev
+
+jobs:
+  ci:
+    name: CI
+    if: github.ref == 'refs/heads/firebase'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  desplegar:
+    name: Desplegar en pia-dev (Firestore + Hosting)
+    needs: ci
+    if: github.ref == 'refs/heads/firebase'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: pruebas
+      url: https://${{ vars.FIREBASE_PROJECT_ID }}.web.app
+    permissions:
+      contents: read
+      id-token: write # Solo para el token OIDC de Workload Identity Federation.
+    steps:
+      - name: Comprobar la configuración del entorno `pruebas`
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+          PROVEEDOR: ${{ vars.GCP_WIF_PROVIDER }}
+          CUENTA: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          faltan=""
+          [ -n "$PROYECTO" ] || faltan="$faltan FIREBASE_PROJECT_ID"
+          [ -n "$PROVEEDOR" ] || faltan="$faltan GCP_WIF_PROVIDER"
+          [ -n "$CUENTA" ] || faltan="$faltan GCP_SERVICE_ACCOUNT"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan variables del entorno 'pruebas':$faltan. Ver docs/pipeline.md (configuración única)."
+            exit 1
+          fi
+          if [ "$PROYECTO" = "pia-portal-integridad" ]; then
+            echo "::error::pia-portal-integridad es el proyecto personal de la persona de contacto: este flujo nunca despliega ahí."
+            exit 1
+          fi
+
+      - name: Obtener el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js (versión de .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      # La configuración web compilada (scripts/firebase/entornos/dev.config.js) y el proyecto de
+      # destino deben ser el mismo: así no se publica un sitio que lee de otro proyecto.
+      - name: El proyecto de destino coincide con scripts/firebase/entornos/${{ env.ENTORNO }}.config.js
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          compilado=$(node --input-type=module -e "const m = await import('./scripts/firebase/entornos/${ENTORNO}.config.js'); console.log(m.firebaseConfig.projectId)")
+          if [ "$compilado" != "$PROYECTO" ]; then
+            echo "::error::${ENTORNO}.config.js apunta a '$compilado' y FIREBASE_PROJECT_ID es '$PROYECTO'."
+            exit 1
+          fi
+
+      - name: Compilar el sitio público (--entorno ${{ env.ENTORNO }})
+        run: npm run build:publico -- --entorno "$ENTORNO"
+
+      - name: Compilar el panel (--entorno ${{ env.ENTORNO }})
+        run: npm run build:admin -- --entorno "$ENTORNO"
+
+      - name: Revisar la compilación
+        run: npm run verificar:compilacion -- --entorno "$ENTORNO"
+
+      - name: Autenticarse en Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          project_id: ${{ vars.FIREBASE_PROJECT_ID }}
+
+      # .firebaserc ya asigna los sitios de pia-dev-6ffaa a los destinos `publico` y `admin`.
+      - name: Desplegar reglas e índices de Firestore
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: >-
+          npx firebase deploy --non-interactive
+          --project "$PROYECTO"
+          --only firestore:rules,firestore:indexes
+          --message "CI ${GITHUB_SHA::12} (corrida ${GITHUB_RUN_ID})"
+
+      - name: Desplegar el sitio público y el panel (Hosting)
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: >-
+          npx firebase deploy --non-interactive
+          --project "$PROYECTO"
+          --only hosting:publico,hosting:admin
+          --message "CI ${GITHUB_SHA::12} (corrida ${GITHUB_RUN_ID})"
+
+      - name: Resumen
+        env:
+          PROYECTO: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          {
+            echo "### Desplegado en pruebas ($PROYECTO)"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Reglas e índices de Firestore: desplegados"
+            echo "- Hosting: destinos \`publico\` y \`admin\` (ver .firebaserc)"
+            echo "- Datos: sin cambios (las cargas son manuales)"
+          } >> "$GITHUB_STEP_SUMMARY"

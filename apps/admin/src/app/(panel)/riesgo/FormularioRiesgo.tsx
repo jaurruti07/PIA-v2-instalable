@@ -51,7 +51,7 @@ export function FormularioInstitucionRiesgo({ tituloId, anio, registro, error, c
 
   return (
     <FormularioDialogo tituloId={tituloId} modulo="riesgo" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
-      titulo={registro ? `Editar institución #${registro.id} (ciclo ${anio})` : `Nueva institución en el ciclo ${anio}`}
+      titulo={registro ? `Editar: ${registro.nombre} (ciclo ${anio})` : `Nueva institución en el ciclo ${anio}`}
       aviso="Registre el estado de cumplimiento y las etapas evaluadas; la fecha se actualiza automáticamente al guardar.">
       <SeccionFormulario icono="edificio" titulo="Datos de la institución" />
       <div className="rejilla-2-1">

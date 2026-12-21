@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { IDIOMAS, INFO_IDIOMAS, esIdioma } from '@/i18n/idiomas';
 import { useInfoTraduccion } from '@/i18n/InfoTraduccion';
+import { visitas } from '@/lib/datos';
 
 const CLAVE_IDIOMA_GUARDADO = 'pia_idioma';
 
@@ -37,6 +38,7 @@ export function SelectorIdioma() {
           const nuevo = e.target.value;
           if (!esIdioma(nuevo)) return;
           try { localStorage.setItem(CLAVE_IDIOMA_GUARDADO, nuevo); } catch { /* almacenamiento deshabilitado */ }
+          visitas().evento('idioma', { detalle: `${idioma}:${nuevo}` });
           router.replace(ruta, { locale: nuevo });
         }}
       >

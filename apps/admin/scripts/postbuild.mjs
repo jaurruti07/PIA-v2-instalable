@@ -21,6 +21,9 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(app, 'out');
 const destino = path.resolve(app, '..', '..', 'dist-admin');
 const conEmulador = process.env.PIA_EMULADOR === '1';
+// Origen de la base de visitas (Realtime Database) del entorno, exacto ('' = sin base).
+const baseVisitas = process.env.PIA_VISITAS_URL ?? '';
+const origenFunciones = process.env.PIA_FUNCIONES_ORIGEN ?? '';
 
 function archivos(dir, ext) {
   const lista = [];
@@ -44,7 +47,7 @@ function aplicarCsp(archivo) {
   if (/\son[a-z]+=["']/i.test(sinScripts)) throw new Error(`${rel} tiene un manejador de eventos en línea (on…=).`);
   if (/\sstyle=["']/i.test(sinScripts)) throw new Error(`${rel} tiene atributos style= (la CSP style-src 'self' los bloquea).`);
   if (!/<meta name="robots" content="noindex, ?nofollow\b/i.test(html)) throw new Error(`${rel} no tiene <meta name="robots" content="noindex, nofollow">.`);
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${politicaCsp({ hashes: [...hashes], emulador: conEmulador })}"/>`;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${politicaCsp({ hashes: [...hashes], emulador: conEmulador, baseVisitas, origenFunciones })}"/>`;
   html = html.replace(/(<head[^>]*>\s*(?:<meta charSet="utf-8"\/>)?)/i, `$1${meta}`);
   writeFileSync(archivo, html);
   return hashes.size;
@@ -65,7 +68,7 @@ function revisarJs() {
     for (const { re, motivo } of PROHIBIDOS) {
       if (re.test(js)) throw new Error(`${path.relative(out, archivo)} contiene ${motivo}.`);
     }
-    if (!conEmulador && /127\.0\.0\.1:(8085|9099)/.test(js)) throw new Error(`${path.relative(out, archivo)} apunta a los emuladores en una compilación sin --entorno emulador.`);
+    if (!conEmulador && /127\.0\.0\.1:(8085|9099|9000)/.test(js)) throw new Error(`${path.relative(out, archivo)} apunta a los emuladores en una compilación sin --entorno emulador.`);
   }
 }
 

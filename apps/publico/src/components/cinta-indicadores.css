@@ -20,12 +20,17 @@
     background: var(--cyan); border-radius: 2px;
 }
 .cinta-controles { display: inline-flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
-.cinta-puntos { display: inline-flex; align-items: center; gap: 6px; }
+.cinta-puntos { display: inline-flex; align-items: center; gap: 0; }
+/* Área de toque de 24×24 px (WCAG 2.5.8); el punto visible es el ::before. */
 .cinta-punto {
-    width: 9px; height: 9px; padding: 0; border: none; border-radius: 50%;
-    background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s;
+    width: 24px; height: 24px; padding: 0; border: none; background: transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
 }
-.cinta-punto.activo { width: 24px; border-radius: 6px; background: var(--cyan); }
+.cinta-punto::before {
+    content: ''; width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(255,255,255,0.3); transition: all 0.3s;
+}
+.cinta-punto.activo::before { width: 24px; border-radius: 6px; background: var(--cyan); }
 .cinta-boton {
     width: 34px; height: 34px; border-radius: 50%;
     border: 1px solid rgba(0,194,224,0.35); background: rgba(5,17,31,0.55); color: #fff;
@@ -75,5 +80,5 @@
     .cinta-cuadricula, .cinta-columnas-2, .cinta-columnas-3 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .cinta-celda, .cinta-boton, .cinta-punto { transition: none; }
+    .cinta-celda, .cinta-boton, .cinta-punto::before { transition: none; }
 }

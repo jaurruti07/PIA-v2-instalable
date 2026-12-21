@@ -1,4 +1,5 @@
-# Fluid Attacks SS (secretos en el código) para fluidattacks/ss-action en .github/workflows/seguridad.yml.
+# Fluid Attacks SS (secretos en el código) para fluidattacks/ss-action en el flujo de ejemplo
+# docs/ejemplos/github-actions/workflows/seguridad.yml.
 # Rutas relativas a la raíz del repositorio. La configuración web de Firebase
 # (scripts/firebase/entornos/*.config.js) es pública por diseño: si el escáner la marca, se documenta
 # en .fluidattacks.yaml (ss.exclusions) con su justificación, no se borra.

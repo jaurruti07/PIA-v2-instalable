@@ -64,20 +64,23 @@ export function TarjetaCanal({ institucion: i, mostrarProtocolo, favorito, onFav
               <i className="fas fa-expand-alt" aria-hidden="true" />
             </button>
           </div>
-          <dl className="back-body">
-            {filas.map(([etiqueta, valor, tipo]) => (
-              <div key={etiqueta} className={`detail-row${canalNoDisponible(valor) ? ' is-unavailable' : ''}`}>
-                <dt className="detail-label">{etiqueta}</dt>
-                <dd className="detail-val"><ValorCanal tipo={tipo} valor={valor} /></dd>
-              </div>
-            ))}
+          <div className="back-body">
+            {/* Los enlaces de mapa quedan fuera del <dl>: solo admite grupos dt/dd. */}
+            <dl className="back-lista">
+              {filas.map(([etiqueta, valor, tipo]) => (
+                <div key={etiqueta} className={`detail-row${canalNoDisponible(valor) ? ' is-unavailable' : ''}`}>
+                  <dt className="detail-label">{etiqueta}</dt>
+                  <dd className="detail-val"><ValorCanal tipo={tipo} valor={valor} /></dd>
+                </div>
+              ))}
+            </dl>
             {mapa ? (
               <div className="map-links">
                 <EnlaceExterno href={mapa.waze} className="map-link" avisoVentana={t('comun.nuevaVentana')}><i className="fab fa-waze" aria-hidden="true" /> {t('comun.waze')}</EnlaceExterno>
                 <EnlaceExterno href={mapa.google} className="map-link" avisoVentana={t('comun.nuevaVentana')}><i className="fas fa-map-marked-alt" aria-hidden="true" /> {t('comun.googleMaps')}</EnlaceExterno>
               </div>
             ) : null}
-          </dl>
+          </div>
           <div className="back-foot">
             <button type="button" className="btn-share" onClick={() => onCompartir(i)} aria-label={t('comun.compartirDe', { nombre: i.institucion })}>
               <i className="fab fa-whatsapp" aria-hidden="true" /> {t('comun.compartir')}

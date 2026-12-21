@@ -164,7 +164,8 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
     const e3 = await a.leerMultilingue();
     expect(Object.keys(e3.diccionario.en!.terminos)).toHaveLength(n);
     expect(e3.portal.en?.guia.modules.full?.title).not.toBe(titulo);
-    expect((await bitacoraDe(correos.guia!)).every((l) => l.module === 'multilingual-guide')).toBe(true);
+    // Las entradas de la cuenta son de la guía multilingüe (y sus ingresos al panel, módulo 'sesion').
+    expect((await bitacoraDe(correos.guia!)).filter((l) => l.module !== 'sesion').every((l) => l.module === 'guia-multilingue')).toBe(true);
   }, 60_000);
 
   it('KPIs e imágenes: imagen no publicada, https, conflicto, permisos y restaurar', async () => {

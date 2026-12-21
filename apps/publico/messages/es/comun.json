@@ -319,5 +319,37 @@
       "inicio": "Ir al inicio",
       "logo": "Portal de Integridad Activa - PIA"
     }
+  },
+  "privacidad": {
+    "enlace": "Privacidad y registro de visitas",
+    "titulo": "Privacidad y registro de visitas",
+    "intro": "Para rendir cuentas sobre el uso del portal, la Comisión Nacional contra la Corrupción registra de forma anónima cómo se usa este sitio.",
+    "queTitulo": "Qué se registra",
+    "que1": "Las páginas que se abren, en qué orden, en qué idioma y cuánto tiempo se permanece en cada una.",
+    "que2": "Las placas que se consultan y si están o no en la base de vehículos; también si después se pulsa «Reportar», se abre un canal de denuncia o la plataforma Vigilando la Integridad.",
+    "que3": "Otras acciones: descargas de archivos, cambios de idioma, el recorrido guiado y la instalación de la aplicación.",
+    "que4": "Datos técnicos generales: tipo de dispositivo, familia de navegador y de sistema (sin versión), tamaño de pantalla y de ventana, zona horaria, idioma del navegador y el nombre del sitio desde el que llegó, con sus parámetros de campaña (utm).",
+    "que5": "Para este registro no se usan cookies: solo se guardan en este navegador dos números al azar (uno distingue una primera visita de una repetida y otro, que dura lo que la pestaña, agrupa sus páginas) y, por 30 minutos, la última placa que reportó, para relacionarla con el canal de denuncia que abra después.",
+    "noTitulo": "Qué no se registra",
+    "no": "Su nombre, correo, dirección IP o ubicación, ni nada de lo que escriba aparte de la placa consultada. Lo que comunique por un canal de denuncia lo recibe la institución correspondiente, no este registro. Como en cualquier sitio web, el servicio que aloja el portal (Google Firebase) recibe la dirección de conexión para poder responder; el portal no la guarda.",
+    "quienTitulo": "Quién lo consulta",
+    "quien": "Solo personal autorizado de la Comisión, desde su panel de administración, para conocer el uso del portal y detectar placas que la ciudadanía busca o reporta.",
+    "gaTitulo": "Google Analytics (solo si lo acepta)",
+    "gaQue": "Si lo acepta, el portal también envía a Google Analytics las páginas que abre (con las etiquetas de campaña de la dirección, como «utm_source», solo si son palabras simples; si no, se envía «(otro)») y las acciones de la lista anterior SIN la placa: si la búsqueda encontró o no el vehículo, el tipo de canal de denuncia, el formato de una descarga, el cambio de idioma, el recorrido guiado y la instalación. Google guarda en este navegador las cookies «_ga» y «_ga_…» (duran hasta 2 años), recibe datos del navegador y del dispositivo y deduce de su dirección IP una ubicación aproximada (país, región, ciudad). Esos datos los procesa Google y los consulta el personal autorizado de la Comisión.",
+    "gaNo": "A Google nunca se le envían las placas que consulte o reporte, los números al azar del registro propio ni nada de lo que escriba. No se usan las funciones publicitarias de Google (Google Signals ni anuncios personalizados) ni un identificador de usuario.",
+    "gaComo": "Puede cambiar su decisión aquí en cualquier momento. Si deja de permitirlo, se borran las cookies de Google Analytics y no se le envía nada más. También puede bloquearlo desde su navegador o con el complemento de inhabilitación de Google Analytics.",
+    "gaEstadoAceptado": "Su decisión: permitido. Google Analytics está activo en este navegador.",
+    "gaEstadoRechazado": "Su decisión: no permitido. Solo funciona el registro propio del portal, sin cookies.",
+    "gaEstadoPendiente": "Aún no ha decidido. Google Analytics no se carga hasta que lo permita.",
+    "gaPermitir": "Permitir Google Analytics",
+    "gaNoPermitir": "No permitir",
+    "cerrar": "Cerrar"
+  },
+  "analitica": {
+    "titulo": "Medición con Google Analytics",
+    "texto": "Si lo acepta, usamos Google Analytics (con cookies) para medir el uso del sitio; nunca recibe las placas.",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "masInformacion": "Más información"
   }
 }

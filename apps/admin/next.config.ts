@@ -11,7 +11,11 @@ const entorno = {
   PIA_ENTORNO: process.env.PIA_ENTORNO ?? '',
   PIA_EMULADOR: process.env.PIA_EMULADOR === '1' ? '1' : '0',
   PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? '',
-  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? ''
+  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? '',
+  // Base de la auditoría de visitas (Realtime Database) y espacio de nombres del emulador.
+  PIA_VISITAS_URL: process.env.PIA_VISITAS_URL ?? '',
+  PIA_VISITAS_NS: process.env.PIA_VISITAS_NS ?? '',
+  PIA_FUNCIONES_REGION: process.env.PIA_FUNCIONES_REGION ?? ''
 };
 
 const nextConfig: NextConfig = {

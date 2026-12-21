@@ -6,16 +6,18 @@
 // Límites del modelo (se informan, no se esconden): como máximo 80 términos por idioma (reglas de
 // Firestore) y 64 caracteres por término en español (multilingueADocs recorta las claves).
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { CONFIRMAR_DESCARTE, useCambiosSinGuardar } from '@/components/CambiosPendientes';
 import {
   IDIOMAS_CANALES, MAX_LARGO_TERMINO, MAX_LARGO_TRADUCCION, MAX_TERMINOS_POR_IDIOMA, NOMBRES_IDIOMA, limpiarTermino, problemaTermino,
   type CambioTermino, type EstadoMultilingue, type ResultadoEscritura
 } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
-import { avisoResultado } from '@/lib/resultado';
+import { camposError, esConflicto, mensajeError, esSinCambios } from '@/lib/errores';
+import { useAvisarResultado } from '@/lib/resultado';
 import { datos } from '@/lib/datos';
 import { EstadoTraducciones, type TextoParaTraducir } from './EstadoTraducciones';
+import { plural } from '@/lib/formato';
 
 interface Props {
   estado: EstadoMultilingue;
@@ -30,6 +32,7 @@ type Cambios = Record<string, string | null>;
 
 export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Props) {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const confirmar = useConfirmar();
   const [idioma, setIdioma] = useState('en');
   const [cambios, setCambios] = useState<Cambios>({});
@@ -43,6 +46,8 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
 
   const guardados = useMemo(() => estado.diccionario[idioma]?.terminos ?? {}, [estado, idioma]);
   const pendientes = Object.entries(cambios).filter(([t, v]) => (guardados[t] ?? null) !== v);
+  // Cambios del diccionario o un término nuevo a medio escribir: salir de la pantalla pregunta antes.
+  useCambiosSinGuardar(pendientes.length > 0 || nuevoTermino.trim() !== '' || nuevaTraduccion.trim() !== '');
   const total = useMemo(() => {
     const final = { ...guardados };
     for (const [t, v] of Object.entries(cambios)) { if (v === null) delete final[t]; else final[t] = v; }
@@ -56,7 +61,7 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
   const cambiarIdioma = async (l: string): Promise<boolean> => {
     if (l === idioma) return true;
     if (pendientes.length && !(await confirmar({
-      titulo: 'Descartar cambios', mensaje: `Hay ${pendientes.length} cambio(s) sin guardar en ${NOMBRES_IDIOMA[idioma] ?? idioma}. ¿Descartarlos?`, accion: 'Descartar', peligro: true
+      ...CONFIRMAR_DESCARTE, mensaje: `Hay ${plural(pendientes.length, 'cambio', 'cambios')} sin guardar en ${NOMBRES_IDIOMA[idioma] ?? idioma}. Si cambia de idioma, se perderán.`
     }))) return false;
     setCambios({});
     setErrores({});
@@ -70,7 +75,7 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
     const problema = problemaTermino(termino) || (!nuevaTraduccion.trim() ? 'Escriba la traducción.' : '');
     if (problema) { setErrorNuevo(problema); return; }
     if (guardados[termino] === undefined && cambios[termino] === undefined && total >= MAX_TERMINOS_POR_IDIOMA) {
-      setErrorNuevo(`Este idioma ya tiene ${MAX_TERMINOS_POR_IDIOMA} términos (máximo de las reglas de Firestore). Quite alguno antes de agregar otro.`);
+      setErrorNuevo(`Este idioma ya tiene ${MAX_TERMINOS_POR_IDIOMA} términos (el máximo que admite la base de datos). Quite alguno antes de agregar otro.`);
       return;
     }
     setCambios((c) => ({ ...c, [termino]: nuevaTraduccion.trim() }));
@@ -88,12 +93,11 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
       fijar(r.valor);
       setCambios({});
       setErrores({});
-      const [texto, tipo] = avisoResultado(r, `Diccionario de ${NOMBRES_IDIOMA[idioma] ?? idioma}: ${pendientes.length} cambio(s) guardados.`);
-      avisar(texto, tipo);
+      avisarResultado(r, `Diccionario de ${NOMBRES_IDIOMA[idioma] ?? idioma}: ${plural(pendientes.length, 'cambio guardado', 'cambios guardados')}.`);
     } catch (e) {
       setErrores(camposError(e));
       if (esConflicto(e)) recargar();
-      avisar(mensajeError(e), 'error');
+      avisar(mensajeError(e), esSinCambios(e) ? 'info' : 'error');
     } finally {
       setOcupado(false);
     }
@@ -108,11 +112,10 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
       const r = await datos().restaurarMultilingue('i18n', idioma, { [idioma]: estado.diccionario[idioma]?.version ?? '' });
       fijar(r.valor);
       setCambios({});
-      const [texto, tipo] = avisoResultado(r, 'Diccionario restaurado.');
-      avisar(texto, tipo);
+      avisarResultado(r, 'Diccionario restaurado.');
     } catch (e) {
       if (esConflicto(e)) recargar();
-      avisar(mensajeError(e), 'error');
+      avisar(mensajeError(e), esSinCambios(e) ? 'info' : 'error');
     } finally {
       setOcupado(false);
     }
@@ -211,7 +214,7 @@ export function Diccionario({ estado, textos, avisoTextos, fijar, recargar }: Pr
       </div>
       {pendientes.length ? (
         <div className="barra-cambios" role="region" aria-label="Cambios del diccionario sin guardar">
-          <p>{pendientes.length} cambio(s) sin guardar en {NOMBRES_IDIOMA[idioma] ?? idioma}.</p>
+          <p>{plural(pendientes.length, 'cambio', 'cambios')} sin guardar en {NOMBRES_IDIOMA[idioma] ?? idioma}.</p>
           <div className="acciones">
             <button type="button" className="boton secundario" onClick={() => { setCambios({}); setErrores({}); }} disabled={ocupado}>Descartar</button>
             <button type="button" className="boton primario" onClick={() => { void guardar(); }} disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar diccionario'}</button>

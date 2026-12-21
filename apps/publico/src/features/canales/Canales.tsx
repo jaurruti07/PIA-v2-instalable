@@ -220,8 +220,8 @@ export function Canales() {
                   <button type="button" className="btn-list-action btn-list-details" onClick={() => setFicha(i)} aria-label={t('lista.detallesDe', { nombre: i.institucion })}>
                     <i className="fas fa-info-circle" aria-hidden="true" /> {t('lista.detalles')}
                   </button>
-                  <button type="button" className="btn-list-action btn-list-share" onClick={() => void compartir(i)} aria-label={t('comun.compartirDe', { nombre: i.institucion })} title={t('comun.compartir')}>
-                    <i className="fab fa-whatsapp" aria-hidden="true" />
+                  <button type="button" className="btn-list-action btn-list-share" onClick={() => void compartir(i)} aria-label={t('comun.compartirDe', { nombre: i.institucion })}>
+                    <i className="fab fa-whatsapp" aria-hidden="true" /> {t('comun.compartir')}
                   </button>
                 </div>
               </li>

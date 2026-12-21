@@ -11,6 +11,7 @@
 // Nunca usar aquí el proyecto personal `pia-portal-integridad`.
 import type { FirebaseOptions } from 'firebase/app';
 import type { FirebaseDataConfig } from '@pia/datos/firebase';
+import type { ConfigRtdb } from '@pia/datos/visitas';
 
 const DEMO: FirebaseOptions = {
   apiKey: 'demo-api-key-no-es-real',
@@ -39,3 +40,18 @@ export const FIREBASE_CONFIG: FirebaseDataConfig = {
   // Puerto de Firestore de firebase.json; el CSP de esa compilación permite ese origen (scripts/csp.mjs).
   emulator: USA_EMULADOR ? { host: '127.0.0.1', firestorePort: 8085 } : false
 };
+
+/**
+ * Base de la auditoría de visitas (Realtime Database, `databaseURL` del entorno; en el emulador,
+ * 127.0.0.1:9000 con su espacio de nombres). null = el entorno no la tiene: no se registra nada.
+ * Ver docs/auditoria-de-visitas.md.
+ */
+export const BASE_VISITAS: ConfigRtdb | null = process.env.PIA_VISITAS_URL
+  ? { url: process.env.PIA_VISITAS_URL, ns: process.env.PIA_VISITAS_NS || undefined }
+  : null;
+
+/**
+ * ID de medición de Google Analytics 4 del entorno (`firebaseConfig.measurementId`; en las e2e, uno de
+ * prueba). '' = el sitio no carga Google Analytics. Ver docs/google-analytics.md.
+ */
+export const ID_MEDICION = process.env.PIA_GA_ID ?? '';

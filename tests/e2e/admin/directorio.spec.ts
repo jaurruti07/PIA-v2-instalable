@@ -41,14 +41,14 @@ const alerta = (page: Page) => page.getByRole('dialog').getByRole('alert');
 
 async function entrarComo(page: Page, email: string) {
   await ingresar(page, email);
-  await expect(page.getByRole('heading', { name: 'Tablero' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
 }
 
 test('operador de directorio: crear con enlaces, validar, editar y eliminar; paquete y bitácora', async ({ page }) => {
   await entrarComo(page, operador);
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
-  await expect(menu.getByRole('link', { name: 'Canales por la Integridad' })).toHaveCount(0);
-  await menu.getByRole('link', { name: 'Directorio de Acceso' }).click();
+  await expect(menu.getByRole('link', { name: 'Canales', exact: true })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Directorio', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Directorio de Acceso al Ejecutivo' })).toBeVisible();
   await expect(page.getByText(/de 67 registros\./)).toBeVisible();
 
@@ -69,10 +69,10 @@ test('operador de directorio: crear con enlaces, validar, editar y eliminar; paq
   await dialogo.getByLabel('Sitio web institucional').fill('https://e2e.invalid');
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
-  await expect(page.getByText(/Registro #\d+ \(«Institución E2E/).first()).toBeVisible();
+  await expect(page.getByText(/«Institución E2E.*» (creado|actualizado) \(registro N\.º \d+\)/).first()).toBeVisible();
 
   const fila = page.getByRole('row').filter({ hasText: nombre });
-  await expect(fila).toContainText('Solicitud en línea: Sí (1 enlace)');
+  await expect(fila).toContainText('En línea: sí (1 enlace)');
   const creado = (await db.collection('pia_directorio_acceso').where('nombre_institucion', '==', nombre).get()).docs[0];
   const id = Number(creado?.get('id'));
   expect(id).toBe(68);
@@ -84,7 +84,7 @@ test('operador de directorio: crear con enlaces, validar, editar y eliminar; paq
   await dialogo.getByRole('group', { name: 'Información pública de oficio' }).getByLabel('Enlace 1').fill('https://e2e.invalid/oficio');
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
-  await expect(fila).toContainText('De oficio: Sí (1 enlace)');
+  await expect(fila).toContainText('De oficio: sí (1 enlace)');
   expect((await db.collection('pia_directorio_enlaces').where('fk_directorio_doc_id', '==', `dir_${id}`).get()).size).toBe(2);
 
   // Eliminar con confirmación.
@@ -96,14 +96,15 @@ test('operador de directorio: crear con enlaces, validar, editar y eliminar; paq
   const pub2 = paquete<{ id: number }[]>((await db.doc('published_data/directorio').get()).data());
   expect(pub2.some((r) => r.id === id)).toBe(false);
 
-  const logs = await db.collection('pia_audit_logs').where('record_id', '==', String(id)).where('module', '==', 'directorio').get();
+  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  const logs = await db.collection('pia_audit_logs').where('record_id', '==', `dir_${id}`).where('module', '==', 'directorio').get();
   expect(logs.docs.map((d) => String(d.get('action'))).sort()).toEqual(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']);
 });
 
 test('operador sin el módulo: el menú lo oculta, la ruta dice «Sin acceso» y las reglas rechazan la escritura directa', async ({ page }) => {
   await entrarComo(page, otro);
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
-  await expect(menu.getByRole('link', { name: 'Directorio de Acceso' })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'Directorio', exact: true })).toHaveCount(0);
   await page.goto('/directorio/');
   await expect(page.getByRole('heading', { name: 'Sin acceso' })).toBeVisible();
 

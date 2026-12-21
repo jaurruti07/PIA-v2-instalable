@@ -4,6 +4,7 @@
 // paquetes públicos sale de las constantes de @pia/datos para no desactualizarse.
 import { BUNDLE_KEYS } from '@pia/datos';
 import { COLECCIONES, MODULOS_DE_PAQUETE, NOMBRES_PAQUETE } from '@pia/datos/admin';
+import { EncabezadoPagina } from '@/components/Pagina';
 
 const SECCIONES = [
   ['arquitectura', 'Arquitectura'],
@@ -11,6 +12,7 @@ const SECCIONES = [
   ['paquetes', 'Paquetes públicos'],
   ['seguridad', 'Seguridad y permisos'],
   ['cuentas', 'Cuentas y sesión'],
+  ['visitas', 'Visitas del sitio público'],
   ['desarrollo', 'Desarrollo y despliegue'],
   ['limites', 'Límites conocidos']
 ] as const;
@@ -18,13 +20,9 @@ const SECCIONES = [
 export function GuiaTecnica() {
   return (
     <section className="seccion">
-      <div className="titulo-seccion">
-        <h1>Guía técnica</h1>
-        <div className="acciones">
-          <button type="button" className="boton secundario" onClick={() => window.print()}>Imprimir</button>
-        </div>
-      </div>
-      <p className="tenue">Referencia para el equipo técnico de la CNC: cómo funciona el Portal de Integridad Activa en la rama Firebase (sitio estático + Firestore, sin servidor propio).</p>
+      <EncabezadoPagina titulo="Guía técnica" sitioPublico={false}
+        descripcion="Referencia para el equipo técnico de la CNC: cómo funciona el Portal de Integridad Activa en la rama Firebase (sitio estático + Firestore, sin servidor propio)."
+        principal={<button type="button" className="boton secundario" onClick={() => window.print()}>Imprimir</button>} />
 
       <nav aria-label="Contenido de la guía">
         <ol>
@@ -44,7 +42,7 @@ export function GuiaTecnica() {
       <h2 id="guardar">Qué pasa al guardar</h2>
       <ol>
         <li><strong>Validación</strong> en el navegador con los mismos límites que <code>firestore.rules</code>; los errores se muestran junto a cada campo.</li>
-        <li><strong>Escritura con control de concurrencia.</strong> Cada registro leído trae una <code>versión</code> (huella del contenido + fecha del servidor). La escritura va en una transacción que relee el documento: si otro operador lo cambió mientras usted editaba, no se sobrescribe; el panel recarga y le muestra los datos vigentes. Las métricas del portal se guardan en un solo documento, así que su versión es la de todas las métricas.</li>
+        <li><strong>Escritura con control de concurrencia.</strong> Cada registro leído trae una <code>versión</code> (huella del contenido + fecha del servidor). La escritura va en una transacción que relee el documento: si otro operador lo cambió mientras usted editaba, no se sobrescribe; el panel recarga y le muestra los datos vigentes. Las métricas de portada se guardan en un solo documento, así que su versión es la de todas las métricas.</li>
         <li><strong>Regeneración del paquete público</strong> del módulo (<code>published_data/&lt;clave&gt;</code>), que es lo que lee el sitio ciudadano. Si falla (por ejemplo, sin conexión), el cambio ya está guardado y el panel muestra «pendiente de publicar» con un botón para reintentar.</li>
         <li><strong>Bitácora</strong> (<code>{COLECCIONES.auditLogs}</code>): una entrada con la acción, el módulo, el registro y la cuenta autenticada. Las reglas exigen que el correo registrado sea el de la sesión.</li>
       </ol>
@@ -79,8 +77,20 @@ export function GuiaTecnica() {
         <li>Ingreso con <strong>correo y contraseña</strong> (Firebase Authentication). No hay ingreso con Google ni registro abierto en la interfaz.</li>
         <li>La sesión vive solo en esta pestaña (<code>sessionStorage</code>): al cerrarla, se cierra la sesión. Nada de la sesión se guarda en <code>localStorage</code>.</li>
         <li>Cierre automático tras <strong>30 minutos sin actividad</strong>, con aviso 2 minutos antes.</li>
-        <li>Las cuentas nuevas las crea un administrador en «Usuarios»; en el primer ingreso se exige cambiar la contraseña inicial. La política real de contraseñas se configura en Firebase Authentication.</li>
+        <li><strong>El registro público está cerrado</strong> en Firebase Authentication: nadie puede crearse una cuenta desde el navegador ni por la API, y este panel tampoco crea cuentas. La pantalla «Usuarios» solo edita nombre, rol y módulos, activa o desactiva, envía el correo de restablecimiento y quita del panel.</li>
+        <li><strong>Alta de una cuenta:</strong> la hace el equipo técnico desde una máquina de confianza con <code>npm run usuarios:crear -- --correo … --nombre … --rol data_operator --modulos vehiculos,audit</code> (o <code>--rol admin</code>); en un proyecto real, <code>npx tsx scripts/firebase/crear-usuario.mjs --project &lt;id&gt; --produccion …</code>. El script crea la cuenta con una contraseña aleatoria que nadie ve, escribe su rol, deja la entrada en la bitácora e <strong>imprime un enlace de un solo uso</strong> para que la persona elija su contraseña. Ese enlace se entrega solo a la persona dueña de la cuenta. Detalle en <code>docs/admin-next.md</code>, «Alta de usuarios».</li>
+        <li>La política real de contraseñas (largo y tipos de caracteres) se configura en Firebase Authentication.</li>
         <li>Desactivar una cuenta corta su acceso a los datos de inmediato, aunque tenga el panel abierto.</li>
+      </ul>
+
+      <h2 id="visitas">Visitas del sitio público</h2>
+      <ul>
+        <li><strong>Otra base de datos: Firebase Realtime Database</strong>, solo para las visitas; el contenido del portal sigue en Firestore. En Realtime Database las escrituras no se cobran por operación (se cobra lo descargado y lo guardado), así un pico de visitas no gasta la cuota de lecturas de las páginas.</li>
+        <li>El sitio público envía cada evento (página vista, búsqueda de placa y si se encontró, clic en «Reportar», canal de denuncia abierto, descarga, cambio de idioma…) con un <code>POST</code> por REST, sin SDK. Se guarda en <code>/visitas/eventos/&lt;día&gt;/&lt;id&gt;</code>, un nodo por día en hora de Guatemala.</li>
+        <li><strong>No se registra</strong> la dirección IP, nombres, correos, ubicación, cookies ni huella del navegador: solo dos identificadores al azar del navegador (visitante y sesión) y datos generales del equipo. El aviso «Privacidad y registro de visitas» del pie del sitio lo explica.</li>
+        <li><strong>Reglas</strong> (<code>database.rules.json</code>): un visitante solo puede agregar eventos bien formados del día en curso, con la hora del servidor; leer exige estar en la lista <code>/visitas_acceso</code> (administración, o el módulo «Visitas» asignado a propósito); depurar, solo administración y nunca los últimos 30 días.</li>
+        <li>La lista de lectores se actualiza al editar usuarios en el panel y cada vez que un administrador abre «Visitas»; el primer administrador de un proyecto nuevo se da con <code>npm run visitas:acceso</code>.</li>
+        <li>Pantalla «Visitas»: rango de hasta 92 días (una lectura por día), pestañas Resumen, Placas, Procedencia y equipos, Sesiones y, para administración, Conservación. Detalle completo, costos y límites en <code>docs/auditoria-de-visitas.md</code>.</li>
       </ul>
 
       <h2 id="desarrollo">Desarrollo y despliegue</h2>
@@ -89,10 +99,11 @@ export function GuiaTecnica() {
           <caption className="solo-lectores">Comandos del proyecto</caption>
           <thead><tr><th scope="col">Comando</th><th scope="col">Qué hace</th></tr></thead>
           <tbody>
-            <tr><td><code>npm run emulators</code></td><td>Emuladores locales de Firebase (Firestore 8085, Authentication 9099, Hosting 5050).</td></tr>
+            <tr><td><code>npm run emulators</code></td><td>Emuladores locales de Firebase (Firestore 8085, Authentication 9099, Realtime Database 9000 para las visitas, Hosting 5050).</td></tr>
             <tr><td><code>npm run seed -- --reset</code></td><td>Carga los datos iniciales de <code>scripts/firebase/datos-iniciales/</code> en los emuladores.</td></tr>
             <tr><td><code>npm run dev:admin</code> / <code>npm run dev:publico</code></td><td>Panel (puerto 3300) o sitio público en modo desarrollo contra los emuladores.</td></tr>
             <tr><td><code>npm run build:admin -- --entorno &lt;nombre&gt;</code></td><td>Compila el panel para un entorno (<code>emulador</code>, <code>dev</code>…); sin entorno no puede iniciar sesión.</td></tr>
+            <tr><td><code>npm run usuarios:crear</code></td><td>Crea una cuenta del panel (Admin SDK) e imprime el enlace de un solo uso para elegir la contraseña. Ver «Cuentas y sesión».</td></tr>
             <tr><td><code>npm run lint</code>, <code>npm test</code>, <code>npm run test:emulador</code></td><td>Revisión de código y tipos, pruebas unitarias y de reglas, e integración de <code>AdminData</code> contra los emuladores.</td></tr>
           </tbody>
         </table>

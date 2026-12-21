@@ -10,7 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, limit, serverTimestamp } from 'firebase/firestore';
+import {
+  doc, getDoc, collection, getDocs, query, limit, serverTimestamp
+} from 'firebase/firestore';
+import { comoAutor, setDoc, deleteDoc } from './apoyo-bitacora.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PROJECT_ID = process.env.PIA_REGLAS_PROYECTO || 'demo-auditoria';
@@ -27,7 +30,7 @@ const INACTIVO = { uid: 'uid_inactivo', email: 'inactivo@pia-auditoria.test' };
 const SIN_ROL = { uid: 'uid_sin_rol', email: 'atacante@pia-auditoria.test' };
 
 const ts = (data) => ({ ...data, updatedAt: serverTimestamp() });
-const db = (u) => (u ? env.authenticatedContext(u.uid, { email: u.email }).firestore() : env.unauthenticatedContext().firestore());
+const db = (u) => (u ? comoAutor(env.authenticatedContext(u.uid, { email: u.email, auth_time: Math.floor(Date.now() / 1000) }).firestore(), { ...u, rol: u.uid === 'uid_admin' ? 'admin' : 'data_operator' }) : env.unauthenticatedContext().firestore());
 
 function rol(u, role, modules, status = 'active', idx = 1) {
   return { docId: u.uid, email: u.email, display_name: `Usuario ${idx}`, role, modules, status, operator_index: idx, updated_at_iso: '' };

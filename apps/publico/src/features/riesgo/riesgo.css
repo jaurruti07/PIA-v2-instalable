@@ -49,7 +49,7 @@
 .pag-riesgo .year-btn.disabled { opacity:0.4; filter:grayscale(0.3); cursor:not-allowed; background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.2); }
 .pag-riesgo .year-btn:not(.disabled):hover { background:rgba(0,194,224,0.3); transform:translateY(-2px); }
 .pag-riesgo .section { padding:4rem 0; }
-.pag-riesgo .section-tag { display:inline-flex; align-items:center; gap:8px; font-size:0.73rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cyan); margin-bottom:0.6rem; }
+.pag-riesgo .section-tag { display:inline-flex; align-items:center; gap:8px; font-size:0.73rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cyan-texto); margin-bottom:0.6rem; }
 .pag-riesgo .section-tag::before { content:''; width:22px; height:2px; background:var(--cyan); border-radius:2px; }
 .pag-riesgo h2.section-title { font-family:var(--font-head); font-size:clamp(1.5rem,2.8vw,2.1rem); font-weight:800; letter-spacing:-0.025em; color:var(--text-main); line-height:1.2; margin-bottom:0.4rem; }
 .pag-riesgo .section-sub { font-size:0.95rem; color:var(--text-muted); max-width:800px; line-height:1.75; }
@@ -69,6 +69,9 @@
 .pag-riesgo .step-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); padding:2rem 1.5rem; text-align:center; position:relative; transition:all 0.3s; }
 .pag-riesgo .step-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-md); border-color:rgba(43,130,201,0.3); }
 .pag-riesgo .step-num { position:absolute; top:12px; right:16px; font-size:2.5rem; font-weight:800; color:rgba(43,130,201,0.07); }
+/* Número de marca de agua, solo decorativo (WCAG 1.4.3 exime el texto decorativo): va en `content`
+   desde data-num para que no cuente como texto de la página. */
+.pag-riesgo .step-num::before { content: attr(data-num); }
 .pag-riesgo .step-icon { width:60px; height:60px; border-radius:18px; background:linear-gradient(135deg,#EBF5FF,#D2EAFF); display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:var(--blue-bright); margin:0 auto 1.2rem; }
 .pag-riesgo .step-card h3 { font-size:1rem; font-weight:700; margin-bottom:0.5rem; }
 .pag-riesgo .step-card p { font-size:0.84rem; color:var(--text-muted); }
@@ -83,7 +86,7 @@
 .pag-riesgo .kpi-card.blue   { background:rgba(43,130,201,0.07); border-color:rgba(43,130,201,0.2); }
 .pag-riesgo .kpi-num { font-family:var(--font-head); font-size:2.4rem; font-weight:800; line-height:1; margin-bottom:0.3rem; }
 .pag-riesgo .kpi-card.green  .kpi-num { color:#16A34A; }
-.pag-riesgo .kpi-card.yellow .kpi-num { color:#CA8A04; }
+.pag-riesgo .kpi-card.yellow .kpi-num { color:#A16207; }
 .pag-riesgo .kpi-card.red    .kpi-num { color:#DC2626; }
 .pag-riesgo .kpi-card.blue   .kpi-num { color:var(--blue-bright); }
 .pag-riesgo .kpi-lbl { font-family:var(--font-head); font-size:0.82rem; font-weight:700; color:var(--text-main); margin-bottom:0.2rem; }
@@ -96,7 +99,7 @@
 .pag-riesgo .kpi-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 0.3rem 1rem; border-radius: 40px; font-weight: 700; font-size: 0.85rem; }
 .pag-riesgo .kpi-status-badge.completado { background: #DCFCE7; color: #166534; }
 .pag-riesgo .kpi-status-badge.en_proceso { background: #FEF9C3; color: #854D0E; }
-.pag-riesgo .kpi-status-badge.no_iniciado { background: #F1F5F9; color: #64748B; }
+.pag-riesgo .kpi-status-badge.no_iniciado { background: #F1F5F9; color: #475569; }
 .pag-riesgo .risks-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.2rem; }
 .pag-riesgo .risk-card { background:#fff; border:1px solid var(--border); border-radius:var(--radius-xl); padding:1.2rem; transition:all 0.25s; display:flex; flex-direction:column; gap:0.8rem; cursor:pointer; }
 .pag-riesgo .risk-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:rgba(43,130,201,0.3); }
@@ -194,12 +197,12 @@
 .pag-riesgo .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
 .pag-riesgo .badge-practica { padding:3px 10px; border-radius:50px; font-size:0.7rem; font-weight:700; display:inline-flex; align-items:center; gap:4px; }
 .pag-riesgo .practica-si { background:#DCFCE7; color:#166534; }
-.pag-riesgo .practica-no { background:#F1F5F9; color:#64748B; }
+.pag-riesgo .practica-no { background:#F1F5F9; color:#475569; }
 .pag-riesgo .badge-cgc { padding:3px 10px; border-radius:50px; font-size:0.7rem; font-weight:700; display:inline-flex; align-items:center; gap:4px; }
 .pag-riesgo .cgc-completado { background:#DCFCE7; color:#166534; }
 .pag-riesgo .cgc-proceso { background:#FEF9C3; color:#854D0E; }
 .pag-riesgo .cgc-pendiente { background:#FEE2E2; color:#991B1B; }
-.pag-riesgo .cgc-sin-dato { background:#f1f5f9; color:#64748B; }
+.pag-riesgo .cgc-sin-dato { background:#f1f5f9; color:#475569; }
 .pag-riesgo .btn-view-icon { background:rgba(43,130,201,0.08); border:none; color:var(--blue-bright); font-size:0.95rem; cursor:pointer; transition:all 0.2s; padding:6px; border-radius:50%; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; }
 .pag-riesgo .btn-view-icon:hover { background:var(--blue-bright); color:#fff; transform:scale(1.08); }
 .pag-riesgo .pagination, .pag-riesgo .graph-pagination { display:flex; justify-content:center; gap:8px; margin-top:1.5rem; flex-wrap:wrap; }
@@ -247,7 +250,7 @@
 .pag-riesgo .year-badge i { margin-right: 4px; font-size: 0.85rem; }
 .pag-riesgo .status-badge-completado { display: inline-block; background: #DCFCE7; color: #166534; font-weight: 700; padding: 0.1rem 0.8rem 0.2rem 0.8rem; border-radius: 40px; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; }
 .pag-riesgo .status-badge-enproceso { display: inline-block; background: #FEF9C3; color: #854D0E; font-weight: 700; padding: 0.1rem 0.8rem 0.2rem 0.8rem; border-radius: 40px; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; }
-.pag-riesgo .status-badge-noiniciado { display: inline-block; background: #F1F5F9; color: #64748B; font-weight: 700; padding: 0.1rem 0.8rem 0.2rem 0.8rem; border-radius: 40px; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; }
+.pag-riesgo .status-badge-noiniciado { display: inline-block; background: #F1F5F9; color: #475569; font-weight: 700; padding: 0.1rem 0.8rem 0.2rem 0.8rem; border-radius: 40px; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; }
 .pag-riesgo .table-note { font-size: 0.7rem; color: var(--text-muted); line-height: 1.5; margin-top: 0.6rem; }
 .pag-riesgo .table-note i { margin-right: 4px; color: var(--text-muted); }
 @keyframes rsg-pushToastIn {

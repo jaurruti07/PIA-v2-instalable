@@ -140,9 +140,9 @@ export function Directorio({ servicios }: { servicios: ReactNode }) {
                   <div className="dir-list-badges"><span className="dir-list-sector"><i className="fas fa-layer-group" aria-hidden="true" /> {i.sector}</span></div>
                 </div>
                 <div className="dir-list-contact">
-                  <div><i className="fas fa-envelope" aria-label={t('comun.correo')} /> {correo ? <a href={correo}>{i.correo}</a> : (i.correo || <span className="dir-sin-dato">{t('lista.sinCorreo')}</span>)}</div>
-                  <div><i className="fas fa-phone-alt" aria-label={t('comun.telefono')} /> {tel ? <a href={tel}>{i.telefono}</a> : (i.telefono || <span className="dir-sin-dato">{t('lista.sinTelefono')}</span>)}</div>
-                  <div><i className="fas fa-clock" aria-label={t('comun.horario')} /> <span className="dir-horario">{i.horario || t('lista.horarioNoEspecificado')}</span></div>
+                  <div><i className="fas fa-envelope" role="img" aria-label={t('comun.correo')} /> {correo ? <a href={correo}>{i.correo}</a> : (i.correo || <span className="dir-sin-dato">{t('lista.sinCorreo')}</span>)}</div>
+                  <div><i className="fas fa-phone-alt" role="img" aria-label={t('comun.telefono')} /> {tel ? <a href={tel}>{i.telefono}</a> : (i.telefono || <span className="dir-sin-dato">{t('lista.sinTelefono')}</span>)}</div>
+                  <div><i className="fas fa-clock" role="img" aria-label={t('comun.horario')} /> <span className="dir-horario">{i.horario || t('lista.horarioNoEspecificado')}</span></div>
                 </div>
                 <div className="dir-list-avail">
                   <span className={`acceso-badge ${i.solicitudEnLinea ? 'si' : 'no'}`}><i className={`fas ${i.solicitudEnLinea ? 'fa-check-circle' : 'fa-times-circle'}`} aria-hidden="true" /> {t('comun.solicitudCorta')}<span className="sr-only">: {i.solicitudEnLinea ? t('comun.activo') : t('comun.noDisponible')}</span></span>
@@ -152,8 +152,8 @@ export function Directorio({ servicios }: { servicios: ReactNode }) {
                   <button type="button" className="btn-list-action btn-list-details" onClick={() => setFicha(i)} aria-label={t('lista.detallesDe', { nombre })}>
                     <i className="fas fa-info-circle" aria-hidden="true" /> {t('lista.detalles')}
                   </button>
-                  <button type="button" className="btn-list-action btn-list-share" onClick={() => void compartir(i)} aria-label={t('comun.compartirDe', { nombre })} title={t('comun.compartir')}>
-                    <i className="fab fa-whatsapp" aria-hidden="true" />
+                  <button type="button" className="btn-list-action btn-list-share" onClick={() => void compartir(i)} aria-label={t('comun.compartirDe', { nombre })}>
+                    <i className="fab fa-whatsapp" aria-hidden="true" /> {t('comun.compartir')}
                   </button>
                 </div>
               </li>

@@ -429,9 +429,9 @@
     font-weight: 800;
     line-height: 1.1;
 }
-.semaphore-kpi .num.green { color: var(--green); }
+.semaphore-kpi .num.green { color: #16A34A; } /* texto grande: 3:1 sobre blanco */
 .semaphore-kpi .num.blue { color: var(--blue-bright); }
-.semaphore-kpi .num.amber { color: var(--amber); }
+.semaphore-kpi .num.amber { color: #D97706; } /* texto grande: 3:1 sobre blanco */
 .semaphore-kpi .num.red { color: var(--danger); }
 .semaphore-kpi .label {
     font-size: 0.7rem;
@@ -914,7 +914,7 @@
 .faq-section .faq-header .tag {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--cyan);
+    text-transform: uppercase; color: var(--cyan-texto);
     margin-bottom: 0.75rem;
 }
 .faq-section .faq-header .tag::before {
@@ -1074,7 +1074,7 @@
 }
 .badge-status-check.pass {
     background: rgba(34,197,94,0.12);
-    color: #16a34a;
+    color: #166534;
     border: 1px solid rgba(34,197,94,0.3);
 }
 .badge-status-check.proceso,
@@ -1213,7 +1213,7 @@
 }
 .counter-lbl { font-weight: 700; color: var(--blue-bright); }
 .btn-clear-filters {
-    margin-left: 0.8rem; background: transparent; border: none; color: var(--cyan);
+    margin-left: 0.8rem; background: transparent; border: none; color: var(--cyan-texto);
     font-size: 0.82rem; font-weight: 700; cursor: pointer;
 }
 .catalogo-exportar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -1293,7 +1293,7 @@
 .ficha-exportar button:disabled { opacity: 0.6; cursor: progress; }
 
 /* Secciones informativas */
-.tag-cian { color: var(--cyan); }
+.tag-cian, .section-header .tag.tag-cian { color: var(--cyan); } /* sobre fondo oscuro */
 .audit-grid { list-style: none; }
 .faq-item > summary { list-style: none; }
 .faq-item > summary::-webkit-details-marker { display: none; }

@@ -1,0 +1,132 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "visitas": {
+      "eventos": {
+        ".read": "auth != null && root.child('visitas_acceso').child(auth.uid).exists()",
+        "$dia": {
+          ".write": "auth != null && root.child('visitas_acceso').child(auth.uid).child('rol').val() === 'admin' && !newData.exists() && $dia.matches(/^d[0-9]{5}$/) && $dia < 'd' + (((now - 21600000 - ((now - 21600000) % 86400000)) / 86400000) - 30) && newData.parent().parent().child('depuraciones').child($dia).child('por').val() === auth.uid",
+          "$id": {
+            ".write": "!data.exists() && newData.exists() && $dia === 'd' + ((now - 21600000 - ((now - 21600000) % 86400000)) / 86400000)",
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{20}$/) && newData.hasChildren(['tipo', 'ts', 'visitante', 'sesion', 'n', 'ruta', 'idioma']) && ((newData.child('tipo').val() !== 'busqueda' && newData.child('tipo').val() !== 'denuncia') || newData.hasChildren(['placa', 'resultado']))",
+            "tipo": {
+              ".validate": "newData.isString() && (newData.val() === 'vista' || newData.val() === 'salida' || newData.val() === 'busqueda' || newData.val() === 'denuncia' || newData.val() === 'canal' || newData.val() === 'enlace_denuncia' || newData.val() === 'recorrido' || newData.val() === 'instalar' || newData.val() === 'descarga' || newData.val() === 'idioma')"
+            },
+            "ts": {
+              ".validate": "newData.val() === now"
+            },
+            "visitante": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{22}$/)"
+            },
+            "sesion": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{22}$/)"
+            },
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000 && newData.val() % 1 === 0"
+            },
+            "ruta": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\/[A-Za-z0-9\\/_.-]{0,119}$/)"
+            },
+            "idioma": {
+              ".validate": "newData.isString() && (newData.val() === 'es' || newData.val() === 'en' || newData.val() === 'quc' || newData.val() === 'kek' || newData.val() === 'cak' || newData.val() === 'mam' || newData.val() === 'tzj' || newData.val() === 'poh')"
+            },
+            "nuevo": {
+              ".validate": "newData.isBoolean()"
+            },
+            "referente": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9.-]{1,100}$/)"
+            },
+            "utm_fuente": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_.+-]{1,80}$/)"
+            },
+            "utm_medio": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_.+-]{1,80}$/)"
+            },
+            "utm_campana": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_.+-]{1,80}$/)"
+            },
+            "dispositivo": {
+              ".validate": "newData.isString() && (newData.val() === 'movil' || newData.val() === 'tableta' || newData.val() === 'escritorio' || newData.val() === 'desconocido')"
+            },
+            "navegador": {
+              ".validate": "newData.isString() && (newData.val() === 'chrome' || newData.val() === 'edge' || newData.val() === 'firefox' || newData.val() === 'safari' || newData.val() === 'samsung' || newData.val() === 'opera' || newData.val() === 'otro')"
+            },
+            "sistema": {
+              ".validate": "newData.isString() && (newData.val() === 'android' || newData.val() === 'ios' || newData.val() === 'windows' || newData.val() === 'macos' || newData.val() === 'linux' || newData.val() === 'chromeos' || newData.val() === 'otro')"
+            },
+            "pantalla": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,5}x[0-9]{1,5}$/)"
+            },
+            "ventana": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,5}x[0-9]{1,5}$/)"
+            },
+            "zona_horaria": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_\\/+-]{1,64}$/)"
+            },
+            "lengua": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9-]{2,35}$/)"
+            },
+            "ms_anterior": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000 && newData.val() % 1 === 0"
+            },
+            "placa": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{1,3}-[0-9]{3,6}[A-Z]{0,3}$/)"
+            },
+            "resultado": {
+              ".validate": "newData.isString() && (newData.val() === 'encontrada' || newData.val() === 'no_encontrada' || newData.val() === 'error')"
+            },
+            "origen": {
+              ".validate": "newData.isString() && (newData.val() === 'texto' || newData.val() === 'ejemplo' || newData.val() === 'voz' || newData.val() === 'escaner')"
+            },
+            "detalle": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_:.-]{1,60}$/)"
+            },
+            "ms": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000 && newData.val() % 1 === 0"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "depuraciones": {
+        ".read": "auth != null && root.child('visitas_acceso').child(auth.uid).child('rol').val() === 'admin'",
+        "$dia": {
+          ".write": "auth != null && root.child('visitas_acceso').child(auth.uid).child('rol').val() === 'admin' && !data.exists() && newData.exists() && $dia.matches(/^d[0-9]{5}$/) && root.child('visitas').child('eventos').child($dia).exists() && !newData.parent().parent().child('eventos').child($dia).exists()",
+          ".validate": "newData.hasChildren(['por', 'ts'])",
+          "por": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "ts": {
+            ".validate": "newData.val() === now"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "visitas_acceso": {
+      ".read": "auth != null && root.child('visitas_acceso').child(auth.uid).child('rol').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('visitas_acceso').child(auth.uid).child('rol').val() === 'admin' && auth.uid !== $uid",
+        ".validate": "$uid.matches(/^[A-Za-z0-9]{1,128}$/) && newData.hasChildren(['rol', 'por', 'ts'])",
+        "rol": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'lector')"
+        },
+        "por": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "ts": {
+          ".validate": "newData.val() === now"
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

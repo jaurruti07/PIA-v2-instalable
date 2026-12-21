@@ -120,7 +120,7 @@ export function CuerpoRiesgo() {
                 <ol className="steps-row">
                   {PASOS.map((p) => (
                     <li key={p.n} className="step-card">
-                      <div className="step-num" aria-hidden="true">{`0${p.n}`}</div>
+                      <div className="step-num" aria-hidden="true" data-num={`0${p.n}`} />
                       <div className="step-icon" aria-hidden="true"><i className={`fas ${p.icono}`} /></div>
                       <h3><E clave={`cumplir.step${p.n}_title`} /></h3>
                       <p><E clave={`cumplir.step${p.n}_desc`} /></p>

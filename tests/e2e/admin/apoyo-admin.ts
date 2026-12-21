@@ -83,6 +83,7 @@ export async function limpiar(): Promise<void> {
     const logs = await db.collection('pia_audit_logs').where('user_oid', '==', uid).get();
     for (const d of logs.docs) await d.ref.delete();
     await db.doc(`pia_users_roles/${uid}`).delete();
+    await db.doc(`pia_audit_sellos/${uid}`).delete();
     await authEmulador('/accounts:delete', { localId: uid }).catch(() => undefined);
   }
   // Los archivos de pruebas comparten este módulo dentro del mismo proceso de Playwright: se vacía
@@ -96,7 +97,14 @@ export function paquete<T>(datos: FirebaseFirestore.DocumentData | undefined): T
   return JSON.parse(String(datos?.payload ?? '{}')) as T;
 }
 
+/** Preferencia del panel: 'no' = los recorridos guiados no se abren solos (components/Recorrido.tsx). */
+export const CLAVE_RECORRIDOS_AUTOMATICOS = 'pia_admin_recorridos_automaticos';
+
 export async function ingresar(page: Page, email: string, clave = CLAVE): Promise<void> {
+  // Las cuentas de prueba empiezan con los recorridos ya vistos (también en páginas abiertas con
+  // browser.newPage(), que no llevan el storageState del proyecto). Una prueba que ponga antes otro
+  // valor (recorridos.spec.ts) lo conserva.
+  await page.addInitScript((k) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, 'no'); }, CLAVE_RECORRIDOS_AUTOMATICOS);
   await page.goto('/ingresar/');
   await page.getByLabel('Correo institucional').fill(email);
   await page.getByLabel('Contraseña', { exact: false }).first().fill(clave);

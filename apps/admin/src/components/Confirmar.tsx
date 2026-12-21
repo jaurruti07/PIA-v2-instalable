@@ -8,6 +8,8 @@ export interface OpcionesConfirmar {
   titulo: string;
   mensaje: string;
   accion?: string;
+  /** Texto del botón seguro (por omisión «Cancelar»). */
+  cancelar?: string;
   peligro?: boolean;
 }
 
@@ -46,7 +48,7 @@ export function ProveedorConfirmar({ children }: { children: ReactNode }) {
             <p>{opciones.mensaje}</p>
             <div className="acciones">
               {/* eslint-disable-next-line jsx-a11y/no-autofocus -- confirmación destructiva: el foco inicial va a Cancelar (patrón de diálogo de alerta WAI-ARIA) */}
-              <button type="button" className="boton secundario" onClick={() => cerrar(false)} autoFocus>Cancelar</button>
+              <button type="button" className="boton secundario" onClick={() => cerrar(false)} autoFocus>{opciones.cancelar ?? 'Cancelar'}</button>
               <button type="button" className={`boton ${opciones.peligro ? 'peligro' : 'primario'}`} onClick={() => cerrar(true)}>
                 {opciones.accion ?? 'Confirmar'}
               </button>

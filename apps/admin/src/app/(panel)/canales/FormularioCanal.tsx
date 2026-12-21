@@ -4,11 +4,12 @@
 import { useId, useState } from 'react';
 import { SECTORES } from '@pia/datos';
 import {
-  HORARIO_CANALES_POR_DEFECTO, MODALIDADES_CANALES, contarCanalesRegistro, type EntradaCanal, type RegistroCanalAdmin
+  HORARIO_CANALES_POR_DEFECTO, LARGOS_CANAL, MODALIDADES_CANALES, contarCanalesRegistro, type EntradaCanal, type RegistroCanalAdmin
 } from '@pia/datos/admin';
 import { Campo, CampoSeleccion } from '@/components/Campo';
 import { FormularioDialogo, SeccionFormulario } from '@/components/FormularioDialogo';
 import { EnlaceDocumento } from '@/components/EnlaceDocumento';
+import { CANALES_NO_DISPONIBLE } from '@/lib/textosPublicosVacios';
 
 function entradaCanal(r: RegistroCanalAdmin | null): Required<EntradaCanal> {
   return {
@@ -17,13 +18,14 @@ function entradaCanal(r: RegistroCanalAdmin | null): Required<EntradaCanal> {
     correo: r?.correo ?? '',
     telefono: r?.telefono ?? '',
     formulario: r?.formulario ?? '',
-    tipocom: r ? r.tipocom : 'Verbal y escrita',
+    // Un registro nuevo no afirma nada que la institución no haya dicho: modalidad, horario y
+    // protocolo empiezan vacíos (el heredado proponía «Verbal y escrita», un horario y protocolo sí).
+    tipocom: r ? r.tipocom : '',
     otro: r?.otro ?? '',
     direccion: r?.direccion ?? '',
     ubicacion: r?.ubicacion ?? '',
-    horario: r ? r.horario : HORARIO_CANALES_POR_DEFECTO,
-    // Como el heredado: un registro nuevo empieza con protocolo marcado.
-    protocolo: r ? r['Protocolo de actuación'] : true
+    horario: r ? r.horario : '',
+    protocolo: r ? r['Protocolo de actuación'] : false
   };
 }
 
@@ -41,14 +43,15 @@ export function FormularioCanal({ tituloId, registro, error, campos, guardando, 
   const [v, setV] = useState(() => entradaCanal(registro));
   const texto = (campo: keyof EntradaCanal) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [campo]: e.target.value }));
   const calculado = contarCanalesRegistro(v);
-  // Valores guardados que no están en la lista del formulario (p. ej. «verbal y escrita» o vacío) se conservan.
-  const modalidades = MODALIDADES_CANALES.includes(v.tipocom) ? MODALIDADES_CANALES : [v.tipocom, ...MODALIDADES_CANALES];
+  // «(sin especificar)» (vacío) siempre está, también al editar un registro que ya tiene modalidad: sin
+  // esa opción no había forma de quitarla. Un valor guardado fuera de la lista se conserva como opción.
+  const modalidades = ['', ...MODALIDADES_CANALES, ...(v.tipocom && !MODALIDADES_CANALES.includes(v.tipocom) ? [v.tipocom] : [])];
 
   const protocoloAyudaId = useId();
 
   return (
     <FormularioDialogo tituloId={tituloId} modulo="canales" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
-      titulo={registro ? `Editar registro #${registro.id}` : 'Nuevo registro de canales'}
+      titulo={registro ? `Editar: ${registro.institucion || `registro N.º ${registro.id}`}` : 'Nuevo registro de canales'}
       aviso="Registre los canales oficiales de denuncia y probidad de cada institución del Ejecutivo.">
       <SeccionFormulario icono="edificio" titulo="Identificación institucional" />
       <div className="rejilla-2-1">
@@ -77,7 +80,7 @@ export function FormularioCanal({ tituloId, registro, error, campos, guardando, 
       <Campo etiqueta="Formulario web de denuncias" type="url" value={v.formulario} onChange={texto('formulario')} error={campos.formulario}
         maxLength={700} placeholder="https://…" ayuda="Una sola dirección http:// o https://, o «No disponible»." />
       {v.formulario.trim() ? <p className="ayuda">Vista previa: <EnlaceDocumento url={v.formulario.trim()} texto="abrir formulario" /></p> : null}
-      <Campo etiqueta="Otros canales" value={v.otro} onChange={texto('otro')} error={campos.otro} maxLength={600}
+      <Campo etiqueta="Otros canales" value={v.otro} onChange={texto('otro')} error={campos.otro} maxLength={LARGOS_CANAL.otro}
         placeholder="Ej. Buzón físico institucional, app móvil" />
       <div className="tarjeta-casillas">
         <label className="casilla">
@@ -91,12 +94,13 @@ export function FormularioCanal({ tituloId, registro, error, campos, guardando, 
       </div>
 
       <SeccionFormulario icono="ubicacion" titulo="Sede física y atención presencial" />
-      <Campo etiqueta="Dirección" value={v.direccion} onChange={texto('direccion')} error={campos.direccion} maxLength={600}
+      <Campo etiqueta="Dirección" value={v.direccion} onChange={texto('direccion')} error={campos.direccion} maxLength={LARGOS_CANAL.direccion}
         placeholder="Ej. 7a Avenida 12-90, Zona 13, Ciudad de Guatemala" />
       <div className="rejilla-2">
-        <Campo etiqueta="Ubicación" value={v.ubicacion} onChange={texto('ubicacion')} error={campos.ubicacion} maxLength={600}
+        <Campo etiqueta="Ubicación" value={v.ubicacion} onChange={texto('ubicacion')} error={campos.ubicacion} maxLength={LARGOS_CANAL.ubicacion}
           placeholder="Ej. Ciudad de Guatemala, Guatemala" />
-        <Campo etiqueta="Horario de atención" value={v.horario} onChange={texto('horario')} error={campos.horario} maxLength={300} />
+        <Campo etiqueta="Horario de atención" value={v.horario} onChange={texto('horario')} error={campos.horario} maxLength={LARGOS_CANAL.horario}
+          placeholder={`Ejemplo: ${HORARIO_CANALES_POR_DEFECTO}`} ayuda={`Si lo deja vacío, la página pública muestra «${CANALES_NO_DISPONIBLE}».`} />
       </div>
     </FormularioDialogo>
   );

@@ -2,16 +2,21 @@
 // Tu Gobierno en Números: tableros de rendición de cuentas de las instituciones del Ejecutivo
 // (pia_tableros_gobierno). Cada cambio regenera el paquete público `tableros` y queda en la bitácora.
 import { useCallback, useId, useState } from 'react';
-import { construirCsv, nombreArchivo, type EntradaTablero, type Tablero, type TableroAdmin } from '@pia/datos/admin';
+import { coincideBusqueda, construirCsv, nombreArchivoPantalla, type EntradaTablero, type Tablero, type TableroAdmin } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
 import { Dialogo } from '@/components/Dialogo';
 import { EnlaceDocumento } from '@/components/EnlaceDocumento';
+import { Icono } from '@/components/Icono';
+import { BotonesExportar, EncabezadoPagina } from '@/components/Pagina';
+import { PanelRegistros } from '@/components/EspacioModulo';
+import { BotonEditar, BotonEliminar, Tabla, type Columna } from '@/components/Tabla';
 import { datos } from '@/lib/datos';
 import { descargar } from '@/lib/descargar';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
-import { avisoResultado } from '@/lib/resultado';
+import { camposError, esConflicto, mensajeError, mensajeErrorFormulario, SIN_CAMBIOS, esSinCambios } from '@/lib/errores';
+import { useAvisarResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
+import { useNuevoDesdeUrl } from '@/lib/useNuevoDesdeUrl';
 import { FormularioTablero } from './FormularioTablero';
 
 const ENCABEZADOS_CSV = ['ID', 'Institución', 'Siglas', 'Tipo de institución', 'Dependencia', 'Enlace del tablero', 'Descripción', 'Estado', 'Última actualización'];
@@ -27,6 +32,7 @@ function aJsonPublico(t: TableroAdmin): Tablero {
 
 export function Tableros() {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const confirmar = useConfirmar();
   const tituloId = useId();
   const { valor: lista, error, recargar, fijar } = useCarga<TableroAdmin[]>(useCallback(() => datos().listarTableros(), []));
@@ -39,6 +45,7 @@ export function Tableros() {
     setErrorForm({ mensaje: '', campos: {} });
     setDialogo({ registro, clave: Date.now() });
   };
+  useNuevoDesdeUrl(() => abrir(null));
 
   const guardar = async (entrada: EntradaTablero) => {
     if (!dialogo) return;
@@ -49,10 +56,9 @@ export function Tableros() {
       const r = actual
         ? await datos().actualizarTablero(actual.id, entrada, actual.version)
         : await datos().crearTablero(entrada);
-      const [texto, tipo] = avisoResultado(r, actual
-        ? `Tablero #${r.valor.id} («${r.valor.nombre_institucion}») actualizado.`
-        : `Tablero #${r.valor.id} («${r.valor.nombre_institucion}») creado.`);
-      avisar(texto, tipo);
+      avisarResultado(r, actual
+        ? `Tablero de «${r.valor.nombre_institucion}» actualizado.`
+        : `Tablero de «${r.valor.nombre_institucion}» creado.`);
       setDialogo(null);
       recargar();
     } catch (e) {
@@ -69,108 +75,104 @@ export function Tableros() {
           setErrorForm({ mensaje: mensajeError(e), campos: {} });
         }
       } else {
-        setErrorForm({ mensaje: mensajeError(e), campos: camposError(e) });
+        if (esSinCambios(e)) { avisar(SIN_CAMBIOS, 'info'); setDialogo(null); } else setErrorForm({ mensaje: mensajeErrorFormulario(e), campos: camposError(e) });
       }
     } finally {
       setGuardando(false);
     }
   };
 
-  const eliminar = async (t: TableroAdmin) => {
+  const eliminar = async (t: TableroAdmin, marcar: () => void) => {
     const ok = await confirmar({
-      titulo: `Eliminar tablero #${t.id}`,
+      titulo: `Eliminar el tablero de «${t.nombre_institucion}»`,
       mensaje: `¿Eliminar el tablero de «${t.nombre_institucion}»? Se actualizará el sitio público y quedará en la bitácora. Esta acción no se puede deshacer.`,
       accion: 'Eliminar', peligro: true
     });
     if (!ok) return;
+    marcar();
     try {
       const res = await datos().eliminarTablero(t.id, t.version);
-      const [texto, tipo] = avisoResultado(res, `Tablero #${t.id} («${t.nombre_institucion}») eliminado.`);
-      avisar(texto, tipo);
+      avisarResultado(res, `Tablero de «${t.nombre_institucion}» eliminado.`);
     } catch (e) {
       avisar(mensajeError(e), 'error');
     }
     recargar();
   };
 
-  const q = filtro.trim().toLowerCase();
-  const visibles = (lista ?? []).filter((t) => !q || [
+  const q = filtro.trim();
+  const visibles = (lista ?? []).filter((t) => coincideBusqueda(q, [
     t.id, t.nombre_institucion, t.siglas, t.tipo_dependencia, t.dependencia, t.descripcion, t.estado, t.link_tablero
-  ].join(' ').toLowerCase().includes(q));
+  ]));
 
-  const exportar = (formato: 'csv' | 'json') => {
+  const exportar = (formato: 'csv' | 'json', todos: boolean) => {
+    // Lo que dice el botón: todos los registros o solo los que deja ver la búsqueda.
+    const elegidos = todos ? (lista ?? []) : visibles;
+    // El nombre dice si el archivo trae solo lo filtrado: «tableros_filtrado_14_<fecha>.csv».
+    const extra = elegidos.length < (lista ?? []).length ? ['filtrado', String(elegidos.length)] : [];
     if (formato === 'json') {
       // Mismo nombre y forma que «Exportar JSON» del panel heredado (arreglo del paquete público).
-      descargar('data_tableros.json', JSON.stringify(visibles.map(aJsonPublico), null, 2), 'application/json');
+      descargar(nombreArchivoPantalla('tableros', 'json', extra), JSON.stringify(elegidos.map(aJsonPublico), null, 2), 'application/json');
     } else {
-      const filas = visibles.map((t) => [
+      const filas = elegidos.map((t) => [
         t.id, t.nombre_institucion, t.siglas, t.tipo_dependencia, t.dependencia, t.link_tablero, t.descripcion, t.estado, t.fecha_actualizacion
       ]);
-      descargar(nombreArchivo(['tableros'], 'csv'), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
+      descargar(nombreArchivoPantalla('tableros', 'csv', extra), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
     }
-    avisar(`Se exportaron ${visibles.length} tableros.`, 'exito');
+    avisar(`Se exportaron ${elegidos.length} tableros.`, 'exito');
   };
+
+  const columnas: Columna<TableroAdmin>[] = [
+    {
+      titulo: 'Institución', celda: (t) => (
+        <>
+          {t.nombre_institucion}{t.siglas ? <span className="tenue"> ({t.siglas})</span> : null}
+          {t.descripcion ? <div className="tenue">{t.descripcion}</div> : null}
+          <div className="tenue">N.º {t.id}</div>
+        </>
+      )
+    },
+    { titulo: 'Tipo / dependencia', celda: (t) => <><div>{t.tipo_dependencia}</div>{t.dependencia ? <div className="tenue">{t.dependencia}</div> : null}</> },
+    { titulo: 'Tablero', celda: (t) => <EnlaceDocumento url={t.link_tablero} texto="Ver tablero" /> },
+    { titulo: 'Estado', celda: (t) => <><div>{t.estado}</div><div className="tenue">Act. {t.fecha_actualizacion || '—'}</div></> }
+  ];
 
   return (
     <section className="seccion">
-      <div className="titulo-seccion">
-        <h1>Tu Gobierno en Números</h1>
-        <div className="acciones">
-          <button type="button" className="boton secundario" onClick={() => exportar('csv')} disabled={!visibles.length}>Exportar CSV</button>
-          <button type="button" className="boton secundario" onClick={() => exportar('json')} disabled={!visibles.length}>Exportar JSON</button>
-          <button type="button" className="boton primario" onClick={() => abrir(null)}>Nuevo tablero</button>
-        </div>
-      </div>
-      <p className="tenue">Tableros de rendición de cuentas. Los cambios guardados aquí actualizan la base de datos y la página pública «Tu Gobierno en Números», y quedan registrados en la bitácora.</p>
+      <EncabezadoPagina
+        titulo="Tu Gobierno en Números"
+        descripcion="Tableros de rendición de cuentas. Los cambios actualizan la página pública «Tu Gobierno en Números» y quedan en la bitácora."
+        principal={<button type="button" className="boton primario" onClick={() => abrir(null)}><Icono nombre="mas" /> Nuevo tablero</button>}
+        masAcciones={<BotonesExportar onExportar={exportar} filtrados={visibles.length} total={lista?.length ?? 0} unidad="tableros" />}
+      />
+      <PanelRegistros principal>
       <div className="filtros">
         <div className="campo">
           <label htmlFor="filtro-tableros">Buscar por institución, siglas, tipo, dependencia, estado o enlace</label>
           <input id="filtro-tableros" type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} maxLength={100} />
         </div>
       </div>
-      {error ? <p className="error-formulario" role="alert">{error}</p> : null}
-      {!lista ? (error ? null : <p role="status">Cargando…</p>) : (
-        <>
-          <p className="tenue" role="status">{visibles.length} de {lista.length} tableros.</p>
-          <div className="tabla-contenedor">
-            <table className="tabla">
-              <caption className="solo-lectores">Tableros de rendición de cuentas</caption>
-              <thead>
-                <tr>
-                  <th scope="col">ID</th><th scope="col">Institución</th><th scope="col">Tipo / dependencia</th>
-                  <th scope="col">Tablero</th><th scope="col">Estado</th>
-                  <th scope="col"><span className="solo-lectores">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibles.map((t) => (
-                  <tr key={t.docId}>
-                    <td>#{t.id}</td>
-                    <th scope="row">
-                      {t.nombre_institucion}{t.siglas ? <span className="tenue"> ({t.siglas})</span> : null}
-                      {t.descripcion ? <div className="tenue">{t.descripcion}</div> : null}
-                    </th>
-                    <td>
-                      <div>{t.tipo_dependencia}</div>
-                      {t.dependencia ? <div className="tenue">{t.dependencia}</div> : null}
-                    </td>
-                    <td><EnlaceDocumento url={t.link_tablero} texto="Ver tablero" /></td>
-                    <td>
-                      <div>{t.estado}</div>
-                      <div className="tenue">Act. {t.fecha_actualizacion || '—'}</div>
-                    </td>
-                    <td className="celda-acciones">
-                      <button type="button" className="boton pequeno" onClick={() => abrir(t)} aria-label={`Editar tablero de ${t.nombre_institucion}`}>Editar</button>
-                      <button type="button" className="boton pequeno peligro" onClick={() => { void eliminar(t); }} aria-label={`Eliminar tablero de ${t.nombre_institucion}`}>Eliminar</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho">
+      <Tabla
+        titulo="Tableros de rendición de cuentas"
+        columnas={columnas}
+        filas={lista ? visibles : undefined}
+        total={lista?.length}
+        clave={(t) => t.docId}
+        unidad="tableros"
+        error={error}
+        vacio={{
+          mensaje: q ? 'Ningún tablero coincide con la búsqueda.' : 'Todavía no hay tableros registrados.',
+          accion: q ? <button type="button" className="boton secundario" onClick={() => setFiltro('')}>Limpiar búsqueda</button>
+            : <button type="button" className="boton secundario" onClick={() => abrir(null)}>Crear el primer tablero</button>
+        }}
+        acciones={(t) => (
+          <>
+            <BotonEditar etiqueta={`Editar tablero de ${t.nombre_institucion}`} onClick={() => abrir(t)} />
+            <BotonEliminar etiqueta={`Eliminar tablero de ${t.nombre_institucion}`} onClick={(marcar) => eliminar(t, marcar)} />
+          </>
+        )}
+      />
+      </PanelRegistros>
+      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho" edicion={dialogo?.registro != null}>
         {dialogo ? (
           <FormularioTablero
             key={dialogo.clave}

@@ -72,23 +72,75 @@ function validarUrlPublica(v, origen) {
   return u.origin;
 }
 
+
+/** Emulador de Realtime Database (firebase.json) y su espacio de nombres (auditoría de visitas). */
+export const EMULADOR_VISITAS = Object.freeze({ url: 'http://127.0.0.1:9000', ns: 'demo-pia-default-rtdb' });
+
+/**
+ * Base de la auditoría de visitas (Realtime Database): `firebaseConfig.databaseURL` del entorno. Es
+ * opcional: sin ella el sitio no registra visitas y el panel lo explica. Solo el origen https de una
+ * instancia de Firebase (…firebaseio.com o …firebasedatabase.app). Ver docs/auditoria-de-visitas.md.
+ * @returns {{ url: string, ns: string } | null}
+ */
+export function validarBaseVisitas(v, origen) {
+  if (v === undefined || v === '') return null;
+  let u;
+  try { u = new URL(String(v)); } catch { throw new Error(`${origen}: firebaseConfig.databaseURL no es una URL válida.`); }
+  if (u.protocol !== 'https:' || !/^[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname) ||
+    u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) {
+    throw new Error(`${origen}: firebaseConfig.databaseURL debe ser https://<instancia>.firebaseio.com o https://<instancia>.<región>.firebasedatabase.app`);
+  }
+  return { url: u.origin, ns: '' };
+}
+
+/** ID de medición de ejemplo de la documentación: si llega a un entorno, falta completarlo. */
+export const ID_MEDICION_EJEMPLO = 'G-XXXXXXXXXX';
+
+/**
+ * ID de medición de Google Analytics 4 del entorno (`firebaseConfig.measurementId`). Opcional: sin él
+ * el sitio no carga Google Analytics y compilar.mjs lo avisa. Ver docs/google-analytics.md.
+ */
+export function validarIdMedicion(v, origen) {
+  if (v === undefined || v === '') return '';
+  if (v === ID_MEDICION_EJEMPLO) {
+    throw new Error(`${origen}: measurementId es el valor de ejemplo ${ID_MEDICION_EJEMPLO}: ponga el ID real del flujo web (Google Analytics → Administrar → Flujos de datos) o quite la línea.`);
+  }
+  if (typeof v !== 'string' || !/^G-[A-Z0-9]{4,20}$/.test(v)) {
+    throw new Error(`${origen}: measurementId debe tener la forma G-XXXXXXXXXX (ID de medición de un flujo web de GA4).`);
+  }
+  return v;
+}
+
+/**
+ * ID de medición de PRUEBA para las e2e (`PIA_GA_PRUEBA`): solo con `--entorno emulador`. Los hosts de
+ * Google se interceptan en las pruebas (tests/e2e/analitica.spec.ts); nada sale a la red.
+ */
+function idMedicionPrueba(nombre) {
+  const v = process.env.PIA_GA_PRUEBA;
+  if (v === undefined || v === '') return '';
+  if (nombre !== 'emulador') throw new Error('PIA_GA_PRUEBA solo se admite con --entorno emulador (pruebas e2e).');
+  return validarIdMedicion(v, 'PIA_GA_PRUEBA');
+}
+
 /**
  * Resuelve el entorno por nombre (undefined o '' = sin entorno).
- * @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean, urlSitioPublico: string }>}
+ * `dirEntornos`: carpeta de las configuraciones (las pruebas pasan una con entornos de muestra).
+ * @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean, urlSitioPublico: string, baseVisitas: { url: string, ns: string } | null, idMedicion: string }>}
  */
-export async function resolverEntorno(nombre) {
-  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false, urlSitioPublico: '' };
+export async function resolverEntorno(nombre, dirEntornos = DIR_ENTORNOS) {
+  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false, urlSitioPublico: '', baseVisitas: null, idMedicion: idMedicionPrueba(nombre) };
   if (nombre === 'emulador') {
-    return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true, urlSitioPublico: validarUrlPublica(process.env.PIA_URL_PUBLICA || URL_PUBLICA_EMULADOR, 'PIA_URL_PUBLICA') };
+    return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true, urlSitioPublico: validarUrlPublica(process.env.PIA_URL_PUBLICA || URL_PUBLICA_EMULADOR, 'PIA_URL_PUBLICA'), baseVisitas: { ...EMULADOR_VISITAS }, idMedicion: idMedicionPrueba(nombre) };
   }
   if (!/^[a-z0-9-]+$/.test(nombre)) throw new Error(`Nombre de entorno no válido: "${nombre}".`);
-  const archivo = path.join(DIR_ENTORNOS, `${nombre}.config.js`);
+  const archivo = path.join(dirEntornos, `${nombre}.config.js`);
   if (!existsSync(archivo)) {
     throw new Error(`No existe la configuración del entorno "${nombre}" (${path.relative(raiz, archivo)}).`);
   }
+  idMedicionPrueba(nombre); // rechaza PIA_GA_PRUEBA fuera del emulador
   const mod = await import(pathToFileURL(archivo).href);
   const rel = path.relative(raiz, archivo);
-  return { nombre, firebaseConfig: validarConfig(mod.firebaseConfig, rel), emulador: false, urlSitioPublico: validarUrlPublica(mod.urlSitioPublico, rel) };
+  return { nombre, firebaseConfig: validarConfig(mod.firebaseConfig, rel), emulador: false, urlSitioPublico: validarUrlPublica(mod.urlSitioPublico, rel), baseVisitas: validarBaseVisitas(mod.firebaseConfig?.databaseURL, rel), idMedicion: validarIdMedicion(mod.firebaseConfig?.measurementId, rel) };
 }
 
 /** Orígenes de connect-src según el entorno: el emulador solo si se compiló para él. */

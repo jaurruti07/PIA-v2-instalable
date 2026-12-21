@@ -11,8 +11,10 @@
 // desplazamientos animados ni transiciones. Sin HTML inyectado: los textos salen de los catálogos.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ANCHO_MOVIL_RECORRIDO, claveRecorridoVisto, posicionRecorrido, type PaginaRecorrido } from '@pia/datos';
+import { ANCHO_MOVIL_RECORRIDO, claveRecorridoVisto, posicionRecorrido, seguirElemento, vistaRecorrido, type PaginaRecorrido } from '@pia/datos';
 import { usePathname } from '@/i18n/navigation';
+import { cuandoDecidaAnalitica } from '@/features/analitica/analitica';
+import { visitas } from '@/lib/datos';
 import { paginaDeRuta } from '@/lib/rutas';
 import { PASOS_RECORRIDO, type PasoRecorrido } from './pasos';
 import './recorrido.css';
@@ -71,6 +73,19 @@ function marcarVisto(pagina: PaginaRecorrido) {
   }
 }
 
+/** Si, en su lugar actual, el globo quedaría encima del elemento (no cabe a ningún lado). */
+function globoTapaElemento(r: DOMRect, vista: { ancho: number; alto: number }, g: HTMLElement | null): boolean {
+  if (!g || vista.ancho <= ANCHO_MOVIL_RECORRIDO) return false;
+  const m = g.getBoundingClientRect();
+  const alto = m.height || 210;
+  const ancho = m.width || 356;
+  const p = posicionRecorrido({ arriba: r.top, izquierda: r.left, ancho: r.width, alto: r.height }, vista, { ancho, alto });
+  if (!p.globo) return false;
+  const { arriba, izquierda } = p.globo;
+  return arriba < p.foco.arriba + p.foco.alto && arriba + alto > p.foco.arriba
+    && izquierda < p.foco.izquierda + p.foco.ancho && izquierda + ancho > p.foco.izquierda;
+}
+
 function movimientoReducido(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -95,11 +110,13 @@ function Recorrido({ pagina }: { pagina: PaginaRecorrido }) {
   const tituloId = useId();
   const descripcionId = useId();
 
-  const iniciar = useCallback(() => {
+  const iniciar = useCallback((automatico = false) => {
     const lista = pasosVisibles(pagina);
     if (lista.length === 0) return false;
     setIndice(0);
     setPasos(lista);
+    // Auditoría de visitas: distingue el inicio automático del que pide la persona con el botón.
+    visitas().evento('recorrido', { detalle: automatico ? 'automatico' : 'abierto' });
     return true;
   }, [pagina]);
 
@@ -108,14 +125,21 @@ function Recorrido({ pagina }: { pagina: PaginaRecorrido }) {
     setPasos([]);
   }, [pagina]);
 
-  // Inicio automático en la primera visita a la página, si no hay otro diálogo abierto.
+  // Inicio automático en la primera visita a la página, si no hay otro diálogo abierto. Se marca como
+  // visto al abrirse solo (el heredado lo marcaba al cerrarlo: quien recargaba o cambiaba de página sin
+  // cerrarlo lo volvía a ver en cada visita). El botón flotante lo vuelve a abrir cuando se quiera.
   useEffect(() => {
     if (leerVisto(pagina)) return;
-    const temporizador = window.setTimeout(() => {
-      if (leerVisto(pagina) || document.querySelector('dialog[open]')) return;
-      iniciar();
-    }, ESPERA_INICIO_MS);
-    return () => window.clearTimeout(temporizador);
+    let temporizador = 0;
+    // Espera la decisión sobre Google Analytics: no abrirse encima de su barra de consentimiento.
+    const cancelar = cuandoDecidaAnalitica(() => {
+      temporizador = window.setTimeout(() => {
+        if (leerVisto(pagina) || document.querySelector('dialog[open]')) return;
+        marcarVisto(pagina);
+        iniciar(true);
+      }, ESPERA_INICIO_MS);
+    });
+    return () => { cancelar(); window.clearTimeout(temporizador); };
   }, [pagina, iniciar]);
 
   // Abrir / cerrar el <dialog> modal.
@@ -135,7 +159,7 @@ function Recorrido({ pagina }: { pagina: PaginaRecorrido }) {
     const g = globo.current;
     if (!el || !f || !g) return;
     const r = el.getBoundingClientRect();
-    const vista = { ancho: window.innerWidth, alto: window.innerHeight };
+    const vista = vistaRecorrido();
     const medida = g.getBoundingClientRect();
     const p = posicionRecorrido(
       { arriba: r.top, izquierda: r.left, ancho: r.width, alto: r.height },
@@ -162,8 +186,19 @@ function Recorrido({ pagina }: { pagina: PaginaRecorrido }) {
     if (!el) return;
     const r = el.getBoundingClientRect();
     const fijo = window.getComputedStyle(el).position === 'fixed';
-    if (!fijo && (r.top < 70 || r.bottom > window.innerHeight - 70)) {
-      el.scrollIntoView({ behavior: movimientoReducido() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    const vista = vistaRecorrido();
+    const comportamiento: ScrollBehavior = movimientoReducido() ? 'auto' : 'smooth';
+    const fuera = r.top < 70 || r.bottom > vista.alto - 70;
+    // Dónde quedaría tras centrarlo (lo que hace scrollIntoView con block 'center').
+    const centrado = new DOMRect(r.left, (vista.alto - r.height) / 2, r.width, r.height);
+    if (!fijo && globoTapaElemento(fuera ? centrado : r, vista, globo.current)) {
+      // Pantalla baja (teléfono apaisado, ronda 6): centrado, el globo no cabía ni arriba ni abajo y se
+      // ponía encima del elemento (la caja de la placa). Se sube el elemento justo bajo la cabecera fija
+      // para dejar el globo debajo.
+      const cabecera = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollBy({ top: r.top - Math.max(cabecera, 0) - 8, behavior: comportamiento });
+    } else if (!fijo && fuera) {
+      el.scrollIntoView({ behavior: comportamiento, block: 'center', inline: 'nearest' });
     }
     posicionar();
     siguiente.current?.focus();
@@ -172,23 +207,42 @@ function Recorrido({ pagina }: { pagina: PaginaRecorrido }) {
     return () => window.clearTimeout(temporizador);
   }, [paso, posicionar]);
 
-  // Reposicionar al cambiar el tamaño de la ventana o desplazarse.
+  // El foco y el globo siguen al elemento en todo momento: desplazamiento (ventana o contenedores),
+  // tamaño de la ventana, zoom y cambios de diseño (seguirElemento, un cálculo por cuadro). Sin
+  // transición en ese seguimiento: solo al pasar de un paso a otro (clase cambiando-paso).
+  const ultimoPosicionar = useRef(posicionar);
+  const ultimoElemento = useRef<Element | null>(null);
+  useEffect(() => {
+    ultimoPosicionar.current = posicionar;
+    ultimoElemento.current = paso?.elemento ?? null;
+  });
   useEffect(() => {
     if (!activo) return;
-    const alCambiar = () => posicionar();
-    window.addEventListener('resize', alCambiar, { passive: true });
-    window.addEventListener('scroll', alCambiar, { passive: true });
-    return () => {
-      window.removeEventListener('resize', alCambiar);
-      window.removeEventListener('scroll', alCambiar);
-    };
-  }, [activo, posicionar]);
+    return seguirElemento(() => ultimoElemento.current, () => ultimoPosicionar.current());
+  }, [activo]);
+  // Marca del elemento señalado (las pruebas e2e comparan su posición con la del foco).
+  useEffect(() => {
+    const el = activo ? paso?.elemento : null;
+    if (!el) return;
+    el.setAttribute('data-recorrido-objetivo', '');
+    return () => el.removeAttribute('data-recorrido-objetivo');
+  }, [activo, paso]);
+  useEffect(() => {
+    const d = dialogo.current;
+    if (!d || !activo) return;
+    d.classList.add('cambiando-paso');
+    const t = window.setTimeout(() => d.classList.remove('cambiando-paso'), 320);
+    return () => window.clearTimeout(t);
+  }, [indice, activo]);
 
   const total = pasos.length;
   const ultimo = indice === total - 1;
   const avanzar = useCallback(() => {
     if (indice < total - 1) setIndice(indice + 1);
-    else terminar();
+    else {
+      visitas().evento('recorrido', { detalle: 'terminado' });
+      terminar();
+    }
   }, [indice, total, terminar]);
   const retroceder = useCallback(() => {
     if (indice > 0) setIndice(indice - 1);

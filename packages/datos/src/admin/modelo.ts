@@ -15,6 +15,7 @@ import {
 } from './constantes';
 import type { PerfilOperador, Rol, EstadoUsuario } from './permisos';
 import { bool, esObjeto, int, str, type Obj } from './conversion';
+import { MAX_RUTAS_BITACORA, cambiosDeDoc, cambiosVerificados, valoresDeDoc, type Cambios, type ValoresCrudos } from './auditoria';
 
 /** Documento a escribir: colección, id y datos (sin `updatedAt`, que agrega quien escribe). */
 export interface DocPia<T extends object = Record<string, unknown>> {
@@ -316,7 +317,7 @@ export function usuarioADoc(uid: string, u: UsuarioJson = {}, ahora: () => strin
     modules: (Array.isArray(u.modules) ? (u.modules as unknown[]) : [])
       .filter((m): m is string => (MODULOS as readonly unknown[]).includes(m)).slice(0, 30),
     status: u.status === 'inactive' ? 'inactive' : 'active',
-    operator_index: int(u.operatorIndex, 1, 1000, 1),
+    operator_index: int(u.operatorIndex, 1, 999_999, 1),
     updated_at_iso: str(u.updatedAt ?? ahora(), 50)
   });
 }
@@ -330,7 +331,7 @@ export function docAPerfil(d: Obj): PerfilOperador {
     rol: d.role === 'admin' ? 'admin' : 'data_operator',
     modulos: Array.isArray(d.modules) ? (d.modules as unknown[]).map((m) => str(m)) : [],
     estado: d.status === 'inactive' ? 'inactive' : 'active',
-    indiceOperador: int(d.operator_index, 1, 1000, 1)
+    indiceOperador: int(d.operator_index, 1, 999_999, 1)
   };
 }
 
@@ -341,11 +342,18 @@ export function docAPerfil(d: Obj): PerfilOperador {
 export interface EntradaBitacoraNueva {
   uid: string; email: string; role: string; action: string; module: string;
   target?: string; recordId?: string; details?: string; timestampIso?: string; logId?: string;
+  /** Campos que cambiaron, { campo: [antes, después] } (./auditoria.ts). */
+  cambios?: Cambios;
+  /** Documentos escritos en la misma operación ('coleccion/docId'); las reglas los comprueban. */
+  rutas?: readonly string[];
+  /** Valores crudos del documento principal (valoresCambiados de ./auditoria.ts). */
+  valores?: ValoresCrudos;
 }
 
 export interface DocBitacora {
   docId: string; log_id: string; user_oid: string; user_email: string; user_role: string; action: string;
   module: string; target: string; record_id: string; details: string; timestamp_iso: string;
+  cambios: Cambios; rutas: string[]; valores: ValoresCrudos;
 }
 
 function idAleatorio(): string {
@@ -369,21 +377,53 @@ export function bitacoraADoc(e: EntradaBitacoraNueva): DocPia<DocBitacora> {
     target: str(e.target, 250),
     record_id: str(e.recordId, 150),
     details: str(e.details, 1500),
-    timestamp_iso: ts
+    timestamp_iso: ts,
+    cambios: e.cambios ?? {},
+    rutas: [...(e.rutas ?? [])].slice(0, MAX_RUTAS_BITACORA),
+    valores: e.valores ?? { antes: {}, despues: {} }
   });
 }
 
 /** Entrada de la bitácora tal como la muestra el panel (auditLogDocToJson). */
 export interface EntradaBitacora {
   id: string; userOid: string; user: string; userRole: string; action: string; module: string;
-  target: string; recordId: string; details: string; timestamp: string;
+  target: string; recordId: string; details: string;
+  /** Fecha de la entrada: SOLO la del servidor (`updatedAt`, que las reglas exigen = hora de la escritura).
+   * `timestamp_iso` lo escribe el navegador (las reglas lo acotan a ±2 h) y no se muestra. */
+  timestamp: string;
+  /** Campos que cambiaron del documento principal, COMPROBADOS por las reglas (calculados de `valores`). */
+  cambios: Cambios;
+  /** Lo demás que declaró el navegador (otros documentos del mismo cambio, «(más campos)»): no lo
+   * comprueban las reglas; la pantalla y la exportación lo muestran aparte, como declarado. */
+  cambiosDeclarados: Cambios;
+  /** Valores crudos COMPLETOS del documento principal (sin recortar): la pantalla los muestra al
+   * desplegar un valor largo y la exportación JSON los lleva enteros. null si la entrada no tiene. */
+  valores: ValoresCrudos | null;
+  /** Documentos escritos con la entrada. */
+  rutas: string[];
+}
+
+function fechaServidor(v: unknown): string {
+  if (v && typeof (v as { toDate?: unknown }).toDate === 'function') {
+    try { return (v as { toDate(): Date }).toDate().toISOString(); } catch { return ''; }
+  }
+  return '';
+}
+
+function cambiosMostrables(d: Obj): { cambios: Cambios; cambiosDeclarados: Cambios } {
+  const c = cambiosVerificados(cambiosDeDoc(d.cambios), valoresDeDoc(d.valores), Array.isArray(d.rutas) ? str(d.rutas[0], 300) : '');
+  return { cambios: c.comprobados, cambiosDeclarados: c.declarados };
 }
 
 export function docABitacora(d: Obj): EntradaBitacora {
   return {
     id: str(d.log_id), userOid: str(d.user_oid), user: str(d.user_email), userRole: str(d.user_role),
     action: str(d.action), module: str(d.module), target: str(d.target), recordId: str(d.record_id),
-    details: str(d.details), timestamp: str(d.timestamp_iso)
+    details: str(d.details), timestamp: fechaServidor(d.updatedAt),
+    // Del documento principal se muestra lo que las reglas comprobaron (`valores`), no lo declarado.
+    ...cambiosMostrables(d),
+    valores: valoresDeDoc(d.valores),
+    rutas: Array.isArray(d.rutas) ? (d.rutas as unknown[]).map((r) => str(r, 300)) : []
   };
 }
 

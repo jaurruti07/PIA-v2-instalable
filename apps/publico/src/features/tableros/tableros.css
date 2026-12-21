@@ -87,7 +87,7 @@
 .pag-tableros .section-tag {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--cyan);
+    text-transform: uppercase; color: var(--cyan-texto);
     margin-bottom: 0.75rem;
 }
 .pag-tableros .section-tag::before { content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px; }
@@ -789,7 +789,7 @@
 }
 .pag-tableros .card-body .fecha {
     font-size: 0.75rem;
-    color: var(--text-light);
+    color: var(--text-muted);
 }
 .pag-tableros .card-body .fecha i { margin-right: 4px; }
 .pag-tableros .card-actions {
@@ -828,7 +828,7 @@
 }
 .pag-tableros .btn-card-share {
     background: #25D366;
-    color: #fff;
+    color: var(--navy); /* texto oscuro: blanco sobre este verde no llega a 4.5:1 */
 }
 .pag-tableros .btn-card-share:hover {
     background: #1DBE5A;
@@ -873,7 +873,7 @@
     cursor: pointer;
 }
 .pag-tableros .btn-export:hover { background: var(--navy); color: #fff; }
-.pag-tableros .btn-export.excel { color: #16A34A; border-color: #16A34A; }
+.pag-tableros .btn-export.excel { color: #15803D; border-color: #15803D; }
 .pag-tableros .btn-export.excel:hover { background: #16A34A; color: #fff; }
 .pag-tableros .faq-wrap { max-width: 740px; margin: 0 auto; }
 .pag-tableros .faq-item { border-bottom: 1px solid var(--border); }
@@ -995,7 +995,7 @@
     border: 1.5px solid var(--border);
 }
 .pag-tableros .modal-action-btn.outline:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
-.pag-tableros .modal-action-btn.whatsapp { background: #25D366; color: #fff; }
+.pag-tableros .modal-action-btn.whatsapp { background: #25D366; color: var(--navy); }
 .pag-tableros .modal-action-btn.whatsapp:hover { background: #1DBE5A; transform: translateY(-2px); }
 .pag-tableros #directorio.theme-dark .card-modal { background: #0F1E2E; }
 .pag-tableros #directorio.theme-dark .modal-body { background: #0F1E2E; }

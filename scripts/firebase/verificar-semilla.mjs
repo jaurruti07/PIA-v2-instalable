@@ -221,6 +221,14 @@ const bitacora = await db.collection(COLECCIONES.auditLogs).get();
 const logsPrueba = bitacora.docs.filter((d) => String(d.get('user_email') ?? '').endsWith(DOMINIO_PRUEBAS));
 if (logsPrueba.length) avisar(`${COLECCIONES.auditLogs}: ${logsPrueba.length} entrada(s) de cuentas de prueba.`);
 
+// Sellos de bitácora (pia_audit_sellos/{uid}) de cuentas que ya no tienen rol, y marcas de
+// publicación pendiente (la semilla publica todo: no debe quedar ninguna).
+const sellos = await db.collection('pia_audit_sellos').select().get();
+const sellosHuerfanos = sellos.docs.filter((d) => !roles.has(d.id)).map((d) => d.id);
+if (sellosHuerfanos.length) avisar(`pia_audit_sellos: ${sellosHuerfanos.length} sello(s) de cuentas sin rol: ${lista(sellosHuerfanos)}`);
+const marcasPendientes = (await db.collection('pia_publicacion_pendiente').select().get()).docs.map((d) => d.id);
+if (marcasPendientes.length) avisar(`pia_publicacion_pendiente: ${marcasPendientes.length} paquete(s) marcados sin publicar: ${lista(marcasPendientes)}`);
+
 // «Textos e idiomas» (pia_textos_i18n + paquetes i18n_*): la semilla no deja ninguna edición; los
 // paquetes i18n_* que queden aparecen arriba como «paquetes desconocidos».
 for (const col of [COLECCIONES.uiMediaAssets, COLECCIONES.storageMigrations, 'pia_textos_i18n']) {

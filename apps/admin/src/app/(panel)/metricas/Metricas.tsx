@@ -1,28 +1,34 @@
 'use client';
-// Métricas del portal principal: la cinta «El ecosistema en cifras» de la portada pública
+// Métricas de portada principal: la cinta «El ecosistema en cifras» de la portada pública
 // (pia_portal_metricas/portal_1). Todas las métricas viven en un documento, así que cualquier cambio
 // usa la versión de ese documento: si otro operador guardó antes, se recarga y se avisa.
 // Cada cambio regenera el paquete público `portal` y queda en la bitácora.
 import { useCallback, useId, useState } from 'react';
 import {
-  UMBRAL_CARRUSEL_METRICAS, construirCsv, nombreArchivo,
+  coincideBusqueda,
+  UMBRAL_CARRUSEL_METRICAS, construirCsv, nombreArchivoPantalla,
   type EntradaMetrica, type EstadoMetricasPortal, type MetricaPortal, type ResultadoEscritura
 } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
 import { Dialogo } from '@/components/Dialogo';
+import { Icono } from '@/components/Icono';
+import { BotonesExportar, EncabezadoPagina, Pastilla } from '@/components/Pagina';
+import { BotonEditar, BotonEliminar, Tabla, type Columna } from '@/components/Tabla';
 import { datos } from '@/lib/datos';
 import { descargar } from '@/lib/descargar';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
+import { camposError, esConflicto, mensajeError, mensajeErrorFormulario, SIN_CAMBIOS, esSinCambios } from '@/lib/errores';
 import { numero } from '@/lib/formato';
-import { avisoResultado } from '@/lib/resultado';
+import { useAvisarResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
+import { useNuevoDesdeUrl } from '@/lib/useNuevoDesdeUrl';
 import { FormularioMetrica } from './FormularioMetrica';
 
 const ENCABEZADOS_CSV = ['Orden', 'ID', 'Clave', 'Valor', 'Sufijo', 'Título', 'Descripción', 'Ícono', 'Visible'];
 
 export function Metricas() {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const confirmar = useConfirmar();
   const tituloId = useId();
   const { valor: estado, error, recargar, fijar } = useCarga<EstadoMetricasPortal>(useCallback(() => datos().leerMetricasPortal(), []));
@@ -38,8 +44,7 @@ export function Metricas() {
     try {
       const r = await op(estado.version);
       fijar(r.valor);
-      const [texto, tipo] = avisoResultado(r, exito);
-      avisar(texto, tipo);
+      avisarResultado(r, exito);
       return true;
     } catch (e) {
       if (esConflicto(e)) recargar();
@@ -55,6 +60,7 @@ export function Metricas() {
     setErrorForm({ mensaje: '', campos: {} });
     setDialogo({ registro, clave: Date.now() });
   };
+  useNuevoDesdeUrl(() => abrir(null));
 
   const guardar = async (entrada: EntradaMetrica) => {
     if (!dialogo) return;
@@ -63,7 +69,7 @@ export function Metricas() {
     try {
       await operar(
         (v) => (actual ? datos().actualizarMetricaPortal(actual.id, entrada, v) : datos().crearMetricaPortal(entrada, v)),
-        actual ? `Métrica #${actual.id} actualizada.` : 'Métrica creada.'
+        actual ? `Métrica «${entrada.titulo}» actualizada.` : `Métrica «${entrada.titulo}» creada.`
       );
       setDialogo(null);
     } catch (e) {
@@ -71,7 +77,7 @@ export function Metricas() {
         setDialogo(null);
         avisar(mensajeError(e), 'error');
       } else {
-        setErrorForm({ mensaje: mensajeError(e), campos: camposError(e) });
+        if (esSinCambios(e)) { avisar(SIN_CAMBIOS, 'info'); setDialogo(null); } else setErrorForm({ mensaje: mensajeErrorFormulario(e), campos: camposError(e) });
       }
     }
   };
@@ -91,43 +97,65 @@ export function Metricas() {
       `«${m.titulo}» ${m.activo ? 'oculta' : 'visible'} en la portada.`));
   };
 
-  const eliminar = async (m: MetricaPortal) => {
+  const eliminar = async (m: MetricaPortal, marcar: () => void) => {
     const ok = await confirmar({
-      titulo: `Eliminar métrica #${m.id}`,
+      titulo: `Eliminar la métrica «${m.titulo}»`,
       mensaje: `¿Eliminar «${m.titulo}» de la portada? Se actualizará el sitio público y quedará en la bitácora. Esta acción no se puede deshacer.`,
       accion: 'Eliminar', peligro: true
     });
-    if (ok) conAviso(operar((v) => datos().eliminarMetricaPortal(m.id, v), `Métrica #${m.id} («${m.titulo}») eliminada.`));
+    if (!ok) return;
+    marcar();
+    await operar((v) => datos().eliminarMetricaPortal(m.id, v), `Métrica «${m.titulo}» eliminada.`).catch((e: unknown) => avisar(mensajeError(e), 'error'));
   };
 
   const metricas = estado?.portal.metricas ?? [];
   const visiblesPortada = metricas.filter((m) => m.activo);
-  const q = filtro.trim().toLowerCase();
-  const filtradas = metricas.filter((m) => !q || [m.id, m.clave, m.titulo, m.descripcion, m.icono, m.valor, m.sufijo].join(' ').toLowerCase().includes(q));
+  const q = filtro.trim();
+  const filtradas = metricas.filter((m) => coincideBusqueda(q, [m.id, m.clave, m.titulo, m.descripcion, m.icono, m.valor, m.sufijo]));
 
   const exportar = (formato: 'csv' | 'json') => {
     if (!estado) return;
     if (formato === 'json') {
       // Mismo nombre y forma que «Exportar JSON» del panel heredado (paquete público `portal`).
-      descargar('data_portal.json', JSON.stringify(estado.portal, null, 2), 'application/json');
+      descargar(nombreArchivoPantalla('metricas', 'json'), JSON.stringify(estado.portal, null, 2), 'application/json');
     } else {
       const filas = metricas.map((m) => [m.orden, m.id, m.clave, m.valor, m.sufijo, m.titulo, m.descripcion, m.icono, m.activo ? 'Sí' : 'No']);
-      descargar(nombreArchivo(['metricas-portal'], 'csv'), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
+      descargar(nombreArchivoPantalla('metricas', 'csv'), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
     }
     avisar(`Se exportaron ${metricas.length} métricas.`, 'exito');
   };
 
+  const columnas: Columna<MetricaPortal>[] = [
+    { titulo: 'Métrica', celda: (m) => <>{m.titulo}{m.descripcion ? <div className="tenue">{m.descripcion}</div> : null}<div className="tenue">{m.clave}</div></> },
+    {
+      titulo: 'Orden', celda: (m) => (
+        <div className="acciones-fila acciones-orden">
+          <span>{m.orden}</span>
+          <button type="button" className="boton pequeno" onClick={() => mover(m, -1)} disabled={ocupado || m.orden <= 1} aria-label={`Subir ${m.titulo}`}>↑</button>
+          <button type="button" className="boton pequeno" onClick={() => mover(m, 1)} disabled={ocupado || m.orden >= metricas.length} aria-label={`Bajar ${m.titulo}`}>↓</button>
+        </div>
+      )
+    },
+    { titulo: 'Valor', celda: (m) => <>{numero(m.valor)}{m.sufijo}</> },
+    { titulo: 'Ícono', celda: (m) => <code>{m.icono}</code> },
+    {
+      titulo: 'Visible', celda: (m) => (
+        <label className="interruptor">
+          <input type="checkbox" checked={m.activo} onChange={() => alternar(m)} disabled={ocupado} />
+          <Pastilla tono={m.activo ? 'verde' : 'neutro'}>{m.activo ? 'Visible' : 'Oculta'}</Pastilla>
+        </label>
+      )
+    }
+  ];
+
   return (
     <section className="seccion">
-      <div className="titulo-seccion">
-        <h1>Métricas del portal</h1>
-        <div className="acciones">
-          <button type="button" className="boton secundario" onClick={() => exportar('csv')} disabled={!metricas.length}>Exportar CSV</button>
-          <button type="button" className="boton secundario" onClick={() => exportar('json')} disabled={!metricas.length}>Exportar JSON</button>
-          <button type="button" className="boton primario" onClick={() => abrir(null)} disabled={!estado || ocupado}>Nueva métrica</button>
-        </div>
-      </div>
-      <p className="tenue">Cifras de la sección «El ecosistema en cifras» de la portada. Los cambios actualizan la base de datos y la portada pública, y quedan en la bitácora.</p>
+      <EncabezadoPagina
+        titulo="Métricas de portada"
+        descripcion="Cifras de la sección «El ecosistema en cifras» de la portada. Los cambios actualizan la portada pública y quedan en la bitácora."
+        principal={<button type="button" className="boton primario" onClick={() => abrir(null)} disabled={!estado || ocupado}><Icono nombre="mas" /> Nueva métrica</button>}
+        masAcciones={<BotonesExportar onExportar={exportar} filtrados={metricas.length} total={metricas.length} unidad="métricas" femenino />}
+      />
       {error ? <p className="error-formulario" role="alert">{error}</p> : null}
       {!estado ? (error ? null : <p role="status">Cargando…</p>) : (
         <>
@@ -135,25 +163,27 @@ export function Metricas() {
             <p className="aviso-fijo aviso-info" role="status">Todavía no hay métricas guardadas: se muestran las cuatro por defecto. El primer cambio las guardará.</p>
           )}
           <ul className="tarjetas" aria-label="Resumen de métricas">
-            <li className="tarjeta"><span className="tarjeta-valor">{visiblesPortada.length} / {metricas.length}</span><span>Visibles en la portada</span></li>
+            <li className="tarjeta"><span className="tarjeta-valor">{visiblesPortada.length} / {metricas.length}</span><span className="tarjeta-titulo">Visibles en la portada</span></li>
             <li className="tarjeta">
               <span className="tarjeta-valor">{visiblesPortada.length > UMBRAL_CARRUSEL_METRICAS ? 'Carrusel' : 'Fija'}</span>
-              <span>Presentación (carrusel con más de {UMBRAL_CARRUSEL_METRICAS} visibles)</span>
+              <span className="tarjeta-titulo">Presentación (carrusel con más de {UMBRAL_CARRUSEL_METRICAS} visibles)</span>
             </li>
           </ul>
 
-          <h2>Vista previa de la portada</h2>
-          {visiblesPortada.length ? (
-            <ul className="tarjetas" aria-label="Métricas visibles en la portada">
-              {visiblesPortada.map((m) => (
-                <li key={m.id} className="tarjeta">
-                  <span className="tarjeta-valor">{numero(m.valor)}{m.sufijo}</span>
-                  <strong>{m.titulo}</strong>
-                  {m.descripcion ? <span className="tenue">{m.descripcion}</span> : null}
-                </li>
-              ))}
-            </ul>
-          ) : <p className="tenue">No hay métricas visibles: la sección no mostrará cifras.</p>}
+          <div className="panel">
+            <h2>Vista previa de la portada</h2>
+            {visiblesPortada.length ? (
+              <ul className="tarjetas" aria-label="Métricas visibles en la portada">
+                {visiblesPortada.map((m) => (
+                  <li key={m.id} className="tarjeta">
+                    <span className="tarjeta-valor">{numero(m.valor)}{m.sufijo}</span>
+                    <strong>{m.titulo}</strong>
+                    {m.descripcion ? <span className="tenue">{m.descripcion}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="tenue">No hay métricas visibles: la sección no mostrará cifras.</p>}
+          </div>
 
           <div className="filtros">
             <div className="campo">
@@ -161,45 +191,24 @@ export function Metricas() {
               <input id="filtro-metricas" type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} maxLength={100} />
             </div>
           </div>
-          <p className="tenue" role="status">{filtradas.length} de {metricas.length} métricas.</p>
-          <div className="tabla-contenedor">
-            <table className="tabla">
-              <caption className="solo-lectores">Métricas del portal en orden de aparición</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Orden</th><th scope="col">Métrica</th><th scope="col">Valor</th><th scope="col">Ícono</th>
-                  <th scope="col">Visible</th><th scope="col"><span className="solo-lectores">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtradas.map((m) => (
-                  <tr key={m.id}>
-                    <td>
-                      <div>{m.orden}</div>
-                      <button type="button" className="boton pequeno" onClick={() => mover(m, -1)} disabled={ocupado || m.orden <= 1} aria-label={`Subir ${m.titulo}`}>↑</button>
-                      <button type="button" className="boton pequeno" onClick={() => mover(m, 1)} disabled={ocupado || m.orden >= metricas.length} aria-label={`Bajar ${m.titulo}`}>↓</button>
-                    </td>
-                    <th scope="row">{m.titulo}{m.descripcion ? <div className="tenue">{m.descripcion}</div> : null}<div className="tenue">#{m.id} · {m.clave}</div></th>
-                    <td>{numero(m.valor)}{m.sufijo}</td>
-                    <td><code>{m.icono}</code></td>
-                    <td>
-                      <label className="interruptor">
-                        <input type="checkbox" checked={m.activo} onChange={() => alternar(m)} disabled={ocupado} />
-                        <span>{m.activo ? 'Visible' : 'Oculta'}</span>
-                      </label>
-                    </td>
-                    <td className="celda-acciones">
-                      <button type="button" className="boton pequeno" onClick={() => abrir(m)} disabled={ocupado} aria-label={`Editar ${m.titulo}`}>Editar</button>
-                      <button type="button" className="boton pequeno peligro" onClick={() => { void eliminar(m); }} disabled={ocupado || metricas.length <= 1} aria-label={`Eliminar ${m.titulo}`}>Eliminar</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Tabla
+            titulo="Métricas de portada en orden de aparición"
+            columnas={columnas}
+            filas={filtradas}
+            total={metricas.length}
+            clave={(m) => String(m.id)}
+            unidad="métricas"
+            vacio={{ mensaje: 'Ninguna métrica coincide con la búsqueda.', accion: <button type="button" className="boton secundario" onClick={() => setFiltro('')}>Limpiar búsqueda</button> }}
+            acciones={(m) => (
+              <>
+                <BotonEditar etiqueta={`Editar ${m.titulo}`} onClick={() => abrir(m)} disabled={ocupado} />
+                <BotonEliminar etiqueta={`Eliminar ${m.titulo}`} onClick={(marcar) => eliminar(m, marcar)} disabled={ocupado || metricas.length <= 1} />
+              </>
+            )}
+          />
         </>
       )}
-      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho">
+      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho" edicion={dialogo?.registro != null}>
         {dialogo ? (
           <FormularioMetrica
             key={dialogo.clave}

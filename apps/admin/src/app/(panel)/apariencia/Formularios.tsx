@@ -5,6 +5,8 @@
 import { useState, type FormEvent } from 'react';
 import type { EstadoUiModulo, FondoAdmin, KpiAdmin } from '@pia/datos/admin';
 import { Campo, CampoSeleccion, CampoTexto, ErrorFormulario } from '@/components/Campo';
+import { PieFormulario } from '@/components/FormularioDialogo';
+import { SelectorIcono } from '@/components/SelectorIcono';
 import { SelectorImagen } from './SelectorImagen';
 
 interface Base<T> {
@@ -38,7 +40,7 @@ export function FormularioKpi({ tituloId, estado, registro, error, campos, guard
 
   return (
     <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>{registro ? `Editar KPI #${id}` : 'Nuevo KPI'}</h2>
+      <h2 id={tituloId}>{registro ? `Editar KPI «${registro.titulo}»` : 'Nuevo KPI'}</h2>
       <ErrorFormulario mensaje={error} />
       <Campo etiqueta="Título" obligatorio value={k.titulo} maxLength={120} error={c('titulo')} onChange={(e) => fijar('titulo', e.target.value)} />
       <CampoSeleccion etiqueta="Origen del valor" value={k.modoValor} error={c('modoValor')}
@@ -58,13 +60,9 @@ export function FormularioKpi({ tituloId, estado, registro, error, campos, guard
         </div>
       )}
       <CampoTexto etiqueta="Texto debajo del KPI" value={k.descripcion} maxLength={240} error={c('descripcion')} onChange={(e) => fijar('descripcion', e.target.value)} />
-      <Campo etiqueta="Ícono (Font Awesome)" value={k.icono} maxLength={60} error={c('icono')}
-        ayuda="Clase de Font Awesome, por ejemplo «fas fa-chart-line». La cinta del sitio nuevo todavía no muestra íconos." onChange={(e) => fijar('icono', e.target.value)} />
+      <SelectorIcono valor={k.icono} onCambiar={(icono) => fijar('icono', icono)} error={c('icono')} maxLength={60} />
       <label className="casilla"><input type="checkbox" checked={k.activo} onChange={(e) => fijar('activo', e.target.checked)} /><span>Visible en el sitio público</span></label>
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar} disabled={guardando}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      </div>
+      <PieFormulario guardando={guardando} onCancelar={onCancelar} />
     </form>
   );
 }
@@ -84,15 +82,12 @@ export function FormularioFondo({ tituloId, estado, registro, error, campos, gua
 
   return (
     <form className="dialogo-cuerpo" onSubmit={enviar} noValidate>
-      <h2 id={tituloId}>{registro ? `Editar imagen de fondo #${id}` : 'Agregar imagen de fondo'}</h2>
+      <h2 id={tituloId}>{registro ? `Editar imagen de fondo «${registro.titulo}»` : 'Agregar imagen de fondo'}</h2>
       <ErrorFormulario mensaje={error} />
       <SelectorImagen leyenda="Imagen" valor={f.url} error={c('url')} onCambiar={(url) => setF((x) => ({ ...x, url }))} />
       <Campo etiqueta="Título (texto alternativo)" value={f.titulo} maxLength={100} error={c('titulo')} onChange={(e) => setF((x) => ({ ...x, titulo: e.target.value }))} />
       <label className="casilla"><input type="checkbox" checked={f.activo} onChange={(e) => setF((x) => ({ ...x, activo: e.target.checked }))} /><span>Visible en el carrusel</span></label>
-      <div className="acciones">
-        <button type="button" className="boton secundario" onClick={onCancelar} disabled={guardando}>Cancelar</button>
-        <button type="submit" className="boton primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      </div>
+      <PieFormulario guardando={guardando} onCancelar={onCancelar} />
     </form>
   );
 }

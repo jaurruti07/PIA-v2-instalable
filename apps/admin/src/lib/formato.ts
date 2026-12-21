@@ -11,3 +11,8 @@ export function fecha(iso: string): string {
 export function numero(n: number | null | undefined): string {
   return typeof n === 'number' && Number.isFinite(n) ? NUMERO.format(n) : '—';
 }
+
+/** «1 cambio», «3 cambios»: número con separador de miles y la forma que corresponde (nunca «cambio(s)»). */
+export function plural(n: number, uno: string, varios: string): string {
+  return `${numero(n)} ${n === 1 ? uno : varios}`;
+}

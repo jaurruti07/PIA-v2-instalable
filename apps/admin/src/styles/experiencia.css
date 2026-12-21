@@ -1,0 +1,73 @@
+/* Experiencia del operador (ola 2): inicio «Mi trabajo», pestañas de los módulos, textos con nombre
+   para personas. Usa solo las variables de admin.css. */
+
+/* --- Pestañas del espacio de un módulo ----------------------------------------------------------- */
+.pestanas-modulo { margin-top: 0.5rem; }
+.pestanas button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+.pestanas button svg { width: 1.1em; height: 1.1em; flex: none; }
+.pestanas button:focus-visible { outline: 3px solid var(--foco, #f5a623); outline-offset: 2px; }
+/* Teléfono: todas las pestañas a la vista, en rejilla (4 pestañas = 2 × 2), sin desplazamiento lateral
+   oculto. El texto se parte en dos líneas si no cabe; el nombre accesible no cambia. */
+@media (max-width: 40rem) {
+  .pestanas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 0.25rem; }
+  .pestanas button { padding: 0.5rem 0.6rem; text-align: left; line-height: 1.25; min-width: 0; }
+}
+.panel-pestana { margin-top: 1rem; }
+/* Columna «Orden» de las listas ordenables (Métricas, KPIs, imágenes): número y flechas a la izquierda. */
+.acciones-orden, .tabla .acciones-orden { justify-content: flex-start; align-items: center; flex-wrap: nowrap; }
+.panel-pestana:focus-visible { outline: 3px solid var(--foco, #f5a623); outline-offset: 2px; }
+.seccion-incrustada > .tenue:first-child { margin-top: 0; }
+
+/* --- Textos: nombre para personas y clave técnica como dato secundario --------------------------- */
+.texto-cabecera h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+.clave-texto { font-size: 0.8rem; font-weight: 400; color: var(--tenue); overflow-wrap: anywhere; }
+.clave-texto code { font-size: inherit; }
+details.clave-texto summary { cursor: pointer; width: fit-content; }
+details.clave-texto[open] code { display: block; margin-top: 0.2rem; }
+
+/* --- Inicio «Mi trabajo» ------------------------------------------------------------------------- */
+.estado-lectura { margin: 0 0 1rem; font-size: 0.9rem; }
+.estado-portal {
+  display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1.25rem; padding: 0.75rem 1rem;
+  background: var(--blanco); border: 1px solid var(--borde); border-left: 4px solid var(--azul); border-radius: var(--radio-tarjeta);
+}
+.estado-portal svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; color: var(--azul); }
+.titulo-bloque { margin: 0 0 0.75rem; }
+.tarjetas-modulo {
+  list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+.tarjeta-modulo {
+  display: flex; flex-direction: column; gap: 0.35rem; padding: 1rem 1.1rem; background: var(--blanco);
+  border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra);
+}
+.tarjeta-modulo p { margin: 0; }
+.tarjeta-modulo-cabecera { display: flex; align-items: center; gap: 0.6rem; }
+.tarjeta-modulo-cabecera h3 { margin: 0; font-size: 1.05rem; flex: 1; }
+.tarjeta-modulo-cifra { display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; }
+.tarjeta-modulo-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.6rem; }
+.tarjeta-modulo-acciones .boton { flex: 0 1 auto; }
+.pendientes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.pendiente {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.6rem 0.85rem; border: 1px solid var(--borde); border-left-width: 4px; border-radius: 8px; background: var(--blanco);
+}
+.pendiente > span { flex: 1 1 18rem; }
+.pendiente-detalle { display: block; font-size: 0.9rem; }
+.pendiente-rojo { border-left-color: var(--rojo); }
+.pendiente-ambar { border-left-color: var(--ambar, #b7791f); }
+.pendiente-azul { border-left-color: var(--azul); }
+[data-prueba='sin-pendientes'] { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+[data-prueba='sin-pendientes'] svg { width: 1.25rem; height: 1.25rem; color: var(--verde, #2e7d32); }
+
+/* --- Correos en tablas: se parten en «@» y «.» (Correo.tsx), no a mitad de palabra --------------- */
+/* Correos: <wbr> después de «@» y antes de cada «.» (Correo.tsx). El corte se hace ahí; el corte en
+   cualquier letra (overflow-wrap: anywhere de .celda-contacto) queda solo para un trozo que no cabe y
+   mantiene pequeño el ancho mínimo de la columna (la tabla no se desplaza a lo ancho a ≥ 1024 px). */
+.tabla .correo { word-break: normal; }
+
+/* --- Guardado lento: aviso en el pie del formulario ---------------------------------------------- */
+.dialogo-pie { flex-wrap: wrap; }
+.dialogo-pie .guardando-lento { flex: 1 0 100%; order: 3; margin: 0; text-align: right; color: var(--ambar-texto); font-weight: 600; }
+.dialogo-pie .guardando-lento:empty { display: block; height: 0; }
+.tarjeta-modulo .pendiente-error { margin: 0; color: var(--rojo); font-weight: 600; }

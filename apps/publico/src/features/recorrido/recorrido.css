@@ -72,8 +72,15 @@
     border-radius: 14px;
     box-shadow: 0 0 0 200vmax rgba(5, 17, 31, 0.72), 0 0 0 2.5px var(--cyan), 0 0 28px rgba(0, 194, 224, 0.35);
     pointer-events: none;
+}
+/* Animación solo al pasar de un paso a otro; al desplazarse, el foco y el globo siguen al elemento
+   sin retraso (una transición los dejaba atrás, «despegados» del elemento). */
+.recorrido.cambiando-paso .recorrido-foco {
     transition: top 0.28s cubic-bezier(0.16, 1, 0.3, 1), left 0.28s cubic-bezier(0.16, 1, 0.3, 1),
         width 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.recorrido.cambiando-paso .recorrido-globo {
+    transition: top 0.26s cubic-bezier(0.16, 1, 0.3, 1), left 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .recorrido-globo {
@@ -90,7 +97,6 @@
     overflow: hidden;
     cursor: default;
     font-family: var(--font-body);
-    transition: top 0.26s cubic-bezier(0.16, 1, 0.3, 1), left 0.26s cubic-bezier(0.16, 1, 0.3, 1);
     animation: recorrido-entrada 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes recorrido-entrada {
@@ -214,6 +220,26 @@
     .recorrido-globo { top: auto; left: 12px; right: 12px; bottom: 14px; width: auto; max-width: none; }
 }
 
+/* Pantalla baja (teléfono apaisado, ronda 6): globo más ancho y compacto, para que quepa debajo del
+   elemento que señala (RecorridoGuiado.tsx sube el elemento bajo la cabecera si no cabe). */
+@media (max-height: 500px) and (min-width: 641px) {
+    .recorrido-globo { width: 440px; max-height: calc(100dvh - 16px); overflow-y: auto; }
+    .recorrido-cabecera { padding: 0.5rem 0.9rem 0.2rem; }
+    .recorrido-cuerpo { padding: 0.2rem 0.9rem 0.5rem; }
+    .recorrido-titulo-fila { margin-bottom: 0.25rem; }
+    .recorrido-descripcion { font-size: 0.84rem; line-height: 1.4; }
+    .recorrido-pie { padding: 0.45rem 0.9rem; }
+}
+
+/* Teléfono con la barra de Google Analytics abierta (ronda 6): el botón flotante, subido sobre la
+   barra, tapaba el borde de «Instalar aplicación PIA» en la primera pantalla. Mientras la barra espera
+   la decisión el recorrido no se abre solo (RecorridoGuiado.tsx), así que el botón espera también: vuelve
+   en cuanto se acepta o rechaza. Igual en el teléfono apaisado (poca altura, ronda 7: rozaba la caja de
+   la placa). En pantallas anchas y altas hay sitio a la izquierda y se queda. */
+@media (max-width: 680px), (max-height: 500px) {
+    html.con-aviso-analitica .recorrido-boton { display: none; }
+}
+
 /* Impresión: el botón no se imprime. */
 @media print {
     .recorrido-boton { display: none; }
@@ -224,6 +250,8 @@
     .recorrido-boton-texto,
     .recorrido-foco,
     .recorrido-globo,
+    .recorrido.cambiando-paso .recorrido-foco,
+    .recorrido.cambiando-paso .recorrido-globo,
     .recorrido-punto,
     .recorrido-progreso::-webkit-progress-value { transition: none; animation: none; }
 }

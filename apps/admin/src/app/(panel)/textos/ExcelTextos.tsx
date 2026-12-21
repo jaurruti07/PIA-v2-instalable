@@ -2,6 +2,7 @@
 // Exportar todos los textos a Excel e importarlos (con vista previa). Las bibliotecas de Excel se
 // cargan solo al usar estos botones (traducciones-excel.ts las importa bajo demanda).
 import { useId, useRef, useState } from 'react';
+import { useCambiosSinGuardar, useConfirmarDescarte } from '@/components/CambiosPendientes';
 import {
   ErrorArchivo, NOMBRES_IDIOMA_TEXTOS, analizarImportacion, escribirExcelTextos, hojasExportacion,
   informeRechazos, leerExcelTextos, puedeEditarTextos,
@@ -11,9 +12,11 @@ import { IDIOMAS_TEXTOS, type IdiomaTextos } from '@pia/datos';
 import { useAvisos } from '@/components/Avisos';
 import { Dialogo } from '@/components/Dialogo';
 import { useSesion } from '@/components/Sesion';
+import { useReautenticar } from '@/components/Reautenticar';
 import { datos } from '@/lib/datos';
 import { descargar } from '@/lib/descargar';
 import { mensajeError } from '@/lib/errores';
+import { plural } from '@/lib/formato';
 
 interface Props {
   idioma: IdiomaTextos;
@@ -42,11 +45,16 @@ export function ExcelTextos({ ocupado, aplicarLote }: Props) {
   const avisar = useAvisos();
   const sesion = useSesion();
   const perfil = sesion.tipo === 'activo' ? sesion.perfil : null;
+  const reautenticar = useReautenticar();
   const archivo = useRef<HTMLInputElement>(null);
   const tituloId = useId();
   const [trabajando, setTrabajando] = useState('');
   const [vista, setVista] = useState<VistaPreviaImportacion | null>(null);
   const [resultado, setResultado] = useState<ResultadoLote | null>(null);
+  // Una importación revisada pero no aplicada cuenta como cambio sin guardar (historial, recarga).
+  const pendiente = vista !== null && resultado === null && vista.cambios.length > 0;
+  useCambiosSinGuardar(pendiente);
+  const confirmarDescarte = useConfirmarDescarte();
 
   const exportar = async () => {
     setTrabajando('Preparando el Excel…');
@@ -77,13 +85,19 @@ export function ExcelTextos({ ocupado, aplicarLote }: Props) {
 
   const aplicar = async () => {
     if (!vista?.cambios.length) return;
-    setTrabajando(`Aplicando ${vista.cambios.length} cambio(s)…`);
+    if (!(await reautenticar(`Aplicar ${plural(vista.cambios.length, 'cambio', 'cambios')} de textos desde Excel`))) return;
+    setTrabajando(`Aplicando ${plural(vista.cambios.length, 'cambio', 'cambios')}…`);
     const r = await aplicarLote(vista.cambios.map(({ idioma, espacio, clave, valor, estado, esReferencia, version }) => ({ idioma, espacio, clave, valor, estado, esReferencia, version })), 'Importación de Excel');
     setTrabajando('');
     if (r) setResultado(r);
   };
 
   const cerrar = () => { setVista(null); setResultado(null); };
+  // Cerrar la vista previa (botón, Esc o Atrás del navegador) con cambios sin aplicar pregunta antes.
+  const pedirCerrar = async () => {
+    if (pendiente && !(await confirmarDescarte(`Si cierra ahora, no se aplica la importación (${plural(vista.cambios.length, 'cambio', 'cambios')}).`))) return;
+    cerrar();
+  };
   const ocupadoTodo = ocupado || !!trabajando;
 
   return (
@@ -97,13 +111,13 @@ export function ExcelTextos({ ocupado, aplicarLote }: Props) {
       </label>
       {trabajando ? <span role="status" className="tenue">{trabajando}</span> : null}
 
-      <Dialogo abierto={vista !== null} onCerrar={cerrar} tituloId={tituloId} className="dialogo-ancho">
+      <Dialogo abierto={vista !== null} onCerrar={() => { void pedirCerrar(); }} tituloId={tituloId} className="dialogo-ancho">
         {vista ? (
           <div className="dialogo-cuerpo" data-prueba="vista-previa">
             <h2 id={tituloId}>{resultado ? 'Importación aplicada' : 'Vista previa de la importación'}</h2>
             {resultado ? (
               <p role="status">
-                {resultado.aplicados} texto(s) aplicados.
+                {plural(resultado.aplicados, 'texto aplicado', 'textos aplicados')}.
                 {resultado.conflictos.length ? ` ${resultado.conflictos.length} no se aplicaron porque otro operador los cambió mientras tanto (vuelva a importar para revisarlos).` : ''}
                 {resultado.fallidos.length ? ` ${resultado.fallidos.length} fallaron; puede volver a importar el mismo archivo: lo ya aplicado no se repite.` : ''}
               </p>
@@ -121,14 +135,14 @@ export function ExcelTextos({ ocupado, aplicarLote }: Props) {
                 </table>
                 {vista.espanolIgnorado ? (
                   <p className="aviso-fijo aviso-info">
-                    {vista.espanolIgnorado} fila(s) tienen el español distinto del vigente: ese cambio se ignora (el español se edita en el panel)
+                    {vista.espanolIgnorado === 1 ? '1 fila tiene' : `${vista.espanolIgnorado} filas tienen`} el español distinto del vigente: ese cambio se ignora (el español se edita en el panel)
                     y sus traducciones quedarán como «Desactualizado» si se tradujeron sobre otro español.
                   </p>
                 ) : null}
                 {vista.avisos.map((a) => <p key={a} className="aviso-fijo aviso-info">{a}</p>)}
                 {vista.rechazados.length ? (
                   <p>
-                    {vista.rechazados.length} texto(s) rechazados (no se aplican).{' '}
+                    {plural(vista.rechazados.length, 'texto rechazado', 'textos rechazados')} (no se aplican).{' '}
                     <button type="button" className="enlace" onClick={() => descargar(`errores-importacion-${new Date().toISOString().slice(0, 10)}.csv`, informeRechazos(vista), 'text/csv;charset=utf-8')}>
                       Descargar el informe de errores
                     </button>
@@ -138,10 +152,10 @@ export function ExcelTextos({ ocupado, aplicarLote }: Props) {
               </>
             )}
             <div className="acciones">
-              <button type="button" className="boton secundario" onClick={cerrar} disabled={!!trabajando}>Cerrar</button>
+              <button type="button" className="boton secundario" onClick={() => { void pedirCerrar(); }} disabled={!!trabajando}>Cerrar</button>
               {!resultado && vista.cambios.length ? (
                 <button type="button" className="boton primario" onClick={() => { void aplicar(); }} disabled={!!trabajando}>
-                  {trabajando || `Aplicar ${vista.cambios.length} cambio(s)`}
+                  {trabajando || `Aplicar ${plural(vista.cambios.length, 'cambio', 'cambios')}`}
                 </button>
               ) : null}
             </div>

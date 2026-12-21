@@ -23,3 +23,6 @@ cumplir en `docs/convenciones.md`. Next 16 cambió APIs: lea `apps/*/AGENTS.md` 
 - No corra dos compilaciones o dos `test:e2e` a la vez (comparten `dist/publico`, `dist-admin` y el
   emulador). Deje el emulador igual a la semilla (`npm run verificar:semilla`).
 - No reformatee archivos con Prettier fuera del commit dedicado (ver `docs/convenciones.md`).
+- El repositorio no tiene CI activa: el pipeline lo monta TI del CNC (`docs/pipeline.md`). Los flujos de
+  `docs/ejemplos/github-actions/` son ejemplos; no los copie a `.github/` sin que se pida.
+- La rama autoalojada (Express + PostgreSQL) aún no existe: no la describa como existente.

@@ -10,6 +10,11 @@ export type CodigoError =
   | 'sin-conexion'
   | 'cuota'
   | 'sesion'         // no hay sesión activa
+  | 'sin-cambios'    // lo que se iba a guardar es igual a lo guardado: no se escribió nada (no es un fallo)
+  | 'reautenticar'   // hace falta escribir de nuevo la contraseña (alta de usuarios: auth_time > 5 min)
+  | 'limite'         // límite de uso (altas de usuarios por hora)
+  | 'ocupado'        // el servidor está ocupado: no se hizo nada; se puede reintentar en un momento
+  | 'no-disponible'  // la función del servidor no está desplegada en este entorno
   | 'interno';
 
 export class ErrorDatos extends Error {
@@ -26,7 +31,9 @@ export class ErrorDatos extends Error {
 }
 
 export const MENSAJES = Object.freeze({
-  permiso: 'Las reglas de seguridad rechazaron la operación: su cuenta no tiene permiso sobre este módulo o los datos no tienen el formato permitido.',
+  // Las reglas no dicen por qué rechazan: el mensaje no afirma una causa (5.ª ronda).
+  permiso: 'La base de datos rechazó el cambio y no indica el motivo: puede que su cuenta ya no tenga permiso sobre este módulo, que haga falta escribir de nuevo su contraseña o que algún dato no cumpla una regla. Recargue la página e intente otra vez; si se repite, avise a la administración del panel.',
+  sinCambios: 'No había cambios que guardar: lo que está en el formulario es igual a lo guardado.',
   sinConexion: 'No hay conexión con la base de datos. Revise su conexión a internet e intente de nuevo.',
   cuota: 'Se alcanzó la cuota diaria de la base de datos. Intente de nuevo más tarde.',
   conflicto: 'Otro operador modificó este registro después de que usted lo abrió. Se recargaron los datos: revíselos e intente de nuevo.',
@@ -34,6 +41,12 @@ export const MENSAJES = Object.freeze({
   sesion: 'Su sesión no es válida o expiró. Inicie sesión nuevamente.',
   interno: 'No fue posible completar la operación. Intente de nuevo.'
 });
+
+function sinRed(err: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  if (codigoDe(err) === 'auth/network-request-failed') return true;
+  return err instanceof TypeError && /fetch|network/i.test(err.message);
+}
 
 function codigoDe(err: unknown): string {
   if (err && typeof err === 'object' && 'code' in err) {
@@ -49,6 +62,8 @@ function codigoDe(err: unknown): string {
  */
 export function aErrorDatos(err: unknown): ErrorDatos {
   if (err instanceof ErrorDatos) return err;
+  // Sin red: el navegador lo dice (navigator.onLine), Auth no pudo renovar el token o fetch falló.
+  if (sinRed(err)) return new ErrorDatos('sin-conexion', MENSAJES.sinConexion);
   const code = codigoDe(err).replace(/^firestore\//, '');
   if (code === 'permission-denied' || code === 'unauthenticated') return new ErrorDatos('permiso', MENSAJES.permiso);
   if (code === 'unavailable' || code === 'deadline-exceeded') return new ErrorDatos('sin-conexion', MENSAJES.sinConexion);

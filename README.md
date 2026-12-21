@@ -5,12 +5,33 @@ administración. Esta rama funciona **sin servidor propio**: dos sitios estátic
 exportación estática) publicados en Firebase Hosting, que leen y escriben en Cloud Firestore; el
 panel se usa con Firebase Authentication (correo y contraseña).
 
-Existe otra rama, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas páginas
-públicas y el mismo modelo de datos; solo cambian la capa de acceso a datos, el inicio de sesión y el
-despliegue.
+Está prevista otra rama, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas
+páginas públicas y el mismo modelo de datos; solo cambiarán la capa de acceso a datos, el inicio de
+sesión y el despliegue. **Esa rama todavía no está construida** (ver
+[`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md)).
 
 Reglas de código y cómo se hacen cumplir: [`docs/convenciones.md`](docs/convenciones.md). Resumen para
 agentes de programación: [`AGENTS.md`](AGENTS.md).
+
+## Documentación
+
+| Documento | Para quién | Contenido |
+|---|---|---|
+| [`docs/opciones-de-hospedaje.md`](docs/opciones-de-hospedaje.md) | Dirección y TI del CNC | Firebase o servidor propio: costo, operación, seguridad, residencia de datos y recomendación |
+| [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md) | TI del CNC | Tareas para poner el portal en producción, por fases |
+| [`docs/pipeline.md`](docs/pipeline.md) | TI del CNC | Despliegue manual en Firebase y guía para montar el pipeline de CI/CD |
+| [`docs/ejemplos/github-actions/`](docs/ejemplos/github-actions/LEEME.md) | TI del CNC | Flujos de GitHub Actions de ejemplo (inactivos) |
+| [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md) | TI del CNC | Arquitectura objetivo y preparación del servidor propio (rama pendiente) |
+| [`docs/base-de-datos-firebase.md`](docs/base-de-datos-firebase.md) | TI y desarrollo | Colecciones de Firestore, paquetes públicos, roles, cuotas, carga de datos y respaldos |
+| [`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md) | CNC, TI y desarrollo | Auditoría de visitas del sitio público (Realtime Database): qué se registra, placas con intención de denuncia, quién lo lee, costos y configuración |
+| [`docs/google-analytics.md`](docs/google-analytics.md) | CNC, TI y desarrollo | Google Analytics 4 del sitio público (con consentimiento, sin placas): qué mide, CSP, ID por entorno, cómo crear la propiedad de producción, dar acceso, leerlo y por qué no coincide con «Visitas» |
+| [`docs/checklist-entrega.md`](docs/checklist-entrega.md) | CNC y equipo desarrollador | Entregables del proyecto y su estado |
+| [`docs/alta-de-usuarios.md`](docs/alta-de-usuarios.md) | Administración, TI y seguridad | Alta de usuarios desde el panel (función `crearUsuario`): uso, diseño, modelo de amenazas, despliegue y costo |
+| [`docs/admin-next.md`](docs/admin-next.md) | Desarrollo y administración | Panel de administración: sesión, cuentas, permisos, despliegue |
+| [`docs/migracion-next.md`](docs/migracion-next.md) | Desarrollo | Sitio público: estructura, entornos, acceso a datos, idiomas |
+| [`docs/traducciones.md`](docs/traducciones.md) | Personal de contenido | Textos e idiomas: edición en el panel, Excel, estados |
+| [`docs/convenciones.md`](docs/convenciones.md) | Desarrollo | Reglas de código y cómo se revisan |
+| [`docs/seguridad/`](docs/seguridad/owasp-top10.md) | TI y seguridad | Auditoría OWASP Top 10, escáneres de Fluid Attacks, ajustes de consola |
 
 ## Qué contiene
 
@@ -63,8 +84,7 @@ scripts/ci/, scripts/admin/ Revisión de la compilación, pruebas de CI, catálo
 tests/unit/                 Pruebas de la CSP compilada (node:test)
 tests/rules/                Pruebas de firestore.rules contra el emulador
 tests/e2e/                  Playwright contra los emuladores y la compilación
-docs/                       Guías: convenciones, sitio público, panel, traducciones, pipeline, seguridad
-.github/workflows/          CI, despliegue a pruebas, vista previa, producción (inactiva) y seguridad
+docs/                       Guías (ver «Documentación»); docs/ejemplos/github-actions/: flujos de CI/CD de ejemplo
 ```
 
 ## Modelo de datos
@@ -74,7 +94,11 @@ Una base `(default)` con dos capas:
 1. **Colecciones `pia_*`** (instituciones, enlaces, criterios, documentos, vehículos, métricas,
    textos, KPIs, fondos, guía multilingüe, roles, bitácora…; lista en `COLECCIONES` de
    `packages/datos/src/admin/constantes.ts`). Son la fuente de verdad, solo las usa el panel y ninguna
-   se lee de forma anónima.
+   se lee de forma anónima. `firestore.rules` declara 29: 25 en `COLECCIONES`, `pia_textos_i18n`
+   (pantalla «Textos e idiomas») y 3 que solo existen en las reglas y nada escribe
+   (`pia_chatbot_conversations`, `pia_page_visits`, `pia_page_visit_events`).
+   La auditoría de visitas no está en Firestore: usa Realtime Database, aparte
+   ([`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md)).
 2. **Paquetes públicos `published_data/{clave}`**: el contenido completo que necesita una página, ya
    armado. El panel los regenera después de cada cambio.
 
@@ -136,18 +160,21 @@ npm run verificar:semilla    # el emulador debe ser igual a la semilla
 No corra dos compilaciones o dos `test:e2e` a la vez: comparten `dist/publico`, `dist-admin` y el
 emulador.
 
-La CI (`.github/workflows/ci.yml`) corre lint, knip, `npm audit --omit=dev`, pruebas unitarias, la
-compilación de publicación de ambas apps con su revisión de CSP, las pruebas de reglas y, contra
-emuladores limpios, la integración y Playwright. Despliegues: [`docs/pipeline.md`](docs/pipeline.md).
+El repositorio no ejecuta flujos de CI/CD: el pipeline lo monta y opera el equipo de TI del CNC. Qué
+debe correr y en qué orden (lint, knip, `npm audit --omit=dev`, unitarias, compilación de publicación
+con su revisión de CSP, reglas y, contra emuladores limpios, integración y Playwright) está en
+[`docs/pipeline.md`](docs/pipeline.md), con ejemplos para GitHub Actions en
+[`docs/ejemplos/github-actions/`](docs/ejemplos/github-actions/LEEME.md).
 
 ## Despliegue
 
-- Pruebas (`pia-dev-6ffaa`): `npm run deploy:dev` compila ambas apps con `--entorno dev` y despliega
-  Hosting (destinos `publico` y `admin`) y Firestore (reglas e índices). La CI lo hace en cada push a
-  `firebase` (ver `docs/pipeline.md`).
-- Producción: preparada e inactiva. Debe ser un proyecto nuevo bajo una **cuenta institucional del
-  CNC**, con su `scripts/firebase/entornos/<entorno>.config.js` y sus destinos en `.firebaserc`. Pasos y
-  ajustes de consola: `docs/pipeline.md` y `docs/seguridad/configuracion-firebase.md`.
+- Pruebas del equipo desarrollador (`pia-dev-6ffaa`): `npm run deploy:dev` compila ambas apps con
+  `--entorno dev` y despliega Hosting (destinos `publico` y `admin`) y Firestore (reglas e índices).
+- Cualquier otro proyecto: despliegue manual paso a paso en [`docs/pipeline.md`](docs/pipeline.md).
+  Producción debe ser un proyecto nuevo bajo una **cuenta institucional del CNC**, con su
+  `scripts/firebase/entornos/<entorno>.config.js` y sus destinos en `.firebaserc`. Ajustes de consola:
+  [`docs/seguridad/configuracion-firebase.md`](docs/seguridad/configuracion-firebase.md); lista de
+  tareas: [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md).
 - La carga inicial de un proyecto real usa `npx tsx scripts/firebase/seed.mjs --project <id> --produccion`
   con una credencial de cuenta de servicio guardada **fuera del repositorio** (ver el encabezado del
   script). Antes de abrir el sitio, reemplace los vehículos de demostración por la base revisada.

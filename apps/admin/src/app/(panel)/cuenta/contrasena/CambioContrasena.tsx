@@ -3,12 +3,14 @@
 // cuenta todavía tiene la contraseña inicial que puso un administrador.
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { useCambiosSinGuardar } from '@/components/CambiosPendientes';
 import { LARGO_MINIMO_CONTRASENA } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { Campo, ErrorFormulario } from '@/components/Campo';
 import { useSesion } from '@/components/Sesion';
 import { sesion } from '@/lib/datos';
 import { camposError, mensajeError } from '@/lib/errores';
+import { EncabezadoPagina } from '@/components/Pagina';
 
 export function CambioContrasena() {
   const estado = useSesion();
@@ -20,6 +22,8 @@ export function CambioContrasena() {
   const [error, setError] = useState('');
   const [campos, setCampos] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
+  // Contraseñas a medio escribir: salir de la pantalla pregunta antes (./CambiosPendientes.tsx).
+  useCambiosSinGuardar(!enviando && (actual !== '' || nueva !== '' || confirmacion !== ''));
   const obligatorio = estado.tipo === 'activo' && estado.debeCambiarContrasena;
 
   const enviar = async (e: FormEvent) => {
@@ -46,7 +50,7 @@ export function CambioContrasena() {
 
   return (
     <section className="seccion angosta">
-      <h1>Cambiar contraseña</h1>
+      <EncabezadoPagina titulo="Cambiar contraseña" sitioPublico={false} />
       {obligatorio ? (
         <p className="aviso-fijo aviso-info" role="status">
           Su cuenta todavía usa la contraseña inicial que le asignaron. Antes de continuar, elija una contraseña propia.

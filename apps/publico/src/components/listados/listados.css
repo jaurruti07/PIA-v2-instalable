@@ -18,6 +18,7 @@
     scrollbar-width: thin;
     overscroll-behavior-x: contain;
 }
+.carrusel-pista:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 2px; }
 .carrusel-item {
     scroll-snap-align: start;
     display: flex;
@@ -53,11 +54,13 @@
     .carrusel-pista { grid-auto-columns: calc((100% - 20px) / 2); }
 }
 @media (max-width: 767px) {
-    .carrusel-tarjetas { padding: 0 4px; }
+    /* Las flechas van en el margen del carrusel, no encima del texto de la tarjeta
+       (a 390 px tapaban la primera letra de las etiquetas). */
+    .carrusel-tarjetas { padding: 0 18px; }
     .carrusel-pista { grid-auto-columns: 88%; }
-    .carrusel-boton { width: 36px; height: 36px; }
-    .carrusel-boton.anterior { left: -4px; }
-    .carrusel-boton.siguiente { right: -4px; }
+    .carrusel-boton { width: 32px; height: 32px; }
+    .carrusel-boton.anterior { left: -6px; }
+    .carrusel-boton.siguiente { right: -6px; }
 }
 
 /* Ayuda emergente accesible (botón "?" que muestra un texto; Esc la cierra). */

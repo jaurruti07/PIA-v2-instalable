@@ -1,11 +1,13 @@
 'use client';
 // Elegir una imagen sin subir archivos (no hay Cloud Storage en el plan gratuito): una de las
 // imágenes que publica el sitio público (lista del optimizador de apps/publico) o una dirección https.
-// El panel no puede mostrar la imagen (su CSP solo admite imágenes propias): se informa cómo la verá
-// el sitio público con estadoImagen().
+// Las imágenes del sitio se eligen viendo su miniatura (generada al compilar en /miniaturas/, ver
+// scripts/miniaturas.mjs): grupo de botones de opción nativos, operable con el teclado (Tab entra al
+// grupo, las flechas cambian la elección). Una dirección externa no se puede previsualizar: la CSP del
+// panel solo admite imágenes propias; se informa cómo la verá el sitio público con estadoImagen().
 import { useId, useState } from 'react';
 import { DESCRIPCION_ESTADO_IMAGEN, estadoImagen, imagenesElegibles } from '@pia/datos/admin';
-import { InsigniaImagen } from './InsigniaImagen';
+import { InsigniaImagen, MiniaturaImagen } from './InsigniaImagen';
 
 interface Props {
   leyenda: string;
@@ -15,12 +17,14 @@ interface Props {
 }
 
 const ELEGIBLES = imagenesElegibles();
+const nombreArchivo = (u: string) => u.replace('/img/', '');
 
 export function SelectorImagen({ leyenda, valor, error, onCambiar }: Props) {
   const id = useId();
   const delSitio = ELEGIBLES.includes(valor);
   const [origen, setOrigen] = useState<'sitio' | 'externa'>(delSitio || !valor.startsWith('https://') ? 'sitio' : 'externa');
   const estado = estadoImagen(valor);
+  const describe = `${id}-estado${error ? ` ${id}-error` : ''}`;
   return (
     <fieldset className="selector-imagen">
       <legend>{leyenda}</legend>
@@ -36,24 +40,47 @@ export function SelectorImagen({ leyenda, valor, error, onCambiar }: Props) {
       </div>
       {origen === 'sitio' ? (
         <div className="campo">
-          <label htmlFor={`${id}-sitio`}>Imagen</label>
-          <select id={`${id}-sitio`} value={delSitio ? valor : ''} onChange={(e) => onCambiar(e.target.value)}
-            aria-invalid={error ? true : undefined} aria-describedby={`${id}-estado${error ? ` ${id}-error` : ''}`}>
-            <option value="" disabled>{valor && !delSitio ? `Actual: ${valor} (no está en la lista)` : 'Elija una imagen…'}</option>
-            {ELEGIBLES.map((u) => <option key={u} value={u}>{u.replace('/img/', '')}</option>)}
-          </select>
+          <p className="etiqueta-galeria" id={`${id}-galeria`}>Imagen ({ELEGIBLES.length} disponibles)</p>
+          {valor && !delSitio ? (
+            <p className="ayuda">Actual: <span className="url-imagen">{valor}</span> (no está en la lista). Elija una de las imágenes.</p>
+          ) : null}
+          <div className="galeria-imagenes" role="radiogroup" aria-labelledby={`${id}-galeria`}
+            aria-invalid={error ? true : undefined} aria-describedby={describe}>
+            {ELEGIBLES.map((u) => (
+              <label key={u} className="opcion-imagen">
+                <input type="radio" className="solo-lectores" name={`${id}-sitio`} value={u} checked={valor === u}
+                  onChange={() => onCambiar(u)} />
+                <span className="tarjeta-imagen">
+                  <MiniaturaImagen url={u} />
+                  <span className="nombre-imagen">{nombreArchivo(u)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
       ) : (
         <div className="campo">
           <label htmlFor={`${id}-url`}>Dirección https de la imagen</label>
           <input id={`${id}-url`} type="url" inputMode="url" value={valor} maxLength={500} placeholder="https://"
             onChange={(e) => onCambiar(e.target.value.trim())}
-            aria-invalid={error ? true : undefined} aria-describedby={`${id}-estado${error ? ` ${id}-error` : ''}`} />
+            aria-invalid={error ? true : undefined} aria-describedby={describe} />
+          <p className="ayuda">
+            El panel no puede mostrar una vista previa de imágenes de otros sitios: su política de seguridad (CSP)
+            solo admite imágenes propias. Revise cómo se ve en el sitio público después de guardar.
+          </p>
         </div>
       )}
-      <p id={`${id}-estado`} className="ayuda">
-        {valor ? <><InsigniaImagen url={valor} /> <span className="url-imagen">{valor}</span> — {DESCRIPCION_ESTADO_IMAGEN[estado]}</> : 'Sin imagen elegida.'}
-      </p>
+      <div id={`${id}-estado`} className="estado-imagen">
+        {valor ? (
+          <>
+            <MiniaturaImagen url={valor} grande />
+            <p className="ayuda">
+              <span className="solo-lectores">Imagen elegida: </span>
+              <InsigniaImagen url={valor} miniatura={false} /> <span className="url-imagen">{valor}</span> — {DESCRIPCION_ESTADO_IMAGEN[estado]}
+            </p>
+          </>
+        ) : <p className="ayuda">Sin imagen elegida.</p>}
+      </div>
       {error ? <p className="error-campo" id={`${id}-error`}>{error}</p> : null}
     </fieldset>
   );

@@ -89,7 +89,8 @@ test('ficha de institución: favorita persistente y cierre con Esc', async ({ pa
 test('riesgos frecuentes: "Ver más" abre el detalle', async ({ page }) => {
   await abrir(page);
   await expect(page.locator('#riesgos .risk-card')).toHaveCount(16);
-  await page.getByRole('button', { name: /^Ver más sobre / }).first().click();
+  // El nombre accesible es el texto visible de la tarjeta (título, descripción y «Ver más»; WCAG 2.5.3).
+  await page.getByRole('button', { name: /Ver más$/ }).first().click();
   const detalle = page.getByRole('dialog');
   await expect(detalle).toContainText('Categoría:');
   await detalle.getByRole('button', { name: 'Cerrar' }).click();

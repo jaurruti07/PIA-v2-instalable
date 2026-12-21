@@ -7,7 +7,7 @@
 // - dev: `next dev` en 127.0.0.1:3100; sin --entorno usa `emulador`.
 //
 // La elección llega a Next por variables de proceso (PIA_ENTORNO, PIA_EMULADOR,
-// PIA_FIREBASE_CONFIG_JSON, PIA_URL_PUBLICA) que next.config.ts copia a `env` (se incrustan en el JavaScript al
+// PIA_FIREBASE_CONFIG_JSON, PIA_URL_PUBLICA, PIA_VISITAS_*, PIA_GA_ID) que next.config.ts copia a `env` (se incrustan en el JavaScript al
 // compilar). No hay archivos .env.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -46,7 +46,12 @@ const env = {
   PIA_ENTORNO: entorno.nombre,
   PIA_EMULADOR: entorno.emulador ? '1' : '0',
   PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig),
-  PIA_URL_PUBLICA: entorno.urlSitioPublico
+  PIA_URL_PUBLICA: entorno.urlSitioPublico,
+  // Auditoría de visitas (Realtime Database): '' = sin base, no se registra ni se lee.
+  PIA_VISITAS_URL: entorno.baseVisitas?.url ?? '',
+  PIA_VISITAS_NS: entorno.baseVisitas?.ns ?? '',
+  // Google Analytics 4 (measurementId del entorno): '' = el sitio no lo carga. docs/google-analytics.md
+  PIA_GA_ID: entorno.idMedicion
 };
 
 if (!entorno.nombre) {
@@ -54,6 +59,12 @@ if (!entorno.nombre) {
     '            El sitio compilado no lee datos. Use --entorno emulador (local) o --entorno <nombre> (proyecto real).');
 } else {
   console.log(`[compilar] Entorno "${entorno.nombre}": proyecto ${entorno.firebaseConfig.projectId}${entorno.emulador ? ' + emuladores locales' : ''}.`);
+}
+if (entorno.idMedicion) {
+  console.log(`[compilar] Google Analytics: ${entorno.idMedicion}${entorno.emulador ? ' (ID de prueba: las e2e interceptan Google)' : ''}.`);
+} else if (entorno.nombre && !entorno.emulador) {
+  console.warn(`[compilar] Aviso: el entorno "${entorno.nombre}" no tiene firebaseConfig.measurementId: el sitio se compila SIN Google Analytics\n` +
+    '            (la auditoría de visitas propia sigue igual). Ver docs/google-analytics.md.');
 }
 
 const next = require.resolve('next/dist/bin/next');

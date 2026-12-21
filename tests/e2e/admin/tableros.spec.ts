@@ -35,7 +35,7 @@ const alerta = (page: Page) => page.getByRole('dialog').getByRole('alert');
 
 async function entrarComo(page: Page, email: string) {
   await ingresar(page, email);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
 }
 
 test('operador de tableros: crear, validar, conflicto, editar y eliminar; paquete y bitácora', async ({ page }) => {
@@ -60,7 +60,7 @@ test('operador de tableros: crear, validar, conflicto, editar y eliminar; paquet
   await dialogo.getByLabel('Descripción').fill('Tablero creado por la prueba e2e');
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
-  await expect(page.getByText(/Tablero #83 \(«Institución E2E/).first()).toBeVisible();
+  await expect(page.getByText(/Tablero de «Institución E2E.*» creado\./).first()).toBeVisible();
 
   const fila = page.getByRole('row').filter({ hasText: nombre });
   await expect(fila.getByRole('link', { name: 'Ver tablero' })).toHaveAttribute('href', 'https://e2e.invalid/tablero');
@@ -92,7 +92,8 @@ test('operador de tableros: crear, validar, conflicto, editar y eliminar; paquet
   pub = paquete<{ id: number; estado: string }[]>((await db.doc('published_data/tableros').get()).data());
   expect(pub).toHaveLength(82);
 
-  const logs = await db.collection('pia_audit_logs').where('record_id', '==', '83').where('module', '==', 'tableros').get();
+  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  const logs = await db.collection('pia_audit_logs').where('record_id', '==', 'tab_83').where('module', '==', 'tableros').get();
   expect(logs.docs.map((d) => String(d.get('action'))).sort()).toEqual(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']);
 });
 

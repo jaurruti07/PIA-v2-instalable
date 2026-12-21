@@ -39,21 +39,43 @@ test.afterAll(async () => {
 
 async function abrirTextos(page: Page, email: string, idioma: string): Promise<void> {
   await ingresar(page, email);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'Textos e idiomas' }).click();
   await expect(page.getByRole('heading', { name: 'Textos e idiomas', level: 1 })).toBeVisible();
   await page.getByLabel('Idioma', { exact: true }).selectOption(idioma);
   await expect(page.locator('[data-prueba="totales"]')).toBeVisible();
 }
 
+test('cada campo y botón de texto tiene su propio nombre accesible (clave e idioma), no el de la sección', async ({ page }) => {
+  await abrirTextos(page, portal, 'es');
+  const campos = page.locator('.lista-textos').getByRole('textbox');
+  const n = Math.min(await campos.count(), 25);
+  expect(n).toBeGreaterThan(1);
+  const nombres: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const campo = campos.nth(i);
+    const clave = (await campo.locator('xpath=ancestor::li[1]').getAttribute('data-clave')) ?? '';
+    await expect(campo).toHaveAccessibleName(new RegExp(`\\(${clave.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, Español\\)$`));
+    nombres.push(await campo.evaluate((e) => e.getAttribute('aria-labelledby') ?? ''));
+  }
+  expect(new Set(nombres).size).toBe(n);
+  // Botones de la fila: la acción visible y el texto al que se aplica.
+  await page.getByLabel('Buscar texto').fill('footer.copyright');
+  const fila = page.locator('[data-clave="comun:editables.footer.copyright"]');
+  await fila.getByRole('textbox').fill('x');
+  await expect(fila.getByRole('button', { name: 'Guardar: comun:editables.footer.copyright (Español)', exact: true })).toBeVisible();
+  await expect(fila.getByRole('button', { name: 'Deshacer: comun:editables.footer.copyright (Español)', exact: true })).toBeVisible();
+  await fila.getByRole('button', { name: /^Deshacer/ }).click();
+});
+
 test('operador del portal: edita el español de su página y solo lee los demás idiomas', async ({ page }) => {
   await abrirTextos(page, portal, 'es');
-  await page.getByLabel('Buscar (texto, español o clave)').fill('footer.copyright');
-  const campo = page.getByLabel('comun:editables.footer.copyright');
+  await page.getByLabel('Buscar texto').fill('footer.copyright');
+  const campo = page.locator('[data-clave="comun:editables.footer.copyright"]').getByRole('textbox');
   await campo.fill('Hola <b>mundo</b>');
   await expect(page.getByRole('alert').filter({ hasText: /HTML|etiqueta|texto plano/i })).toBeVisible();
   await campo.fill(`© Prueba e2e ${sufijo}`);
-  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await page.getByRole('button', { name: /^Guardar: / }).click();
   await expect(page.getByText(/Texto guardado\./)).toBeVisible();
   await expect(page.getByText(/sitio público/).first()).toBeVisible();
   const paquete = await paqueteJson<{ textos: Record<string, Record<string, string>> }>('i18n_es_portal');
@@ -64,14 +86,14 @@ test('operador del portal: edita el español de su página y solo lee los demás
 
   // K'iche': solo lectura para este operador (las traducciones son del módulo «Guía multilingüe»).
   await page.getByLabel('Idioma', { exact: true }).selectOption('quc');
-  await expect(page.getByText('Su cuenta puede ver estos textos pero no editarlos en este idioma.')).toBeVisible();
-  await page.getByLabel('Buscar (texto, español o clave)').fill('footer.brand_phrase');
-  await expect(page.getByLabel(CLAVE_PIE)).toBeDisabled();
+  await expect(page.getByText(/Su cuenta puede ver estos textos pero no editarlos en este idioma/)).toBeVisible();
+  await page.getByLabel('Buscar texto').fill('footer.brand_phrase');
+  await expect(page.locator(`[data-clave="${CLAVE_PIE}"]`).getByRole('textbox')).toBeDisabled();
 
   // Restaurar deja el texto del catálogo.
   await page.getByLabel('Idioma', { exact: true }).selectOption('es');
-  await page.getByLabel('Buscar (texto, español o clave)').fill('footer.copyright');
-  await page.getByRole('button', { name: 'Restaurar', exact: true }).click();
+  await page.getByLabel('Buscar texto').fill('footer.copyright');
+  await page.getByRole('button', { name: /^Restaurar: / }).click();
   await expect(page.getByText(/Texto restaurado al del catálogo\./)).toBeVisible();
   await expect.poll(async () => (await paqueteJson<{ textos: Record<string, Record<string, string>> }>('i18n_es_portal')).textos.comun?.['editables.footer.copyright']).toBeUndefined();
 });
@@ -89,10 +111,10 @@ test('traducción al K\'iche\' visible en el sitio público sin cerrar la pesta�
   await expect(pie).not.toContainText(nuevo);
 
   await abrirTextos(page, guia, 'quc');
-  await page.getByLabel('Buscar (texto, español o clave)').fill('footer.brand_phrase');
-  const campo = page.getByLabel(CLAVE_PIE);
+  await page.getByLabel('Buscar texto').fill('footer.brand_phrase');
+  const campo = page.locator(`[data-clave="${CLAVE_PIE}"]`).getByRole('textbox');
   await campo.fill(nuevo);
-  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await page.getByRole('button', { name: /^Guardar: / }).click();
   await expect(page.getByText(/Texto guardado\./)).toBeVisible();
   // Apóstrofos naturales: se guardan escapados para ICU y se ven tal cual.
   const doc = (await db.doc(`pia_textos_i18n/${DOC_PIE}`).get()).data();
@@ -107,7 +129,7 @@ test('traducción al K\'iche\' visible en el sitio público sin cerrar la pesta�
   await expect(pie).toContainText(nuevo);
 
   // Restaurar y abrir el enlace del panel: ?actualizar=1 descarta la copia aunque esté fresca.
-  await page.getByRole('button', { name: 'Restaurar', exact: true }).click();
+  await page.getByRole('button', { name: /^Restaurar: / }).click();
   await expect(page.getByText(/Texto restaurado al del catálogo\./)).toBeVisible();
   const enlace = page.locator('[data-prueba="ver-sitio-publico"]');
   const href = await enlace.getAttribute('href');
@@ -184,7 +206,7 @@ test('Excel: exportar, editar, importar con vista previa (rechazos incluidos) y 
   await expect(resumen.nth(0)).toHaveText('1');
   await expect(resumen.nth(1)).toHaveText('0');
   await expect(resumen.nth(3)).toHaveText('1');
-  await expect(vista.getByText(/1 texto\(s\) rechazados/)).toBeVisible();
+  await expect(vista.getByText(/1 texto rechazado/)).toBeVisible();
   const [informe] = await Promise.all([
     page.waitForEvent('download'),
     vista.getByRole('button', { name: 'Descargar el informe de errores' }).click()
@@ -194,9 +216,9 @@ test('Excel: exportar, editar, importar con vista previa (rechazos incluidos) y 
   expect(csv).toMatch(/f[óo]rmula/i);
   await expect(vista.getByRole('cell', { name: nuevo })).toBeVisible();
 
-  await vista.getByRole('button', { name: 'Aplicar 1 cambio(s)' }).click();
+  await vista.getByRole('button', { name: 'Aplicar 1 cambio' }).click();
   await expect(vista.getByRole('heading', { name: 'Importación aplicada' })).toBeVisible();
-  await expect(vista.getByText(/1 texto\(s\) aplicados\./)).toBeVisible();
+  await expect(vista.getByText(/1 texto aplicado\./)).toBeVisible();
   const doc = (await db.doc(`pia_textos_i18n/${DOC_PIE}`).get()).data();
   expect(doc?.valor).toBe(`Ri'' tzij '{'e2e'}' ${sufijo}`);
   const paquete = await paqueteJson<{ textos: Record<string, Record<string, string>>; resumen?: Record<string, number> }>('i18n_quc');
@@ -212,4 +234,16 @@ test('Excel: exportar, editar, importar con vista previa (rechazos incluidos) y 
   await expect(vista.getByText('No hay cambios que aplicar.')).toBeVisible();
   await vista.getByRole('button', { name: 'Cerrar' }).click();
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('cuenta con Canales y Directorio: «Página o parte» y la lista solo traen las partes que edita', async ({ page }) => {
+  const cuenta = await crearCuenta('op-textos-canales-directorio', 'data_operator', ['canales', 'directorio']);
+  await abrirTextos(page, cuenta, 'es');
+  const opciones = (await page.locator('#textos-espacio option').allTextContents()).filter((t) => t !== 'Todas');
+  expect(opciones.length).toBeGreaterThan(0);
+  for (const ajena of ['Común', 'Vehículos', 'Escáner', 'Exportaciones', 'Tableros', 'Riesgo', 'Portada']) expect(opciones, ajena).not.toContain(ajena);
+  for (const propia of opciones) expect(['Canales', 'Directorio']).toContain(propia);
+  // Ninguna fila de la lista es de solo lectura.
+  await expect(page.locator('[data-prueba="textos-solo-lectura"]')).toHaveCount(0);
+  await expect(page.locator('.lista-textos textarea:disabled, .lista-textos input:disabled')).toHaveCount(0);
 });

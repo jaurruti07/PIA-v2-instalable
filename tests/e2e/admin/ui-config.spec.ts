@@ -27,12 +27,12 @@ test('operador de Riesgo: imágenes disponibles, https, KPI manual y restaurar',
   const sufijo = Date.now().toString(36);
   const url = `https://cnc.gob.gt/fondo-${sufijo}.jpg`;
   await ingresar(page, riesgo);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'KPIs e imágenes de fondo' }).click();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'KPIs e imágenes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'KPIs e imágenes de fondo', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Módulo').locator('option')).toHaveCount(1);
   // La semilla referencia /img/gestion-de-riesgo.png, que el sitio no publica (archivo dañado).
-  await expect(page.getByText(/no están disponibles en el sitio público/)).toContainText('/img/gestion-de-riesgo.png');
+  await expect(page.getByText(/(no está disponible|no están disponibles) en el sitio público/)).toContainText('/img/gestion-de-riesgo.png');
   const filaDanada = page.getByRole('row').filter({ hasText: '/img/gestion-de-riesgo.png' });
   await expect(filaDanada).toContainText('No disponible');
 
@@ -53,10 +53,13 @@ test('operador de Riesgo: imágenes disponibles, https, KPI manual y restaurar',
 
   // Reemplazar la imagen dañada por una publicada.
   await filaDanada.getByRole('button', { name: /^Editar/ }).click();
-  await dialogo.getByLabel('Imagen', { exact: true }).selectOption('/img/riesgo3.jpg');
+  // Galería con miniaturas: se elige la tarjeta de la imagen (radio).
+  // (el radio está oculto a la vista dentro de su tarjeta: se activa como lo haría un clic en ella)
+  await dialogo.locator('input[value="/img/riesgo3.jpg"]').dispatchEvent('click');
+  await expect(dialogo.locator('input[value="/img/riesgo3.jpg"]')).toBeChecked();
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
-  await expect(page.getByText(/no están disponibles en el sitio público/)).toHaveCount(0);
+  await expect(page.getByText(/(no está disponible|no están disponibles) en el sitio público/)).toHaveCount(0);
 
   // KPI: pasar el primero a manual con valor fijo y ocultarlo.
   const primero = page.getByRole('table', { name: /KPIs de Riesgo/ }).getByRole('row').nth(1);

@@ -14,6 +14,10 @@ const PUERTO_ADMIN = 3400;
 // como ya visto (tests/e2e/recorrido-pwa.spec.ts lo prueba con almacenamiento vacío).
 const RECORRIDO_VISTO = ['portal', 'directorio', 'canales', 'tableros', 'riesgo', 'vehiculos']
   .map((p) => ({ name: `pia_tour_seen_v1_${p}`, value: '1' }));
+// La compilación de las e2e lleva un ID de Google Analytics de prueba (test:e2e → PIA_GA_PRUEBA): en las
+// demás pruebas el visitante ya lo rechazó, así no aparece el aviso ni se pide nada a Google.
+// tests/e2e/analitica.spec.ts lo prueba con almacenamiento vacío y los hosts de Google interceptados.
+const ANALITICA_RECHAZADA = { name: 'pia_analitica_v1', value: 'rechazado' };
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -39,7 +43,7 @@ export default defineConfig({
         // Sin service worker salvo en las pruebas de la aplicación instalable (no debe ocultar
         // peticiones a la red que las pruebas cuentan).
         serviceWorkers: 'block',
-        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PUERTO}`, localStorage: RECORRIDO_VISTO }] }
+        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PUERTO}`, localStorage: [...RECORRIDO_VISTO, ANALITICA_RECHAZADA] }] }
       }
     },
     {
@@ -48,7 +52,9 @@ export default defineConfig({
       testDir: 'tests/e2e/admin',
       use: {
         ...devices['Desktop Chrome'], ...(process.env.CI ? {} : { channel: 'chrome' }),
-        baseURL: `http://127.0.0.1:${PUERTO_ADMIN}`
+        baseURL: `http://127.0.0.1:${PUERTO_ADMIN}`,
+        // Los recorridos guiados del panel no se abren solos (tests/e2e/admin/recorridos.spec.ts los prueba).
+        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PUERTO_ADMIN}`, localStorage: [{ name: 'pia_admin_recorridos_automaticos', value: 'no' }] }] }
       }
     }
   ],

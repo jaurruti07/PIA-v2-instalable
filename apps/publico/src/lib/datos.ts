@@ -6,7 +6,10 @@
 // el JavaScript inicial de la página: la caché, la deduplicación y la validación (createPortalData,
 // de @pia/datos) sí están desde el principio, así `peekBundle` responde sin cargar el SDK.
 import { createPortalData, type PortalBackend, type PortalData } from '@pia/datos';
-import { FIREBASE_CONFIG } from '@/config/firebase';
+import type { RegistroVisitas } from '@pia/datos/visitas';
+import { crearRegistroVisitas, entornoNavegador } from '@pia/datos/visitas/firebase';
+import { BASE_VISITAS, FIREBASE_CONFIG } from '@/config/firebase';
+import { conAnalitica } from '@/features/analitica/analitica';
 
 let instancia: PortalData | null = null;
 let motor: Promise<PortalBackend> | null = null;
@@ -53,4 +56,17 @@ export function datos(): PortalData {
     prepararNavegador(instancia);
   }
   return instancia;
+}
+
+let registro: RegistroVisitas | null = null;
+
+/**
+ * Registro de la auditoría de visitas (POST a la API REST de Realtime Database, sin SDK; unos pocos
+ * KB). No hace nada fuera del navegador ni si el entorno no tiene base de visitas. Nunca lanza.
+ */
+export function visitas(): RegistroVisitas {
+  // Con Google Analytics al lado (solo si la compilación tiene ID y el visitante aceptó; ver
+  // features/analitica): la auditoría registra igual con o sin él.
+  registro ??= conAnalitica(crearRegistroVisitas(BASE_VISITAS, entornoNavegador()));
+  return registro;
 }

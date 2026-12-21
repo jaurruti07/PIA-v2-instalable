@@ -129,7 +129,10 @@ describe.runIf(ACTIVO)('Tableros, Riesgo y Métricas contra los emuladores', () 
     expect(p.texto).not.toMatch(/updated_?[bB]y|pruebas\.invalid/);
 
     const log = await adb.collection('pia_audit_logs').where('user_oid', '==', uids[0]).get();
-    expect(log.docs.map((d) => d.get('details') as string)).toContain(`Registro ID ${creado.valor.id} actualizado en FIREBASE por Operador ${951} (Prueba tableros)`);
+    const detalles = log.docs.map((d) => d.get('details') as string);
+    expect(detalles.some((d) => d.startsWith(`Tablero #${creado.valor.id} «`) && d.endsWith('por Prueba tableros (N.º 951).'))).toBe(true);
+    expect(detalles.join(' ')).not.toMatch(/FIREBASE/);
+    expect(log.docs.map((d) => d.get('target') as string)).toContain(`${actualizado.valor.nombre_institucion}${actualizado.valor.siglas ? ` (${actualizado.valor.siglas})` : ''}${actualizado.valor.dependencia ? ` · ${actualizado.valor.dependencia}` : ''}`);
 
     await datos.eliminarTablero(creado.valor.id, actualizado.valor.version);
     expect((await datos.listarTableros()).length).toBe(antes.length);
@@ -210,7 +213,9 @@ describe.runIf(ACTIVO)('Tableros, Riesgo y Métricas contra los emuladores', () 
     expect(r5.valor.portal.metricas.map((m) => m.id)).toEqual([1, 2, 3, 4]);
     const logs = await adb.collection('pia_audit_logs').where('user_oid', '==', uids[2]).get();
     const detalles = logs.docs.map((d) => `${d.get('module') as string}|${d.get('details') as string}`);
-    expect(detalles).toContain("portal|Nueva métrica creada en el Portal Principal: 'Métrica de prueba' (42%)");
-    expect(detalles).toContain("portal|Métrica #5 ('Métrica de prueba') eliminada del Portal Principal");
+    // Pantalla «Métricas de portada» (module `metricas`), nombre de la métrica en el detalle y quién lo hizo.
+    expect(detalles.some((d) => d.startsWith('metricas|Métrica #5 «Métrica de prueba» (42%) creada en la portada. Por '))).toBe(true);
+    expect(detalles.some((d) => d.startsWith('metricas|Métrica #5 «Métrica de prueba» eliminada de la portada. Por '))).toBe(true);
+    expect(logs.docs.find((d) => String(d.get('details')).includes('eliminada'))?.get('target')).toBe('Métrica de prueba');
   }, 60_000);
 });

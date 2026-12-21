@@ -12,7 +12,7 @@ gratuitos y sin cuenta (<https://docs.fluidattacks.com/find-fix/use-cli/overview
 |---|---|---|
 | SAST (`fluidattacks/sast`) | Código fuente | Imagen Docker, `.fluidattacks/sast.yaml` |
 | SCA (`fluidattacks/sca`) | Dependencias con vulnerabilidades conocidas | Imagen Docker, `.fluidattacks/sca.yaml` |
-| SS | Secretos en el código | `fluidattacks/ss-action` en GitHub Actions, `.fluidattacks/ss.yaml` |
+| SS | Secretos en el código | `fluidattacks/ss-action` en el flujo de ejemplo de GitHub Actions, `.fluidattacks/ss.yaml` |
 | DAST (`fluidattacks/dast`) | Sitio desplegado: encabezados, CSP, TLS, certificado | Imagen Docker, `.fluidattacks/dast.yaml` |
 
 Versión usada en la auditoría (2026-12-18): las herramientas se identifican en el SARIF como
@@ -26,8 +26,8 @@ Versión usada en la auditoría (2026-12-18): las herramientas se identifican en
 | `fluidattacks/dast` | `sha256:98f8563fbf50e6ee38fc607d0ece159381b2f4c76b328fe4960f9502bb0ed327` |
 
 Para actualizarlas: `docker pull fluidattacks/sast:latest`, `docker inspect --format
-'{{index .RepoDigests 0}}' fluidattacks/sast:latest` y cambiar el digest en
-`.github/workflows/seguridad.yml` (Dependabot no actualiza imágenes usadas con `docker run`).
+'{{index .RepoDigests 0}}' fluidattacks/sast:latest` y cambiar el digest en el flujo
+`seguridad.yml` (Dependabot no actualiza imágenes usadas con `docker run`).
 
 ## Correrlos en local
 
@@ -52,9 +52,12 @@ El SAST excluye lo generado (`dist*`, `apps/*/out`, `.next`), los recursos de te
 (`packages/datos/test/fixtures/`). El sitio heredado ya se borró del repositorio, y con él su
 configuración y su trabajo de SAST aparte (`sast-heredado`).
 
-## En GitHub Actions
+## En GitHub Actions (ejemplo para TI)
 
-`.github/workflows/seguridad.yml`:
+El repositorio no ejecuta flujos de GitHub Actions: el pipeline lo monta y opera el equipo de TI del
+CNC (ver [`docs/pipeline.md`](../pipeline.md)). Se entrega un ejemplo funcional en
+[`docs/ejemplos/github-actions/workflows/seguridad.yml`](../ejemplos/github-actions/workflows/seguridad.yml);
+una vez copiado a `.github/workflows/`, hace lo siguiente:
 
 - En cada pull request, en cada push a `main`/`firebase` y cada lunes: SAST, SCA, secretos y
   `npm audit` (bloquea con alta o crítica en dependencias
@@ -66,7 +69,8 @@ configuración y su trabajo de SAST aparte (`sast-heredado`).
 - Acciones fijadas por SHA de commit (`actions/checkout` v7.0.1, `actions/upload-artifact` v7.0.2,
   `actions/setup-node` v7.2.0, `github/codeql-action/upload-sarif` v4.39.7, `fluidattacks/ss-action`
   1.0.0); checkout y setup-node con los mismos SHA que los demás flujos (comprobados contra las
-  etiquetas de GitHub el 2026-12-19). Node sale de `.nvmrc`. Dependabot las actualiza.
+  etiquetas de GitHub el 2026-12-19). Node sale de `.nvmrc`. Dependabot las actualiza si TI activa
+  también el ejemplo `dependabot.yml`.
 - Los SARIF se suben siempre como artefacto (30 días). También se intentan subir a la pestaña
   Security (code scanning), que en repositorios privados exige GitHub Advanced Security; ese paso
   tiene `continue-on-error` para no romper el flujo si no está disponible.
@@ -134,7 +138,7 @@ servir en `http://` local).
 
 ### Secretos
 
-No se ejecutó el escáner SS en local (el flujo de CI lo corre con `ss-action`). Se buscó a mano en el
+No se ejecutó el escáner SS en local (el flujo de ejemplo lo corre con `ss-action`). Se buscó a mano en el
 árbol y en las 37 confirmaciones de todas las ramas: claves de Google (`AIza…`), claves privadas,
 tokens de GitHub/Slack/AWS/OAuth, y asignaciones de contraseñas y secretos.
 

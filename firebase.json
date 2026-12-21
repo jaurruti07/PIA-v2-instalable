@@ -176,6 +176,19 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "functions": [
+    {
+      "source": "functions/dist",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "predeploy": [
+        "npm run build --workspace @pia/funciones"
+      ]
+    }
+  ],
   "emulators": {
     "auth": {
       "host": "127.0.0.1",
@@ -184,6 +197,14 @@
     "firestore": {
       "host": "127.0.0.1",
       "port": 8085
+    },
+    "database": {
+      "host": "127.0.0.1",
+      "port": 9000
+    },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5001
     },
     "hosting": {
       "host": "127.0.0.1",

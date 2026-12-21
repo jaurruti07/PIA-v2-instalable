@@ -1,0 +1,70 @@
+{
+  "_comentario": "Prefijos de placa de los vehículos públicos cargados (salida/vehiculos_publicos.json, generado 2026-12-18T20:33:39+00:00): cantidad y placas de ejemplo (las placas son datos públicos). Lo usa test/placa-flota.test.ts; regenérelo si cambia la flota.",
+  "generado": "2026-12-18T20:33:39+00:00",
+  "total": 4612,
+  "prefijos": {
+    "O": {
+      "cantidad": 1927,
+      "ejemplos": [
+        "O-001BBH",
+        "O-001BBT",
+        "O-009731",
+        "O-011249"
+      ]
+    },
+    "M": {
+      "cantidad": 1443,
+      "ejemplos": [
+        "M-001BZD",
+        "M-001CMC",
+        "M-121235",
+        "M-128711"
+      ]
+    },
+    "MO": {
+      "cantidad": 893,
+      "ejemplos": [
+        "MO-001JWG",
+        "MO-002JWG",
+        "MO-125051",
+        "MO-51351"
+      ]
+    },
+    "P": {
+      "cantidad": 331,
+      "ejemplos": [
+        "P-002DFD",
+        "P-005FJX",
+        "P-245270",
+        "P-260327"
+      ]
+    },
+    "C": {
+      "cantidad": 12,
+      "ejemplos": [
+        "C-145BJN",
+        "C-310BLY"
+      ]
+    },
+    "MI": {
+      "cantidad": 3,
+      "ejemplos": [
+        "MI-00947",
+        "MI-02113"
+      ]
+    },
+    "E": {
+      "cantidad": 2,
+      "ejemplos": [
+        "E-602904",
+        "E-602914"
+      ]
+    },
+    "PO": {
+      "cantidad": 1,
+      "ejemplos": [
+        "PO-495677"
+      ]
+    }
+  }
+}

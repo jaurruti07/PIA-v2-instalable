@@ -12,6 +12,7 @@
 //   - que no se publiquen archivos internos (.env, reglas, configuración de la semilla, credenciales,
 //     registros, mapas de fuente);
 //   - que nunca aparezca el proyecto personal pia-portal-integridad;
+//   - que el panel no cargue Google Analytics y que nada lleve el ID de medición de prueba de las e2e;
 //   - con --entorno <nombre>: que aparezca el projectId de scripts/firebase/entornos/<nombre>.config.js
 //     (la compilación apunta al proyecto correcto). El ficticio demo-pia sí puede aparecer: es el valor
 //     de respaldo de src/config/firebase.ts cuando no se inyecta configuración.
@@ -34,6 +35,8 @@ const PROHIBIDOS = [
   /(^|\/)\.env/, /\.rules$/, /seed\.config/, /service-account/i, /gha-creds-/, /\.log$/, /\.map$/,
   /(^|\/)firebase\.json$/, /(^|\/)\.firebaserc$/
 ];
+// ID de medición de prueba de las e2e (package.json → test:e2e, PIA_GA_PRUEBA).
+const ID_GA_PRUEBA = 'G-PRUEBAE2E0';
 const TEXTO = /\.(html?|js|mjs|css|json|txt|xml|webmanifest|svg)$/i;
 
 const problemas = [];
@@ -75,6 +78,9 @@ for (const salida of SALIDAS) {
     const emu = EMULADOR.exec(contenido);
     if (emu) avisar(`${rel}/${r}: menciona el emulador (${emu[0]}).`);
     if (contenido.includes('pia-portal-integridad')) avisar(`${rel}/${r}: menciona el proyecto pia-portal-integridad.`);
+    // Google Analytics: solo el sitio público, nunca el panel; y nunca el ID de prueba de las e2e.
+    if (salida.endsWith('dist-admin') && contenido.includes('googletagmanager.com')) avisar(`${rel}/${r}: el panel no debe cargar Google Analytics.`);
+    if (contenido.includes(ID_GA_PRUEBA)) avisar(`${rel}/${r}: lleva el ID de medición de prueba de las e2e (${ID_GA_PRUEBA}).`);
     if (projectIdEsperado && contenido.includes(projectIdEsperado)) conProyecto = true;
     if (f.endsWith('.html')) {
       const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(contenido)?.[1];

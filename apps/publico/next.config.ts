@@ -16,7 +16,12 @@ const entorno = {
   PIA_EMULADOR: process.env.PIA_EMULADOR === '1' ? '1' : '0',
   PIA_FIREBASE_CONFIG_JSON: process.env.PIA_FIREBASE_CONFIG_JSON ?? '',
   // Origen público del entorno (urlSitioPublico): metadataBase de las URL absolutas de los metadatos.
-  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? ''
+  PIA_URL_PUBLICA: process.env.PIA_URL_PUBLICA ?? '',
+  // Base de la auditoría de visitas (Realtime Database) y espacio de nombres del emulador.
+  PIA_VISITAS_URL: process.env.PIA_VISITAS_URL ?? '',
+  PIA_VISITAS_NS: process.env.PIA_VISITAS_NS ?? '',
+  // ID de medición de Google Analytics 4 ('' = sin Google Analytics). docs/google-analytics.md
+  PIA_GA_ID: process.env.PIA_GA_ID ?? ''
 };
 
 const nextConfig: NextConfig = {

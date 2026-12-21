@@ -1,0 +1,40 @@
+/* Ayuda del panel: página Ayuda (/ayuda/). El recorrido guiado de cada pantalla está en recorrido.css.
+   Usa los colores y medidas de admin.css (variables de :root); no redefine ninguno. */
+
+/* --- Pasos y «Cuándo lo ve el público» ------------------------------------------------------ */
+.pasos-ayuda { margin: 0 0 0.75rem; padding-left: 1.4rem; }
+.pasos-ayuda li { margin: 0.3rem 0; line-height: 1.5; }
+.cuando-lo-ve { margin: 0 0 0.5rem; padding: 0.5rem 0.75rem; background: var(--info-claro); border-radius: var(--radio); }
+
+/* --- Página Ayuda ---------------------------------------------------------------------------- */
+.ayuda { max-width: 60rem; }
+.ayuda h2 { margin-top: 2rem; scroll-margin-top: 80px; }
+.ayuda h3 { margin: 1.5rem 0 0.4rem; scroll-margin-top: 80px; }
+.ayuda-indice {
+  border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); background: var(--blanco);
+  padding: 1rem 1.25rem; box-shadow: var(--sombra);
+}
+.ayuda-indice h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.ayuda-indice ol { margin: 0; padding-left: 1.4rem; columns: 2 18rem; column-gap: 2rem; }
+.ayuda-indice li { margin: 0.2rem 0; break-inside: avoid; }
+.ayuda-indice ol ol { columns: auto; margin-top: 0.2rem; }
+.ayuda-tarjeta {
+  border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); background: var(--blanco);
+  padding: 0.25rem 1.25rem 1rem; margin: 1rem 0; box-shadow: var(--sombra); break-inside: avoid;
+}
+.ayuda-resumen { color: var(--tenue); margin: 0 0 0.5rem; }
+.ayuda-notas { margin: 0.5rem 0 0; padding-left: 1.2rem; color: var(--tenue); }
+.ayuda-quien { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--tenue); }
+.ayuda-glosario dt { font-weight: 700; margin-top: 0.6rem; }
+.ayuda-glosario dd { margin: 0.15rem 0 0 0; }
+.ayuda-volver { font-size: 0.9rem; margin: 0.5rem 0 0; }
+
+@media print {
+  /* El marco y los botones ya se ocultan en admin.css. */
+  .ayuda { max-width: none; }
+  .ayuda-volver { display: none; }
+  .ayuda-indice, .ayuda-tarjeta { box-shadow: none; border-color: #999; }
+  .ayuda-indice ol { columns: auto; }
+  .ayuda h2 { break-after: avoid; }
+  .ayuda-tarjeta { break-inside: avoid; }
+}

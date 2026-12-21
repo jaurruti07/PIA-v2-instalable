@@ -22,9 +22,11 @@ export interface ConfigAdminFirebase {
    */
   persistencia?: 'sesion' | 'memoria';
   nombreApp?: string;
+  /** Región de la función `crearUsuario` (alta de usuarios); '' o ausente = no desplegada en este entorno. */
+  regionFunciones?: string;
 }
 
-export interface Emulador { host: string; puertoFirestore: number; puertoAuth: number }
+export interface Emulador { host: string; puertoFirestore: number; puertoAuth: number; puertoFunciones?: number }
 
 export interface ServiciosFirebase {
   app: FirebaseApp;
@@ -45,6 +47,8 @@ export function serviciosFirebase(cfg: ConfigAdminFirebase): ServiciosFirebase {
   const auth = initializeAuth(app, {
     persistence: cfg.persistencia === 'memoria' ? inMemoryPersistence : browserSessionPersistence
   });
+  // Correos de Firebase Authentication (restablecimiento de contraseña) en español.
+  auth.languageCode = 'es';
   const db = getFirestore(app);
   const emulador = cfg.emulador || null;
   if (emulador) {

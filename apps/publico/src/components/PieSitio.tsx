@@ -5,6 +5,7 @@
 // confidencialidad y el pie tiene el botón «Instalar aplicación PIA».
 import { useLocale, useTranslations } from 'next-intl';
 import { BotonInstalar } from '@/features/pwa/BotonInstalar';
+import { AvisoPrivacidad } from '@/features/visitas/AvisoPrivacidad';
 import { usePathname } from '@/i18n/navigation';
 import { urlImagen } from '@/lib/imagenes';
 import { ENLACES_EXTERNOS, PAGINAS, hrefPagina, paginaDeRuta, type ClavePagina } from '@/lib/rutas';
@@ -118,6 +119,7 @@ export function PieSitio() {
         </div>
         <div className="footer-bottom">
           <p>{ts('footer.copyright')}</p>
+          <AvisoPrivacidad />
           <div className="pwa-pie-instalar">
             <BotonInstalar ubicacion="pie" className="pwa-boton-pie" />
           </div>

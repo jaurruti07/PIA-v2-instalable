@@ -123,7 +123,15 @@ export function CintaIndicadores({ modulo, etiqueta, valores, banderas = SIN_BAN
           <p className="cinta-vacia">{t('sinIndicadores')}</p>
         ) : (
           <div className="cinta-marco" {...(enCarrusel ? carrusel.manejadores : {})}>
-            <ul ref={pista} className={clases} aria-busy={!valores}>
+            {/* En carrusel la lista se desplaza: enfocable para moverla con el teclado (WCAG 2.1.1). */}
+            <ul
+              ref={pista}
+              className={clases}
+              aria-busy={!valores}
+              aria-label={enCarrusel ? etiqueta : undefined}
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- región desplazable: debe poder enfocarse para desplazarla con el teclado (axe scrollable-region-focusable)
+              tabIndex={enCarrusel ? 0 : undefined}
+            >
               {kpis.map((k) => {
                 const tx = texto(k);
                 return (

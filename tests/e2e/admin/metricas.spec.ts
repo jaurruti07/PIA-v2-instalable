@@ -25,9 +25,9 @@ const publicado = async () => paquete<Portal>((await db.doc('published_data/port
 
 test('operador del portal: crear, ocultar, reordenar, conflicto, editar y eliminar métricas', async ({ page }) => {
   await ingresar(page, operador);
-  await expect(page.getByRole('heading', { name: 'Tablero', exact: true })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'Métricas del portal' }).click();
-  await expect(page.getByRole('heading', { name: 'Métricas del portal', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name: 'Métricas de portada' }).click();
+  await expect(page.getByRole('heading', { name: 'Métricas de portada', level: 1 })).toBeVisible();
   await expect(page.getByText('4 de 4 métricas.')).toBeVisible();
   const resumen = page.getByRole('list', { name: 'Resumen de métricas' });
   await expect(resumen).toContainText('4 / 4');
@@ -42,7 +42,10 @@ test('operador del portal: crear, ocultar, reordenar, conflicto, editar y elimin
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(alerta(page)).toContainText('Revise los 2 campos marcados.');
   await dialogo.getByLabel('Valor').fill('42');
-  await dialogo.getByLabel('Ícono de la galería').selectOption('fas fa-eye');
+  // Galería con vista previa: se elige la tarjeta del ícono (radio).
+  // (el radio está oculto a la vista dentro de su tarjeta: se activa como lo haría un clic en ella)
+  await dialogo.getByRole('radio', { name: 'Transparencia' }).dispatchEvent('click');
+  await expect(dialogo.getByRole('radio', { name: 'Transparencia' })).toBeChecked();
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByText('5 de 5 métricas.')).toBeVisible();
@@ -86,8 +89,9 @@ test('operador del portal: crear, ocultar, reordenar, conflicto, editar y elimin
   expect(pub.metricas.map((m) => m.id)).toEqual([1, 2, 3, 4]);
   expect(JSON.stringify(pub)).not.toContain('pruebas.invalid');
 
-  const logs = await db.collection('pia_audit_logs').where('module', '==', 'portal').where('target', '==', 'data_portal (FIREBASE)').get();
+  const logs = await db.collection('pia_audit_logs').where('module', '==', 'metricas').get();
   const detalles = logs.docs.map((d) => String(d.get('details')));
-  expect(detalles).toContain("Nueva métrica creada en el Portal Principal: 'Métrica E2E' (42)");
-  expect(detalles).toContain("Métrica #5 ('Métrica E2E') eliminada del Portal Principal");
+  expect(detalles.some((d) => d.startsWith('Métrica #5 «Métrica E2E» (42) creada en la portada.'))).toBe(true);
+  expect(detalles.some((d) => d.startsWith('Métrica #5 «Métrica E2E» eliminada de la portada.'))).toBe(true);
+  expect(logs.docs.map((d) => String(d.get('target')))).toContain('Métrica E2E');
 });

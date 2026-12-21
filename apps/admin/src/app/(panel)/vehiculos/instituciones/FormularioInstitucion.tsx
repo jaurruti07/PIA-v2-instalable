@@ -87,9 +87,9 @@ export function FormularioInstitucion({ tituloId, inicial, editando, error, camp
         <fieldset key={i} className="grupo tarjeta-casillas">
           <legend>Documento {i + 1}</legend>
           <div className="rejilla">
-            <Campo etiqueta="Tipo" value={d.tipo ?? ''} onChange={(e) => documento(i, 'tipo', e.target.value)} error={campos[`documento_${i}_tipo`]} maxLength={180} />
-            <Campo etiqueta="Título" value={d.titulo} onChange={(e) => documento(i, 'titulo', e.target.value)} obligatorio error={campos[`documento_${i}_titulo`]} maxLength={350} />
-            <Campo etiqueta="Dirección" type="url" value={d.url} onChange={(e) => documento(i, 'url', e.target.value)} obligatorio error={campos[`documento_${i}_url`]} maxLength={700} placeholder="https://…" />
+            <Campo etiqueta={`Tipo del documento ${i + 1}`} value={d.tipo ?? ''} onChange={(e) => documento(i, 'tipo', e.target.value)} error={campos[`documento_${i}_tipo`]} maxLength={180} />
+            <Campo etiqueta={`Nombre del documento ${i + 1}`} value={d.titulo} onChange={(e) => documento(i, 'titulo', e.target.value)} obligatorio error={campos[`documento_${i}_titulo`]} maxLength={350} />
+            <Campo etiqueta={`Dirección del documento ${i + 1}`} type="url" value={d.url} onChange={(e) => documento(i, 'url', e.target.value)} obligatorio error={campos[`documento_${i}_url`]} maxLength={700} placeholder="https://…" />
           </div>
           <button type="button" className="boton pequeno peligro" onClick={() => setV((x) => ({ ...x, documentosPublicos: x.documentosPublicos.filter((_, j) => j !== i) }))}>
             Quitar documento {i + 1}

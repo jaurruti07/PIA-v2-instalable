@@ -4,7 +4,7 @@
 // lo mismo que model.js en toda la tabla (comprobado hasta su borrado, el 2026-12-18).
 
 import { describe, expect, it } from 'vitest';
-import { formatPlateInput, normalizePlate, plateCandidates, vehicleDocId } from '../src/placa';
+import { formatPlateInput, lecturaSat, normalizePlate, plateCandidates, vehicleDocId } from '../src/placa';
 import { heredado } from './oraculo-heredado';
 
 // [entrada, resultado esperado]
@@ -106,5 +106,27 @@ describe('vehicleDocId y formatPlateInput', () => {
     expect(formatPlateInput('o123abc')).toBe('O-123ABC');
     expect(formatPlateInput(' tc 901 stu ')).toBe('TC-901STU');
     expect(formatPlateInput('')).toBe('');
+  });
+});
+
+describe('lecturaSat (forma de SAT en el panel)', () => {
+  it('una sola lectura para O0, P0, MO0… (se anuncia, no se pregunta)', () => {
+    expect(lecturaSat('O0-948QXW')).toEqual({ tipoSat: 'O0', placas: ['O-948QXW'] });
+    expect(lecturaSat(' p0 648 bcb ')).toEqual({ tipoSat: 'P0', placas: ['P-648BCB'] });
+    expect(lecturaSat('MO0-777QXW')).toEqual({ tipoSat: 'MO0', placas: ['MO-777QXW'] });
+  });
+  it('M0 tiene dos lecturas, M y MO, en cualquier forma de escribirlo', () => {
+    for (const escrita of ['M0-777QXW', 'm0777qxw', 'M0 777 QXW', 'M-0777QXW']) {
+      expect(lecturaSat(escrita)).toEqual({ tipoSat: 'M0', placas: ['M-777QXW', 'MO-777QXW'] });
+    }
+  });
+  it('null si no es la forma de SAT (estándar, antiguo, inválido)', () => {
+    for (const escrita of ['O-948QXW', 'MO-777QXW', 'M-777QXW', 'M0-80296', '0-001BBH', '', 'xx']) {
+      expect(lecturaSat(escrita)).toBeNull();
+    }
+  });
+  it('normalizePlate y plateCandidates no cambian (la búsqueda pública prueba M y MO)', () => {
+    expect(normalizePlate('M0-777QXW')).toBe('M-777QXW');
+    expect(plateCandidates('M0-777QXW')).toEqual(['M-777QXW', 'MO-777QXW']);
   });
 });

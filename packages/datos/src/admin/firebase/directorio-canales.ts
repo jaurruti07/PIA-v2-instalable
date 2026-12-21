@@ -11,7 +11,7 @@
 // ./datos.ts crea el contexto (sesión, bitácora, publicación) y mezcla estas operaciones en AdminData.
 
 import {
-  doc, getDoc, runTransaction, serverTimestamp, Timestamp, where, writeBatch,
+  doc, getDoc, serverTimestamp, Timestamp, where,
   type DocumentData, type Firestore, type QueryConstraint
 } from 'firebase/firestore/lite';
 import type { BundleKey } from '../../tipos';
@@ -28,14 +28,15 @@ import {
   validarDirectorio, type EntradaDirectorio, type RegistroDirectorio, type RegistroDirectorioAdmin
 } from '../directorio';
 import { ErrorDatos, MENSAJES } from '../errores';
+import { nombreConSiglas } from '../bitacora';
 import { paqueteADoc, type DocPia } from '../modelo';
 import type { PerfilOperador } from '../permisos';
 import { jsonEstable, versionDe } from '../utilidades';
+import { conservarSinTocar, type Auditoria, type EntradaAuditoria } from './auditoria';
+import { difiereDelGuardado } from '../auditoria';
 
 type Obj = Record<string, unknown>;
 
-/** Entrada de bitácora (misma forma que bitacora() de ./datos.ts). */
-interface EntradaBitacoraModulo { action: string; module: string; recordId?: string; details?: string; target?: string }
 
 /** Lo que ./datos.ts comparte con este módulo (mismas funciones internas que usan vehículos). */
 export interface ContextoModulos {
@@ -45,7 +46,10 @@ export interface ContextoModulos {
   listarTodo(nombre: string, ...filtros: QueryConstraint[]): Promise<Obj[]>;
   escribirDoc(d: DocPia): Promise<void>;
   regenerar(claves: readonly BundleKey[], regenerador: (k: BundleKey) => Promise<void>): Promise<BundleKey[]>;
-  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>, entrada: EntradaBitacoraModulo): Promise<ResultadoEscritura<T>>;
+  /** Transacción con la bitácora en la misma escritura (./auditoria.ts). */
+  transaccion: Auditoria['transaccion'];
+  /** Publica después de guardar y arma el ResultadoEscritura (la bitácora ya se escribió). */
+  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>): Promise<ResultadoEscritura<T>>;
   firma(p: PerfilOperador): string;
   correoCuenta(): string;
 }
@@ -142,16 +146,24 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
     return { showProtocolos: c.showProtocolos, showDashboardCnc: c.showDashboardCnc, actualizado: c.updatedAt };
   }
 
-  /** Crea el documento con el siguiente id libre (transacción: si otro lo tomó, prueba el siguiente). */
-  async function crearConIdLibre(coleccion: string, docIdDe: (id: number) => string, armar: (id: number) => Obj): Promise<number> {
+  /**
+   * Crea el registro con el siguiente id libre: el documento principal y sus hijos (enlaces) en UNA
+   * transacción con la bitácora; si otro operador tomó el id, prueba el siguiente. Nunca queda a medio
+   * crear (las reglas de los hijos exigen con existsAfter() que el padre exista al terminar).
+   */
+  async function crearConIdLibre(coleccion: string, armar: (id: number) => DocPia[], entrada: (id: number) => EntradaAuditoria): Promise<number> {
     let id = siguienteId(await ctx.listarTodo(coleccion));
     for (let intento = 0; intento < INTENTOS_ID; intento++, id++) {
-      const ref = doc(db, coleccion, docIdDe(id));
-      const libre = await runTransaction(db, async (tx) => {
+      const docs = armar(id);
+      const [principal] = docs;
+      if (!principal) throw new ErrorDatos('interno', MENSAJES.interno);
+      const ref = doc(db, principal.collection, principal.id);
+      const n = id;
+      const libre = await ctx.transaccion(async (tx) => {
         if ((await tx.get(ref)).exists()) return false;
-        tx.set(ref, { ...armar(id), updatedAt: serverTimestamp() });
+        for (const d of docs) tx.set(doc(db, d.collection, d.id), { ...d.data, updatedAt: serverTimestamp() });
         return true;
-      });
+      }, () => entrada(n));
       if (libre) return id;
     }
     throw new ErrorDatos('conflicto', 'Otros operadores están creando registros al mismo tiempo. Intente de nuevo.');
@@ -173,25 +185,14 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
       const p = ctx.exigirModulo('directorio');
       const v = validarDirectorio(entrada);
       const registro = (id: number): RegistroDirectorio => ({ id, ...v, latitud: 0, longitud: 0, ultima_actualizacion: fechaActualizacionDirectorio() });
-      // Fase 1: el documento padre (las reglas de los enlaces verifican con exists() que ya exista).
-      const id = await crearConIdLibre(COLECCIONES.directorio, (n) => directorioDocId(n), (n) => registroDirectorioADocs(registro(n))[0].data as unknown as Obj);
-      // Fase 2: los enlaces.
-      const [, ...enlaces] = registroDirectorioADocs(registro(id));
-      if (enlaces.length) {
-        try {
-          const lote = writeBatch(db);
-          for (const e of enlaces) lote.set(doc(db, e.collection, e.id), { ...e.data, updatedAt: serverTimestamp() });
-          await lote.commit();
-        } catch {
-          await ctx.regenerar(['directorio'], publicarClave);
-          throw new ErrorDatos('interno', `Se creó el registro #${id} (${v.nombre_institucion}), pero no se pudieron guardar sus enlaces. Edítelo para agregarlos de nuevo.`);
-        }
-      }
+      const nombre = nombreConSiglas(v.nombre_institucion, v.siglas);
+      // Padre y enlaces en una sola transacción con la bitácora.
+      const id = await crearConIdLibre(COLECCIONES.directorio, (n) => registroDirectorioADocs(registro(n)) as unknown as DocPia[], (n) => ({
+        action: 'CREACIÓN', module: 'directorio', recordId: String(n), target: nombre,
+        details: `Registro #${n} «${nombre}» creado en el Directorio por ${ctx.firma(p)}.`
+      }));
       const { valor } = await leerDirectorio(id);
-      return ctx.terminar(valor, publicar('directorio'), {
-        action: 'CREACIÓN', module: 'directorio', recordId: String(id),
-        details: `Registro ID ${id} creado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicar('directorio'));
     }),
 
     actualizarRegistroDirectorio: (id, entrada, version) => ctx.protegido(async () => {
@@ -204,7 +205,9 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
       });
       const deseados = new Map(enlaces.map((e) => [e.id, e]));
       const marcaLeida = marca(actual.padre);
-      await runTransaction(db, async (tx) => {
+      const nombre = nombreConSiglas(v.nombre_institucion, v.siglas);
+      const antes = nombreConSiglas(actual.valor.nombre_institucion, actual.valor.siglas);
+      await ctx.transaccion(async (tx) => {
         // El padre se reescribe siempre: su updatedAt es la marca de concurrencia del registro y sus enlaces.
         const ref = doc(db, COLECCIONES.directorio, actual.docId);
         const vigente = await tx.get(ref);
@@ -213,16 +216,17 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
         for (const e of actual.enlaces) {
           const enlaceId = String(e.docId);
           const deseado = deseados.get(enlaceId);
+          tx.conocido(doc(db, COLECCIONES.directorioEnlaces, enlaceId), e);
           if (!deseado) tx.delete(doc(db, COLECCIONES.directorioEnlaces, enlaceId));
           else if (jsonEstable(deseado.data) === jsonEstable(e)) deseados.delete(enlaceId);
         }
         for (const e of deseados.values()) tx.set(doc(db, e.collection, e.id), { ...e.data, updatedAt: serverTimestamp() });
+      }, {
+        action: 'ACTUALIZACIÓN', module: 'directorio', recordId: String(id), target: nombre,
+        details: `Registro #${id} «${nombre}» actualizado en el Directorio${antes !== nombre ? ` (antes «${antes}»)` : ''} por ${ctx.firma(p)}.`
       });
       const { valor } = await leerDirectorio(id);
-      return ctx.terminar(valor, publicar('directorio'), {
-        action: 'ACTUALIZACIÓN', module: 'directorio', recordId: String(id),
-        details: `Registro ID ${id} actualizado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicar('directorio'));
     }),
 
     eliminarRegistroDirectorio: (id, version) => ctx.protegido(async () => {
@@ -230,17 +234,22 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
       const actual = await leerDirectorio(idValido(id));
       if (actual.valor.version !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
       const marcaLeida = marca(actual.padre);
-      await runTransaction(db, async (tx) => {
+      const nombre = nombreConSiglas(actual.valor.nombre_institucion, actual.valor.siglas);
+      await ctx.transaccion(async (tx) => {
         const ref = doc(db, COLECCIONES.directorio, actual.docId);
         const vigente = await tx.get(ref);
         if (!vigente.exists() || marca(vigente.data()) !== marcaLeida) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
-        for (const e of actual.enlaces) tx.delete(doc(db, COLECCIONES.directorioEnlaces, String(e.docId)));
         tx.delete(ref);
+        for (const e of actual.enlaces) {
+          const refEnlace = doc(db, COLECCIONES.directorioEnlaces, String(e.docId));
+          tx.conocido(refEnlace, e);
+          tx.delete(refEnlace);
+        }
+      }, {
+        action: 'ELIMINACIÓN', module: 'directorio', recordId: String(id), target: nombre,
+        details: `Registro #${id} «${nombre}» eliminado del Directorio, con sus enlaces, por ${ctx.firma(p)}.`
       });
-      return ctx.terminar(null, publicar('directorio'), {
-        action: 'ELIMINACIÓN', module: 'directorio', recordId: String(id),
-        details: `Registro ID ${id} eliminado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(null, publicar('directorio'));
     }),
 
     // =========================================================================
@@ -256,12 +265,12 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
     crearCanal: (entrada: EntradaCanal) => ctx.protegido(async () => {
       const p = ctx.exigirModulo('canales');
       const v = validarCanal(entrada);
-      const id = await crearConIdLibre(COLECCIONES.canales, (n) => canalDocId(n), (n) => canalADoc(canalValidadoARegistro(n, v)).data as unknown as Obj);
+      const id = await crearConIdLibre(COLECCIONES.canales, (n) => [canalADoc(canalValidadoARegistro(n, v)) as unknown as DocPia], (n) => ({
+        action: 'CREACIÓN', module: 'canales', recordId: String(n), target: v.institucion,
+        details: `Registro #${n} «${v.institucion}» creado en Canales por ${ctx.firma(p)}.`
+      }));
       const valor = await leerCanal(id);
-      return ctx.terminar(valor, publicar('canales'), {
-        action: 'CREACIÓN', module: 'canales', recordId: String(id),
-        details: `Registro ID ${id} creado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicar('canales'));
     }),
 
     actualizarCanal: (id, entrada, version) => ctx.protegido(async () => {
@@ -270,33 +279,46 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
       const v = validarCanal(entrada);
       const d = canalADoc(canalValidadoARegistro(id, v));
       const ref = doc(db, COLECCIONES.canales, docId);
-      await runTransaction(db, async (tx) => {
+      let antes = '';
+      await ctx.transaccion(async (tx) => {
         const actual = await tx.get(ref);
         if (!actual.exists()) throw new ErrorDatos('no-encontrado', MENSAJES.noEncontrado);
-        if (aCanalAdmin(actual.data(), docId).version !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
-        tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
-      });
+        const previo = aCanalAdmin(actual.data(), docId);
+        if (previo.version !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
+        antes = previo.institucion;
+        // `canales` (cuántos canales tiene) se calcula de los campos. Si ningún campo del formulario
+        // cambió, se conserva el número guardado aunque no cuadre: guardar sin cambios no corrige datos
+        // a escondidas (6.ª ronda: un número desactualizado en la semilla se «arreglaba» al abrir y
+        // guardar, con entrada en la bitácora). Con un cambio real, el número se recalcula y se ve.
+        const guardado = actual.data();
+        const mismoNumero = { ...d.data, canales: guardado.canales as unknown };
+        const nuevo = difiereDelGuardado(guardado, conservarSinTocar(guardado, mismoNumero)) ? d.data : mismoNumero;
+        tx.set(ref, { ...nuevo, updatedAt: serverTimestamp() });
+      }, () => ({
+        action: 'ACTUALIZACIÓN', module: 'canales', recordId: String(id), target: v.institucion,
+        details: `Registro #${id} «${v.institucion}» actualizado en Canales${antes && antes !== v.institucion ? ` (antes «${antes}»)` : ''} por ${ctx.firma(p)}.`
+      }));
       const valor = await leerCanal(id);
-      return ctx.terminar(valor, publicar('canales'), {
-        action: 'ACTUALIZACIÓN', module: 'canales', recordId: String(id),
-        details: `Registro ID ${id} actualizado en FIREBASE por ${ctx.firma(p)}`
-      });
+      return ctx.terminar(valor, publicar('canales'));
     }),
 
     eliminarCanal: (id, version) => ctx.protegido(async () => {
       const p = ctx.exigirModulo('canales');
       const docId = canalDocId(idValido(id));
       const ref = doc(db, COLECCIONES.canales, docId);
-      await runTransaction(db, async (tx) => {
+      let nombre = '';
+      await ctx.transaccion(async (tx) => {
         const actual = await tx.get(ref);
         if (!actual.exists()) throw new ErrorDatos('no-encontrado', MENSAJES.noEncontrado);
-        if (aCanalAdmin(actual.data(), docId).version !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
+        const previo = aCanalAdmin(actual.data(), docId);
+        if (previo.version !== version) throw new ErrorDatos('conflicto', MENSAJES.conflicto);
+        nombre = previo.institucion;
         tx.delete(ref);
-      });
-      return ctx.terminar(null, publicar('canales'), {
-        action: 'ELIMINACIÓN', module: 'canales', recordId: String(id),
-        details: `Registro ID ${id} eliminado en FIREBASE por ${ctx.firma(p)}`
-      });
+      }, () => ({
+        action: 'ELIMINACIÓN', module: 'canales', recordId: String(id), target: nombre,
+        details: `Registro #${id} «${nombre}» eliminado de Canales por ${ctx.firma(p)}.`
+      }));
+      return ctx.terminar(null, publicar('canales'));
     }),
 
     // --- configuración de la página -------------------------------------------
@@ -307,7 +329,7 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
     }),
 
     cambiarConfigCanales: (cambio: CambioConfigCanales) => ctx.protegido(async () => {
-      ctx.exigirModulo('canales');
+      const p = ctx.exigirModulo('canales');
       const tieneProt = cambio.showProtocolos !== undefined;
       const tieneDash = cambio.showDashboardCnc !== undefined;
       if (!tieneProt && !tieneDash) throw new ErrorDatos('validacion', 'Debe indicar al menos una opción de configuración.');
@@ -318,7 +340,11 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
       // igual que el heredado): la transacción relee el documento para no pisar un cambio simultáneo.
       const ref = doc(db, COLECCIONES.canalesConfig, DOC_CONFIG_CANALES);
       let siguiente = { showProtocolos: false, showDashboardCnc: false, updatedAt: '', updatedBy: '' };
-      await runTransaction(db, async (tx) => {
+      const entrada = (): EntradaAuditoria => ({
+        action: 'ACTUALIZACIÓN', module: 'canales', target: 'Configuración de la página de Canales', recordId: 'config',
+        details: `Configuración de la página pública de Canales: protocolos ${siguiente.showProtocolos ? 'visibles' : 'ocultos'}, tablero de la CNC ${siguiente.showDashboardCnc ? 'visible' : 'oculto'}. Por ${ctx.firma(p)}.`
+      });
+      await ctx.transaccion(async (tx) => {
         const snap = await tx.get(ref);
         const previo = docsAConfigCanales(snap.exists() ? [snap.data()] : []);
         siguiente = {
@@ -330,12 +356,9 @@ export function crearOperacionesDirectorioCanales(ctx: ContextoModulos): Operaci
         const [d] = configCanalesADocs(siguiente);
         if (!d) throw new ErrorDatos('interno', MENSAJES.interno);
         tx.set(ref, { ...d.data, updatedAt: serverTimestamp() });
-      });
+      }, entrada);
       const valor: ConfigCanalesAdmin = { showProtocolos: siguiente.showProtocolos, showDashboardCnc: siguiente.showDashboardCnc, actualizado: siguiente.updatedAt };
-      return ctx.terminar(valor, publicar('canales_settings'), {
-        action: 'ACTUALIZACIÓN', module: 'canales', target: 'canales_settings (FIREBASE)', recordId: 'config',
-        details: `Configuración de visibilidad pública de Canales actualizada (Protocolos: ${valor.showProtocolos ? 'Visible' : 'Oculto'}, Dashboard CNC: ${valor.showDashboardCnc ? 'Visible' : 'Oculto'})`
-      });
+      return ctx.terminar(valor, publicar('canales_settings'));
     })
   };
 }

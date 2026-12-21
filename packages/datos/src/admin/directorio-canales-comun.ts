@@ -3,8 +3,10 @@
 // URL) del panel.
 
 import { canalNoDisponible } from '../canales';
+import { problemaAscii, problemaTelefono } from '../caracteres';
 import { safeHref } from '../seguridad';
-import { limpiarTexto } from './validacion';
+import { limpiarTexto } from './limpiar-texto';
+import { mensajeMaximo, textoAcotado } from './mensajes-campo';
 
 export type Campos = Record<string, string>;
 export { agruparPor, bool, int, num, porNumero, str, type Obj } from './conversion';
@@ -13,15 +15,8 @@ export { agruparPor, bool, int, num, porNumero, str, type Obj } from './conversi
 // Validación por campo (mensajes listos para mostrar; las reglas siguen siendo la barrera real)
 // ---------------------------------------------------------------------------
 
-export function textoCampo(campos: Campos, nombre: string, valor: unknown, etiqueta: string, { min = 0, max }: { min?: number; max: number }): string {
-  const t = limpiarTexto(valor);
-  if (min > 0 && t.length < min) {
-    campos[nombre] = min === 1 ? `${etiqueta} es obligatorio.` : `${etiqueta} debe tener al menos ${min} caracteres.`;
-  } else if (t.length > max) {
-    campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
-  }
-  return t;
-}
+/** Texto con mínimo y máximo de caracteres (ver ./mensajes-campo.ts). */
+export const textoCampo = textoAcotado;
 
 /** Dirección web absoluta http(s) aceptada por safeHref (sin espacios, comillas ni ángulos). */
 export function esUrlWeb(t: string): boolean {
@@ -34,7 +29,9 @@ export function urlCampo(campos: Campos, nombre: string, valor: unknown, etiquet
   const t = limpiarTexto(valor);
   if (!t) return '';
   if (t.length > max) {
-    campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
+    campos[nombre] = mensajeMaximo(etiqueta, max, t.length);
+  } else if (problemaAscii(t)) {
+    campos[nombre] = problemaAscii(t);
   } else if (!(permitirNoDisponible && canalNoDisponible(t)) && !esUrlWeb(t)) {
     campos[nombre] = `${etiqueta} debe ser una sola dirección que empiece con http:// o https:// (sin espacios).`;
   }
@@ -51,7 +48,11 @@ export function correoCampo(campos: Campos, nombre: string, valor: unknown, etiq
   const t = limpiarTexto(valor);
   if (!t) return '';
   if (t.length > max) {
-    campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
+    campos[nombre] = mensajeMaximo(etiqueta, max, t.length);
+    return t;
+  }
+  if (problemaAscii(t)) {
+    campos[nombre] = problemaAscii(t, etiqueta);
     return t;
   }
   if (permitirNoDisponible && canalNoDisponible(t)) return t;
@@ -65,12 +66,18 @@ export function correoCampo(campos: Campos, nombre: string, valor: unknown, etiq
   return t;
 }
 
-/** Teléfono opcional: texto libre con al menos un dígito («2374-3000 ext. 100», «PBX 1514»). */
+/**
+ * Palabras que admite un teléfono además de números y signos: extensiones, PBX y «y»/«o» entre números
+ * («2374-3000 ext. 100 y 101», «PBX: 1504», «7766 1366 o 7766 7187, extensión 111»), como en los datos.
+ */
+/** Teléfono opcional: texto corto sin invisibles ni otros alfabetos (problemaTelefono de ../caracteres). */
 export function telefonoCampo(campos: Campos, nombre: string, valor: unknown, etiqueta: string, { max, permitirNoDisponible = false }: { max: number; permitirNoDisponible?: boolean }): string {
   const t = limpiarTexto(valor);
   if (!t) return '';
-  if (t.length > max) campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
-  else if (!(permitirNoDisponible && canalNoDisponible(t)) && !/\d/.test(t)) campos[nombre] = `${etiqueta} debe incluir al menos un número.`;
-  else if (/[<>"`]/.test(t)) campos[nombre] = `${etiqueta} contiene caracteres no permitidos.`;
+  if (t.length > max) campos[nombre] = mensajeMaximo(etiqueta, max, t.length);
+  else if (!(permitirNoDisponible && canalNoDisponible(t))) {
+    const problema = problemaTelefono(t);
+    if (problema) campos[nombre] = `${etiqueta} ${problema}`;
+  }
   return t;
 }

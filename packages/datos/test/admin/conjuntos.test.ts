@@ -97,14 +97,18 @@ describe('paquetes públicos: paquetesDeConjuntos = buildBundles', () => {
 });
 
 describe('«Exportar todo»: conjuntosExportacion = docsToDatasets', () => {
+  // Conjuntos sin equivalente en el heredado (se prueban en respaldo-completo.test.ts).
+  const NUEVOS = new Set(['textosI18n', 'usuarios', 'flota']);
+  const heredados = () => Object.keys(CONJUNTOS_EXPORTACION).filter((n) => !NUEVOS.has(n));
+
   it('todos los conjuntos desde las colecciones de la semilla', () => {
-    const nombres = Object.keys(CONJUNTOS_EXPORTACION);
+    const nombres = heredados();
     const esperado = heredado('docsToDatasets', porColeccion) as Obj;
     expect(conjuntosExportacion(porColeccion, nombres)).toEqual(Object.fromEntries(nombres.map((n) => [n, esperado[n]])));
   });
 
   it('colecciones vacías', () => {
-    const nombres = Object.keys(CONJUNTOS_EXPORTACION);
+    const nombres = heredados();
     const esperado = heredado('docsToDatasets', {}) as Obj;
     expect(conjuntosExportacion({}, nombres)).toEqual(Object.fromEntries(nombres.map((n) => [n, esperado[n]])));
   });

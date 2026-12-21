@@ -8,9 +8,10 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatPlateInput, normalizePlate, type Vehiculo } from '@pia/datos';
+import type { OrigenBusqueda } from '@pia/datos/visitas';
 import { useAvisos } from '@/components/Avisos';
 import { INFO_IDIOMAS, esIdioma } from '@/i18n/idiomas';
-import { datos } from '@/lib/datos';
+import { datos, visitas } from '@/lib/datos';
 import { TarjetaResultado, type Resultado } from './TarjetaResultado';
 import { useBusquedaPorVoz } from '@/lib/useBusquedaPorVoz';
 import { useCatalogo } from './useCatalogo';
@@ -41,7 +42,7 @@ export function BusquedaPlaca() {
   const institucionesRef = useRef(instituciones);
   useEffect(() => { institucionesRef.current = instituciones; }, [instituciones]);
 
-  const buscar = useCallback(async (entrada: string) => {
+  const buscar = useCallback(async (entrada: string, origen: OrigenBusqueda) => {
     if (!entrada.trim()) { setResultado(null); setPista(false); return; }
     const placa = normalizePlate(entrada);
     if (!placa) { setResultado(null); setPista(true); return; }
@@ -53,10 +54,13 @@ export function BusquedaPlaca() {
     setOcupado(true);
     try {
       const v: Vehiculo | null = await datos().getVehicleByPlate(placa, { catalogInstituciones: institucionesRef.current });
+      // Auditoría: la placa normalizada y si existe (dato público; decisión del CNC).
+      visitas().evento('busqueda', { placa, resultado: v ? 'encontrada' : 'no_encontrada', origen });
       if (seq !== secuencia.current) return;
       setResultado(v ? { tipo: 'encontrado', vehiculo: v, buscada: placa } : { tipo: 'noEncontrado', placa });
     } catch (error) {
       console.error('Error al consultar la placa:', error);
+      visitas().evento('busqueda', { placa, resultado: 'error', origen });
       if (seq === secuencia.current) setResultado({ tipo: 'error', placa });
     } finally {
       ocupadoRef.current = false;
@@ -64,15 +68,15 @@ export function BusquedaPlaca() {
     }
   }, []);
 
-  const buscarTexto = useCallback((valor: string) => {
+  const buscarTexto = useCallback((valor: string, origen: OrigenBusqueda) => {
     const formateado = formatPlateInput(valor);
     setTexto(formateado);
-    void buscar(formateado);
+    void buscar(formateado, origen);
   }, [buscar]);
 
   const voz = useBusquedaPorVoz({
     lang: esIdioma(idioma) && idioma === 'en' ? INFO_IDIOMAS.en.lang : 'es-ES',
-    onTexto: buscarTexto
+    onTexto: (v: string) => buscarTexto(v, 'voz')
   });
 
   useEffect(() => {
@@ -94,7 +98,7 @@ export function BusquedaPlaca() {
       <form
         className="search-box-main"
         role="search"
-        onSubmit={(e) => { e.preventDefault(); buscarTexto(texto); }}
+        onSubmit={(e) => { e.preventDefault(); buscarTexto(texto, 'texto'); }}
       >
         <label htmlFor={inputId} className="sr-only">{t('etiqueta')}</label>
         <input
@@ -153,7 +157,7 @@ export function BusquedaPlaca() {
         <ul className="sample-plates" aria-labelledby={`${inputId}-ejemplos`}>
           {PLACAS_EJEMPLO.map((p) => (
             <li key={p}>
-              <button type="button" className="sample-plate" aria-label={t('buscarEjemplo', { placa: p })} onClick={() => buscarTexto(p)}>
+              <button type="button" className="sample-plate" aria-label={t('buscarEjemplo', { placa: p })} onClick={() => buscarTexto(p, 'ejemplo')}>
                 {p}
               </button>
             </li>
@@ -172,7 +176,7 @@ export function BusquedaPlaca() {
           onCerrar={() => setEscaner((s) => ({ ...s, abierto: false }))}
           onPlaca={(placa) => {
             setEscaner((s) => ({ ...s, abierto: false }));
-            buscarTexto(placa);
+            buscarTexto(placa, 'escaner');
           }}
         />
       ) : null}

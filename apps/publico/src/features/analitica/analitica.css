@@ -1,0 +1,112 @@
+/* Aviso de consentimiento de Google Analytics: barra compacta pegada al borde inferior, a todo el
+   ancho. No es modal. Mientras se muestra, <html class="con-aviso-analitica"> y la variable
+   --alto-aviso-analitica (la pone AvisoAnalitica.tsx con su alto medido) reservan ese espacio abajo y
+   suben los elementos flotantes por encima de la barra. */
+.aviso-analitica {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8990;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.6rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    background: #05111F;
+    color: #E8F1F8;
+    border-top: 1px solid rgba(0, 194, 224, 0.45);
+    box-shadow: 0 -8px 24px rgba(5, 17, 31, 0.28);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-align: left;
+}
+.aviso-analitica-texto { margin: 0; }
+.aviso-analitica-texto i { color: var(--cyan); margin-right: 0.25rem; }
+.aviso-analitica-acciones { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.aviso-analitica-boton {
+    flex: 1 1 0;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 194, 224, 0.7);
+    background: #0F2C59;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.aviso-analitica-boton:hover { background: #163B75; }
+/* «Más información»: enlace en la misma frase; área táctil de 24 px de alto (WCAG 2.5.8). */
+.aviso-analitica-mas {
+    display: inline-block;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #E8F1F8;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.aviso-analitica-mas:hover { color: var(--cyan); }
+.aviso-analitica-boton:focus-visible,
+.aviso-analitica-mas:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* Pantallas anchas (y teléfonos girados): texto y botones en una sola fila. */
+@media (min-width: 640px) {
+    .aviso-analitica {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+    }
+    .aviso-analitica-texto { flex: 0 1 760px; }
+    .aviso-analitica-boton { flex: 0 0 auto; }
+}
+
+/* Espacio reservado y elementos flotantes por encima de la barra. */
+html.con-aviso-analitica { scroll-padding-bottom: var(--alto-aviso-analitica, 0px); }
+html.con-aviso-analitica body { padding-bottom: var(--alto-aviso-analitica, 0px); }
+html.con-aviso-analitica .recorrido-boton { bottom: calc(var(--alto-aviso-analitica, 0px) + 12px); }
+html.con-aviso-analitica .pwa-sin-conexion { bottom: calc(var(--alto-aviso-analitica, 0px) + 66px); }
+html.con-aviso-analitica .aviso-flotante { bottom: calc(var(--alto-aviso-analitica, 0px) + 12px); }
+
+/* Primera pantalla (ronda 6): mientras la barra está abierta, la portada y la búsqueda de placas se
+   compactan para que sus controles principales no queden a medias bajo la barra al cargar, sin
+   desplazarse. Al decidir, la clase desaparece y vuelve el diseño original. */
+html.con-aviso-analitica .pagina-inicio .hero { min-height: calc(88vh - var(--alto-aviso-analitica, 0px)); }
+@media (max-width: 680px) {
+    html.con-aviso-analitica .pagina-inicio .hero-inner { padding-top: 1.75rem; }
+    html.con-aviso-analitica .pagina-inicio .hero-eyebrow { margin-bottom: 1rem; }
+    html.con-aviso-analitica .pagina-inicio .hero-actions { margin-top: 1.5rem; }
+}
+/* Teléfono girado (poca altura): la búsqueda de placas entra en la primera pantalla sobre la barra. */
+@media (max-height: 500px) {
+    html.con-aviso-analitica .search-hero { padding-top: 1.25rem; }
+    html.con-aviso-analitica .search-hero .badge { margin-bottom: 0.6rem; }
+    html.con-aviso-analitica .search-hero h1 { margin-bottom: 0.25rem; }
+    html.con-aviso-analitica .search-hero .sub { margin-bottom: 0.9rem; line-height: 1.5; }
+}
+
+/* Aviso de privacidad: decisión sobre Google Analytics. */
+.privacidad-ga-estado { font-weight: 600; }
+.privacidad-ga-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.privacidad-ga-boton {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 10px;
+    border: 1px solid #0F2C59;
+    background: #fff;
+    color: #0F2C59;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.privacidad-ga-boton[aria-pressed="true"] { background: #0F2C59; color: #fff; }
+.privacidad-ga-boton:focus-visible { outline: 3px solid #0F2C59; outline-offset: 2px; }

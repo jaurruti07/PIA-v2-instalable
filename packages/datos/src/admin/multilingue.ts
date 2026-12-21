@@ -18,12 +18,14 @@
 // multilingueADocs / docsAMultilingue: port de multilingualToDocs / docsToMultilingual (paridad en
 // test/admin/multilingue.test.ts).
 
+import { problemaCaracteres } from '../caracteres';
 import { toSafeDocId } from '../firebase/modelo';
 import { IDIOMAS_GUIA, MODULOS_GUIA } from '../guia-multilingue';
 import { resolverTexto } from '../textos-editables';
 import type { ResultadoEscritura } from './admin-data';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
+import { mensajeMaximo, mensajeObligatorio } from './mensajes-campo';
 import type { DocPia } from './modelo';
 import { MENSAJE_SOLO_TEXTO, type EntradaTexto, type IdiomaCatalogo } from './textos';
 import { huella, jsonEstable } from './utilidades';
@@ -168,10 +170,11 @@ function textoGuia(campos: Record<string, string>, campo: string, v: unknown, ma
     campos[campo] = `${etiqueta}: debe ser texto.`;
     return '';
   }
-  const t = v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
-  if (!t) campos[campo] = `${etiqueta} no puede quedar vacío. Para volver al original use «Restaurar».`;
-  else if (t.length > max) campos[campo] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
+  const t = v.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+  if (!t) campos[campo] = `${mensajeObligatorio(etiqueta)} Para volver al original use «Restaurar».`;
+  else if (t.length > max) campos[campo] = mensajeMaximo(etiqueta, max, t.length);
   else if (PROHIBIDO.test(t)) campos[campo] = MENSAJE_SOLO_TEXTO;
+  else if (problemaCaracteres(t)) campos[campo] = `${etiqueta} ${problemaCaracteres(t)}`;
   return t;
 }
 

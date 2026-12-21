@@ -2,7 +2,8 @@
 # Pruebas de integración y de extremo a extremo contra emuladores LIMPIOS (los de la CI).
 #
 # Lo arranca `npm run test:ci:emulador`, que envuelve este script en
-#   firebase emulators:exec --only firestore,auth --project demo-pia
+#   firebase emulators:exec --only firestore,auth,database --project demo-pia
+# (database: la auditoría de visitas en Realtime Database; las pruebas e2e cargan sus reglas)
 # (los emuladores nacen vacíos y se apagan al terminar). Pasos:
 #   1. Carga inicial (semilla) en el emulador.
 #   2. Vehículos: la exportación de prueba versionada (tests/fixtures/), porque la exportación real

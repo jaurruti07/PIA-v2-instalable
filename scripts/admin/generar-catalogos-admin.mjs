@@ -228,7 +228,32 @@ function estadoCatalogo(idioma) {
   return fs.existsSync(ruta) ? leerJson(ruta) : { origen: 'automatica', revisado: false, avisoPublico: true };
 }
 
-/** Contexto legible de cada clave: página + etiqueta del panel (textos editables) o sección. */
+/**
+ * Nombre legible de las partes de una clave (la pantalla Textos no muestra «ficha» ni «pwa › guia»).
+ * Lo que no está aquí se escribe separando palabras («riesgosFrecuentes» → «Riesgos frecuentes»).
+ */
+const PARTES_LEGIBLES = {
+  accesibilidad: 'Menú de accesibilidad', acciones: 'Botones de acción', ajuste: 'Ajustes', archivos: 'Archivos',
+  auditoria: 'Auditoría', avisoTraduccion: 'Aviso de traducción preliminar', busqueda: 'Búsqueda', camara: 'Escáner de placas',
+  catalogo: 'Catálogo (lista completa)', cerrar: 'Cerrar', cgc: 'Contraloría (CGC)', cinta: 'Cinta de indicadores',
+  columnas: 'Columnas', compartir: 'Compartir', comun: 'Textos comunes de la página', confirmar: 'Confirmación',
+  contadores: 'Contadores', criterios: 'Criterios', cumplimiento: 'Cumplimiento', datos: 'Datos',
+  definiciones: 'Definiciones', denuncia: 'Denuncia', descripcion: 'Descripción', detalle: 'Detalle', error: 'Error',
+  errores: 'Errores', estado: 'Estado', estados: 'Estados', exportar: 'Descargas (Excel, PDF)', faq: 'Preguntas frecuentes',
+  ficha: 'Ficha de la institución (ventana de detalle)', fichaPdf: 'Ficha en PDF', filtros: 'Filtros', forma: 'Formulario',
+  glosario: 'Glosario', grafica: 'Gráfica', heroe: 'Cabecera de la página', hojas: 'Hojas', idioma: 'Idioma',
+  imagenes: 'Imágenes', indicadores: 'Indicadores', kpi: 'Cifra', legal: 'Aviso legal', leyenda: 'Leyenda', lista: 'Vista de lista',
+  listado: 'Listado', menu: 'Menú', modo: 'Modo', niveles: 'Niveles', nivel: 'Nivel', paginacion: 'Paginación', paginas: 'Páginas',
+  pasos: 'Pasos', pie: 'Pie de página', privacidad: 'Aviso de privacidad', pwa: 'Aplicación instalable',
+  recoleccion: 'Recolección de datos', recorrido: 'Recorrido guiado', resultado: 'Resultado de la búsqueda',
+  resultados: 'Resultados', riesgosFrecuentes: 'Riesgos frecuentes', sinConexion: 'Sin conexión', sinDatos: 'Sin datos',
+  sitio: 'Todo el sitio', sobre: 'Acerca de', tablero: 'Tablero', tarjeta: 'Tarjetas', tema: 'Tema de colores',
+  tipos: 'Tipos', titulo: 'Título', ui: 'Pantalla principal', vigilando: 'Vigilancia', visor: 'Visor', vista: 'Vista', voz: 'Guía por voz'
+};
+const parteLegible = (p) => PARTES_LEGIBLES[p]
+  ?? (p.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^./, (c) => c.toUpperCase()));
+
+/** Contexto legible de cada clave: página + etiqueta del panel (textos editables) o parte de la página. */
 async function contextos(catEs) {
   const meta = (await metadatosAnteriores()) ?? {};
   const etiquetas = new Map();
@@ -246,7 +271,8 @@ async function contextos(catEs) {
         detalle = etiquetas.get(`${MODULO_DE_ESPACIO_TEXTOS[espacio] ?? ''}:${k}`) ?? etiquetas.get(`portal:${k}`) ?? '';
       }
       if (partes[0] === 'meta') detalle = 'Título o descripción de la página (pestaña del navegador y buscadores)';
-      out[espacio][clave] = `${PAGINA_DE_ESPACIO[espacio] ?? espacio} · ${detalle || `sección «${partes.slice(0, -1).join(' › ') || partes[0]}»`}`;
+      const seccion = (partes.length > 1 ? partes.slice(0, -1) : partes).map(parteLegible).join(' › ');
+      out[espacio][clave] = `${PAGINA_DE_ESPACIO[espacio] ?? espacio} · ${detalle || seccion}`;
     }
   }
   return out;

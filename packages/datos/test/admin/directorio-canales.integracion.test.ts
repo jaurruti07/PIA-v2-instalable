@@ -131,10 +131,15 @@ describe.runIf(ACTIVO)('Directorio y Canales contra los emuladores', () => {
     // Validación por campo antes de escribir.
     expect(await codigoDe(datos.crearRegistroDirectorio({ ...directorioNuevo, sitio_web: 'javascript:alert(1)' }))).toBe('validacion');
 
-    const logs = await adb.collection('pia_audit_logs').where('record_id', '==', String(r.id)).where('module', '==', 'directorio').get();
+    const logs = await adb.collection('pia_audit_logs').where('record_id', '==', r.docId).where('module', '==', 'directorio').get();
     const acciones = logs.docs.map((d) => String(d.get('action'))).sort();
     expect(acciones).toEqual(['ACTUALIZACIÓN', 'CREACIÓN']);
-    expect(String(logs.docs[0]?.get('details'))).toMatch(/^Registro ID \d+ (creado|actualizado) en FIREBASE por Operador \d+ \(/);
+    // La bitácora nombra el registro (los números se reutilizan tras borrar) y no habla del almacenamiento.
+    for (const d of logs.docs) {
+      expect(String(d.get('target'))).toContain(editado.valor.nombre_institucion);
+      expect(String(d.get('details'))).toMatch(/^Registro #\d+ «.+» (creado|actualizado) .*por .+ \(N\.º \d+\)\.$/);
+      expect(String(d.get('details'))).not.toMatch(/FIREBASE/i);
+    }
 
     await datos.eliminarRegistroDirectorio(r.id, editado.valor.version);
     expect((await adb.doc(`pia_directorio_acceso/${r.docId}`).get()).exists).toBe(false);
@@ -171,8 +176,10 @@ describe.runIf(ACTIVO)('Directorio y Canales contra los emuladores', () => {
     const pub = await adb.doc('published_data/canales_settings').get();
     expect(String(pub.get('payload'))).not.toContain(correoAdmin);
     expect(await paquete('canales_settings')).toMatchObject({ showProtocolos: !inicial.showProtocolos });
-    const log = await adb.collection('pia_audit_logs').where('record_id', '==', 'config').where('module', '==', 'canales').get();
-    expect(log.docs.some((d) => String(d.get('details')).startsWith('Configuración de visibilidad pública de Canales actualizada'))).toBe(true);
+    // record_id = id del documento escrito (rutas[0]); se busca por pantalla.
+    const log = await adb.collection('pia_audit_logs').where('module', '==', 'canales').get();
+    expect(log.docs.some((d) => String(d.get('details')).startsWith('Configuración de la página pública de Canales: protocolos '))).toBe(true);
+    expect(log.docs.some((d) => d.get('target') === 'Configuración de la página de Canales')).toBe(true);
   }, 60_000);
 
   it('permisos: un operador sin el módulo recibe «permiso»; el de directorio no ve canales', async () => {

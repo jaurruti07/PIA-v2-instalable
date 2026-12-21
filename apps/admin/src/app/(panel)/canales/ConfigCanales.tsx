@@ -8,7 +8,7 @@ import { useAvisos } from '@/components/Avisos';
 import { datos } from '@/lib/datos';
 import { mensajeError } from '@/lib/errores';
 import { fecha } from '@/lib/formato';
-import { avisoResultado } from '@/lib/resultado';
+import { useAvisarResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
 
 const OPCIONES: { clave: keyof CambioConfigCanales; titulo: string; descripcion: string }[] = [
@@ -18,6 +18,7 @@ const OPCIONES: { clave: keyof CambioConfigCanales; titulo: string; descripcion:
 
 export function ConfigCanales() {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const { valor: config, error, recargar, fijar } = useCarga<ConfigCanalesAdmin>(useCallback(() => datos().leerConfigCanales(), []));
   const [guardando, setGuardando] = useState(false);
 
@@ -26,8 +27,7 @@ export function ConfigCanales() {
     try {
       const r = await datos().cambiarConfigCanales({ [clave]: visible });
       fijar(r.valor);
-      const [texto, tipo] = avisoResultado(r, `«${titulo}» ahora está ${visible ? 'visible' : 'oculto'} en la página de Canales.`);
-      avisar(texto, tipo);
+      avisarResultado(r, `«${titulo}» ahora está ${visible ? 'visible' : 'oculto'} en la página de Canales.`);
     } catch (e) {
       avisar(mensajeError(e), 'error');
       recargar();

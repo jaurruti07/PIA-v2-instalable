@@ -3,6 +3,7 @@
 // la portada se oculta y el del pie queda deshabilitado con «PIA instalada».
 import { useTranslations } from 'next-intl';
 import { useAvisos } from '@/components/Avisos';
+import { visitas } from '@/lib/datos';
 import { instalarPwa, usePwa } from './estadoPwa';
 
 interface Props {
@@ -27,7 +28,10 @@ export function BotonInstalar({ ubicacion, className }: Props) {
       data-pia-instalar={ubicacion}
       disabled={enAplicacion}
       onClick={() => {
-        void instalarPwa().then((r) => { if (r === 'en-aplicacion') avisar(t('yaEnAplicacion')); });
+        void instalarPwa().then((r) => {
+          visitas().evento('instalar', { detalle: r });
+          if (r === 'en-aplicacion') avisar(t('yaEnAplicacion'));
+        });
       }}
     >
       <i className={icono} aria-hidden="true" /> <span>{texto}</span>

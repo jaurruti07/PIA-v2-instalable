@@ -105,8 +105,18 @@ describe('bitácora = auditLogToDoc / auditLogDocToJson', () => {
   it('mismo documento con id y fecha fijos', () => {
     const e = { uid: 'u1', email: 'a@b.gt', role: 'admin', action: 'CREACIÓN', module: 'vehiculos', target: 't', recordId: 'O-123ABC', details: 'd'.repeat(2000), timestampIso: '2026-12-18T00:00:00.000Z', logId: '1_abc' };
     const nuevo = bitacoraADoc(e);
-    expect(nuevo).toEqual(heredado('auditLogToDoc', e));
-    expect(docABitacora({ ...nuevo.data })).toEqual(heredado('auditLogDocToJson', nuevo.data));
+    // Campos nuevos (2026-12-20): `cambios` (antes/después), `rutas` (documentos escritos con la
+    // entrada) y `valores` (valores crudos del documento principal); el resto es idéntico al heredado.
+    const { cambios, rutas, valores, ...comunes } = nuevo.data;
+    expect(cambios).toEqual({});
+    expect(rutas).toEqual([]);
+    expect(valores).toEqual({ antes: {}, despues: {} });
+    expect({ ...nuevo, data: comunes }).toEqual(heredado('auditLogToDoc', e));
+    const { cambios: _c, cambiosDeclarados: _d, valores: _v, rutas: _r, ...vista } = docABitacora({ ...nuevo.data });
+    // Diferencia deliberada (2.ª ronda): la fecha es SOLO la del servidor (`updatedAt`); el heredado
+    // mostraba `timestamp_iso`, que escribe el navegador.
+    expect(vista.timestamp).toBe('');
+    expect({ ...vista, timestamp: comunes.timestamp_iso }).toEqual(heredado('auditLogDocToJson', comunes));
   });
 });
 

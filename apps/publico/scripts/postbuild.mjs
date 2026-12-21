@@ -34,7 +34,11 @@ const RUTA_PORTADA_PUENTE = '';
 const IDIOMA_POR_DEFECTO = 'es';
 
 const conEmulador = process.env.PIA_EMULADOR === '1';
-const politica = (hashes) => politicaCsp({ hashes, emulador: conEmulador });
+// Origen de la base de visitas (Realtime Database) del entorno, exacto ('' = sin base).
+const baseVisitas = process.env.PIA_VISITAS_URL ?? '';
+// Google Analytics: solo si la compilación tiene ID de medición (docs/google-analytics.md).
+const conAnalitica = Boolean(process.env.PIA_GA_ID);
+const politica = (hashes) => politicaCsp({ hashes, emulador: conEmulador, baseVisitas, analitica: conAnalitica });
 
 function archivosHtml(dir) {
   const lista = [];

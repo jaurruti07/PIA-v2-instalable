@@ -1,8 +1,16 @@
 'use client';
 // Formulario de alta/edición de un vehículo. La validación real está en @pia/datos (validarVehiculo)
 // y en firestore.rules; aquí solo se muestran sus errores por campo.
-import { useId, useState } from 'react';
-import { TIPOS_INSTITUCION, TIPOS_PLACA, type EntradaVehiculo, type InstitucionAdmin, type VehiculoAdmin } from '@pia/datos/admin';
+//
+// Forma de SAT (tipo + 0): bajo la placa se anuncia en qué se convertirá («Se guardará como O-948QXW.»).
+// `M0-` puede ser moto (M) o moto oficial (MO): el formulario muestra las dos placas, sin opción
+// marcada, y no envía nada hasta que el operador elige (regla del proyecto: nunca en silencio). Lo
+// escrito se conserva en el campo; al guardar se envía la placa elegida.
+// «Tipo de placa» se toma de la placa: si la placa trae tipo (o se eligió M/MO), la lista lo sigue, para
+// que al editar un vehículo no quede el tipo anterior en contradicción con la placa nueva.
+import { useId, useRef, useState } from 'react';
+import { lecturaSat, normalizePlate } from '@pia/datos';
+import { TIPOS_INSTITUCION, TIPOS_PLACA, mensajePlacaAmbigua, placaSatNormalizada, type EntradaVehiculo, type InstitucionAdmin, type VehiculoAdmin } from '@pia/datos/admin';
 import { Campo, CampoSeleccion } from '@/components/Campo';
 import { FormularioDialogo, SeccionFormulario } from '@/components/FormularioDialogo';
 
@@ -31,15 +39,58 @@ export function FormularioVehiculo({ tituloId, inicial, editando, instituciones,
   const listaId = useId();
   const cambiar = (campo: keyof EntradaVehiculo) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [campo]: e.target.value }));
   const tipoConocido = TIPOS_PLACA.some((t) => t.codigo === v.plateType);
+  const idEleccion = useId();
+  const primeraOpcion = useRef<HTMLInputElement>(null);
+  const [eleccion, setEleccion] = useState('');
+  const [errorEleccion, setErrorEleccion] = useState('');
+  const sat = lecturaSat(v.plate);
+  const ambigua = sat && sat.placas.length > 1 ? sat : null;
+  const elegida = ambigua?.placas.includes(eleccion) ? eleccion : '';
+  const escrita = ambigua ? placaSatNormalizada(ambigua) : '';
+  const destino = ambigua ? elegida : (sat?.placas[0] ?? '');
+
+  /** Tipo con que se guardará la placa ('' si la placa no lo trae o aún hay que elegir M/MO). */
+  const tipoDe = (placa: string, elegidaAhora: string): string => {
+    const lectura = lecturaSat(placa);
+    const canonica = lectura ? (lectura.placas.length > 1 ? elegidaAhora : (lectura.placas[0] ?? '')) : normalizePlate(placa);
+    return canonica ? canonica.slice(0, canonica.indexOf('-')) : '';
+  };
+  const conTipo = (x: EntradaVehiculo, elegidaAhora: string): EntradaVehiculo => {
+    const tipo = tipoDe(x.plate, elegidaAhora);
+    return tipo && x.plateType && x.plateType !== tipo ? { ...x, plateType: tipo } : x;
+  };
+  const cambiarPlaca = (e: { target: { value: string } }) => {
+    setV((x) => conTipo({ ...x, plate: e.target.value }, ''));
+    setErrorEleccion('');
+  };
+  const elegir = (placa: string) => {
+    setEleccion(placa);
+    setV((x) => conTipo(x, placa));
+    setErrorEleccion('');
+  };
+  const enviar = () => {
+    if (!ambigua) return onGuardar(v);
+    if (!elegida) {
+      setErrorEleccion(mensajePlacaAmbigua(ambigua));
+      primeraOpcion.current?.focus();
+      return;
+    }
+    onGuardar(conTipo({ ...v, plate: elegida }, elegida));
+  };
 
   return (
-    <FormularioDialogo tituloId={tituloId} modulo="vehiculos" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
+    <FormularioDialogo tituloId={tituloId} modulo="vehiculos" error={error} guardando={guardando} onEnviar={enviar} onCancelar={onCancelar}
       titulo={editando ? `Editar vehículo ${inicial.plate}` : 'Nuevo vehículo'}
       aviso="Registre los datos públicos del vehículo; en el sitio se consulta por placa exacta.">
       <SeccionFormulario icono="vehiculo" titulo="Identificación del vehículo" />
       <div className="rejilla-2">
-        <Campo etiqueta="Placa" value={v.plate} onChange={cambiar('plate')} obligatorio error={campos.plate} maxLength={20} autoComplete="off"
-          ayuda="Formato TIPO-123ABC (también acepta O0-123ABC de SAT o 123ABC con el tipo elegido)." />
+        <Campo etiqueta="Placa" value={v.plate} onChange={cambiarPlaca} obligatorio error={campos.plate} maxLength={20} autoComplete="off"
+          ayuda={<>
+            Formato TIPO-123ABC. También acepta la forma de SAT (O0-123ABC, M0-123ABC) o 123ABC con el tipo elegido; con M0 se le pedirá elegir entre M y MO.
+            {' '}<span role="status" data-prueba="destino-placa">
+              {destino ? `Se guardará como ${destino}.` : ambigua ? `${ambigua.tipoSat} puede ser M o MO: elija abajo cuál es.` : ''}
+            </span>
+          </>} />
         <CampoSeleccion etiqueta="Tipo de placa" value={v.plateType} onChange={cambiar('plateType')} error={campos.plateType}
           ayuda="Se toma de la placa; si la placa no lo trae, se usa este.">
           <option value="">(según la placa)</option>
@@ -47,6 +98,22 @@ export function FormularioVehiculo({ tituloId, inicial, editando, instituciones,
           {!tipoConocido && v.plateType ? <option value={v.plateType}>{v.plateType} (valor guardado)</option> : null}
         </CampoSeleccion>
       </div>
+      {ambigua ? (
+        <fieldset className="grupo" data-prueba="eleccion-m0">
+          <legend>¿Qué placa es {escrita}?</legend>
+          <p className="ayuda">SAT escribe M0 tanto para motocicleta (M) como para motocicleta oficial (MO). Elija la que corresponde al vehículo.</p>
+          <div className="opciones-modulos">
+            {ambigua.placas.map((placa, i) => (
+              <label key={placa} className="casilla">
+                <input type="radio" name={idEleccion} value={placa} checked={elegida === placa} onChange={() => elegir(placa)}
+                  ref={i === 0 ? primeraOpcion : undefined} aria-describedby={errorEleccion ? `${idEleccion}-error` : undefined} />
+                {placa} — {TIPOS_PLACA.find((t) => t.codigo === placa.slice(0, placa.indexOf('-')))?.etiqueta ?? placa}
+              </label>
+            ))}
+          </div>
+          {errorEleccion ? <p className="error-campo" id={`${idEleccion}-error`} role="alert">{errorEleccion}</p> : null}
+        </fieldset>
+      ) : null}
 
       <SeccionFormulario icono="edificio" titulo="Institución responsable" />
       <div className="rejilla-2">

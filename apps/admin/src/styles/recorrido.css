@@ -1,0 +1,148 @@
+/* Recorrido guiado del panel (components/Recorrido.tsx): el mismo aspecto que el del sitio público
+   (apps/publico/src/features/recorrido/recorrido.css), con los colores del panel. El <dialog> ocupa la
+   ventana, es transparente y el oscurecimiento lo hace la sombra del foco. */
+
+.boton-recorrido .icono { width: 1.1em; height: 1.1em; }
+.botones-recorrido { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
+/* El recorrido no se abrió solo (la persona ya trabajaba): el botón lo ofrece, sin interrumpir. */
+.boton-recorrido.sugerido { position: relative; border-color: var(--cian); box-shadow: 0 0 0 0 rgb(0 194 224 / 55%); animation: recorrido-pulso 1.6s ease-out 3; }
+.recorrido-nuevo {
+  margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--azul); color: var(--blanco);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+}
+@keyframes recorrido-pulso {
+  from { box-shadow: 0 0 0 0 rgb(0 194 224 / 55%); }
+  to { box-shadow: 0 0 0 10px rgb(0 194 224 / 0%); }
+}
+
+.recorrido-admin {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; cursor: pointer; color: var(--texto);
+}
+.recorrido-admin::backdrop { background: transparent; }
+/* Mientras dura el recorrido la página gana espacio al final: así cualquier control, aun el último,
+   se puede subir hasta dejar lugar al globo debajo (desplazamientoRecorrido). */
+html.recorrido-abierto .contenido { padding-bottom: 100dvh; }
+/* Los avisos siguen a la vista sobre el oscurecimiento, arriba. */
+.recorrido-admin > .zona-avisos { position: fixed; top: 0.5rem; left: 0.5rem; right: 0.5rem; z-index: 3; }
+
+.recorrido-admin .recorrido-foco {
+  position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-radius: 12px;
+  box-shadow: 0 0 0 200vmax rgb(5 17 31 / 72%), 0 0 0 2.5px var(--cian), 0 0 28px rgb(0 194 224 / 35%);
+  pointer-events: none;
+}
+/* Animación solo al pasar de un paso a otro; al desplazarse, el foco y el globo siguen al control sin
+   retraso (una transición los dejaba atrás, «despegados» del control). */
+.recorrido-admin.cambiando-paso .recorrido-foco {
+  transition: top 0.28s cubic-bezier(0.16, 1, 0.3, 1), left 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.recorrido-admin.cambiando-paso .recorrido-globo {
+  transition: top 0.26s cubic-bezier(0.16, 1, 0.3, 1), left 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Paso sin control a la vista: solo el oscurecimiento. */
+.recorrido-admin .recorrido-foco.sin-objetivo { top: 50%; left: 50%; width: 0; height: 0; box-shadow: 0 0 0 200vmax rgb(5 17 31 / 72%); }
+
+.recorrido-admin .recorrido-globo {
+  position: absolute; top: 16px; left: 16px; width: 380px; max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px); display: flex; flex-direction: column;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: 16px;
+  box-shadow: 0 20px 56px rgb(5 17 31 / 38%), 0 4px 14px rgb(15 44 89 / 14%);
+  overflow: hidden; cursor: default;
+  animation: recorrido-entrada 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes recorrido-entrada {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.recorrido-admin .recorrido-progreso { display: block; width: 100%; height: 3px; border: 0; appearance: none; background: var(--neutro-claro); }
+.recorrido-admin .recorrido-progreso::-webkit-progress-bar { background: var(--neutro-claro); }
+.recorrido-admin .recorrido-progreso::-webkit-progress-value { background: linear-gradient(90deg, var(--azul), var(--cian)); }
+.recorrido-admin .recorrido-progreso::-moz-progress-bar { background: linear-gradient(90deg, var(--azul), var(--cian)); }
+
+.recorrido-admin .recorrido-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1.1rem 0.4rem; }
+.recorrido-admin .recorrido-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 0;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; color: var(--azul); text-transform: uppercase;
+}
+.recorrido-admin .recorrido-meta-sep { color: var(--borde-control); }
+.recorrido-admin .recorrido-meta span:last-child { color: var(--tenue); font-weight: 600; }
+.recorrido-admin .recorrido-cerrar {
+  flex-shrink: 0; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid var(--borde);
+  background: var(--blanco); color: var(--tenue); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.recorrido-admin .recorrido-cerrar:hover { background: var(--fondo); color: var(--azul); }
+
+.recorrido-admin .recorrido-cuerpo { padding: 0.3rem 1.1rem 1rem; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+.recorrido-admin .recorrido-progreso, .recorrido-admin .recorrido-cabecera, .recorrido-admin .recorrido-pie { flex-shrink: 0; }
+/* Paso de explicación (no señala un control): globo centrado y marcado como tal. */
+.recorrido-admin .recorrido-explicacion {
+  display: inline-block; margin: 0 0 0.45rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+  background: var(--neutro-claro); color: var(--azul); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+}
+.recorrido-admin .recorrido-titulo { margin: 0 0 0.4rem; font-family: var(--fuente-titulos); font-size: 1.05rem; color: var(--azul); line-height: 1.25; }
+.recorrido-admin .recorrido-descripcion { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--texto); }
+
+.recorrido-admin .recorrido-pie {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.75rem 1.1rem; border-top: 1px solid var(--borde); background: var(--fondo);
+}
+.recorrido-admin .recorrido-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; }
+.recorrido-admin .recorrido-btn {
+  font: inherit; font-size: 0.88rem; font-weight: 600; border-radius: var(--radio); padding: 0.5rem 0.9rem;
+  min-height: 40px; cursor: pointer; white-space: nowrap; border: 1px solid transparent;
+}
+.recorrido-admin .recorrido-btn-salir { background: transparent; color: var(--tenue); }
+.recorrido-admin .recorrido-btn-salir:hover { color: var(--azul); background: var(--neutro-claro); }
+.recorrido-admin .recorrido-btn-anterior { background: var(--blanco); color: var(--texto); border-color: var(--borde-control); }
+.recorrido-admin .recorrido-btn-siguiente { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+.recorrido-admin .recorrido-btn-siguiente:hover { background: var(--azul-oscuro); }
+.recorrido-admin .recorrido-btn:focus-visible,
+.recorrido-admin .recorrido-cerrar:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+
+/* Texto que no cabe (ronda 6): fundido al pie del texto y el indicador «Más ▾» sobre los botones,
+   que siguen siempre a la vista (el texto se desplaza dentro del globo, no el globo). */
+.recorrido-admin .recorrido-globo.con-mas .recorrido-cuerpo {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+.recorrido-admin .recorrido-mas {
+  align-self: center; margin: -1.6rem 0 0.15rem; position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.65rem; min-height: 26px;
+  border: 1px solid var(--borde-control); border-radius: 999px; background: var(--blanco);
+  font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--azul); cursor: pointer;
+  box-shadow: 0 2px 6px rgb(15 44 89 / 14%);
+}
+.recorrido-admin .recorrido-mas:hover { background: var(--neutro-claro); }
+.recorrido-admin .recorrido-cuerpo:focus-visible { outline: 3px solid var(--ambar); outline-offset: -3px; }
+
+/* Teléfono: el globo a todo el ancho; Recorrido.tsx lo pone debajo, encima o abajo de la ventana
+   (ubicarRecorrido), nunca sobre el control. El texto largo se desplaza dentro del globo. */
+@media (max-width: 640px) {
+  .recorrido-admin .recorrido-globo { width: calc(100vw - 24px); max-width: none; max-height: calc(50dvh - 24px); }
+  .recorrido-admin .recorrido-btn { min-height: 44px; }
+  .recorrido-admin .recorrido-cerrar { width: 44px; height: 44px; }
+}
+/* Pantalla baja (teléfono apaisado): globo compacto, al costado del control cuando cabe. */
+@media (max-height: 500px) {
+  /* Más ancho y más alto que antes (320 px, 62 %): el texto de casi todos los pasos cabe sin desplazarse. */
+  .recorrido-admin .recorrido-globo { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 16px); border-radius: 12px; }
+  .recorrido-admin .recorrido-acciones { flex-wrap: nowrap; }
+  .recorrido-admin .recorrido-cabecera { padding: 0.5rem 0.8rem 0.2rem; }
+  .recorrido-admin .recorrido-cuerpo { padding: 0.2rem 0.8rem 0.5rem; }
+  .recorrido-admin .recorrido-titulo { font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .recorrido-admin .recorrido-descripcion { font-size: 0.85rem; line-height: 1.4; }
+  .recorrido-admin .recorrido-pie { padding: 0.4rem 0.8rem; }
+  .recorrido-admin .recorrido-btn { min-height: 40px; padding: 0.35rem 0.7rem; }
+  .recorrido-admin .recorrido-cerrar { width: 40px; height: 40px; }
+}
+
+@media print {
+  .botones-recorrido, .recorrido-admin { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton-recorrido.sugerido { animation: none; }
+  .recorrido-admin .recorrido-foco, .recorrido-admin .recorrido-globo,
+  .recorrido-admin.cambiando-paso .recorrido-foco, .recorrido-admin.cambiando-paso .recorrido-globo { transition: none; animation: none; }
+}

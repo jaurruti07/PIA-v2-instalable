@@ -2,6 +2,7 @@
 //
 //   node scripts/compilar.mjs [build|dev] [--entorno <nombre>]
 //
+// - Antes de compilar: catálogos de textos y miniaturas de imágenes (scripts/miniaturas.mjs).
 // - build (por defecto): `next build` + postbuild.mjs (CSP por página, copia a dist-admin/).
 // - dev: `next dev` en 127.0.0.1:3300; sin --entorno usa `emulador`.
 import { spawnSync } from 'node:child_process';
@@ -9,6 +10,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolverEntorno } from './entorno.mjs';
+import { generarMiniaturas } from './miniaturas.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -37,13 +39,27 @@ const env = {
   PIA_ENTORNO: entorno.nombre,
   PIA_EMULADOR: entorno.emulador ? '1' : '0',
   PIA_FIREBASE_CONFIG_JSON: JSON.stringify(entorno.firebaseConfig),
-  PIA_URL_PUBLICA: entorno.urlSitioPublico
+  PIA_URL_PUBLICA: entorno.urlSitioPublico,
+  // Auditoría de visitas (Realtime Database): '' = sin base, no se registra ni se lee.
+  PIA_VISITAS_URL: entorno.baseVisitas?.url ?? '',
+  PIA_VISITAS_NS: entorno.baseVisitas?.ns ?? '',
+  // Alta de usuarios (función crearUsuario): región y origen; '' = sin función en este entorno.
+  PIA_FUNCIONES_REGION: entorno.funciones?.region ?? '',
+  PIA_FUNCIONES_ORIGEN: entorno.funciones?.origen ?? ''
 };
 
 // Catálogos de textos que el panel compila (textos del sitio, por idioma): siempre al día con
 // apps/publico/messages antes de compilar.
 const gen = spawnSync(process.execPath, [path.join(app, '..', '..', 'scripts', 'admin', 'generar-catalogos-admin.mjs')], { stdio: 'inherit' });
 if (gen.status !== 0) process.exit(gen.status ?? 1);
+
+// Miniaturas de las imágenes elegibles (el panel no puede mostrar imágenes de otro origen).
+try {
+  await generarMiniaturas();
+} catch (e) {
+  console.error(`[miniaturas] ${e instanceof Error ? e.message : e}`);
+  process.exit(1);
+}
 
 if (!entorno.nombre) {
   console.warn('[compilar] Sin --entorno: configuración ficticia demo-pia, sin emuladores y con CSP de producción.\n' +

@@ -100,6 +100,7 @@ export async function borrarCuentas(adb: AdminFirestore, aauth: AdminAuth, uids:
     const logs = await adb.collection('pia_audit_logs').where('user_oid', '==', uid).get();
     for (const d of logs.docs) await d.ref.delete();
     await adb.doc(`pia_users_roles/${uid}`).delete();
+    await adb.doc(`pia_audit_sellos/${uid}`).delete();
     await aauth.deleteUser(uid).catch(() => undefined);
   }
 }

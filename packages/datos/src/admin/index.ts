@@ -19,6 +19,11 @@ export * from './multilingue';
 export * from './traducciones';
 export * from './traducciones-excel';
 export * from './conjuntos';
+export * from './busqueda-placa';
+export * from './bitacora';
+export * from './auditoria';
+export { AVISO_APARIENCIA, avisoTelefono } from '../caracteres';
+export { mensajeObligatorio, mensajeMinimo, mensajeMaximo, textoAcotado, concordanciaDe } from './mensajes-campo';
 export {
   vehiculoADoc, institucionADocs, hijosInstitucionADocs, docAInstitucion, docsACatalogo, resolverInstitucionVehiculo,
   visibilidadADocs, docsAVisibilidad, usuarioADoc, docAPerfil, bitacoraADoc, docABitacora, paqueteADoc,
@@ -28,3 +33,4 @@ export type {
   DocPia, DocVehiculo, VehiculoJson, InstitucionCatalogo, InstitucionJson, EntradaBitacora, EntradaBitacoraNueva,
   EstadoVisibilidadJson, DocPaquete
 } from './modelo';
+export type { ClavePaquete, LecturasPanel, PaquetePublicado, PaquetesLeidos } from './lecturas-panel';

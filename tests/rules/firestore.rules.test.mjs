@@ -14,8 +14,9 @@ import {
   assertFails
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, limit, serverTimestamp
+  doc, getDoc, collection, getDocs, query, limit, serverTimestamp
 } from 'firebase/firestore';
+import { comoAutor, setDoc, updateDoc, deleteDoc } from './apoyo-bitacora.mjs';
 import { parseBundleDoc } from '@pia/datos/firebase';
 import {
   bitacoraADoc, institucionADocs, paqueteDeConjuntos, registroDirectorioADocs, usuarioADoc, vehiculoADoc
@@ -48,7 +49,8 @@ const sampleVehicle = vehiculoADoc({
 }, [sampleInst.data]);
 
 function ctx(user) {
-  return env.authenticatedContext(user.uid, { email: user.email }).firestore();
+  const u = user;
+  return comoAutor(env.authenticatedContext(u.uid, { email: u.email, auth_time: Math.floor(Date.now() / 1000) }).firestore(), { ...u, rol: u.uid === 'uid_admin' ? 'admin' : 'data_operator' });
 }
 
 before(async () => {
@@ -163,9 +165,9 @@ describe('Usuarios autenticados y roles', () => {
     await assertFails(getDocs(query(collection(db, 'pia_users_roles'), limit(10))));
   });
 
-  it('admin escribe roles de usuarios; un operador no', async () => {
+  it('nadie crea roles desde el navegador (las cuentas las crea el servidor); el admin lista, un operador no', async () => {
     const r = usuarioADoc('uid_nuevo', { email: 'nuevo@pia-dev.test', displayName: 'Nuevo', role: 'data_operator', modules: ['riesgo'], status: 'active', operatorIndex: 4 });
-    await assertSucceeds(setDoc(doc(ctx(ADMIN), r.collection, r.id), withTs(r.data)));
+    await assertFails(setDoc(doc(ctx(ADMIN), r.collection, r.id), withTs(r.data)));
     await assertFails(setDoc(doc(ctx(DIR_OP), r.collection, 'uid_otro'), withTs({ ...r.data, docId: 'uid_otro' })));
     await assertSucceeds(getDocs(query(collection(ctx(ADMIN), 'pia_users_roles'), limit(50))));
     await assertFails(getDocs(query(collection(ctx(DIR_OP), 'pia_users_roles'), limit(50))));
@@ -197,7 +199,7 @@ describe('Usuarios autenticados y roles', () => {
 describe('Bitácora de auditoría', () => {
   it('crear exige que user_email y user_oid sean los del usuario autenticado', async () => {
     const db = ctx(DIR_OP);
-    const ok = bitacoraADoc({ uid: DIR_OP.uid, email: DIR_OP.email, role: 'data_operator', action: 'EDITAR', module: 'directorio', logId: 'log_ok' });
+    const ok = bitacoraADoc({ uid: DIR_OP.uid, email: DIR_OP.email, role: 'data_operator_2', action: 'EXPORTACIÓN', module: 'directorio', logId: 'log_ok' });
     await assertSucceeds(setDoc(doc(db, ok.collection, ok.id), withTs(ok.data)));
     const otroCorreo = bitacoraADoc({ uid: DIR_OP.uid, email: ADMIN.email, role: 'admin', action: 'EDITAR', module: 'directorio', logId: 'log_falso1' });
     await assertFails(setDoc(doc(db, otroCorreo.collection, otroCorreo.id), withTs(otroCorreo.data)));
@@ -206,7 +208,7 @@ describe('Bitácora de auditoría', () => {
   });
 
   it('un registro no se puede modificar ni borrar (ni por admin)', async () => {
-    const op = bitacoraADoc({ uid: ADMIN.uid, email: ADMIN.email, role: 'admin', action: 'CREAR', module: 'users', logId: 'log_inmutable' });
+    const op = bitacoraADoc({ uid: ADMIN.uid, email: ADMIN.email, role: 'admin', action: 'EXPORTACIÓN', module: 'usuarios', logId: 'log_inmutable' });
     const db = ctx(ADMIN);
     await assertSucceeds(setDoc(doc(db, op.collection, op.id), withTs(op.data)));
     await assertFails(updateDoc(doc(db, op.collection, op.id), { details: 'cambiado', updatedAt: serverTimestamp() }));

@@ -4,16 +4,22 @@
 // `directorio` y queda en la bitácora.
 import { useCallback, useId, useState } from 'react';
 import {
-  construirCsv, nombreArchivo, type EntradaDirectorio, type RegistroDirectorio, type RegistroDirectorioAdmin
+  coincideBusqueda, construirCsv, nombreArchivoPantalla, type EntradaDirectorio, type RegistroDirectorio, type RegistroDirectorioAdmin
 } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
+import { Correo } from '@/components/Correo';
 import { Dialogo } from '@/components/Dialogo';
+import { Icono } from '@/components/Icono';
+import { BotonesExportar, EncabezadoPagina } from '@/components/Pagina';
+import { PanelRegistros } from '@/components/EspacioModulo';
+import { BotonEditar, BotonEliminar, Tabla, type Columna } from '@/components/Tabla';
 import { datos } from '@/lib/datos';
 import { descargar } from '@/lib/descargar';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
-import { avisoResultado } from '@/lib/resultado';
+import { camposError, esConflicto, mensajeError, mensajeErrorFormulario, SIN_CAMBIOS, esSinCambios } from '@/lib/errores';
+import { useAvisarResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
+import { useNuevoDesdeUrl } from '@/lib/useNuevoDesdeUrl';
 import { FormularioDirectorio } from './FormularioDirectorio';
 
 const ENCABEZADOS_CSV = [
@@ -31,6 +37,7 @@ function aJsonPublico(r: RegistroDirectorioAdmin): RegistroDirectorio {
 
 export function Directorio() {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const confirmar = useConfirmar();
   const tituloId = useId();
   const { valor: lista, error, recargar, fijar } = useCarga<RegistroDirectorioAdmin[]>(useCallback(() => datos().listarDirectorio(), []));
@@ -43,6 +50,7 @@ export function Directorio() {
     setErrorForm({ mensaje: '', campos: {} });
     setDialogo({ registro, clave: Date.now() });
   };
+  useNuevoDesdeUrl(() => abrir(null));
 
   const guardar = async (entrada: EntradaDirectorio) => {
     if (!dialogo) return;
@@ -53,10 +61,9 @@ export function Directorio() {
       const r = actual
         ? await datos().actualizarRegistroDirectorio(actual.id, entrada, actual.version)
         : await datos().crearRegistroDirectorio(entrada);
-      const [texto, tipo] = avisoResultado(r, actual
-        ? `Registro #${r.valor.id} («${r.valor.nombre_institucion}») actualizado.`
-        : `Registro #${r.valor.id} («${r.valor.nombre_institucion}») creado.`);
-      avisar(texto, tipo);
+      avisarResultado(r, actual
+        ? `«${r.valor.nombre_institucion}» actualizado (registro N.º ${r.valor.id}).`
+        : `«${r.valor.nombre_institucion}» creado (registro N.º ${r.valor.id}).`);
       setDialogo(null);
       recargar();
     } catch (e) {
@@ -73,109 +80,107 @@ export function Directorio() {
           setErrorForm({ mensaje: mensajeError(e), campos: {} });
         }
       } else {
-        setErrorForm({ mensaje: mensajeError(e), campos: camposError(e) });
+        if (esSinCambios(e)) { avisar(SIN_CAMBIOS, 'info'); setDialogo(null); } else setErrorForm({ mensaje: mensajeErrorFormulario(e), campos: camposError(e) });
       }
     } finally {
       setGuardando(false);
     }
   };
 
-  const eliminar = async (r: RegistroDirectorioAdmin) => {
+  const eliminar = async (r: RegistroDirectorioAdmin, marcar: () => void) => {
     const ok = await confirmar({
-      titulo: `Eliminar registro #${r.id}`,
+      titulo: `Eliminar «${r.nombre_institucion}» del directorio`,
       mensaje: `¿Eliminar «${r.nombre_institucion}» del directorio, con sus enlaces? Se actualizará el sitio público y quedará en la bitácora. Esta acción no se puede deshacer.`,
       accion: 'Eliminar', peligro: true
     });
     if (!ok) return;
+    marcar();
     try {
       const res = await datos().eliminarRegistroDirectorio(r.id, r.version);
-      const [texto, tipo] = avisoResultado(res, `Registro #${r.id} («${r.nombre_institucion}») eliminado.`);
-      avisar(texto, tipo);
+      avisarResultado(res, `«${r.nombre_institucion}» eliminado (registro N.º ${r.id}).`);
     } catch (e) {
       avisar(mensajeError(e), 'error');
     }
     recargar();
   };
 
-  const q = filtro.trim().toLowerCase();
-  const visibles = (lista ?? []).filter((r) => !q || [
+  const q = filtro.trim();
+  const visibles = (lista ?? []).filter((r) => coincideBusqueda(q, [
     r.id, r.nombre_institucion, r.siglas, r.sector, r.correo, r.telefono, r.direccion, r.horario_atencion, r.sitio_web,
     ...r.enlaces_solicitud, ...r.enlaces_oficio
-  ].join(' ').toLowerCase().includes(q));
+  ]));
 
-  const exportar = (formato: 'csv' | 'json') => {
+  const exportar = (formato: 'csv' | 'json', todos: boolean) => {
+    // Lo que dice el botón: todos los registros o solo los que deja ver la búsqueda.
+    const elegidos = todos ? (lista ?? []) : visibles;
+    // El nombre dice si el archivo trae solo lo filtrado: «directorio_filtrado_14_<fecha>.csv».
+    const extra = elegidos.length < (lista ?? []).length ? ['filtrado', String(elegidos.length)] : [];
     if (formato === 'json') {
-      // Mismo nombre y forma que «Exportar JSON» del panel heredado (arreglo del paquete público).
-      descargar('data_acceso.json', JSON.stringify(visibles.map(aJsonPublico), null, 2), 'application/json');
+      // Misma forma que «Exportar JSON» del panel heredado (arreglo del paquete público); nombre según el menú.
+      descargar(nombreArchivoPantalla('directorio', 'json', extra), JSON.stringify(elegidos.map(aJsonPublico), null, 2), 'application/json');
     } else {
-      const filas = visibles.map((r) => [
+      const filas = elegidos.map((r) => [
         r.id, r.nombre_institucion, r.siglas, r.sector, r.correo, r.telefono, r.direccion, r.horario_atencion, r.sitio_web,
         r.solicitud_en_linea ? 'Sí' : 'No', r.informacion_publica_oficio ? 'Sí' : 'No',
         r.enlaces_solicitud.join(' '), r.enlaces_oficio.join(' '), r.ultima_actualizacion
       ]);
-      descargar(nombreArchivo(['directorio'], 'csv'), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
+      descargar(nombreArchivoPantalla('directorio', 'csv', extra), construirCsv(filas, ENCABEZADOS_CSV), 'text/csv;charset=utf-8');
     }
-    avisar(`Se exportaron ${visibles.length} registros.`, 'exito');
+    avisar(`Se exportaron ${elegidos.length} registros.`, 'exito');
   };
+
+  const columnas: Columna<RegistroDirectorioAdmin>[] = [
+    { titulo: 'Institución', celda: (r) => <>{r.nombre_institucion}{r.siglas ? <span className="tenue"> ({r.siglas})</span> : null}<div className="tenue">N.º {r.id}</div></> },
+    { titulo: 'Tipo de dependencia', celda: (r) => r.sector },
+    { titulo: 'Contacto UIP', clase: 'celda-contacto', celda: (r) => <><div>{r.correo ? <Correo valor={r.correo} /> : <span className="tenue">Sin correo</span>}</div>{r.telefono ? <div className="tenue">{r.telefono}</div> : null}</> },
+    {
+      titulo: 'Acceso', clase: 'celda-angosta', celda: (r) => (
+        <>
+          <div>En línea: {!r.solicitud_en_linea ? 'no' : r.enlaces_solicitud.length ? `sí (${r.enlaces_solicitud.length} ${r.enlaces_solicitud.length === 1 ? 'enlace' : 'enlaces'})` : 'sí (sitio web)'}</div>
+          <div>De oficio: {r.informacion_publica_oficio ? `sí (${r.enlaces_oficio.length} ${r.enlaces_oficio.length === 1 ? 'enlace' : 'enlaces'})` : 'no'}</div>
+        </>
+      )
+    },
+    { titulo: 'Actualización', clase: 'celda-angosta', celda: (r) => r.ultima_actualizacion || '—' }
+  ];
 
   return (
     <section className="seccion">
-      <div className="titulo-seccion">
-        <h1>Directorio de Acceso al Ejecutivo</h1>
-        <div className="acciones">
-          <button type="button" className="boton secundario" onClick={() => exportar('csv')} disabled={!visibles.length}>Exportar CSV</button>
-          <button type="button" className="boton secundario" onClick={() => exportar('json')} disabled={!visibles.length}>Exportar JSON</button>
-          <button type="button" className="boton primario" onClick={() => abrir(null)}>Nuevo registro</button>
-        </div>
-      </div>
-      <p className="tenue">Los cambios guardados aquí actualizan la base de datos y la página pública del Directorio, y quedan registrados en la bitácora.</p>
+      <EncabezadoPagina
+        titulo="Directorio de Acceso al Ejecutivo"
+        descripcion="Unidades de Información Pública del Organismo Ejecutivo. Los cambios actualizan la página pública del Directorio y quedan en la bitácora."
+        principal={<button type="button" className="boton primario" onClick={() => abrir(null)}><Icono nombre="mas" /> Nuevo registro</button>}
+        masAcciones={<BotonesExportar onExportar={exportar} filtrados={visibles.length} total={lista?.length ?? 0} unidad="registros" />}
+      />
+      <PanelRegistros principal>
       <div className="filtros">
         <div className="campo">
           <label htmlFor="filtro-directorio">Buscar por nombre, siglas, tipo, contacto o enlace</label>
           <input id="filtro-directorio" type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} maxLength={100} />
         </div>
       </div>
-      {error ? <p className="error-formulario" role="alert">{error}</p> : null}
-      {!lista ? (error ? null : <p role="status">Cargando…</p>) : (
-        <>
-          <p className="tenue" role="status">{visibles.length} de {lista.length} registros.</p>
-          <div className="tabla-contenedor">
-            <table className="tabla">
-              <caption className="solo-lectores">Registros del Directorio de Acceso</caption>
-              <thead>
-                <tr>
-                  <th scope="col">ID</th><th scope="col">Institución</th><th scope="col">Tipo de dependencia</th>
-                  <th scope="col">Contacto UIP</th><th scope="col">Acceso</th><th scope="col">Actualización</th>
-                  <th scope="col"><span className="solo-lectores">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibles.map((r) => (
-                  <tr key={r.docId}>
-                    <td>#{r.id}</td>
-                    <th scope="row">{r.nombre_institucion}{r.siglas ? <span className="tenue"> ({r.siglas})</span> : null}</th>
-                    <td>{r.sector}</td>
-                    <td>
-                      <div>{r.correo || <span className="tenue">Sin correo</span>}</div>
-                      {r.telefono ? <div className="tenue">{r.telefono}</div> : null}
-                    </td>
-                    <td>
-                      <div>Solicitud en línea: {r.solicitud_en_linea ? `Sí (${r.enlaces_solicitud.length} enlace${r.enlaces_solicitud.length === 1 ? '' : 's'})` : 'No'}</div>
-                      <div>De oficio: {r.informacion_publica_oficio ? `Sí (${r.enlaces_oficio.length} enlace${r.enlaces_oficio.length === 1 ? '' : 's'})` : 'No'}</div>
-                    </td>
-                    <td>{r.ultima_actualizacion || '—'}</td>
-                    <td className="celda-acciones">
-                      <button type="button" className="boton pequeno" onClick={() => abrir(r)} aria-label={`Editar ${r.nombre_institucion}`}>Editar</button>
-                      <button type="button" className="boton pequeno peligro" onClick={() => { void eliminar(r); }} aria-label={`Eliminar ${r.nombre_institucion}`}>Eliminar</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho">
+      <Tabla
+        titulo="Registros del Directorio de Acceso"
+        columnas={columnas}
+        filas={lista ? visibles : undefined}
+        total={lista?.length}
+        clave={(r) => r.docId}
+        unidad="registros"
+        error={error}
+        vacio={{
+          mensaje: q ? 'Ningún registro coincide con la búsqueda.' : 'Todavía no hay registros en el directorio.',
+          accion: q ? <button type="button" className="boton secundario" onClick={() => setFiltro('')}>Limpiar búsqueda</button>
+            : <button type="button" className="boton secundario" onClick={() => abrir(null)}>Crear el primer registro</button>
+        }}
+        acciones={(r) => (
+          <>
+            <BotonEditar etiqueta={`Editar ${r.nombre_institucion}`} onClick={() => abrir(r)} />
+            <BotonEliminar etiqueta={`Eliminar ${r.nombre_institucion}`} onClick={(marcar) => eliminar(r, marcar)} />
+          </>
+        )}
+      />
+      </PanelRegistros>
+      <Dialogo abierto={dialogo !== null} onCerrar={() => setDialogo(null)} tituloId={tituloId} className="dialogo-ancho" edicion={dialogo?.registro != null}>
         {dialogo ? (
           <FormularioDirectorio
             key={dialogo.clave}

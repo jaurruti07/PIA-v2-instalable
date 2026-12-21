@@ -8,6 +8,7 @@ import type { ResultadoEscritura } from '../admin-data';
 import type { ClaveModulo } from '../constantes';
 import type { DocPia } from '../modelo';
 import type { PerfilOperador } from '../permisos';
+import type { Auditoria } from './auditoria';
 
 export interface EntradaBitacoraContexto { action: string; module: string; recordId?: string; details?: string; target?: string }
 
@@ -27,6 +28,10 @@ export interface ContextoEscritura {
   escribirDoc(d: DocPia): Promise<void>;
   /** Regenera paquetes; devuelve los que quedaron pendientes. */
   regenerar(claves: readonly BundleKey[], regenerador: (k: BundleKey) => Promise<void>): Promise<BundleKey[]>;
-  /** Publica y registra en la bitácora; arma el ResultadoEscritura. */
-  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>, entrada: EntradaBitacoraContexto): Promise<ResultadoEscritura<T>>;
+  /** Transacción con la bitácora en la misma escritura (./auditoria.ts). */
+  transaccion: Auditoria['transaccion'];
+  /** Entrada de bitácora sin cambio de datos; false si no se pudo. */
+  bitacora(entrada: EntradaBitacoraContexto): Promise<boolean>;
+  /** Publica después de guardar y arma el ResultadoEscritura (la bitácora ya se escribió). */
+  terminar<T>(valor: T, publicar: () => Promise<BundleKey[]>): Promise<ResultadoEscritura<T>>;
 }

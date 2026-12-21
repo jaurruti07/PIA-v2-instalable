@@ -258,7 +258,7 @@
     .pagina-canales .section-tag {
         display: inline-flex; align-items: center; gap: 8px;
         font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-        text-transform: uppercase; color: var(--cyan);
+        text-transform: uppercase; color: var(--cyan-texto);
         margin-bottom: 0.75rem;
     }
     .pagina-canales .section-tag::before { content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px; }
@@ -1081,14 +1081,16 @@
         background: var(--blue-bright);
         transform: translateY(-1px);
     }
+    /* Mismo verde WhatsApp que «Compartir» de las tarjetas (heredado: #DCFCE7/#15803D, se veía
+       desactivado). Texto oscuro: el blanco sobre #25D366 no llega a 4.5:1. */
     .pagina-canales .btn-list-share {
-        background: #DCFCE7;
-        color: #15803D;
-        padding: 0.55rem 0.8rem;
+        background: #25D366;
+        color: var(--navy);
     }
     .pagina-canales .btn-list-share:hover {
-        background: #22C55E;
-        color: #fff;
+        background: #1DBE5A;
+        color: var(--navy);
+        transform: translateY(-1px);
     }
     .pagina-canales .protocolo-badge-list {
         display: inline-flex;
@@ -1402,6 +1404,7 @@
     }
     .pagina-canales .btn-flip-card:hover { background: var(--blue); transform: translateY(-2px); }
     .pagina-canales .back-body { padding: 1.4rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .pagina-canales .back-lista { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; }
     .pagina-canales .detail-row {
         display: flex; flex-direction: column;
         padding: 0.6rem 0;
@@ -1412,10 +1415,10 @@
     .pagina-canales .detail-val { font-size: 0.82rem; color: var(--text-main); word-break: break-word; }
     .pagina-canales .detail-val a { color: var(--blue-bright); text-decoration: underline; }
     .pagina-canales .detail-val a:hover { color: var(--cyan); }
-    .pagina-canales .detail-row.is-unavailable .detail-label { color: #94A3B8; }
+    .pagina-canales .detail-row.is-unavailable .detail-label { color: #64748B; }
     .pagina-canales .detail-row.is-unavailable .detail-val,
     .pagina-canales .channel-unavailable-text {
-        color: #94A3B8;
+        color: #64748B;
         font-style: italic;
         font-weight: 400;
     }
@@ -1432,7 +1435,7 @@
     .pagina-canales .back-foot { padding: 0 1.25rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.55rem; }
     .pagina-canales .btn-share {
         flex: 1 1 auto; min-width: 0; padding: 0.7rem 0.85rem;
-        background: #25D366; color: #fff;
+        background: #25D366; color: var(--navy); /* texto oscuro: blanco sobre este verde no llega a 4.5:1 */
         font-family: var(--font-head); font-weight: 700; font-size: 0.82rem;
         border: none; border-radius: 50px;
         display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1470,6 +1473,9 @@
         white-space: normal;
         word-break: break-word;
         margin-bottom: 0.5rem;
+        /* Hueco para el botón «Ampliar» (absoluto: right 3rem + 32 px); en el heredado tapaba el
+           final del nombre largo. */
+        padding-right: 4rem;
     }
     .pagina-canales .flip-card.flip-disabled {
         min-height: 500px;
@@ -1505,7 +1511,7 @@
         transition: all 0.2s;
     }
     .pagina-canales .btn-export:hover { background: var(--navy); color: #fff; }
-    .pagina-canales .btn-export.excel { color: #16A34A; border-color: #16A34A; }
+    .pagina-canales .btn-export.excel { color: #15803D; border-color: #15803D; }
     .pagina-canales .btn-export.excel:hover { background: #16A34A; color: #fff; }
     .pagina-canales .faq-wrap { max-width: 740px; margin: 0 auto; }
     .pagina-canales .faq-item { border-bottom: 1px solid var(--border); }
@@ -1839,8 +1845,8 @@
     .pagina-canales .modal-channel-info { flex: 1; min-width: 0; }
     .pagina-canales .modal-channel-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
     .pagina-canales .modal-channel-val { font-size: 0.85rem; font-weight: 500; color: var(--text-main); word-break: break-word; }
-    .pagina-canales .modal-channel-card.no-channel .modal-channel-label { color: #94A3B8; }
-    .pagina-canales .modal-channel-card.no-channel .modal-channel-val { color: #94A3B8; font-weight: 400; font-style: italic; }
+    .pagina-canales .modal-channel-card.no-channel .modal-channel-label { color: #64748B; }
+    .pagina-canales .modal-channel-card.no-channel .modal-channel-val { color: #64748B; font-weight: 400; font-style: italic; }
     .pagina-canales .modal-channel-val a { color: var(--blue-bright); text-decoration: underline; }
     .pagina-canales .modal-channel-val a:hover { color: var(--cyan-dim); }
     .pagina-canales .modal-channel-status {
@@ -1848,7 +1854,7 @@
         font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 50px;
     }
     .pagina-canales .status-active { background: #DCFCE7; color: #16A34A; }
-    .pagina-canales .status-inactive { background: #F1F5F9; color: #94A3B8; }
+    .pagina-canales .status-inactive { background: #F1F5F9; color: #576579; }
     .pagina-canales .modal-detail-section { margin-bottom: 1.75rem; }
     .pagina-canales .modal-detail-section-title {
         font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
@@ -1873,9 +1879,9 @@
         background: #F8FAFC;
         border-color: #E2E8F0;
     }
-    .pagina-canales .modal-detail-item.is-unavailable .lbl { color: #94A3B8; }
+    .pagina-canales .modal-detail-item.is-unavailable .lbl { color: #64748B; }
     .pagina-canales .modal-detail-item.is-unavailable .val {
-        color: #94A3B8;
+        color: #64748B;
         font-weight: 400;
         font-style: italic;
     }
@@ -1895,7 +1901,7 @@
     .pagina-canales .modal-action-btn.waze:hover { background: #00b8dc; transform: translateY(-2px); }
     .pagina-canales .modal-action-btn.gmaps { background: var(--surface); color: var(--navy); border: 1.5px solid var(--border); }
     .pagina-canales .modal-action-btn.gmaps:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .pagina-canales .modal-action-btn.whatsapp { background: #25D366; color: #fff; }
+    .pagina-canales .modal-action-btn.whatsapp { background: #25D366; color: var(--navy); }
     .pagina-canales .modal-action-btn.whatsapp:hover { background: #1DBE5A; transform: translateY(-2px); }
     .pagina-canales #directorio.theme-dark .card-modal { background: #0F1E2E; }
     .pagina-canales #directorio.theme-dark .modal-tabs { background: #0F1E2E; border-color: rgba(0,194,224,0.12); }
@@ -2387,7 +2393,7 @@
 .pagina-canales .input-clear-wrapper { flex: 1; }
 .pagina-canales .input-clear-btn.visible { display: flex; }
 .pagina-canales .voz-estado { font-size: 0.75rem; color: var(--text-muted); margin: 0.35rem 0 0; min-height: 1em; }
-.pagina-canales .dir-sin-dato { color: var(--text-light); }
+.pagina-canales .dir-sin-dato { color: var(--text-muted); }
 .pagina-canales .dir-horario { font-size: 0.78rem; }
 .pagina-canales .dir-list-avail .acceso-badge { margin: 2px 0; }
 .pagina-canales .dir-resultados { margin-bottom: 2rem; }

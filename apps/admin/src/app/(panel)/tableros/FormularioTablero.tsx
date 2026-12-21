@@ -51,7 +51,7 @@ export function FormularioTablero({ tituloId, registro, error, campos, guardando
 
   return (
     <FormularioDialogo tituloId={tituloId} modulo="tableros" error={error} guardando={guardando} onEnviar={() => onGuardar(v)} onCancelar={onCancelar}
-      titulo={registro ? `Editar tablero #${registro.id}` : 'Nuevo tablero'}
+      titulo={registro ? `Editar tablero: ${registro.nombre_institucion}` : 'Nuevo tablero'}
       aviso="Registre tableros institucionales o de unidades ejecutoras; la fecha se actualiza automáticamente al guardar.">
       {registro ? null : (
         <fieldset className="grupo tarjeta-autocompletar">

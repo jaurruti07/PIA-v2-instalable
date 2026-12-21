@@ -4,6 +4,7 @@
 // compilación fue `--entorno emulador`, nunca por el nombre del host.
 import type { FirebaseOptions } from 'firebase/app';
 import type { ConfigAdminFirebase } from '@pia/datos/admin/firebase';
+import type { ConfigRtdb } from '@pia/datos/visitas';
 
 const DEMO: FirebaseOptions = {
   apiKey: 'demo-api-key-no-es-real',
@@ -28,7 +29,9 @@ const USA_EMULADOR = process.env.PIA_EMULADOR === '1';
 
 export const CONFIG_ADMIN: ConfigAdminFirebase = {
   firebaseConfig: leerConfig(),
-  emulador: USA_EMULADOR ? { host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099 } : false
+  emulador: USA_EMULADOR ? { host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099, puertoFunciones: 5001 } : false,
+  // Función crearUsuario (alta de usuarios): región del entorno; '' = no desplegada en este entorno.
+  regionFunciones: process.env.PIA_FUNCIONES_REGION ?? ''
 };
 
 /**
@@ -36,3 +39,11 @@ export const CONFIG_ADMIN: ConfigAdminFirebase = {
  * `urlSitioPublico`; emulador: 127.0.0.1:5050 o PIA_URL_PUBLICA). '' = sin enlace.
  */
 export const URL_SITIO_PUBLICO = process.env.PIA_URL_PUBLICA ?? '';
+
+/**
+ * Base de la auditoría de visitas (Realtime Database, `databaseURL` del entorno; emulador: 127.0.0.1:9000
+ * con su espacio de nombres). null = sin base: la pantalla «Visitas» lo explica.
+ */
+export const BASE_VISITAS: ConfigRtdb | null = process.env.PIA_VISITAS_URL
+  ? { url: process.env.PIA_VISITAS_URL, ns: process.env.PIA_VISITAS_NS || undefined }
+  : null;

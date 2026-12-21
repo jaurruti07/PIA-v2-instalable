@@ -15,7 +15,7 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raiz = path.resolve(app, '..', '..');
 export const DIR_ENTORNOS = path.join(raiz, 'scripts', 'firebase', 'entornos');
 
-export const EMULADOR = Object.freeze({ host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099 });
+export const EMULADOR = Object.freeze({ host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099, puertoFunciones: 5001 });
 
 /** Servicios de Google que usa el panel: Firestore, Identity Toolkit (login) y Secure Token (renovar sesión). */
 export const ORIGENES_PRODUCCION = Object.freeze([
@@ -73,18 +73,59 @@ export function validarUrlPublica(v, origen) {
   return u.origin;
 }
 
-/** @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean, urlSitioPublico: string }>} */
-export async function resolverEntorno(nombre) {
-  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false, urlSitioPublico: '' };
+
+/** Emulador de Realtime Database (firebase.json) y su espacio de nombres (auditoría de visitas). */
+export const EMULADOR_VISITAS = Object.freeze({ url: 'http://127.0.0.1:9000', ns: 'demo-pia-default-rtdb' });
+
+/**
+ * Base de la auditoría de visitas (Realtime Database): `firebaseConfig.databaseURL` del entorno. Es
+ * opcional: sin ella el sitio no registra visitas y el panel lo explica. Solo el origen https de una
+ * instancia de Firebase (…firebaseio.com o …firebasedatabase.app). Ver docs/auditoria-de-visitas.md.
+ * @returns {{ url: string, ns: string } | null}
+ */
+export function validarBaseVisitas(v, origen) {
+  if (v === undefined || v === '') return null;
+  let u;
+  try { u = new URL(String(v)); } catch { throw new Error(`${origen}: firebaseConfig.databaseURL no es una URL válida.`); }
+  if (u.protocol !== 'https:' || !/^[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname) ||
+    u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) {
+    throw new Error(`${origen}: firebaseConfig.databaseURL debe ser https://<instancia>.firebaseio.com o https://<instancia>.<región>.firebasedatabase.app`);
+  }
+  return { url: u.origin, ns: '' };
+}
+
+/** Región de la función `crearUsuario` en los emuladores (la de desarrollo). */
+export const REGION_EMULADOR = 'us-east1';
+
+/**
+ * Función `crearUsuario` del entorno (bloque `funciones` de su .config.js): región y el origen que la CSP
+ * debe abrir. El SDK llama a https://<región>-<projectId>.cloudfunctions.net/<nombre> (verificado en
+ * node_modules/@firebase/functions). null = sin función: el panel no ofrece «Nuevo usuario».
+ * @returns {{ region: string, origen: string } | null}
+ */
+export function validarFunciones(v, projectId, origen) {
+  if (v === undefined || v === null) return null;
+  const region = v?.region;
+  if (typeof region !== 'string' || !/^[a-z]+-[a-z]+\d$/.test(region)) throw new Error(`${origen}: funciones.region no es una región válida (p. ej. us-east1).`);
+  return { region, origen: `https://${region}-${projectId}.cloudfunctions.net` };
+}
+
+/** @returns {Promise<{ nombre: string, firebaseConfig: Record<string,string>, emulador: boolean, urlSitioPublico: string, baseVisitas: { url: string, ns: string } | null, funciones: { region: string, origen: string } | null }>} */
+export async function resolverEntorno(nombre, dirEntornos = DIR_ENTORNOS) {
+  if (!nombre) return { nombre: '', firebaseConfig: { ...CONFIG_DEMO }, emulador: false, urlSitioPublico: '', baseVisitas: null, funciones: null };
   if (nombre === 'emulador') {
-    return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true, urlSitioPublico: validarUrlPublica(process.env.PIA_URL_PUBLICA || URL_PUBLICA_EMULADOR, 'PIA_URL_PUBLICA') };
+    return { nombre, firebaseConfig: { ...CONFIG_DEMO }, emulador: true, urlSitioPublico: validarUrlPublica(process.env.PIA_URL_PUBLICA || URL_PUBLICA_EMULADOR, 'PIA_URL_PUBLICA'), baseVisitas: { ...EMULADOR_VISITAS }, funciones: { region: REGION_EMULADOR, origen: `http://${EMULADOR.host}:${EMULADOR.puertoFunciones}` } };
   }
   if (!/^[a-z0-9-]+$/.test(nombre)) throw new Error(`Nombre de entorno no válido: "${nombre}".`);
-  const archivo = path.join(DIR_ENTORNOS, `${nombre}.config.js`);
+  const archivo = path.join(dirEntornos, `${nombre}.config.js`);
   if (!existsSync(archivo)) throw new Error(`No existe la configuración del entorno "${nombre}" (${path.relative(raiz, archivo)}).`);
   const mod = await import(pathToFileURL(archivo).href);
   const rel = path.relative(raiz, archivo);
-  return { nombre, firebaseConfig: validarConfig(mod.firebaseConfig, rel), emulador: false, urlSitioPublico: validarUrlPublica(mod.urlSitioPublico, rel) };
+  const firebaseConfig = validarConfig(mod.firebaseConfig, rel);
+  return {
+    nombre, firebaseConfig, emulador: false, urlSitioPublico: validarUrlPublica(mod.urlSitioPublico, rel),
+    baseVisitas: validarBaseVisitas(mod.firebaseConfig?.databaseURL, rel), funciones: validarFunciones(mod.funciones, firebaseConfig.projectId, rel)
+  };
 }
 
 /** Orígenes de connect-src: los emuladores SOLO en compilaciones `--entorno emulador`. */

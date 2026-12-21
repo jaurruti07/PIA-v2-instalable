@@ -22,6 +22,7 @@ import {
   resolverMensaje, type ClaveI18n, type EspacioTextos, type EstadoCatalogo, type GrupoEs, type IdiomaTextos,
   type PaqueteI18n, type ResumenCobertura, type TextosPorEspacio
 } from '../textos-i18n';
+import { problemaCaracteres } from '../caracteres';
 import { puedeGestionar, type PerfilOperador } from './permisos';
 import type { ClaveModulo } from './constantes';
 
@@ -277,9 +278,29 @@ export function ajustarEspacios(fuenteEs: string, escrito: string): string {
 export function prepararValor(fila: Pick<FilaTexto, 'esCatalogo' | 'esVigente'>, escrito: string): { valor: string; error?: undefined } | { error: string; valor?: undefined } {
   const limpio = ajustarEspacios(fila.esCatalogo, escrito);
   const valor = aValorGuardado(fila.esCatalogo, limpio);
-  const problema = problemaMarcadores(fila.esVigente, valor);
+  const problema = problemaMarcadores(fila.esVigente, valor) || problemaTexto(valor);
   if (problema) return { error: problema };
   return { valor };
+}
+
+/**
+ * true si guardar `cambio` no cambiaría nada de lo publicado ni de lo guardado: el mismo texto y estado
+ * que la sobrescritura, restaurar sin sobrescritura, o (en español, sin sobrescritura) el mismo texto
+ * que el catálogo. Así «Guardar» con solo espacios al final (que se ajustan a los del catálogo) dice
+ * «No hay cambios» en vez de crear una sobrescritura idéntica al original (6.ª ronda, Carlos). En otro
+ * idioma, guardar el texto del catálogo sí cambia algo: lo marca como revisado o «no traducir».
+ */
+export function cambioSinEfecto(fila: Pick<FilaTexto, 'esCatalogo' | 'sobrescritura'>, cambio: Pick<CambioTraduccion, 'idioma' | 'valor' | 'estado'>): boolean {
+  const s = fila.sobrescritura;
+  if (cambio.valor === null) return !s;
+  if (s) return s.valor === cambio.valor && s.estado === cambio.estado;
+  return cambio.idioma === 'es' && cambio.valor === fila.esCatalogo;
+}
+
+/** Caracteres invisibles u homógrafos en un texto o traducción ('' si no hay; los saltos de línea valen). */
+export function problemaTexto(valor: string): string {
+  const p = problemaCaracteres(valor);
+  return p ? `El texto ${p}` : '';
 }
 
 /** Módulo que necesita el operador para escribir (idioma, espacio). */
@@ -376,13 +397,16 @@ export interface ResultadoLote {
   /** Paquetes que no se pudieron publicar (reintentar con republicarTextos). */
   paquetesPendientes: ClaveI18n[];
   bitacoraFallida: boolean;
+  /** Espacios especiales que se guardaron como espacios comunes, en todos los textos aplicados. */
+  espaciosNormalizados?: number;
 }
 
 export interface AdminDataTraducciones {
   /** Filas, totales y permisos de un idioma (lee las sobrescrituras del idioma y del español). */
   leerTextosIdioma(idioma: IdiomaTextos): Promise<VistaIdioma>;
   /** Guarda (o restaura con valor null) un texto con control de concurrencia; publica en la misma transacción. */
-  guardarTexto(cambio: CambioTraduccion): Promise<{ vista: VistaIdioma; bitacoraFallida: boolean }>;
+  /** `espaciosNormalizados`: espacios especiales del texto que se guardaron como espacios comunes. */
+  guardarTexto(cambio: CambioTraduccion): Promise<{ vista: VistaIdioma; bitacoraFallida: boolean; espaciosNormalizados: number }>;
   /** Aplica muchos cambios (importación, «marcar como revisado») en lotes; una entrada de bitácora. */
   aplicarCambiosTextos(cambios: readonly CambioTraduccion[], descripcion: string, progreso?: (hechos: number, total: number) => void): Promise<ResultadoLote>;
   /** Regenera el paquete público de un idioma (o los del español) desde las sobrescrituras. */

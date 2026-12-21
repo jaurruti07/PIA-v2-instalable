@@ -5,7 +5,9 @@
 //   Espacio | Clave | Contexto | Español (es) | <Idioma> (<código>) | Estado (<código>) | …
 // - «Español» es el texto vigente (edición del panel o catálogo). Es REFERENCIA: en la importación sus
 //   cambios se ignoran (se avisan en la vista previa); el español se edita en el panel.
-// - Cada idioma: su traducción propia (vacía si el texto se ve en español) y su estado (solo lectura).
+// - Cada idioma: su traducción propia (vacía si el texto se ve en español) y su estado. Un borrador
+//   automático NUNCA pasa a «Revisado» por importarse: sigue en borrador salvo que la columna Estado
+//   diga «Revisado» (lo marca quien revisó; así también se puede dar por revisado un texto sin cambiarlo).
 // - Textos sin marcadores: tal como se ven (los saltillos se escriben con un solo apóstrofo; el
 //   panel los convierte para ICU). Textos con marcadores {x}: en ICU, y se validan al importar.
 //
@@ -21,8 +23,8 @@ import {
 } from '../textos-i18n';
 import { construirCsv } from './utilidades';
 import {
-  ETIQUETAS_ESTADO, NOMBRES_ESPACIO, ajustarEspacios, NOMBRES_IDIOMA_TEXTOS, espanolVisible, idFila, textoEditable,
-  type CambioTraduccion, type FilaTexto
+  problemaTexto, ETIQUETAS_ESTADO, NOMBRES_ESPACIO, ajustarEspacios, NOMBRES_IDIOMA_TEXTOS, espanolVisible, idFila, textoEditable,
+  type CambioTraduccion, type EstadoTexto, type FilaTexto
 } from './traducciones';
 
 export const LIMITES_IMPORTACION = Object.freeze({
@@ -79,7 +81,7 @@ export function hojasExportacion(filas: Partial<Record<IdiomaTextos, readonly Fi
       [celda('2. Escriba la traducción en la columna del idioma. Una celda vacía no cambia nada (para volver al texto original use «Restaurar» en el panel).', { wrap: true })],
       [celda('3. La columna Español es de referencia: si la cambia, la importación lo ignora (el español se edita en el panel).', { wrap: true })],
       [celda("4. Saltillo: escriba las palabras como siempre (Je', Ja'). Si el texto español tiene marcadores entre llaves, como {total}, cópielos tal cual y no los traduzca; un apóstrofo pegado a una llave se escribe doble: Je'' {total}.", { wrap: true })],
-      [celda('5. Las columnas Estado son solo informativas. Todo lo que se importa queda como «Revisado».', { wrap: true })],
+      [celda('5. Columna Estado: si dice «Borrador automático», el texto importado sigue en borrador (sin revisar por un hablante). Escriba «Revisado» cuando un hablante lo haya revisado: así queda revisado, aunque no cambie el texto. Lo demás que se importa queda «Revisado».', { wrap: true })],
       [celda('6. En el panel: Textos e idiomas → Importar Excel. Verá una vista previa (nuevos, cambiados, sin cambio, rechazados) antes de aplicar.', { wrap: true })]
     ]
   }];
@@ -241,6 +243,7 @@ export function analizarImportacion(hojas: readonly HojaLeida[], ctx: ContextoIm
       columnasIdioma.push({ i, idioma: codigo });
     });
     for (const { idioma } of columnasIdioma) if (!vista.idiomas.includes(idioma)) vista.idiomas.push(idioma);
+    const iEstado = new Map(columnasIdioma.map(({ idioma }) => [idioma, nombres.indexOf(`Estado (${idioma})`)]));
 
     cuerpo.forEach((celdas, n) => {
       const numero = n + 2;
@@ -284,7 +287,7 @@ export function analizarImportacion(hojas: readonly HojaLeida[], ctx: ContextoIm
         }
         if (!ctx.puedeEditar(idioma, espacio)) { rechazar({ ...r, motivo: 'Su cuenta no tiene permiso para este idioma o esta página.' }); continue; }
         const valor = aValorGuardado(fEs.esCatalogo, escrito);
-        const problema = problemaMarcadores(fEs.esVigente, valor);
+        const problema = problemaMarcadores(fEs.esVigente, valor) || problemaTexto(valor);
         if (problema) { rechazar({ ...r, motivo: problema }); continue; }
         let mapa = filasIdioma.get(idioma);
         if (!mapa) {
@@ -294,11 +297,14 @@ export function analizarImportacion(hojas: readonly HojaLeida[], ctx: ContextoIm
         const actual = mapa.get(idFila(espacio, clave));
         if (!actual) { rechazar({ ...r, motivo: 'No se cargaron los textos vigentes de este idioma.' }); continue; }
         const anteriorVisible = actual.estado === 'faltante' || actual.estado === 'no_traducir' ? '' : textoEditable(actual);
-        if (anteriorVisible === aValorEditable(fEs.esCatalogo, valor)) { resumen(idioma).sinCambio += 1; continue; }
+        const estado = estadoImportado(iEstado.get(idioma), celdas, actual.estado);
+        const mismoTexto = anteriorVisible === aValorEditable(fEs.esCatalogo, valor);
+        // Mismo texto: solo cuenta si un borrador se marca «Revisado» en la hoja.
+        if (mismoTexto && !(actual.estado === 'borrador' && estado === 'revisado')) { resumen(idioma).sinCambio += 1; continue; }
         const tipo = actual.sobrescritura ? 'cambiado' : 'nuevo';
         resumen(idioma)[tipo === 'nuevo' ? 'nuevos' : 'cambiados'] += 1;
         vista.cambios.push({
-          idioma, espacio, clave, valor, estado: 'revisado', esReferencia, version: actual.version,
+          idioma, espacio, clave, valor, estado, esReferencia, version: actual.version,
           hoja: h.hoja, fila: numero, tipo, anterior: anteriorVisible, nuevo: aValorEditable(fEs.esCatalogo, valor)
         });
       }
@@ -313,4 +319,15 @@ export function informeRechazos(vista: VistaPreviaImportacion): string {
     vista.rechazados.map((r) => [r.hoja, r.fila, r.idioma, r.espacio, r.clave, r.motivo]),
     ['Hoja', 'Fila', 'Idioma', 'Espacio', 'Clave', 'Motivo']
   );
+}
+
+/**
+ * Estado con que se importa una traducción: «borrador» si la hoja dice «Borrador automático» (o no trae
+ * la columna Estado / la deja vacía y el texto vigente es un borrador); «revisado» en lo demás.
+ */
+function estadoImportado(indice: number | undefined, celdas: readonly unknown[], actual: EstadoTexto): 'revisado' | 'borrador' {
+  const enHoja = indice !== undefined && indice >= 0 ? (textoCelda(celdas[indice]) ?? '').trim().toLowerCase() : '';
+  if (enHoja === ETIQUETAS_ESTADO.revisado.toLowerCase()) return 'revisado';
+  if (enHoja === ETIQUETAS_ESTADO.borrador.toLowerCase()) return 'borrador';
+  return actual === 'borrador' && !enHoja ? 'borrador' : 'revisado';
 }

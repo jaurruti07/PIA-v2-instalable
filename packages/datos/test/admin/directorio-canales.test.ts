@@ -136,6 +136,7 @@ describe('validarDirectorio', () => {
     enlaces_solicitud: ['https://prueba.gob.gt/solicitud'], enlaces_oficio: []
   };
 
+  // Incluye el teléfono «2207-9400v ext. 1005» (una «v» de más): dato de la CNC, no se corrige ni se rechaza.
   it('acepta todos los registros de la semilla', () => {
     for (const r of directorio) expect(() => validarDirectorio(r as unknown as EntradaDirectorio)).not.toThrow();
   });
@@ -148,7 +149,7 @@ describe('validarDirectorio', () => {
 
   it('errores por campo con los límites de firestore.rules', () => {
     const e = errorDe(() => validarDirectorio({
-      ...base, nombre_institucion: 'ab', siglas: '', sector: 'Otro', correo: 'sin-arroba', telefono: 'sin dígitos',
+      ...base, nombre_institucion: 'ab', siglas: '', sector: 'Otro', correo: 'sin-arroba', telefono: '2411\u200B1111',
       direccion: 'x'.repeat(601), horario_atencion: 'x'.repeat(301), sitio_web: 'javascript:alert(1)',
       enlaces_solicitud: ['https://ok.gob.gt', 'ftp://malo'], enlaces_oficio: Array.from({ length: 6 }, (_, i) => `https://x.gob.gt/${i}`)
     }));
@@ -200,7 +201,7 @@ describe('validarCanal', () => {
 
   it('errores por campo', () => {
     const e = errorDe(() => validarCanal({
-      ...base, institucion: '', tipo: 'x', correo: 'malo', telefono: 'sin numero', formulario: 'data:text/html,hola',
+      ...base, institucion: '', tipo: 'x', correo: 'malo', telefono: '2411-111\u0430', formulario: 'data:text/html,hola',
       tipocom: 'x'.repeat(251), otro: 'x'.repeat(601), horario: 'x'.repeat(301)
     }));
     expect(Object.keys(e.campos ?? {}).sort()).toEqual(['correo', 'formulario', 'horario', 'institucion', 'otro', 'telefono', 'tipo', 'tipocom']);

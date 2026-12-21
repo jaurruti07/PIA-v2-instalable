@@ -1,0 +1,43 @@
+# EJEMPLO (inactivo): GitHub solo lo ejecuta si se copia a .github/ del repositorio.
+# Cómo adaptarlo y activarlo: docs/ejemplos/github-actions/LEEME.md y docs/pipeline.md.
+#
+# Actualizaciones automáticas de dependencias (OWASP A03:2025, cadena de suministro).
+# Ver docs/seguridad/owasp-top10.md. Los avisos de seguridad de Dependabot (alerts + security updates)
+# se activan aparte en Settings → Code security; este archivo programa las actualizaciones de versión.
+version: 2
+updates:
+  # npm con workspaces: un solo package-lock.json en la raíz cubre apps/* y packages/*.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Guatemala"
+    open-pull-requests-limit: 5
+    labels: ["dependencias"]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Herramientas de desarrollo y pruebas (no llegan al navegador) en un solo PR.
+      desarrollo:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      # Next.js y React juntos: las versiones deben coincidir.
+      next-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      firebase:
+        patterns: ["firebase", "firebase-admin", "firebase-tools", "@firebase/*"]
+
+  # Acciones de GitHub fijadas por SHA: Dependabot actualiza el SHA y el comentario de versión.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Guatemala"
+    labels: ["dependencias"]
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      acciones:
+        patterns: ["*"]

@@ -27,6 +27,8 @@ import { URL_SITIO_PUBLICO } from '@/config/firebase';
 import { AvisoTraduccion } from '@/components/AvisoTraduccion';
 import { AplicacionPwa } from '@/features/pwa/AplicacionPwa';
 import { RecorridoGuiado } from '@/features/recorrido/RecorridoGuiado';
+import { RegistroVisitas } from '@/features/visitas/RegistroVisitas';
+import { AvisoAnalitica } from '@/features/analitica/AvisoAnalitica';
 
 export const dynamicParams = false;
 
@@ -83,6 +85,8 @@ export default async function DisenoIdioma({ children, params }: { children: Rea
               <PieSitio />
               <RecorridoGuiado />
               <AplicacionPwa />
+              <RegistroVisitas />
+              <AvisoAnalitica />
             </ProveedorAvisos>
           </ProveedorInfoTraduccion>
         </ProveedorTextos>

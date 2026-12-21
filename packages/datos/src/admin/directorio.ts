@@ -6,6 +6,7 @@
 // este port; test/admin/directorio-canales.test.ts lo compara, sobre los datos de la semilla, con los
 // resultados congelados del modelo heredado (test/oraculo-heredado.ts).
 
+import { problemaAscii } from '../caracteres';
 import { SECTORES } from '../tipos';
 import { normalizeSector, toSafeDocId } from '../firebase/modelo';
 import { COLECCIONES } from './constantes';
@@ -147,6 +148,9 @@ export function docsADirectorio(padres: readonly Obj[] = [], enlaces: readonly O
 // ---------------------------------------------------------------------------
 
 /** Máximo de enlaces por tipo (el formulario heredado ofrecía 5 casillas de cada uno). */
+/** Largo máximo de dirección y horario (ver LARGOS_CANAL: más corto que las reglas, por la tarjeta pública). */
+export const LARGOS_DIRECTORIO = Object.freeze({ direccion: 250, horario_atencion: 120 });
+
 export const MAX_ENLACES_DIRECTORIO = 5;
 
 export interface EntradaDirectorio {
@@ -189,16 +193,33 @@ function enlacesCampo(campos: Campos, prefijo: string, lista: unknown, etiqueta:
     if (!t) return;
     const nombre = `${prefijo}_${i}`;
     if (t.length > 800) campos[nombre] = `El enlace ${i + 1} de ${etiqueta} admite como máximo 800 caracteres.`;
+    else if (problemaAscii(t)) campos[nombre] = problemaAscii(t, `El enlace ${i + 1} de ${etiqueta}`);
     else if (!esUrlWeb(t)) campos[nombre] = `El enlace ${i + 1} de ${etiqueta} debe ser una dirección que empiece con http:// o https://.`;
     out.push(t);
   });
   return out.slice(0, MAX_ENLACES_DIRECTORIO);
 }
 
+const MENSAJE_CASILLA_SIN_ENLACE = (que: string) =>
+  `Marcó que la institución tiene ${que}, pero no hay ningún enlace ni sitio web: el sitio público la mostraría como activa sin nada que abrir. Agregue un enlace o desmarque la casilla.`;
+
+/**
+ * Registros que el sitio público muestra con una casilla «sí» sin enlace ni sitio web que abrir
+ * (calidad de datos: se informan en «Pendientes»; nunca se corrigen solos).
+ */
+export function directorioSinEnlace(lista: readonly Partial<RegistroDirectorio>[]): string[] {
+  const vacia = (l: unknown) => !Array.isArray(l) || !l.some((x) => typeof x === 'string' && x.trim());
+  return lista
+    .filter((r) => !String(r.sitio_web ?? '').trim()
+      && ((r.solicitud_en_linea === true && vacia(r.enlaces_solicitud)) || (r.informacion_publica_oficio === true && vacia(r.enlaces_oficio))))
+    .map((r) => String(r.nombre_institucion ?? r.siglas ?? ''));
+}
+
 /**
  * Valida un registro del directorio (sanitizeDirectorio del panel heredado + firestore.rules), con
  * errores por campo. Sin recortes silenciosos: un texto más largo que el máximo es un error.
- * Las casillas «solicitud en línea» / «información de oficio» quedan marcadas si hay enlaces.
+ * Las casillas «solicitud en línea» / «información de oficio» quedan marcadas si hay enlaces; marcadas sin
+ * enlaces solo si hay sitio web (el sitio público abre ese).
  */
 export function validarDirectorio(e: EntradaDirectorio): DirectorioValidado {
   const campos: Campos = {};
@@ -208,11 +229,16 @@ export function validarDirectorio(e: EntradaDirectorio): DirectorioValidado {
   if (!(SECTORES as readonly string[]).includes(sector)) campos.sector = 'Elija un tipo de dependencia de la lista.';
   const correo = correoCampo(campos, 'correo', e.correo, 'El correo', { max: 300 });
   const telefono = telefonoCampo(campos, 'telefono', e.telefono, 'El teléfono', { max: 200 });
-  const direccion = textoCampo(campos, 'direccion', e.direccion, 'La dirección', { max: 600 });
-  const horario_atencion = textoCampo(campos, 'horario_atencion', e.horario_atencion, 'El horario de atención', { max: 300 });
+  const direccion = textoCampo(campos, 'direccion', e.direccion, 'La dirección', { max: LARGOS_DIRECTORIO.direccion });
+  const horario_atencion = textoCampo(campos, 'horario_atencion', e.horario_atencion, 'El horario de atención', { max: LARGOS_DIRECTORIO.horario_atencion });
   const sitio_web = urlCampo(campos, 'sitio_web', e.sitio_web, 'El sitio web', { max: 600 });
   const enlaces_solicitud = enlacesCampo(campos, 'enlaces_solicitud', e.enlaces_solicitud, 'solicitud en línea');
   const enlaces_oficio = enlacesCampo(campos, 'enlaces_oficio', e.enlaces_oficio, 'información pública de oficio');
+  // Regla del sitio público (enlacesAcceso, igual que el heredado): una casilla marcada sin enlaces abre
+  // el sitio web. Sin enlaces NI sitio web publicaría «Activo» sin nada que abrir: no se guarda.
+  const sinNadaQueAbrir = (marcada: boolean | undefined, enlaces: readonly string[]) => marcada === true && !enlaces.length && !sitio_web;
+  if (sinNadaQueAbrir(e.solicitud_en_linea, enlaces_solicitud)) campos.solicitud_en_linea = MENSAJE_CASILLA_SIN_ENLACE('solicitud de información en línea');
+  if (sinNadaQueAbrir(e.informacion_publica_oficio, enlaces_oficio)) campos.informacion_publica_oficio = MENSAJE_CASILLA_SIN_ENLACE('información pública de oficio');
   const claves = Object.keys(campos);
   if (claves.length) {
     throw new ErrorDatos('validacion', claves.length === 1 ? (campos[claves[0] ?? ''] ?? '') : `Revise los ${claves.length} campos marcados.`, campos);

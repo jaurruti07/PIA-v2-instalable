@@ -3,6 +3,7 @@
 // (multilingual.canales), un idioma a la vez. Guardar reemplaza el documento del idioma con la
 // versión leída: si otro operador guardó antes, se recarga y se avisa.
 import { useState, type FormEvent } from 'react';
+import { useCambiosSinGuardar, useConfirmarDescarte } from '@/components/CambiosPendientes';
 import {
   IDIOMAS_CANALES, IDIOMAS_PORTAL, MODULOS_GUIA_PORTAL, NOMBRES_IDIOMA, NOMBRES_MODULO_GUIA,
   type EstadoMultilingue, type GuiaCanalesIdioma, type GuiaPortalIdioma, type ResultadoEscritura, type SeccionMultilingue
@@ -11,8 +12,8 @@ import { useAvisos } from '@/components/Avisos';
 import { Campo, CampoTexto, ErrorFormulario } from '@/components/Campo';
 import { useConfirmar } from '@/components/Confirmar';
 import { datos } from '@/lib/datos';
-import { camposError, esConflicto, mensajeError } from '@/lib/errores';
-import { avisoResultado } from '@/lib/resultado';
+import { camposError, esConflicto, mensajeError, mensajeErrorFormulario, SIN_CAMBIOS, esSinCambios } from '@/lib/errores';
+import { useAvisarResultado } from '@/lib/resultado';
 
 interface Props {
   estado: EstadoMultilingue;
@@ -22,6 +23,7 @@ interface Props {
 
 function useGuardado(seccion: SeccionMultilingue, { estado, fijar, recargar }: Props) {
   const avisar = useAvisos();
+  const avisarResultado = useAvisarResultado();
   const confirmar = useConfirmar();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState({ mensaje: '', campos: {} });
@@ -32,12 +34,12 @@ function useGuardado(seccion: SeccionMultilingue, { estado, fijar, recargar }: P
     try {
       const r = await op();
       fijar(r.valor);
-      const [texto, tipo] = avisoResultado(r, exito);
-      avisar(texto, tipo);
+      avisarResultado(r, exito);
       return true;
     } catch (e) {
       if (esConflicto(e)) { recargar(); avisar(mensajeError(e), 'error'); }
-      else setError({ mensaje: mensajeError(e), campos: camposError(e) });
+      else if (esSinCambios(e)) avisar(SIN_CAMBIOS, 'info');
+      else setError({ mensaje: mensajeErrorFormulario(e), campos: camposError(e) });
       return false;
     } finally {
       setOcupado(false);
@@ -50,6 +52,23 @@ function useGuardado(seccion: SeccionMultilingue, { estado, fijar, recargar }: P
   };
 
   return { estado, ocupado, error, ejecutar, restaurar };
+}
+
+/**
+ * Idioma elegido en una guía. Mientras se resuelve el cambio (la pregunta por cambios sin guardar y
+ * el formulario del idioma nuevo), `cambiando` es true y el formulario queda deshabilitado: lo que se
+ * escribiera en ese momento caería en el formulario anterior y se perdería sin aviso (ronda 6).
+ */
+function useIdiomaGuia(inicial: string): [string, (nuevo: string) => void, boolean] {
+  const [idioma, fijarIdioma] = useState(inicial);
+  const [cambiando, setCambiando] = useState(false);
+  const confirmarDescarte = useConfirmarDescarte();
+  const setIdioma = (nuevo: string) => {
+    if (nuevo === idioma) return;
+    setCambiando(true);
+    void confirmarDescarte().then((ok) => { if (ok) fijarIdioma(nuevo); }).finally(() => setCambiando(false));
+  };
+  return [idioma, setIdioma, cambiando];
 }
 
 function SelectorIdioma({ id, idiomas, valor, onCambiar, disabled }: { id: string; idiomas: readonly string[]; valor: string; onCambiar: (v: string) => void; disabled: boolean }) {
@@ -67,15 +86,15 @@ function SelectorIdioma({ id, idiomas, valor, onCambiar, disabled }: { id: strin
 
 export function GuiaPortal(props: Props) {
   const { estado, ocupado, error, ejecutar, restaurar } = useGuardado('portal', props);
-  const [idioma, setIdioma] = useState('es');
+  const [idioma, setIdioma, cambiando] = useIdiomaGuia('es');
   const actual = estado.portal[idioma];
   return (
     <section aria-labelledby="titulo-guia-portal">
       <h2 id="titulo-guia-portal">Guía por voz de la portada</h2>
       <p className="tenue">Textos que el asistente de voz de la portada lee en cada idioma. Lo que no se cambie usa el texto original del sitio.</p>
-      <SelectorIdioma id="guia-portal-idioma" idiomas={IDIOMAS_PORTAL} valor={idioma} onCambiar={setIdioma} disabled={ocupado} />
+      <SelectorIdioma id="guia-portal-idioma" idiomas={IDIOMAS_PORTAL} valor={idioma} onCambiar={setIdioma} disabled={ocupado || cambiando} />
       {actual ? (
-        <FormularioGuiaPortal key={`${idioma}:${actual.version}`} idioma={idioma} guia={actual.guia} guardada={actual.guardada} ocupado={ocupado} error={error}
+        <FormularioGuiaPortal key={`${idioma}:${actual.version}`} idioma={idioma} guia={actual.guia} guardada={actual.guardada} ocupado={ocupado || cambiando} error={error}
           onGuardar={(g) => ejecutar(() => datos().guardarGuiaPortal(idioma, g, actual.version), `Guía de la portada (${NOMBRES_IDIOMA[idioma] ?? idioma}) guardada.`)}
           onRestaurar={() => restaurar(idioma, actual.version, 'guía de la portada')} />
       ) : null}
@@ -95,12 +114,15 @@ interface PropsFormulario<T> {
 
 function FormularioGuiaPortal({ guia, guardada, ocupado, error, onGuardar, onRestaurar }: PropsFormulario<GuiaPortalIdioma>) {
   const [g, setG] = useState(guia);
+  useCambiosSinGuardar(JSON.stringify(g) !== JSON.stringify(guia));
   const tema = (m: string, campo: 'title' | 'text', v: string) =>
     setG((x) => ({ ...x, modules: { ...x.modules, [m]: { ...(x.modules[m] ?? { title: '', text: '' }), [campo]: v } } }));
   const enviar = (e: FormEvent) => { e.preventDefault(); void onGuardar(g); };
   return (
-    <form onSubmit={enviar} noValidate>
+    <form onSubmit={enviar} noValidate aria-busy={ocupado}>
       <ErrorFormulario mensaje={error.mensaje} />
+      <fieldset className="campos-guia" disabled={ocupado}>
+      <legend className="solo-lectores">Textos de la guía</legend>
       <div className="rejilla">
         <Campo etiqueta="Nombre del idioma" obligatorio value={g.langName} maxLength={80} error={error.campos.langName} onChange={(e) => setG({ ...g, langName: e.target.value })} />
         <Campo etiqueta="Código de voz" obligatorio value={g.ttsLang} maxLength={20} error={error.campos.ttsLang} ayuda="Por ejemplo es-GT o en-US." onChange={(e) => setG({ ...g, ttsLang: e.target.value })} />
@@ -116,21 +138,22 @@ function FormularioGuiaPortal({ guia, guardada, ocupado, error, onGuardar, onRes
         <button type="button" className="boton secundario" disabled={ocupado || !guardada} onClick={() => { void onRestaurar(); }}>Restaurar originales</button>
         <button type="submit" className="boton primario" disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar guía'}</button>
       </div>
+      </fieldset>
     </form>
   );
 }
 
 export function GuiaCanales(props: Props) {
   const { estado, ocupado, error, ejecutar, restaurar } = useGuardado('canales', props);
-  const [idioma, setIdioma] = useState('kiche');
+  const [idioma, setIdioma, cambiando] = useIdiomaGuia('kiche');
   const actual = estado.canales[idioma];
   return (
     <section aria-labelledby="titulo-guia-canales">
       <h2 id="titulo-guia-canales">Guía de denuncia segura (Canales)</h2>
       <p className="aviso-fijo aviso-info">El sitio público nuevo todavía no muestra esta guía (pendiente de migrar con la página de Canales); los cambios quedan guardados y los usa el sitio heredado.</p>
-      <SelectorIdioma id="guia-canales-idioma" idiomas={IDIOMAS_CANALES} valor={idioma} onCambiar={setIdioma} disabled={ocupado} />
+      <SelectorIdioma id="guia-canales-idioma" idiomas={IDIOMAS_CANALES} valor={idioma} onCambiar={setIdioma} disabled={ocupado || cambiando} />
       {actual ? (
-        <FormularioGuiaCanales key={`${idioma}:${actual.version}`} idioma={idioma} guia={actual.guia} guardada={actual.guardada} ocupado={ocupado} error={error}
+        <FormularioGuiaCanales key={`${idioma}:${actual.version}`} idioma={idioma} guia={actual.guia} guardada={actual.guardada} ocupado={ocupado || cambiando} error={error}
           onGuardar={(g) => ejecutar(() => datos().guardarGuiaCanales(idioma, g, actual.version), `Guía de Canales (${NOMBRES_IDIOMA[idioma] ?? idioma}) guardada.`)}
           onRestaurar={() => restaurar(idioma, actual.version, 'guía de Canales')} />
       ) : null}
@@ -142,6 +165,7 @@ type CampoCanales = 'name' | 'badge' | 'title' | 'subtitle' | 'speechText' | 'st
 
 function FormularioGuiaCanales({ guia, guardada, ocupado, error, onGuardar, onRestaurar }: PropsFormulario<GuiaCanalesIdioma>) {
   const [g, setG] = useState(guia);
+  useCambiosSinGuardar(JSON.stringify(g) !== JSON.stringify(guia));
   const c = error.campos;
   const texto = (campo: CampoCanales, etiqueta: string, max: number, largo = false) => {
     const props = { etiqueta, obligatorio: true, value: g[campo], maxLength: max, error: c[campo] };
@@ -151,8 +175,10 @@ function FormularioGuiaCanales({ guia, guardada, ocupado, error, onGuardar, onRe
   };
   const enviar = (e: FormEvent) => { e.preventDefault(); void onGuardar(g); };
   return (
-    <form onSubmit={enviar} noValidate>
+    <form onSubmit={enviar} noValidate aria-busy={ocupado}>
       <ErrorFormulario mensaje={error.mensaje} />
+      <fieldset className="campos-guia" disabled={ocupado}>
+      <legend className="solo-lectores">Textos de la guía</legend>
       <div className="rejilla">
         {texto('name', 'Nombre del idioma', 80)}
         {texto('badge', 'Insignia', 160)}
@@ -198,6 +224,7 @@ function FormularioGuiaCanales({ guia, guardada, ocupado, error, onGuardar, onRe
         <button type="button" className="boton secundario" disabled={ocupado || !guardada} onClick={() => { void onRestaurar(); }}>Restaurar originales</button>
         <button type="submit" className="boton primario" disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar guía'}</button>
       </div>
+      </fieldset>
     </form>
   );
 }

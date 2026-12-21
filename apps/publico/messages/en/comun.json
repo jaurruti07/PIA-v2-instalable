@@ -319,5 +319,37 @@
       "inicio": "Go to the home page",
       "logo": "Portal de Integridad Activa - PIA"
     }
+  },
+  "privacidad": {
+    "enlace": "Privacy and visit log",
+    "titulo": "Privacy and visit log",
+    "intro": "To be accountable for how the portal is used, the National Commission against Corruption anonymously records how this site is used.",
+    "queTitulo": "What is recorded",
+    "que1": "The pages opened, in what order, in which language and how long each one stays open.",
+    "que2": "The license plates searched and whether they are in the vehicle database; also whether “Report” is then pressed, a reporting channel is opened or the Vigilando la Integridad platform is visited.",
+    "que3": "Other actions: file downloads, language changes, the guided tour and installing the app.",
+    "que4": "General technical data: device type, browser and system family (no version), screen and window size, time zone, browser language and the name of the site you came from, with its campaign parameters (utm).",
+    "que5": "This log uses no cookies: this browser only stores two random numbers (one tells a first visit from a repeat visit; the other, which lasts as long as the tab, groups its pages) and, for 30 minutes, the last plate you reported, to link it to the reporting channel you open next.",
+    "noTitulo": "What is not recorded",
+    "no": "Your name, email, IP address or location, or anything you type other than the plate searched. What you send through a reporting channel goes to the corresponding institution, not to this log. As with any website, the service hosting the portal (Google Firebase) receives the connection address in order to respond; the portal does not store it.",
+    "quienTitulo": "Who can see it",
+    "quien": "Only authorized Commission staff, from their administration panel, to understand how the portal is used and to spot plates that citizens search for or report.",
+    "gaTitulo": "Google Analytics (only if you accept)",
+    "gaQue": "If you accept, the portal also sends Google Analytics the pages you open (with the address’s campaign tags, such as “utm_source”, only when they are simple words; otherwise “(otro)” is sent) and the actions listed above WITHOUT the plate: whether the search found the vehicle, the type of reporting channel, the format of a download, language changes, the guided tour and installing the app. Google stores the “_ga” and “_ga_…” cookies in this browser (they last up to 2 years), receives browser and device data and derives an approximate location (country, region, city) from your IP address. Google processes this data and authorized Commission staff consult it.",
+    "gaNo": "Google is never sent the plates you search for or report, the random numbers of the portal's own log, or anything you type. Google's advertising features (Google Signals, personalized ads) and user IDs are not used.",
+    "gaComo": "You can change your decision here at any time. If you stop allowing it, the Google Analytics cookies are deleted and nothing more is sent. You can also block it in your browser or with the Google Analytics opt-out browser add-on.",
+    "gaEstadoAceptado": "Your decision: allowed. Google Analytics is active in this browser.",
+    "gaEstadoRechazado": "Your decision: not allowed. Only the portal's own log is active, without cookies.",
+    "gaEstadoPendiente": "You have not decided yet. Google Analytics does not load until you allow it.",
+    "gaPermitir": "Allow Google Analytics",
+    "gaNoPermitir": "Do not allow",
+    "cerrar": "Close"
+  },
+  "analitica": {
+    "titulo": "Measurement with Google Analytics",
+    "texto": "If you accept, we use Google Analytics (with cookies) to measure site use; it never receives plates.",
+    "aceptar": "Accept",
+    "rechazar": "Reject",
+    "masInformacion": "More information"
   }
 }

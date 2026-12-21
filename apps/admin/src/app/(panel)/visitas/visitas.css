@@ -1,0 +1,38 @@
+/* Pantalla «Visitas» (auditoría del sitio público). */
+.filtros-visitas { align-items: flex-end; }
+.filtros-visitas .campo { flex: 0 1 12rem; }
+.acciones-rango { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nota-rango { flex-basis: 100%; margin: 0; }
+.progreso-visitas { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.progreso-visitas progress { width: min(20rem, 100%); height: 0.75rem; accent-color: var(--azul); }
+.resumen-consulta { margin: 0 0 1rem; }
+.tarjetas-visitas { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.tarjetas-visitas .tarjeta-valor { font-size: 1.6rem; }
+.panel-visitas { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 1rem; }
+.rejilla-visitas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.5rem; }
+.barra-visitas { display: block; width: 100%; min-width: 4rem; max-width: 12rem; height: 0.6rem; border-radius: 3px; }
+.barra-visitas .fondo { fill: var(--azul-claro); }
+.barra-visitas .valor { fill: var(--azul); }
+.visitas .numero { font-variant-numeric: tabular-nums; }
+.visitas .placa { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-weight: 700; letter-spacing: 0.03em; }
+.nota-visitas { border-left: 4px solid var(--ambar); margin-bottom: 0; }
+.nota-visitas h2 { font-size: 1.05rem; }
+.nota-visitas p { margin: 0; }
+.aviso-visitas { border-left: 4px solid var(--info); }
+.aviso-visitas h2 { font-size: 1.1rem; }
+.recorrido-sesion:focus { outline: 3px solid var(--azul-vivo); outline-offset: 2px; }
+.recorrido-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.recorrido-encabezado h2 { margin: 0; font-size: 1.1rem; }
+.linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--azul-claro); }
+.linea-tiempo li { position: relative; display: flex; gap: 0.75rem; padding: 0.35rem 0; flex-wrap: wrap; }
+.linea-tiempo li::before {
+  content: ''; position: absolute; left: calc(-1rem - 6px); top: 0.75rem; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--azul);
+}
+.linea-tiempo .hora { font-variant-numeric: tabular-nums; color: var(--tenue); min-width: 4.5rem; }
+.linea-tiempo .que { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.tabla-con-criterio { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.criterio-tabla { margin: 0; font-size: 0.875rem; }
+.definiciones-visitas { margin: -0.5rem 0 1rem; font-size: 0.875rem; }
+.tarjeta-detalle { display: block; font-size: 0.8rem; font-weight: 400; }
+.filtros .casilla { align-self: flex-end; display: flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; }

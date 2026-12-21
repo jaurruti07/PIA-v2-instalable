@@ -21,13 +21,14 @@ export function RiesgosFrecuentes() {
       <ul className="risks-grid">
         {datos.riesgosFrecuentes.map((r, i) => (
           <li key={`${r.texto}-${i}`} className="risk-card-item">
-            <button type="button" className="risk-card" aria-label={t('verMasDe', { riesgo: r.texto })} onClick={() => setAbierto(r)}>
+            {/* Sin aria-label: el nombre accesible es el texto visible de la tarjeta (WCAG 2.5.3). */}
+            <button type="button" className="risk-card" onClick={() => setAbierto(r)}>
               <span className="risk-header">
                 <span className="risk-icon" aria-hidden="true"><i className={icono(r.icono)} /></span>
                 <span className="risk-title">{r.texto}</span>
               </span>
               <span className="risk-description">{r.descripcionBreve}</span>
-              <span className="risk-view-more" aria-hidden="true">{t('verMas')} <i className="fas fa-arrow-right" /></span>
+              <span className="risk-view-more">{t('verMas')} <i className="fas fa-arrow-right" aria-hidden="true" /></span>
             </button>
           </li>
         ))}

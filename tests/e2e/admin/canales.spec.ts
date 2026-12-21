@@ -36,14 +36,14 @@ const alerta = (page: Page) => page.getByRole('dialog').getByRole('alert');
 
 async function entrarComo(page: Page, email: string) {
   await ingresar(page, email);
-  await expect(page.getByRole('heading', { name: 'Tablero' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
 }
 
 test('operador de canales: crear, editar (conteo calculado) y eliminar; paquete y bitácora', async ({ page }) => {
   await entrarComo(page, operador);
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
-  await expect(menu.getByRole('link', { name: 'Directorio de Acceso' })).toHaveCount(0);
-  await menu.getByRole('link', { name: 'Canales por la Integridad' }).click();
+  await expect(menu.getByRole('link', { name: 'Directorio', exact: true })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Canales', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Canales por la Integridad', level: 1 })).toBeVisible();
   await expect(page.getByText(/de 66 registros\./)).toBeVisible();
 
@@ -57,6 +57,11 @@ test('operador de canales: crear, editar (conteo calculado) y eliminar; paquete 
   await expect(alerta(page)).toContainText('http');
   await dialogo.getByLabel('Formulario web de denuncias').fill('https://e2e.invalid/denuncias');
   await dialogo.getByLabel('Teléfono / PBX').fill('1500');
+  // Un registro nuevo no afirma nada por la institución: protocolo sin marcar y horario vacío.
+  const protocolo = dialogo.getByLabel('Cuenta con protocolo de actuación para denuncias');
+  await expect(protocolo).not.toBeChecked();
+  await expect(dialogo.getByLabel('Horario de atención')).toHaveValue('');
+  await protocolo.check();
   await expect(dialogo.getByLabel('Canales habilitados (calculado)')).toHaveValue('3');
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialogo).toBeHidden();
@@ -82,7 +87,8 @@ test('operador de canales: crear, editar (conteo calculado) y eliminar; paquete 
   await expect(fila).toHaveCount(0);
   const pub2 = paquete<{ id: number }[]>((await db.doc('published_data/canales').get()).data());
   expect(pub2.some((r) => r.id === id)).toBe(false);
-  const logs = await db.collection('pia_audit_logs').where('record_id', '==', String(id)).where('module', '==', 'canales').get();
+  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  const logs = await db.collection('pia_audit_logs').where('record_id', '==', `canal_${id}`).where('module', '==', 'canales').get();
   expect(logs.docs.map((d) => String(d.get('action'))).sort()).toEqual(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']);
 });
 
@@ -94,8 +100,8 @@ test('auditoría de calidad: el detalle lista observaciones y «Corregir» abre 
   await page.getByRole('button', { name: 'Ver detalle' }).click();
   const detalle = page.getByRole('dialog', { name: 'Auditoría de calidad de datos' });
   await expect(detalle).toBeVisible();
-  await detalle.getByRole('button', { name: /^Corregir #\d+$/ }).first().click();
-  await expect(page.getByRole('dialog').getByRole('heading', { name: /^Editar registro #\d+$/ })).toBeVisible();
+  await detalle.getByRole('button', { name: /^Corregir «.+»$/ }).first().click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: /^Editar: / })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 });
 
@@ -115,7 +121,7 @@ test('configuración: cada interruptor cambia su bandera y el paquete no lleva e
 test('operador sin el módulo: menú oculto, «Sin acceso» y 403 de las reglas', async ({ page }) => {
   await entrarComo(page, otro);
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
-  await expect(menu.getByRole('link', { name: 'Canales por la Integridad' })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'Canales', exact: true })).toHaveCount(0);
   await page.goto('/canales/');
   await expect(page.getByRole('heading', { name: 'Sin acceso' })).toBeVisible();
   const estado = await page.evaluate(async (url) => {

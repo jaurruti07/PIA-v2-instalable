@@ -1,6 +1,6 @@
 // ESLint único del repositorio (npm run lint): apps, @pia/datos, scripts, pruebas y firestore.rules.
 // Las reglas y su porqué están en docs/convenciones.md. Desactivar una regla en una línea exige un
-// comentario con el motivo (`-- motivo`); la CI lo exige con reportUnusedDisableDirectives.
+// comentario con el motivo (`-- motivo`); el lint lo exige con reportUnusedDisableDirectives.
 import firebaseRulesPlugin from '@firebase/eslint-plugin-security-rules';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import globals from 'globals';
@@ -8,8 +8,8 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 const APPS = ['apps/*/src/**/*.{ts,tsx}', 'apps/*/*.ts'];
-const TS = ['apps/**/*.{ts,tsx}', 'packages/**/*.ts', 'tests/**/*.ts', '*.ts'];
-const MJS = ['scripts/**/*.{mjs,js}', 'apps/*/scripts/**/*.mjs', 'tests/**/*.mjs', 'apps/publico/public/redireccion-idioma.js', '*.mjs'];
+const TS = ['apps/**/*.{ts,tsx}', 'packages/**/*.ts', 'functions/src/**/*.ts', 'tests/**/*.ts', '*.ts'];
+const MJS = ['scripts/**/*.{mjs,js}', 'apps/*/scripts/**/*.mjs', 'functions/scripts/**/*.mjs', 'tests/**/*.mjs', 'apps/publico/public/redireccion-idioma.js', '*.mjs'];
 
 // Plugins que trae eslint-config-next (misma versión que usa Next).
 const conPlugin = (nombre) => nextVitals.find((c) => c.plugins?.[nombre]).plugins[nombre];
@@ -18,7 +18,7 @@ const jsxA11y = conPlugin('jsx-a11y');
 
 /** Acceso a datos: solo los archivos de la capa de datos conocen Firebase. */
 const SOLO_CAPA_DE_DATOS = {
-  regex: '^(firebase(/.*)?|firebase-admin(/.*)?|@pia/datos/firebase|@pia/datos/admin/firebase|@/config/firebase)$',
+  regex: '^(firebase(/.*)?|firebase-admin(/.*)?|@pia/datos/firebase|@pia/datos/admin/firebase|@pia/datos/visitas/firebase|@/config/firebase)$',
   message: 'Las pantallas no hablan con Firebase: use datos()/sesion() de @/lib/datos (solo ese archivo conoce el motor).'
 };
 const SIN_XLSX = {
@@ -29,7 +29,7 @@ const SIN_XLSX = {
 export default defineConfig(
   {
     ignores: [
-      '**/node_modules/**', '**/.next/**', '**/out/**', 'dist/**', 'dist-admin/**', 'apps/*/public/vendor/**',
+      '**/node_modules/**', '**/.next/**', '**/out/**', 'dist/**', 'dist-admin/**', 'functions/dist/**', 'apps/*/public/vendor/**',
       'test-results/**', 'playwright-report/**', 'resultados-fluid/**', '**/next-env.d.ts', '**/*.generado.ts'
     ]
   },

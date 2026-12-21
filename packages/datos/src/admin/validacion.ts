@@ -7,30 +7,21 @@
 // Principio del proyecto: sin correcciones silenciosas. Un texto más largo que el máximo es un
 // error del campo (no se recorta), y un año vacío queda como 0 = «no indicado» (no se inventa).
 
-import { normalizePlate } from '../placa';
+import { problemaAscii } from '../caracteres';
+import { lecturaSat, normalizePlate, type LecturaSat } from '../placa';
 import { safeHref } from '../seguridad';
 import { CRITERIOS_VEHICULARES } from '../vehiculos';
 import { ESTADOS_CRITERIO, MODULOS, type ClaveModulo } from './constantes';
 import { ErrorDatos } from './errores';
 import type { Rol } from './permisos';
+import { limpiarTexto } from './limpiar-texto';
+import { mensajeMaximo, mensajeObligatorio, textoAcotado } from './mensajes-campo';
 
 type Campos = Record<string, string>;
 
-/** Texto de un campo: sin caracteres de control, espacios colapsados, sin espacios en los bordes. */
-export function limpiarTexto(v: unknown): string {
-  if (typeof v !== 'string' && typeof v !== 'number') return '';
-  return String(v).replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim();
-}
+export { limpiarTexto };
 
-function texto(campos: Campos, nombre: string, valor: unknown, etiqueta: string, { min = 0, max }: { min?: number; max: number }): string {
-  const t = limpiarTexto(valor);
-  if (min > 0 && t.length < min) {
-    campos[nombre] = min === 1 ? `${etiqueta} es obligatorio.` : `${etiqueta} debe tener al menos ${min} caracteres.`;
-  } else if (t.length > max) {
-    campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres (tiene ${t.length}).`;
-  }
-  return t;
-}
+const texto = textoAcotado;
 
 function fallar(campos: Campos): void {
   const claves = Object.keys(campos);
@@ -43,15 +34,19 @@ function fallar(campos: Campos): void {
 function urlDocumento(campos: Campos, nombre: string, valor: unknown, etiqueta: string, { obligatoria = false, max = 700 } = {}): string {
   const t = limpiarTexto(valor);
   if (!t) {
-    if (obligatoria) campos[nombre] = `${etiqueta} es obligatoria.`;
+    if (obligatoria) campos[nombre] = mensajeObligatorio(etiqueta);
     return '';
+  }
+  if (problemaAscii(t)) {
+    campos[nombre] = problemaAscii(t);
+    return t;
   }
   const segura = safeHref(t);
   if (!segura || !/^https?:\/\//i.test(segura)) {
     campos[nombre] = `${etiqueta} debe ser una dirección que empiece con http:// o https://.`;
     return '';
   }
-  if (t.length > max) campos[nombre] = `${etiqueta} admite como máximo ${max} caracteres.`;
+  if (t.length > max) campos[nombre] = mensajeMaximo(etiqueta, max, t.length);
   return t;
 }
 
@@ -100,12 +95,29 @@ export function placaDeEntrada(placa: unknown, tipo: unknown = ''): string {
   return normalizePlate(p) || (t ? normalizePlate(`${t}${p}`) : '');
 }
 
+/** La placa de SAT tal como la entiende el sistema, sin espacios ni guiones de más: `M0-555QXW`. */
+export function placaSatNormalizada(lectura: LecturaSat): string {
+  const primera = lectura.placas[0] ?? '';
+  return `${lectura.tipoSat}-${primera.slice(primera.indexOf('-') + 1)}`;
+}
+
+/** Mensaje del campo Placa cuando lo escrito tiene dos lecturas (`M0-` de SAT). */
+export function mensajePlacaAmbigua(lectura: LecturaSat): string {
+  return `La placa ${placaSatNormalizada(lectura)} puede ser ${lectura.placas.join(' o ')}: elija cuál es antes de guardar.`;
+}
+
 export function validarVehiculo(e: EntradaVehiculo, { anioActual = new Date().getFullYear() } = {}): VehiculoValidado {
   const campos: Campos = {};
   const tipo = limpiarTexto(e.plateType).toUpperCase();
-  const plate = placaDeEntrada(e.plate, tipo);
+  const sat = lecturaSat(limpiarTexto(e.plate));
+  // `M0-` de SAT puede ser moto (M) o moto oficial (MO): nunca se decide en silencio. El formulario
+  // pide elegir y envía la placa elegida; cualquier otro camino que traiga `M0-` se rechaza aquí.
+  const ambigua = sat && sat.placas.length > 1 ? sat : null;
+  const plate = ambigua ? '' : placaDeEntrada(e.plate, tipo);
   if (!limpiarTexto(e.plate)) {
     campos.plate = 'El número de placa es obligatorio.';
+  } else if (ambigua) {
+    campos.plate = mensajePlacaAmbigua(ambigua);
   } else if (!plate) {
     campos.plate = 'La placa no tiene un formato válido. Use TIPO-123ABC (por ejemplo O-123ABC) o el formato antiguo TIPO-1234.';
   }
@@ -231,13 +243,18 @@ export function problemaContrasena(contrasena: string, { correo = '' } = {}): st
   return '';
 }
 
+/**
+ * Alta de un usuario del panel. Las cuentas las crea un administrador con el Admin SDK
+ * (`scripts/firebase/crear-usuario.mjs`): nadie elige la contraseña al crearla; la persona la define
+ * con el enlace de restablecimiento que imprime el script (ver docs/admin-next.md).
+ */
 export interface EntradaUsuarioNuevo {
   email: string;
   nombre: string;
   rol: string;
   modulos: readonly string[];
-  contrasena: string;
-  confirmacion: string;
+  /** true para dar todos los módulos (se guarda como lista vacía; ver validarModulosOperador). */
+  todosLosModulos?: boolean;
 }
 
 export interface UsuarioNuevoValidado {
@@ -245,7 +262,6 @@ export interface UsuarioNuevoValidado {
   nombre: string;
   rol: Rol;
   modulos: ClaveModulo[];
-  contrasena: string;
 }
 
 export function validarModulos(campos: Campos, modulos: readonly string[]): ClaveModulo[] {
@@ -253,6 +269,20 @@ export function validarModulos(campos: Campos, modulos: readonly string[]): Clav
   const invalidos = lista.filter((m) => !(MODULOS as readonly string[]).includes(m));
   if (invalidos.length) campos.modulos = `Módulos desconocidos: ${invalidos.join(', ')}.`;
   return [...new Set(lista.filter((m): m is ClaveModulo => (MODULOS as readonly string[]).includes(m)))].slice(0, 30);
+}
+
+export const MENSAJE_SIN_MODULOS = 'Marque al menos un módulo o elija «Todos los módulos».';
+
+/**
+ * Módulos de un operador de datos. En `pia_users_roles` la lista vacía significa «todos los módulos»
+ * (así lo leen las reglas y puedeGestionar), de modo que nunca se acepta vacía por descuido: dar todos
+ * los módulos exige `todosLosModulos: true` explícito; sin él, una lista vacía es un error del campo.
+ */
+export function validarModulosOperador(campos: Campos, modulos: readonly string[] | undefined, todos: boolean | undefined): ClaveModulo[] {
+  if (todos === true) return [];
+  const lista = validarModulos(campos, modulos ?? []);
+  if (!lista.length && !campos.modulos) campos.modulos = MENSAJE_SIN_MODULOS;
+  return lista;
 }
 
 export function validarRol(campos: Campos, rol: unknown): Rol {
@@ -266,21 +296,24 @@ export function validarRol(campos: Campos, rol: unknown): Rol {
 export function validarUsuarioNuevo(e: EntradaUsuarioNuevo): UsuarioNuevoValidado {
   const campos: Campos = {};
   const email = normalizarCorreo(e.email);
-  if (!email) campos.email = 'Escriba un correo válido (por ejemplo usuario@dominio.gob.gt).';
+  // Un correo con «е» cirílica o un espacio de ancho cero se ve igual que el verdadero: se dice por qué.
+  const ascii = problemaAscii(limpiarTexto(e.email), 'El correo');
+  if (ascii) campos.email = ascii;
+  else if (!email) campos.email = 'Escriba un correo válido (por ejemplo usuario@dominio.gob.gt).';
   const nombre = texto(campos, 'nombre', e.nombre, 'El nombre o dependencia', { min: 2, max: 200 });
   const rol = validarRol(campos, e.rol);
-  const modulos = validarModulos(campos, e.modulos);
-  const problema = problemaContrasena(e.contrasena, { correo: email });
-  if (problema) campos.contrasena = problema;
-  else if (e.contrasena !== e.confirmacion) campos.confirmacion = 'La confirmación no coincide con la contraseña.';
+  // Un administrador tiene todos los módulos: la lista se ignora (igual que al editar en el panel).
+  const modulos = rol === 'admin' ? [] : validarModulosOperador(campos, e.modulos, e.todosLosModulos);
   fallar(campos);
-  return { email, nombre, rol, modulos, contrasena: e.contrasena };
+  return { email, nombre, rol, modulos };
 }
 
 export interface CambiosUsuario {
   nombre?: string;
   rol?: string;
   modulos?: readonly string[];
+  /** true para dar todos los módulos; con `modulos` vacío y sin esto, es un error. */
+  todosLosModulos?: boolean;
   estado?: string;
 }
 
@@ -289,7 +322,7 @@ export function validarCambiosUsuario(c: CambiosUsuario): { nombre?: string; rol
   const out: { nombre?: string; rol?: Rol; modulos?: ClaveModulo[]; estado?: 'active' | 'inactive' } = {};
   if (c.nombre !== undefined) out.nombre = texto(campos, 'nombre', c.nombre, 'El nombre o dependencia', { min: 2, max: 200 });
   if (c.rol !== undefined) out.rol = validarRol(campos, c.rol);
-  if (c.modulos !== undefined) out.modulos = validarModulos(campos, c.modulos);
+  if (c.modulos !== undefined || c.todosLosModulos) out.modulos = validarModulosOperador(campos, c.modulos, c.todosLosModulos);
   if (c.estado !== undefined) {
     if (c.estado !== 'active' && c.estado !== 'inactive') campos.estado = 'Estado inválido.';
     else out.estado = c.estado;
