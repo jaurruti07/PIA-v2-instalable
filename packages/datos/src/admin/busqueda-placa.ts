@@ -29,7 +29,7 @@ export type BusquedaPlaca =
    */
   | { modo: 'sin-tipo'; placas: string[] };
 
-/** Máximo de placas candidatas de una búsqueda sin tipo (Firestore admite 30 valores en `in`). */
+/** Máximo de placas candidatas de una búsqueda sin tipo (tope de valores de un filtro `in`). */
 export const MAX_PLACAS_SIN_TIPO = 30;
 
 const NUMERO_ESTANDAR = /^\d{3}[A-Z]{3}$/;

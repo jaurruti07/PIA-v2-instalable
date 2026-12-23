@@ -5,7 +5,7 @@
 //    calcula el hash SHA-256 de cada script en línea de cada página y se inserta una
 //    <meta http-equiv="Content-Security-Policy"> con script-src 'self' + esos hashes, sin
 //    'unsafe-inline'. Las directivas que una <meta> no admite (frame-ancestors, report-to) van
-//    como encabezados HTTP en firebase.json (ver docs/migracion-next.md).
+//    como encabezados HTTP, que pone el servidor (apps/servidor).
 // 2. Páginas puente de las rutas heredadas sin idioma (p. ej. /vehiculos/ → /es/vehiculos/), sin
 //    script en línea: meta refresh + /redireccion-idioma.js (respeta el idioma guardado).
 // 3. Aplicación instalable (PWA): páginas «Sin conexión» por idioma (textos de
@@ -13,9 +13,7 @@
 //    caché de esta compilación (scripts/pwa.mjs).
 // 4. Copia el resultado a dist/publico/ en la raíz del repositorio.
 //
-// El emulador local de Firestore solo entra en connect-src si la compilación se hizo con
-// `--entorno emulador` (PIA_EMULADOR=1, lo define scripts/compilar.mjs). Sin eso, la CSP es la de
-// producción. La política está en scripts/csp.mjs.
+// La política está en scripts/csp.mjs.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,12 +31,9 @@ const RUTAS_PUENTE = ['vehiculos', 'gobierno_en_numeros', 'riesgo', 'directorio'
 const RUTA_PORTADA_PUENTE = '';
 const IDIOMA_POR_DEFECTO = 'es';
 
-const conEmulador = process.env.PIA_EMULADOR === '1';
-// Origen de la base de visitas (Realtime Database) del entorno, exacto ('' = sin base).
-const baseVisitas = process.env.PIA_VISITAS_URL ?? '';
 // Google Analytics: solo si la compilación tiene ID de medición (docs/google-analytics.md).
 const conAnalitica = Boolean(process.env.PIA_GA_ID);
-const politica = (hashes) => politicaCsp({ hashes, emulador: conEmulador, baseVisitas, analitica: conAnalitica });
+const politica = (hashes) => politicaCsp({ hashes, analitica: conAnalitica });
 
 function archivosHtml(dir) {
   const lista = [];
@@ -133,4 +128,4 @@ rmSync(destino, { recursive: true, force: true });
 mkdirSync(path.dirname(destino), { recursive: true });
 cpSync(out, destino, { recursive: true });
 
-console.log(`CSP (${conEmulador ? 'con emulador' : 'producción'}) con hashes en ${paginas} páginas (${totalHashes} scripts en línea); puentes: /, ${RUTAS_PUENTE.join(', ')}; service worker ${version} (${idiomas.length} páginas sin conexión); copiado a ${path.relative(path.resolve(app, '..', '..'), destino)}/`);
+console.log(`CSP${conAnalitica ? ' (con Google Analytics)' : ''} con hashes en ${paginas} páginas (${totalHashes} scripts en línea); puentes: /, ${RUTAS_PUENTE.join(', ')}; service worker ${version} (${idiomas.length} páginas sin conexión); copiado a ${path.relative(path.resolve(app, '..', '..'), destino)}/`);

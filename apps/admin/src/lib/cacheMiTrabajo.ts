@@ -1,4 +1,4 @@
-// Caché de «Mi trabajo» en sessionStorage (dura lo que la pestaña, como la sesión): volver al inicio no
+// Caché de «Mi trabajo» en sessionStorage (dura lo que la pestaña): volver al inicio no
 // lee nada. Se olvida después de cada escritura que avisa con useAvisarResultado (los números del
 // inicio cambian) y con «Actualizar». Solo cifras y nombres de instituciones: nada que no vea la cuenta.
 import type { LecturaMiTrabajo } from './miTrabajo';

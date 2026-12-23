@@ -81,7 +81,7 @@ test('diálogo con cambios: Esc y «Seguir editando» conservan lo escrito; el f
   await page.keyboard.press('Escape');
   await confirmacion(page).getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(dialogo).toBeHidden();
-  expect((await db.collection('pia_directorio_acceso').where('nombre', '==', 'Institución con cambios').get()).size).toBe(0);
+  expect((await db.collection('pia_directorio_acceso').where('nombre_institucion', '==', 'Institución con cambios').get()).size).toBe(0);
 });
 
 test('sin conexión: el formulario dice que no se guardó y que lo escrito se conserva', async ({ page, context }) => {
@@ -101,7 +101,7 @@ test('sin conexión: el formulario dice que no se guardó y que lo escrito se co
   }
   await page.keyboard.press('Escape');
   await confirmacion(page).getByRole('button', { name: 'Descartar cambios' }).click();
-  expect((await db.collection('pia_directorio_acceso').where('nombre', '==', 'Institución sin red').get()).size).toBe(0);
+  expect((await db.collection('pia_directorio_acceso').where('nombre_institucion', '==', 'Institución sin red').get()).size).toBe(0);
 });
 
 test('editor en línea: menú, historial, recarga y cerrar sesión preguntan antes de perder cambios', async ({ page }) => {
@@ -210,7 +210,6 @@ test('búsqueda sin tildes ni mayúsculas y con varias palabras (Directorio y Us
 test('Usuarios: quitar todos los módulos es un error; «Todos los módulos de datos» pide confirmación con el nombre', async ({ page }) => {
   await entrarComo(page, admin);
   await menu(page).getByRole('link', { name: 'Usuarios', exact: true }).click();
-  // La compilación del emulador tiene la función de alta: el botón reemplaza la explicación del respaldo.
   await expect(page.getByRole('button', { name: 'Nuevo usuario' })).toBeVisible();
   await page.getByRole('button', { name: `Editar ${opVehiculos}` }).click();
   const dialogo = page.getByRole('dialog');
@@ -241,7 +240,7 @@ test('cuenta desactivada con la sesión abierta: al fallar el permiso se cierra 
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('heading', { name: 'Ingresar', level: 2 })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/un administrador desactivó su cuenta o le quitó el acceso al panel/)).toBeVisible();
-  expect((await db.collection('pia_directorio_acceso').where('nombre', '==', 'Institución de cuenta dada de baja').get()).size).toBe(0);
+  expect((await db.collection('pia_directorio_acceso').where('nombre_institucion', '==', 'Institución de cuenta dada de baja').get()).size).toBe(0);
 });
 
 test('sesión: aviso de inactividad fijo con «Seguir conectado», cierre a los 30 min y «Sesión cerrada»', async ({ page }) => {

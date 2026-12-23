@@ -13,7 +13,7 @@
 // - textosADocs / docsATextos: mismo formato que la carga inicial; equivalencia fijada en
 //   test/admin/textos-ui-multilingue.test.ts.
 
-import { toSafeDocId } from '../firebase/modelo';
+import { toSafeDocId } from '../modelo-publico';
 import type { BundleKey } from '../tipos';
 import { COLECCIONES } from './constantes';
 import type { DocPia } from './modelo';
@@ -60,7 +60,7 @@ export interface EntradaTexto {
   descripcion: string;
   /** Texto por defecto del sitio público (catálogo español). */
   porDefecto: string;
-  /** Largo máximo (catálogo del panel heredado; nunca más que las reglas: 4000). */
+  /** Largo máximo (catálogo del panel heredado; nunca más que la tabla: 4000). */
   maximo: number;
   multilinea: boolean;
   /** Espacio del catálogo público ('inicio', 'comun'…). */
@@ -214,7 +214,7 @@ export function estadoTextos(m: ModuloTextos, t: TextosModuloJson): EstadoTextos
 }
 
 // ---------------------------------------------------------------------------
-// Parte de AdminData (implementada en ./firebase/textos.ts)
+// Parte de AdminData (implementada en ./motor/textos.ts)
 // ---------------------------------------------------------------------------
 
 export interface AdminDataTextos {

@@ -1,7 +1,7 @@
 /* Estilos del panel de administración con la identidad del sitio público (apps/publico/src/styles/
    base.css): navy, azul institucional, cian solo sobre navy, Sora en títulos y DM Sans en el texto
    (autoalojadas con @fontsource). Sin recursos externos (CSP font-src/img-src 'self'), sin estilos en
-   línea. Todos los pares texto/fondo cumplen WCAG AA (verificados en docs/admin-next.md). */
+   línea. Todos los pares texto/fondo cumplen WCAG AA (verificados en docs/panel.md). */
 
 :root {
   /* Identidad */
@@ -616,7 +616,7 @@ p.aviso-fijo { display: block; }
 .region-resultados { scroll-margin-top: 80px; }
 .region-resultados:focus { outline: none; box-shadow: none; }
 
-/* --- Bitácora: filtros, conteos, «Ver cambios», reautenticación y cuota ------------------------- */
+/* --- Bitácora: filtros, conteos, «Ver cambios» y reautenticación ------------------------------- */
 .filtros-bitacora { align-items: flex-end; }
 .filtros-bitacora .campo { flex: 1 1 11rem; }
 .acciones-filtro { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -655,7 +655,6 @@ del.tramo-cambiado { text-decoration-line: underline line-through; }
   .tabla-cambios td { display: block; padding: 0.2rem 0; }
 }
 .dialogo-reautenticar .campo input { width: 100%; }
-.aviso-cuota p { margin: 0.25rem 0; }
 @media print {
   .solo-impresion { display: block; }
   .conteos-bitacora .boton, .conteos-bitacora .ayuda { display: none !important; }

@@ -1,31 +1,30 @@
-// Pruebas e2e del panel nuevo (apps/admin → dist-admin/) contra los emuladores (reglas reales).
-// Requisitos: emuladores en marcha con datos y `npm run build:admin -- --entorno emulador`
-// (`npm run test:e2e:admin` hace ambas cosas salvo arrancar los emuladores).
+// Pruebas e2e del panel (apps/admin → dist-admin/) contra el servidor real: ingreso, permisos, vehículos,
+// visibilidad de páginas y usuarios.
 // Cada prueba usa cuentas desechables y todo lo que cambia se restaura en afterAll.
 import { expect, test, type Page } from '@playwright/test';
+import { loteActual } from '../base';
+import { origenPublico } from '../lotes';
 import {
-  CLAVE, crearCuenta, db, ingresar, limpiar, paquete, placaLibre, registrarVehiculo, respaldar
+  CLAVE, crearCuenta, db, ingresar, limpiar, operacionDirecta, paquete, placaLibre, registrarVehiculo, respaldar
 } from './apoyo-admin';
-
-const EMULADOR_FS = 'http://127.0.0.1:8085/v1/projects/demo-pia/databases/(default)/documents';
 
 test.describe.configure({ mode: 'serial' });
 
 let admin = '';
 let operador = '';
 let operadorVehiculos = '';
-let inicial = '';
+let cambiaClave = '';
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
   for (const r of [
     'published_data/vehiculos_instituciones', 'published_data/pages_visibility', 'pia_pages_visibility/page_riesgo'
   ]) await respaldar(r);
-  [admin, operador, operadorVehiculos, inicial] = await Promise.all([
+  [admin, operador, operadorVehiculos, cambiaClave] = await Promise.all([
     crearCuenta('admin', 'admin'),
     crearCuenta('operador', 'data_operator', ['page-visibility']),
     crearCuenta('operador-veh', 'data_operator', ['vehiculos']),
-    crearCuenta('inicial', 'data_operator', ['audit'], true)
+    crearCuenta('cambia-clave', 'data_operator', ['audit'])
   ]);
 });
 
@@ -44,7 +43,7 @@ async function entrarComo(page: Page, email: string) {
 }
 
 async function cerrarSesion(page: Page) {
-  await page.getByText('Mi cuenta').click();
+  await page.getByText('Mi cuenta', { exact: true }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page).toHaveURL(/\/ingresar\/$/);
 }
@@ -62,7 +61,7 @@ test('ingreso: contraseña incorrecta da un mensaje genérico; la correcta abre 
   await expect(alerta(page)).toHaveText('Correo o contraseña incorrectos.');
 
   await ingresar(page, admin);
-  await expect(page).toHaveURL(/127\.0\.0\.1:3400\/$/);
+  await expect(page).toHaveURL('/');
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   // «Mi trabajo»: la tarjeta de Vehículos suma los vehículos por institución del paquete público (sin
   // contar la flota en cada visita).
@@ -70,16 +69,19 @@ test('ingreso: contraseña incorrecta da un mensaje genérico; la correcta abre 
   const catalogo = (JSON.parse(String(paquete?.payload)) as { catalogInstituciones: { totalVehiculos?: number }[] }).catalogInstituciones;
   const suma = catalogo.reduce((n, i) => n + (i.totalVehiculos ?? 0), 0);
   await expect(page.locator('[data-prueba="tarjeta-vehiculos"] [data-prueba="total"]')).toHaveText(new Intl.NumberFormat('es-GT').format(suma), { timeout: 20_000 });
-  // Nada de la sesión en localStorage.
-  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('firebase')))).toEqual([]);
+  // La sesión vive en una cookie que ningún script puede leer: nada de ella en el almacenamiento.
+  const [cookie] = await page.context().cookies();
+  expect(cookie).toMatchObject({ name: 'pia_sesion', httpOnly: true, sameSite: 'Strict' });
+  const alcance = await page.evaluate(() => [document.cookie, JSON.stringify({ ...localStorage }), JSON.stringify({ ...sessionStorage })].join(' '));
+  expect(cookie?.value).toBeTruthy();
+  expect(alcance).not.toContain(cookie?.value);
+  expect(alcance).not.toContain('pia_sesion');
   await cerrarSesion(page);
 });
 
-test('contraseña inicial: obliga a cambiarla antes de usar el panel', async ({ page }) => {
-  await ingresar(page, inicial);
-  await expect(page).toHaveURL(/\/cuenta\/contrasena\/$/);
-  await page.goto('/bitacora/');
-  await expect(page).toHaveURL(/\/cuenta\/contrasena\/$/);
+test('cambio de la contraseña propia: la nueva sirve y la anterior ya no', async ({ page }) => {
+  await entrarComo(page, cambiaClave);
+  await page.goto('/cuenta/contrasena/');
   await page.getByLabel('Contraseña actual').fill(CLAVE);
   await page.getByRole('textbox', { name: 'Nueva contraseña', exact: true }).fill('Otra-Clave-E2E-2027');
   await page.getByLabel('Confirmar nueva contraseña').fill('Otra-Clave-E2E-2027');
@@ -87,9 +89,15 @@ test('contraseña inicial: obliga a cambiarla antes de usar el panel', async ({ 
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await page.goto('/bitacora/');
   await expect(page.getByRole('heading', { name: 'Bitácora de auditoría' })).toBeVisible();
+  await cerrarSesion(page);
+
+  await ingresar(page, cambiaClave);
+  await expect(alerta(page)).toHaveText('Correo o contraseña incorrectos.');
+  await ingresar(page, cambiaClave, 'Otra-Clave-E2E-2027');
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
 });
 
-test('operador limitado por módulo: el menú lo oculta y las reglas rechazan la escritura directa', async ({ page }) => {
+test('operador limitado por módulo: el menú lo oculta y el servidor rechaza la escritura directa', async ({ page }) => {
   await ingresar(page, operador);
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
@@ -100,24 +108,15 @@ test('operador limitado por módulo: el menú lo oculta y las reglas rechazan la
   await page.goto('/vehiculos/');
   await expect(page.getByRole('heading', { name: 'Sin acceso' })).toBeVisible();
 
-  // Saltándose el panel: escritura REST con el token de la sesión → las reglas responden 403.
-  const estado = await page.evaluate(async (url) => {
-    const clave = Object.keys(sessionStorage).find((k) => k.startsWith('firebase:authUser:'));
-    const usuario = JSON.parse(sessionStorage.getItem(clave ?? '') ?? '{}') as { stsTokenManager?: { accessToken?: string } };
-    const r = await fetch(`${url}/pia_vehiculos?documentId=veh_O-999ZZZ`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${usuario.stsTokenManager?.accessToken ?? ''}` },
-      body: JSON.stringify({ fields: { plate: { stringValue: 'O-999ZZZ' } } })
-    });
-    return r.status;
-  }, EMULADOR_FS);
+  // Saltándose el panel: la operación pedida a mano con la sesión abierta → el servidor responde 403.
+  const estado = await operacionDirecta(page, 'crearVehiculo', [{ plate: 'O-999ZZZ', department: 'Institución E2E' }]);
   expect(estado).toBe(403);
   expect((await db.doc('pia_vehiculos/veh_O-999ZZZ').get()).exists).toBe(false);
 });
 
 test('crear vehículo: actualiza el total público, la consulta por placa y la bitácora', async ({ page }) => {
   const inst = (await db.collection('pia_vehiculos_instituciones').limit(1).get()).docs[0];
-  const nombre = String(inst?.get('nombre') ?? '');
+  const nombre = String(inst?.get('nombre'));
   const antes = paquete<{ catalogInstituciones: { nombre: string; totalVehiculos: number }[] }>((await db.doc('published_data/vehiculos_instituciones').get()).data());
   const totalAntes = antes.catalogInstituciones.find((i) => i.nombre === nombre)?.totalVehiculos ?? 0;
   const placa = await placaLibre();
@@ -137,15 +136,15 @@ test('crear vehículo: actualiza el total público, la consulta por placa y la b
   await expect(page.getByRole('row').filter({ hasText: placa })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Resultados de la búsqueda' })).toBeFocused();
 
-  // Consulta pública anónima por placa (una lectura de documento).
-  const publica = await fetch(`${EMULADOR_FS}/pia_vehiculos/veh_${placa}`);
+  // Consulta pública anónima por placa.
+  const publica = await fetch(`${origenPublico(loteActual())}/api/publico/vehiculos/${placa}`);
   expect(publica.status).toBe(200);
   // Paquete público: total +1 y sin identidad de quien editó.
   const doc = (await db.doc('published_data/vehiculos_instituciones').get()).data();
   expect(paquete<typeof antes>(doc).catalogInstituciones.find((i) => i.nombre === nombre)?.totalVehiculos).toBe(totalAntes + 1);
   expect(String(doc?.payload)).not.toMatch(/updated_?[bB]y/);
   // Bitácora.
-  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  // record_id = id del documento escrito (rutas[0]).
   const logs = await db.collection('pia_audit_logs').where('record_id', '==', `veh_${placa}`).get();
   expect(logs.docs.map((d) => String(d.get('action')))).toContain('CREACIÓN');
   expect(logs.docs[0]?.get('user_email')).toBe(operadorVehiculos);
@@ -190,14 +189,12 @@ test('visibilidad de páginas: el cambio llega al paquete público sin el correo
   expect(String(doc?.payload)).not.toContain('pruebas.invalid');
 });
 
-test('usuarios: el alta es «Nuevo usuario» (función del servidor; el registro sigue cerrado) y editar no pide contraseña', async ({ page }) => {
+test('usuarios: el alta es «Nuevo usuario» (nadie puede registrarse por su cuenta) y editar no pide contraseña', async ({ page }) => {
   await entrarComo(page, admin);
   await page.goto('/usuarios/');
   await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible();
-  // La compilación del emulador tiene la función de alta: hay botón y no la explicación del respaldo
-  // (el alta en sí se prueba en alta-usuarios.spec.ts).
+  // El alta en sí se prueba en alta-usuarios.spec.ts.
   await expect(page.getByRole('button', { name: 'Nuevo usuario' })).toBeVisible();
-  await expect(page.locator('[data-prueba="alta-usuarios"]')).toHaveCount(0);
   // Editar sigue disponible y no pide contraseña.
   await page.getByRole('button', { name: `Editar ${operador}` }).click();
   const dialogo = page.getByRole('dialog');
@@ -218,6 +215,7 @@ test('desactivar usuario: pierde el acceso al panel', async ({ page }) => {
   await cerrarSesion(page);
 
   await ingresar(page, operador);
-  await expect(alerta(page)).toContainText('no tiene acceso activo');
+  // El mismo mensaje que una contraseña equivocada: no revela que la cuenta existe y está desactivada.
+  await expect(alerta(page)).toHaveText('Correo o contraseña incorrectos.');
   await expect(page).toHaveURL(/\/ingresar\/$/);
 });

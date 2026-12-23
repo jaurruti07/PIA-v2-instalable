@@ -5,7 +5,7 @@
 //   uiConfigToDocs y docsToUiConfig del modelo heredado (paridad en test/admin/ui-config.test.ts).
 // - normalizarKpis / normalizarFondos: port de normalizeUiKpiList / normalizeBackgroundList del panel
 //   heredado (admin/js/api-local/handlers/ui-config.js): lo que el panel muestra y guarda.
-// - Imágenes: sin Cloud Storage (plan gratuito) no hay subida de archivos. Se elige entre las imágenes
+// - Imágenes: no hay subida de archivos. Se elige entre las imágenes
 //   que el sitio público publica (IMAGENES_PUBLICADAS, generado desde la lista del optimizador) o una
 //   URL https (la CSP pública admite `img-src https:`). Una ruta /img/… que el sitio no publica (p. ej.
 //   la dañada `img/gestion-de-riesgo.png`) se marca «no disponible»: el sitio la omite del carrusel.
@@ -13,7 +13,7 @@
 
 import { problemaAscii, problemaCaracteres } from '../caracteres';
 import { iconoFormaCorta, safeImageUrl } from '../seguridad';
-import { toSafeDocId } from '../firebase/modelo';
+import { toSafeDocId } from '../modelo-publico';
 import type { UiBackground, UiKpi } from '../tipos';
 import type { ResultadoEscritura } from './admin-data';
 import { COLECCIONES, type ClaveModulo } from './constantes';
@@ -35,7 +35,7 @@ export function esModuloUi(v: unknown): v is ModuloUi {
   return typeof v === 'string' && (MODULOS_UI as readonly string[]).includes(v);
 }
 
-/** Módulo dueño de la configuración (uiOwnerModule del modelo heredado / uiOwner de firestore.rules). */
+/** Módulo dueño de la configuración (uiOwnerModule del modelo heredado). */
 export function duenoUi(m: string): ClaveModulo {
   return m === 'canales' || m === 'directorio' || m === 'tableros' || m === 'riesgo' || m === 'vehiculos' ? m : 'portal';
 }
@@ -395,7 +395,7 @@ const limpiar = (v: unknown): string => (typeof v === 'string' || typeof v === '
 
 /**
  * Valida la lista completa de KPIs de un módulo (mismos límites que el panel heredado, más
- * estrictos que firestore.rules). Errores por campo: `kpi.<id>.<campo>`.
+ * estrictos que las tablas). Errores por campo: `kpi.<id>.<campo>`.
  */
 export function validarKpis(m: ModuloUi, lista: readonly KpiAdmin[]): KpiAdmin[] {
   if (m === 'portal') throw new ErrorDatos('validacion', 'Los indicadores del portal se editan en «Métricas de portada».');
@@ -546,7 +546,7 @@ export function docsDeseadosUi(m: ModuloUi, parte: 'kpis' | 'fondos' | 'seccione
 }
 
 // ---------------------------------------------------------------------------
-// Parte de AdminData (implementada en ./firebase/ui-config.ts)
+// Parte de AdminData (implementada en ./motor/ui-config.ts)
 // ---------------------------------------------------------------------------
 
 export interface AdminDataUiConfig {

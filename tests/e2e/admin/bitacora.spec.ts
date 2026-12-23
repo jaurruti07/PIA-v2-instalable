@@ -1,9 +1,9 @@
-// Bitácora, sesiones, reautenticación y publicación pendiente (ola 2) contra los emuladores.
-// Requisitos: los de panel.spec.ts (emuladores con datos y dist-admin del entorno emulador).
-// Cuentas desechables; las entradas de bitácora, sellos y roles que dejan se borran en limpiar().
+// Bitácora, sesiones, reautenticación y publicación pendiente contra el servidor real.
+// Cuentas desechables; las cuentas y las entradas de bitácora que dejan se borran en limpiar().
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, db, ingresar, limpiar, respaldar, CLAVE } from './apoyo-admin';
+import { sql } from '../base';
+import { crearCuenta, db, ingresar, limpiar, operacionDirecta, respaldar, uidDe, CLAVE } from './apoyo-admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -14,12 +14,15 @@ let auditor = '';
 let operadorDir = '';
 let victima = '';
 
-const uidDe = async (email: string) => (await db.collection('pia_users_roles').where('email', '==', email).limit(1).get()).docs[0]?.id ?? '';
-const logsDe = async (email: string) => (await db.collection('pia_audit_logs').where('user_email', '==', email).get()).docs.map((d) => d.data());
+const logsDe = async (email: string) => (await db.collection('pia_audit_logs').where('user_email', '==', email).get()).docs.map((d) => d.data() ?? {});
+/** Como si la cuenta hubiera escrito su contraseña hace esos minutos más. */
+const envejecerContrasena = async (email: string, minutos: number) =>
+  sql('UPDATE pia_sesiones SET autenticada = autenticada - make_interval(mins => $2) WHERE uid = $1', [await uidDe(email), minutos]);
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
   await respaldar('pia_publicacion_pendiente/directorio');
+  await respaldar('published_data/directorio');
   [admin, auditor, operadorDir, victima] = await Promise.all([
     crearCuenta('bit-admin', 'admin'),
     crearCuenta('bit-auditor', 'data_operator', ['audit']),
@@ -30,7 +33,7 @@ test.beforeAll(async () => {
   const uid = await uidDe(operadorDir);
   const base = {
     user_oid: uid, user_email: operadorDir, user_role: 'data_operator', module: 'directorio', record_id: '901',
-    target: 'Ministerio E2E (ME2E)', timestamp_iso: new Date().toISOString(), rutas: ['pia_directorio_acceso/dir_901'], updatedAt: new Date()
+    target: 'Ministerio E2E (ME2E)', timestamp_iso: new Date().toISOString(), rutas: ['pia_directorio_acceso/dir_901'], valores: {}, updatedAt: new Date()
   };
   await db.doc('pia_audit_logs/audit_e2e_bit_1').set({
     ...base, docId: 'audit_e2e_bit_1', log_id: 'e2e_bit_1', action: 'ACTUALIZACIÓN', details: 'Registro #901 actualizado.',
@@ -57,7 +60,7 @@ test('ingreso y cierre de sesión quedan en la bitácora; el aviso del ingreso l
   await expect(page.getByText('Uso exclusivo de personal autorizado. Los ingresos y cierres de sesión quedan registrados.')).toBeVisible();
   await entrarComo(page, victima);
   await expect.poll(async () => (await logsDe(victima)).map((l) => l.action)).toContain('INICIO DE SESIÓN');
-  await page.getByText('Mi cuenta').click();
+  await page.getByText('Mi cuenta', { exact: true }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page).toHaveURL(/\/ingresar\/$/);
   await expect.poll(async () => (await logsDe(victima)).map((l) => l.action)).toContain('CIERRE DE SESIÓN');
@@ -123,8 +126,8 @@ test('bitácora: filtros que consultan la base, «Ver cambios», conteo por tipo
 
 test('reautenticación: cambiar una cuenta pide la contraseña si pasaron más de 4 minutos', async ({ page }) => {
   await entrarComo(page, admin);
-  // El reloj del navegador avanza 5 minutos: la contraseña ya no es «reciente» para el panel.
-  await page.clock.setSystemTime(new Date(Date.now() + 5 * 60_000));
+  // La contraseña ya no es «reciente». El tiempo lo cuenta el servidor, no el reloj del equipo.
+  await envejecerContrasena(admin, 5);
   await page.goto('/usuarios/');
   await page.getByRole('button', { name: `Desactivar ${victima}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
@@ -140,11 +143,20 @@ test('reautenticación: cambiar una cuenta pide la contraseña si pasaron más d
   const uid = await uidDe(victima);
   expect((await db.doc(`pia_users_roles/${uid}`).get()).get('status')).toBe('inactive');
   // Cancelar la reautenticación no cambia nada.
-  await page.clock.setSystemTime(new Date(Date.now() + 15 * 60_000));
+  await envejecerContrasena(admin, 5);
+  await page.goto('/usuarios/');
   await page.getByRole('button', { name: `Activar ${victima}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Activar' }).click();
   await page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Confirme su contraseña' }) }).getByRole('button', { name: 'Cancelar' }).click();
   expect((await db.doc(`pia_users_roles/${uid}`).get()).get('status')).toBe('inactive');
+  // Ni saltándose el panel: el servidor tampoco acepta el cambio sin la contraseña reciente.
+  const version = String((await db.doc(`pia_users_roles/${uid}`).get()).get('updatedAt'));
+  for (const [metodo, args] of [
+    ['actualizarUsuario', [uid, { estado: 'active' }, version]], ['enviarRestablecimiento', [uid]], ['eliminarUsuario', [uid]],
+    ['crearUsuario', [{ email: 'e2e-sin-reautenticar@pruebas.invalid', nombre: 'Sin reautenticar', rol: 'admin', modulos: [] }]]
+  ] as const) expect(await operacionDirecta(page, metodo, args), metodo).toBe(403);
+  expect((await db.doc(`pia_users_roles/${uid}`).get()).get('status')).toBe('inactive');
+  expect((await db.collection('pia_users_roles').where('email', '==', 'e2e-sin-reautenticar@pruebas.invalid').get()).size).toBe(0);
 });
 
 test('publicación pendiente guardada: la ve el operador del módulo y desaparece al publicar', async ({ page }) => {

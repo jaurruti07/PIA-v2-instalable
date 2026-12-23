@@ -1,5 +1,5 @@
-// Pantalla «Visitas» contra un guion de visitas REALES al sitio público (http://127.0.0.1:3200, compilado
-// para el emulador), con cada cifra de la pantalla calculada a mano (docs/auditoria-de-visitas.md,
+// Pantalla «Visitas» contra un guion de visitas REALES al sitio público del mismo servidor,
+// con cada cifra de la pantalla calculada a mano (docs/auditoria-de-visitas.md,
 // «Cómo se calcula cada cifra»):
 //
 //   Visitante A (computadora), sesión A1: entra por un enlace de campaña a Vehículos; busca una placa de
@@ -12,25 +12,23 @@
 // idioma, salida, vista (11); A2 = vista; B = vista. Las pestañas quedan abiertas hasta comparar, para que
 // ninguna salida dependa de lo que el navegador entrega al cerrar.
 //
-// Vacía las visitas del emulador al empezar y las restaura al terminar (y la lista de lectores).
+// Vacía las visitas al empezar y las restaura al terminar.
 import { devices, expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { fijarVisibilidad } from '../apoyo';
-import { cargarReglasVisitas, darAccesoVisitas, eventosDeHoy, respaldarAcceso, vaciarVisitas, type EventoE2E } from '../rtdb';
-import { crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
+import { LOTES, origenPublico } from '../lotes';
+import { eventosDeHoy, vaciarVisitas, type EventoE2E } from '../visitas-bd';
+import { crearCuenta, ingresar, limpiar } from './apoyo-admin';
 
-const PUBLICO = 'http://127.0.0.1:3200';
+const PUBLICO = origenPublico(LOTES.panel2);
 const RECORRIDO_VISTO = ['portal', 'directorio', 'canales', 'tableros', 'riesgo', 'vehiculos'].map((p) => ({ name: `pia_tour_seen_v1_${p}`, value: '1' }));
 const ENCONTRADA = 'O-001BBH';
 const NO_EXISTE = 'P-999ZZZ';
 
 let restaurarVisitas: (() => Promise<void>) | null = null;
-let restaurarAcceso: (() => Promise<void>) | null = null;
 let restaurarPaginas: (() => Promise<void>) | null = null;
 const contextos: BrowserContext[] = [];
 
 test.beforeAll(async () => {
-  await cargarReglasVisitas();
-  restaurarAcceso = await respaldarAcceso();
   restaurarVisitas = await vaciarVisitas();
   restaurarPaginas = await fijarVisibilidad({ vehiculos: true, canales: true, directorio: true });
 });
@@ -38,7 +36,6 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   for (const c of contextos) await c.close();
   await restaurarVisitas?.();
-  await restaurarAcceso?.();
   await restaurarPaginas?.();
   await limpiar();
 });
@@ -124,9 +121,7 @@ test('cada cifra de la pantalla coincide con un guion de visitas reales', async 
   expect(ordenados.find((e) => e.tipo === 'canal')).toMatchObject({ detalle: 'telefono', placa: ENCONTRADA });
 
   // --- Panel ---
-  const correo = await crearCuenta('visitas-guion', 'admin');
-  await darAccesoVisitas(await uidDe(correo), 'admin');
-  await ingresar(page, correo);
+  await ingresar(page, await crearCuenta('visitas-guion', 'admin'));
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Visitas', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Visitas del sitio público' })).toBeVisible();
@@ -201,11 +196,3 @@ test('cada cifra de la pantalla coincide con un guion de visitas reales', async 
   await page.getByRole('button', { name: /Ver el recorrido de la sesión/ }).click();
   await expect(page.locator('.recorrido-sesion li')).toHaveCount(11);
 });
-
-/** uid de una cuenta desechable (crearCuenta guarda su rol en pia_users_roles/{uid}). */
-async function uidDe(correo: string): Promise<string> {
-  const q = await db.collection('pia_users_roles').where('email', '==', correo).limit(1).get();
-  const uid = q.docs[0]?.id;
-  if (!uid) throw new Error(`No se encontró la cuenta ${correo}`);
-  return uid;
-}

@@ -3,16 +3,16 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Sitios compilados (build:publico → dist/publico, build:admin → dist-admin) y caché de la CLI de Firebase
+# Compilaciones: build:publico → dist/publico, build:admin → dist-admin, build:servidor → dist-servidor
 dist/
 dist-admin/
-.firebase/
+dist-servidor/
 
-# Registros (incluye firebase-debug.log, firestore-debug.log, ui-debug.log de los emuladores)
+# Registros
 *.log
-*-debug.log
 
-# Credenciales: cuenta de la carga inicial y claves de cuentas de servicio
+# Credenciales. seed.config.json y las claves de cuentas de servicio son de la rama `firebase`: siguen aquí
+# para que una copia de trabajo que cambie de rama no las suba.
 scripts/firebase/seed.config.json
 .env
 .env.*

@@ -1,7 +1,7 @@
 // Accesibilidad automática del panel con axe-core (@axe-core/playwright, MPL-2.0, solo en pruebas):
 // cada pantalla, las pestañas de los módulos, un formulario abierto, la Ayuda y el ingreso, con las
 // reglas WCAG 2.0/2.1 A y AA. Hallazgos graves o críticos: cero. Excepciones documentadas en EXCEPCIONES
-// (con su motivo) y en docs/admin-next.md. Cuenta desechable; no escribe nada.
+// (con su motivo) y en docs/panel.md. Cuenta desechable; no escribe nada.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { crearCuenta, ingresar, limpiar } from './apoyo-admin';

@@ -1,5 +1,5 @@
-// Coerción defensiva de lo que llega por la red. Los paquetes los escribe el panel con las reglas
-// de firestore.rules, pero la página no confía en su forma: cada campo que se muestra se convierte
+// Coerción defensiva de lo que llega por la red. Los paquetes los arma el servidor con lo que se guarda
+// en el panel, pero la página no confía en su forma: cada campo que se muestra se convierte
 // al tipo esperado y lo desconocido se descarta.
 
 import { normalizePlate } from './placa';

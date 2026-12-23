@@ -11,7 +11,7 @@
 //   panel heredado solo existían los 45 términos fijos de js/pia-i18n.js).
 //
 // Límites del modelo que el panel respeta (no se corrige en silencio: se rechaza):
-// - firestore.rules: `payload.size() <= 80` por documento -> como máximo 80 términos por idioma.
+// - Cada documento admite 80 claves -> como máximo 80 términos por idioma.
 // - El modelo heredado (multilingualToDocs, del modelo heredado, ya borrado) recortaba cada
 //   clave a 64 caracteres -> un término en español de más de 64 caracteres no se puede guardar.
 //
@@ -19,7 +19,7 @@
 // test/admin/multilingue.test.ts).
 
 import { problemaCaracteres } from '../caracteres';
-import { toSafeDocId } from '../firebase/modelo';
+import { toSafeDocId } from '../modelo-publico';
 import { IDIOMAS_GUIA, MODULOS_GUIA } from '../guia-multilingue';
 import { resolverTexto } from '../textos-editables';
 import type { ResultadoEscritura } from './admin-data';
@@ -52,7 +52,7 @@ export const NOMBRES_MODULO_GUIA: Readonly<Record<string, string>> = Object.free
   acadeti: 'ACADETI'
 });
 
-/** Límite de las reglas (`payload.size() <= 80`). */
+/** Máximo de claves de un documento (lo exige también la tabla). */
 export const MAX_TERMINOS_POR_IDIOMA = 80;
 /** El modelo heredado recortaba las claves del payload a 64 caracteres. */
 export const MAX_LARGO_TERMINO = 64;
@@ -87,7 +87,7 @@ const PROHIBIDAS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'pr
 /** Array.isArray sin estrechar el tipo (con listas `readonly` el guardia deja los elementos como any). */
 const esLista = (v: unknown): boolean => Array.isArray(v);
 
-/** Copia profunda apta para Firestore, sin claves peligrosas (cleanJson del modelo heredado). */
+/** Copia profunda para guardar, sin claves peligrosas (cleanJson del modelo heredado). */
 export function copiaLimpia<T>(valor: T): T {
   if (valor === undefined) return null as T;
   return JSON.parse(JSON.stringify(valor, (k, v: unknown) => (PROHIBIDAS.has(k) ? undefined : v))) as T;
@@ -426,7 +426,7 @@ export function idiomasTraducibles(idiomas: readonly IdiomaCatalogo[]): IdiomaCa
 }
 
 // ---------------------------------------------------------------------------
-// Parte de AdminData (implementada en ./firebase/multilingue.ts)
+// Parte de AdminData (implementada en ./motor/multilingue.ts)
 // ---------------------------------------------------------------------------
 
 export interface AdminDataMultilingue {

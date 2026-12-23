@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Servicio de Windows del PIA con WinSW 2 (https://github.com/winsw/winsw, programa de terceros y código
+  abierto): copie WinSW-x64.exe como C:\pia\servicio\pia-servicio.exe, ponga este archivo a su lado y corra
+  «pia-servicio.exe install». Después cambie la cuenta del servicio a una sin privilegios (la guía da el comando).
+  NO probado por el equipo desarrollador en un Windows Server.
+-->
+<service>
+  <id>pia</id>
+  <name>Portal de Integridad Activa (PIA)</name>
+  <description>Servidor Node.js del portal público (puerto 8080) y del panel (puerto 8081).</description>
+  <executable>C:\Program Files\nodejs\node.exe</executable>
+  <arguments>--env-file=C:\pia\config\pia.env dist-servidor\servidor.mjs</arguments>
+  <workingdirectory>C:\pia\actual</workingdirectory>
+  <env name="NODE_ENV" value="production" />
+  <!-- Nombre del servicio que crea el instalador de PostgreSQL 17 para Windows. -->
+  <depend>postgresql-x64-17</depend>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <!-- WinSW manda Ctrl+C y el servidor espera hasta 10 s a las solicitudes en curso. -->
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>C:\pia\registros</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>20480</sizeThreshold>
+    <keepFiles>10</keepFiles>
+  </log>
+</service>

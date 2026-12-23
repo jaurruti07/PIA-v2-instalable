@@ -1,7 +1,6 @@
 'use client';
 // Alta y edición de usuarios del panel (solo administración): correo (solo al crear), nombre, rol y
-// módulos. Con `nuevo`, el alta la hace la función del servidor `crearUsuario` (el registro público
-// sigue cerrado; docs/alta-de-usuarios.md). Mismos campos y validación en los dos casos.
+// módulos (docs/alta-de-usuarios.md). Mismos campos y validación en los dos casos.
 import { useId, useState, type FormEvent } from 'react';
 import { ETIQUETAS_ROL, MODULOS_ASIGNABLES, type Rol, type UsuarioAdmin } from '@pia/datos/admin';
 import { Campo, CampoSeleccion, ErrorFormulario } from '@/components/Campo';
@@ -53,7 +52,7 @@ export function FormularioUsuario({ tituloId, inicial, esPropio, error, campos, 
         {nuevo ? (
           <Campo etiqueta="Correo institucional" type="email" value={v.email} onChange={(e) => setV((x) => ({ ...x, email: e.target.value }))} obligatorio
             error={campos.email} maxLength={254} autoComplete="off" spellCheck={false}
-            ayuda="Escríbalo con el teclado (no lo copie de un documento). La persona recibirá ahí un correo para definir su contraseña." />
+            ayuda="Escríbalo con el teclado (no lo copie de un documento). Con él ingresará al panel, y no se puede cambiar después." />
         ) : (
           <Campo etiqueta="Correo" type="email" value={v.email} readOnly error={campos.email} maxLength={254} autoComplete="off" ayuda="El correo no se puede cambiar." />
         )}

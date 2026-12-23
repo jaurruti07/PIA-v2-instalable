@@ -1,5 +1,5 @@
 // Piezas comunes a todas las páginas: encabezado (marca PIA y panel de accesibilidad), pie con los
-// textos editables de `texts_portal`, y la CSP de la compilación de pruebas (--entorno emulador).
+// textos editables de `texts_portal`, y la CSP de la compilación de pruebas (--entorno local).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarPaquete } from './apoyo';
 
@@ -80,14 +80,12 @@ test('sin ediciones, el pie muestra la frase de marca del catálogo', async ({ p
   await expect(page.getByRole('contentinfo').getByText(/Donde hay vigilancia, hay menos corrupción/)).toBeVisible();
 });
 
-test('CSP de la compilación de pruebas: solo los emuladores (Firestore y visitas) en connect-src', async ({ page }) => {
+test('CSP: la página solo se conecta con su propio origen', async ({ page }) => {
   await page.goto('/es/');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   const connect = /connect-src ([^;]+)/.exec(csp ?? '')?.[1]?.trim();
-  // Más los orígenes de Google Analytics si la compilación lleva el ID de prueba (test:e2e); la CSP
-  // exacta con Google la comprueba analitica.spec.ts.
-  const sinGoogle = (connect ?? '').split(' ').filter((o) => !o.includes('google')).join(' ');
-  expect(sinGoogle).toBe("'self' http://127.0.0.1:8085 http://127.0.0.1:9000");
+  // Con Google Analytics compilado se agregan sus orígenes: analitica.spec.ts.
+  expect(connect).toBe("'self'");
   expect(csp).not.toContain('unsafe-inline');
 });
 

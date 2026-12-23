@@ -1,12 +1,12 @@
-// Pruebas e2e de la pantalla Canales por la Integridad del panel nuevo contra los emuladores (reglas
-// reales): CRUD, auditoría de calidad de datos y configuración de la página pública. La colección,
+// Pruebas e2e de la pantalla Canales por la Integridad del panel nuevo contra el servidor
+// real: CRUD, auditoría de calidad de datos y configuración de la página pública. La colección,
 // la configuración y sus paquetes se respaldan y se restauran en afterAll (la semilla queda igual).
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, db, ingresar, limpiar, paquete, respaldar } from './apoyo-admin';
+import type { Datos } from '../base';
+import { crearCuenta, db, ingresar, limpiar, operacionDirecta, paquete, respaldar } from './apoyo-admin';
 
-const EMULADOR_FS = 'http://127.0.0.1:8085/v1/projects/demo-pia/databases/(default)/documents';
 const COLECCION = 'pia_canales_integridad';
-let respaldoColeccion = new Map<string, FirebaseFirestore.DocumentData>();
+let respaldoColeccion = new Map<string, Datos>();
 
 test.describe.configure({ mode: 'serial' });
 
@@ -16,7 +16,7 @@ const nombre = `Institución E2E canales ${Date.now().toString(36)}`;
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
-  respaldoColeccion = new Map((await db.collection(COLECCION).get()).docs.map((d) => [d.id, d.data()]));
+  respaldoColeccion = new Map((await db.collection(COLECCION).get()).docs.map((d) => [d.id, d.data() ?? {}]));
   for (const r of ['published_data/canales', 'published_data/canales_settings', 'pia_canales_config/config_1']) await respaldar(r);
   [operador, otro] = await Promise.all([
     crearCuenta('op-canales', 'data_operator', ['canales']),
@@ -118,21 +118,14 @@ test('configuración: cada interruptor cambia su bandera y el paquete no lleva e
   expect((await db.doc('pia_canales_config/config_1').get()).get('updated_by')).toBe(operador);
 });
 
-test('operador sin el módulo: menú oculto, «Sin acceso» y 403 de las reglas', async ({ page }) => {
+test('operador sin el módulo: menú oculto, «Sin acceso» y 403 del servidor', async ({ page }) => {
   await entrarComo(page, otro);
   const menu = page.getByRole('navigation', { name: 'Secciones del panel' });
   await expect(menu.getByRole('link', { name: 'Canales', exact: true })).toHaveCount(0);
   await page.goto('/canales/');
   await expect(page.getByRole('heading', { name: 'Sin acceso' })).toBeVisible();
-  const estado = await page.evaluate(async (url) => {
-    const clave = Object.keys(sessionStorage).find((k) => k.startsWith('firebase:authUser:'));
-    const usuario = JSON.parse(sessionStorage.getItem(clave ?? '') ?? '{}') as { stsTokenManager?: { accessToken?: string } };
-    const r = await fetch(`${url}/pia_canales_config/config_1?updateMask.fieldPaths=show_protocolos`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${usuario.stsTokenManager?.accessToken ?? ''}` },
-      body: JSON.stringify({ fields: { show_protocolos: { booleanValue: true } } })
-    });
-    return r.status;
-  }, EMULADOR_FS);
+  const antes = (await db.doc('pia_canales_config/config_1').get()).data();
+  const estado = await operacionDirecta(page, 'cambiarConfigCanales', [{ showProtocolos: antes?.show_protocolos !== true }]);
   expect(estado).toBe(403);
+  expect((await db.doc('pia_canales_config/config_1').get()).data()).toEqual(antes);
 });

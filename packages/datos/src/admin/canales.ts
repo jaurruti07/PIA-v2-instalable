@@ -7,7 +7,7 @@
 // de admin/js/app.js. test/admin/directorio-canales.test.ts compara con el modelo heredado (resultados congelados).
 
 import { SECTORES } from '../tipos';
-import { normalizeSector, toSafeDocId } from '../firebase/modelo';
+import { normalizeSector, toSafeDocId } from '../modelo-publico';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
 import {
@@ -177,7 +177,7 @@ export function docsAConfigCanales(docs: readonly Obj[] = []): ConfigCanalesJson
 /** Modalidades que ofrecía el formulario heredado (se conserva cualquier otro valor ya guardado). */
 /**
  * Largo máximo de los textos largos de un canal (el panel muestra un contador al acercarse). Más corto
- * que lo que aceptan las reglas (600/300): con más, la tarjeta pública se desborda. La semilla llega a
+ * que lo que aceptan las tablas (600/300): con más, la tarjeta pública se desborda. La semilla llega a
  * 127 caracteres.
  */
 export const LARGOS_CANAL = Object.freeze({ otro: 200, direccion: 250, ubicacion: 250, horario: 120 });

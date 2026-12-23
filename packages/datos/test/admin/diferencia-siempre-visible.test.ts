@@ -129,7 +129,7 @@ describe('7.ª ronda (Luis): caracteres fuera del teclado en el nombre, el detal
   it('la exportación lleva el nombre y el detalle marcados', () => {
     const fila = filaBitacora({
       id: 'x', userOid: 'u', user: 'a@b.gt', userRole: 'admin', action: 'ACTUALIZACIÓN', module: 'tableros', target: nombre,
-      recordId: '1', details: `Tablero «${nombre}»`, timestamp: '2026-12-21T08:00:00.000Z', cambios: {}, cambiosDeclarados: {}, valores: null, rutas: []
+      recordId: '1', details: `Tablero «${nombre}»`, timestamp: '2026-12-21T08:00:00.000Z', cambios: {}, otrosCambios: {}, valores: null, rutas: []
     });
     expect(fila[6]).toContain('U+02BC');
     expect(fila[8]).toContain('U+A789');
@@ -167,7 +167,7 @@ describe('8.ª ronda (Luis): marcas en todo valor guardado que muestra la bitác
   });
 
   it('nombre del registro con U+202F guardado: el nombre de la entrada usa lo escrito y se marca', async () => {
-    const { conValoresGuardados } = await import('../../src/admin/firebase/auditoria');
+    const { conValoresGuardados } = await import('../../src/admin/motor/auditoria');
     const e = conValoresGuardados({ action: 'ACTUALIZACIÓN', module: 'tableros', target: `${nombre} · zona 1-sur`, details: 'Tablero «zona 1-sur»' },
       [{ dependencia: 'zona\u202f1-sur', nombre_institucion: nombre }]);
     expect(e.target).toBe(`${nombre} · zona\u202f1-sur`);

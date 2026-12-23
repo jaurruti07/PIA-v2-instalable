@@ -1,9 +1,9 @@
 // Seguridad del sitio público ante datos maliciosos (auditoría OWASP A05 «Inyección», ver
 // docs/seguridad/owasp-top10.md).
 //
-// Los paquetes `published_data/*` son texto opaco para firestore.rules: un operador con permiso de
-// publicar (o una cuenta comprometida) puede escribir cualquier contenido. Estas pruebas siembran en
-// el emulador cargas de XSS, URLs peligrosas y clases CSS manipuladas, cargan las páginas compiladas
+// Los paquetes públicos se arman con lo que escriben los operadores: una cuenta comprometida (o quien
+// llegue a la base) podría dejar cualquier contenido. Estas pruebas siembran en
+// la base cargas de XSS, URLs peligrosas y clases CSS manipuladas, cargan las páginas compiladas
 // y comprueban que todo se muestra como texto inerte: ningún script corre, ningún enlace usa
 // javascript:/data:/protocolo relativo y ninguna imagen sale de las rutas permitidas.
 // Cada paquete se restaura en `afterAll` (fijarPaquete).
@@ -163,8 +163,8 @@ test('portada: fondos, imagen de sección, KPI y textos editables maliciosos son
 });
 
 // El worker de tesseract se carga desde su URL (workerBlobURL: false), así que NO hereda la CSP de la
-// página: tiene la suya en el encabezado HTTP de /vendor/tesseract/** (firebase.json, que el
-// servidor de pruebas aplica). Esta prueba confirma que esa CSP estricta deja funcionar el OCR.
+// página: tiene la suya en el encabezado HTTP de /vendor/tesseract/**, que pone el
+// servidor. Esta prueba confirma que esa CSP estricta deja funcionar el OCR.
 test('OCR: el worker de tesseract funciona con su propia CSP (sin violaciones)', async ({ page }) => {
   test.setTimeout(120_000);
   const cspWorker: string[] = [];

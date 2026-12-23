@@ -1,16 +1,14 @@
 // Auditoría de visitas: esquema, contexto del navegador, registro (con un navegador simulado),
-// resúmenes del panel, CSV, lista de lectores y lector REST (con fetch simulado).
-import { describe, expect, it } from 'vitest';
+// resúmenes del panel, CSV y permisos. El lector del panel se prueba en autoalojado/visitas.test.ts.
+import { describe, expect, it, vi } from 'vitest';
 import {
-  CAMPOS_EVENTO, claveDia, coerceEvento, csvEventos, diaDeFecha, diferenciaAcceso, esEventoValido, fechaDeDia,
+  CAMPOS_EVENTO, claveDia, coerceEvento, crearRegistroVisitas, csvEventos, diaDeFecha, entornoNavegador, esEventoValido, fechaDeDia,
   fechaHoraGuatemala, numeroDeClave, numeroDia, puedeVerVisitas, recorridoSesion, resumirVisitas, rolVisitasEsperado,
-  rutaSinIdioma, type EventoLeido
+  rutaSinIdioma, type EntornoRegistro, type EventoLeido
 } from '../src/visitas';
 import {
   campana, claseDispositivo, familiaNavegador, familiaSistema, hostReferente, limpiarCampana, medida, rutaLimpia
 } from '../src/visitas/contexto';
-import { crearLectorVisitas, crearRegistroVisitas } from '../src/visitas/firebase';
-import { urlDia, type EntornoRegistro } from '../src/visitas/registro';
 
 const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
@@ -103,10 +101,10 @@ describe('contexto del navegador (sin huella digital)', () => {
   });
 });
 
-/** Navegador simulado: guarda lo enviado; `rechazar(dia)` decide qué días niega el «servidor». */
-function navegador(o: Partial<EntornoRegistro> & { rechazar?: (url: string) => boolean } = {}) {
-  const enviados: { url: string; cuerpo: Record<string, unknown> }[] = [];
-  const balizas: { url: string; cuerpo: Record<string, unknown> }[] = [];
+/** Navegador simulado: guarda lo enviado. */
+function navegador(o: Partial<EntornoRegistro> = {}) {
+  const enviados: { cuerpo: Record<string, unknown> }[] = [];
+  const balizas: { cuerpo: Record<string, unknown> }[] = [];
   const local = new Map<string, string>();
   const sesion = new Map<string, string>();
   let salir: () => void = () => undefined;
@@ -118,11 +116,11 @@ function navegador(o: Partial<EntornoRegistro> & { rechazar?: (url: string) => b
     aleatorio: (n) => new Uint8Array(n).fill(++semilla),
     local: { getItem: (k) => local.get(k) ?? null, setItem: (k, v) => { local.set(k, v); } },
     sesion: { getItem: (k) => sesion.get(k) ?? null, setItem: (k, v) => { sesion.set(k, v); } },
-    enviar: (url, cuerpo) => {
-      enviados.push({ url, cuerpo: JSON.parse(cuerpo) as Record<string, unknown> });
-      return Promise.resolve(!(o.rechazar?.(url) ?? false));
+    enviar: (cuerpo) => {
+      enviados.push({ cuerpo: JSON.parse(cuerpo) as Record<string, unknown> });
+      return Promise.resolve(true);
     },
-    baliza: (url, cuerpo) => { balizas.push({ url, cuerpo: JSON.parse(cuerpo) as Record<string, unknown> }); return true; },
+    baliza: (cuerpo) => { balizas.push({ cuerpo: JSON.parse(cuerpo) as Record<string, unknown> }); return true; },
     ua: UA_ANDROID,
     pantalla: { ancho: 412, alto: 915 },
     ventana: { ancho: 412, alto: 800 },
@@ -140,32 +138,25 @@ function navegador(o: Partial<EntornoRegistro> & { rechazar?: (url: string) => b
 }
 
 const esperar = () => new Promise((r) => setTimeout(r, 0));
-const CFG = { url: 'http://127.0.0.1:9000/', ns: 'demo-pia-default-rtdb' };
 
 describe('registro (navegador simulado)', () => {
-  it('sin base configurada o fuera del navegador no hace nada', () => {
-    const n = navegador();
-    crearRegistroVisitas(null, n.e).vista('/es/', 'es');
-    crearRegistroVisitas(CFG, null).vista('/es/', 'es');
-    expect(n.enviados).toEqual([]);
+  it('fuera del navegador no hace nada (y no lanza)', () => {
+    const r = crearRegistroVisitas(null);
+    r.vista('/es/', 'es');
+    r.evento('descarga', { detalle: 'pdf' });
+    expect(r.placaEnSeguimiento()).toBeUndefined();
   });
 
-  it('URL del día con espacio de nombres del emulador', () => {
-    expect(urlDia(CFG, 'd20807')).toBe('http://127.0.0.1:9000/visitas/eventos/d20807.json?ns=demo-pia-default-rtdb');
-    expect(urlDia({ url: 'https://x-default-rtdb.firebaseio.com' }, 'd1')).toBe('https://x-default-rtdb.firebaseio.com/visitas/eventos/d1.json');
-  });
-
-  it('vista con contexto, hora del servidor y procedencia solo en la primera página', async () => {
+  it('vista con contexto, sin hora ni día (los pone el servidor), y procedencia solo en la primera página', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/', 'es');
     n.avanzar(5000);
     r.vista('/es/vehiculos/', 'es');
     await esperar();
     const [v1, s1, v2] = n.enviados.map((x) => x.cuerpo);
-    expect(n.enviados[0]?.url).toContain(`/visitas/eventos/${claveDia(n.e.ahora())}.json`);
     expect(v1).toMatchObject({
-      tipo: 'vista', n: 1, ruta: '/es/', idioma: 'es', nuevo: true, ts: { '.sv': 'timestamp' }, dispositivo: 'movil',
+      tipo: 'vista', n: 1, ruta: '/es/', idioma: 'es', nuevo: true, dispositivo: 'movil',
       navegador: 'chrome', sistema: 'android', pantalla: '412x915', ventana: '412x800', zona_horaria: 'America/Guatemala',
       lengua: 'es-419', referente: 'www.facebook.com', utm_fuente: 'facebook', utm_campana: 'placas'
     });
@@ -175,15 +166,14 @@ describe('registro (navegador simulado)', () => {
     expect(v2?.utm_fuente).toBeUndefined();
     expect(v1?.sesion).toBe(v2?.sesion);
     for (const x of n.enviados) {
-      const { ts: _t, ...resto } = x.cuerpo;
-      expect(esEventoValido(resto, { sinTs: true })).toBe(true);
+      expect(esEventoValido(x.cuerpo, { sinTs: true })).toBe(true);
       for (const k of Object.keys(x.cuerpo)) expect(CAMPOS_EVENTO).toContain(k);
     }
   });
 
   it('la misma página otra vez (efecto repetido) no cuenta otra vista', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/', 'es');
     r.vista('/es/', 'es');
     await esperar();
@@ -192,10 +182,10 @@ describe('registro (navegador simulado)', () => {
 
   it('visitante recurrente: mismo visitante, otra sesión, nuevo = false', async () => {
     const n = navegador();
-    crearRegistroVisitas(CFG, n.e).vista('/es/', 'es');
+    crearRegistroVisitas(n.e).vista('/es/', 'es');
     const n2 = navegador();
     for (const [k, v] of n.local) n2.local.set(k, v);
-    crearRegistroVisitas(CFG, n2.e).vista('/es/', 'es');
+    crearRegistroVisitas(n2.e).vista('/es/', 'es');
     await esperar();
     expect(n2.enviados[0]?.cuerpo).toMatchObject({ visitante: n.enviados[0]?.cuerpo.visitante, nuevo: false });
     expect(n2.enviados[0]?.cuerpo.sesion).not.toBe(n.enviados[0]?.cuerpo.sesion);
@@ -203,7 +193,7 @@ describe('registro (navegador simulado)', () => {
 
   it('búsqueda, «Reportar» y canal: el canal lleva la placa en seguimiento', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/vehiculos/', 'es');
     r.evento('busqueda', { placa: 'O-999ZZZ', resultado: 'no_encontrada', origen: 'texto' });
     r.evento('denuncia', { placa: 'O-999ZZZ', resultado: 'no_encontrada' });
@@ -214,9 +204,9 @@ describe('registro (navegador simulado)', () => {
     expect(n.enviados[3]?.cuerpo).toMatchObject({ detalle: 'telefono', placa: 'O-999ZZZ' });
   });
 
-  it('no envía lo que las reglas rechazarían (texto libre como placa)', async () => {
+  it('no envía lo que el servidor rechazaría (texto libre como placa)', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/vehiculos/', 'es');
     r.evento('busqueda', { placa: 'mi nombre es Ana', resultado: 'encontrada' });
     await esperar();
@@ -225,7 +215,7 @@ describe('registro (navegador simulado)', () => {
 
   it('al salir de la página usa sendBeacon con el tiempo en la página', () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/', 'es');
     n.avanzar(42_000);
     n.salir();
@@ -235,7 +225,7 @@ describe('registro (navegador simulado)', () => {
 
   it('clic que recarga la página: la salida sale en el clic (fetch), una sola vez, y la vista siguiente lleva ms_anterior', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/vehiculos/', 'es');
     n.avanzar(7000);
     r.salirAntesDeNavegar();
@@ -248,7 +238,7 @@ describe('registro (navegador simulado)', () => {
       expect.objectContaining({ tipo: 'salida', n: 2, ruta: '/es/vehiculos/', ms: 7000 })
     ]);
     // La página nueva (otra instancia del registro en la misma pestaña) lleva el tiempo de la anterior.
-    const r2 = crearRegistroVisitas(CFG, n.e);
+    const r2 = crearRegistroVisitas(n.e);
     r2.vista('/es/canales-por-la-integridad/', 'es');
     await esperar();
     expect(n.enviados.at(-1)?.cuerpo).toMatchObject({ tipo: 'vista', n: 3, ms_anterior: 7000 });
@@ -256,7 +246,7 @@ describe('registro (navegador simulado)', () => {
 
   it('si la navegación no ocurre, la página sigue registrando eventos', async () => {
     const n = navegador();
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/vehiculos/', 'es');
     r.salirAntesDeNavegar();
     r.evento('descarga', { detalle: 'pdf' });
@@ -264,26 +254,11 @@ describe('registro (navegador simulado)', () => {
     expect(n.enviados.map((x) => x.cuerpo.tipo)).toEqual(['vista', 'salida', 'descarga']);
   });
 
-  it('reloj del equipo corrido: reintenta con el día anterior y luego con el siguiente', async () => {
-    const hoy = claveDia(Date.UTC(2026, 11, 20, 18, 0, 0));
-    const ayer = `d${Number(hoy.slice(1)) - 1}`;
-    const manana = `d${Number(hoy.slice(1)) + 1}`;
-    const n = navegador({ rechazar: (url) => !url.includes(`/${manana}.json`) });
-    const r = crearRegistroVisitas(CFG, n.e);
-    r.vista('/es/', 'es');
-    await esperar(); await esperar(); await esperar();
-    expect(n.enviados.map((x) => /\/(d\d+)\.json/.exec(x.url)?.[1])).toEqual([hoy, ayer, manana]);
-    // La corrección que funcionó se usa primero en el siguiente evento.
-    r.evento('idioma', { detalle: 'es:en' });
-    await esperar();
-    expect(n.enviados.at(-1)?.url).toContain(`/${manana}.json`);
-  });
-
-  it('base inalcanzable: un intento por evento, sin lanzar, y deja de enviar tras 3 fallos', async () => {
+  it('servidor inalcanzable: un intento por evento, sin lanzar, y deja de enviar tras 3 fallos', async () => {
     const n = navegador();
     let intentos = 0;
     n.e.enviar = () => { intentos += 1; return Promise.reject(new TypeError('Failed to fetch')); };
-    const r = crearRegistroVisitas(CFG, n.e);
+    const r = crearRegistroVisitas(n.e);
     r.vista('/es/', 'es');
     await esperar();
     r.evento('idioma', { detalle: 'es:en' });
@@ -295,9 +270,51 @@ describe('registro (navegador simulado)', () => {
     expect(intentos).toBe(3);
   });
 
+  it('un rechazo del servidor también cuenta como fallo; un evento guardado reinicia la cuenta', async () => {
+    const n = navegador();
+    const respuestas = [false, false, true, false, false, false];
+    let intentos = 0;
+    n.e.enviar = () => Promise.resolve(respuestas[intentos++] ?? true);
+    const r = crearRegistroVisitas(n.e);
+    r.vista('/es/', 'es');
+    await esperar();
+    for (let i = 0; i < 9; i++) {
+      r.evento('descarga', { detalle: 'pdf' });
+      await esperar();
+    }
+    expect(intentos).toBe(6);
+  });
+
+  it('en el navegador: POST al mismo origen en JSON, sin credenciales, y baliza de texto al salir', async () => {
+    const peticiones: { url: string; init: RequestInit }[] = [];
+    const balizas: unknown[][] = [];
+    const oyentes: Record<string, () => void> = {};
+    vi.stubGlobal('window', {
+      localStorage: null, sessionStorage: null, screen: { width: 1, height: 1 }, innerWidth: 1, innerHeight: 1,
+      location: { hostname: 'pia.example', search: '' }, addEventListener: (t: string, f: () => void) => { oyentes[t] = f; }
+    });
+    vi.stubGlobal('document', { referrer: '', visibilityState: 'visible', addEventListener: (t: string, f: () => void) => { oyentes[t] = f; } });
+    vi.stubGlobal('navigator', { userAgent: UA_EDGE, maxTouchPoints: 0, language: 'es', sendBeacon: (...a: unknown[]) => { balizas.push(a); return true; } });
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) => { peticiones.push({ url, init }); return Promise.resolve(new Response(null, { status: 204 })); });
+    try {
+      const r = crearRegistroVisitas(entornoNavegador());
+      r.vista('/es/', 'es');
+      await esperar();
+      expect(peticiones).toHaveLength(1);
+      expect(peticiones[0]?.url).toBe('/api/publico/visitas');
+      expect(peticiones[0]?.init).toMatchObject({ method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'application/json' } });
+      expect(esEventoValido(JSON.parse(peticiones[0]?.init.body as string), { sinTs: true })).toBe(true);
+      oyentes.pagehide?.();
+      expect(balizas[0]?.[0]).toBe('/api/publico/visitas');
+      expect(JSON.parse(balizas[0]?.[1] as string)).toMatchObject({ tipo: 'salida', ruta: '/es/' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('almacenamiento bloqueado: sigue funcionando sin él', async () => {
     const n = navegador({ local: null, sesion: null });
-    crearRegistroVisitas(CFG, n.e).vista('/es/', 'es');
+    crearRegistroVisitas(n.e).vista('/es/', 'es');
     await esperar();
     expect(n.enviados).toHaveLength(1);
   });
@@ -362,7 +379,7 @@ describe('resúmenes del panel', () => {
   it('CSV con fecha de Guatemala, todas las columnas y protegido contra fórmulas', () => {
     const csv = csvEventos([eventos[0] as EventoLeido, { ...(eventos[9] as EventoLeido), detalle: '=cmd' }]);
     const lineas = csv.replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lineas[0]).toContain('"fecha_guatemala","dia","ruta_evento","tipo"');
+    expect(lineas[0]).toContain('"fecha_guatemala","dia","evento","ip","tipo"');
     expect(lineas).toHaveLength(3);
     expect(lineas[1]).toContain('"sí"');
     expect(lineas[2]).toContain(`"'=cmd"`);
@@ -373,7 +390,7 @@ describe('resúmenes del panel', () => {
   });
 });
 
-describe('lista de lectores', () => {
+describe('quién puede leer las visitas', () => {
   const p = (uid: string, rol: string, modulos: string[] = [], estado = 'active') => ({ uid, rol, estado, modulos });
 
   it('administrador activo → admin; operador con «visits» → lector; «todos los módulos» NO incluye visitas', () => {
@@ -382,82 +399,5 @@ describe('lista de lectores', () => {
     expect(rolVisitasEsperado(p('c', 'data_operator', []))).toBeNull();
     expect(rolVisitasEsperado(p('d', 'admin', [], 'inactive'))).toBeNull();
     expect(puedeVerVisitas(p('e', 'data_operator', ['vehiculos']))).toBe(false);
-  });
-
-  it('diferencia: pone, cambia y quita; nunca toca la entrada propia', () => {
-    const actual = { a: 'admin', viejo: 'lector', yo: 'admin', b: 'admin' } as const;
-    const d = diferenciaAcceso(actual, [p('a', 'admin'), p('b', 'data_operator', ['visits']), p('c', 'admin'), p('yo', 'admin', [], 'inactive')], 'yo');
-    expect(d.poner).toEqual({ b: 'lector', c: 'admin' });
-    expect(d.quitar).toEqual(['viejo']);
-  });
-});
-
-describe('lector REST del panel (fetch simulado)', () => {
-  function servidor(respuestas: Record<string, unknown>) {
-    const pedidos: { url: string; metodo: string; cuerpo?: unknown }[] = [];
-    const f = ((url: string, init?: RequestInit) => {
-      const u = new URL(url);
-      pedidos.push({ url, metodo: init?.method ?? 'GET', cuerpo: typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined });
-      const datos = respuestas[u.pathname] ?? null;
-      if (datos === 'negado') return Promise.resolve(new Response('{"error":"Permission denied"}', { status: 401 }));
-      return Promise.resolve(new Response(JSON.stringify(datos), { status: 200 }));
-    }) as typeof fetch;
-    return { f, pedidos };
-  }
-  const opciones = (f: typeof fetch) => ({ rtdb: CFG, token: () => Promise.resolve('TOKEN'), uid: () => 'uidAdmin', fetch: f });
-
-  it('sin base configurada lo dice', async () => {
-    const l = crearLectorVisitas({ rtdb: null, token: () => Promise.resolve('t'), uid: () => 'u' });
-    expect(l.configurada).toBe(false);
-    await expect(l.miAcceso()).rejects.toMatchObject({ codigo: 'sin-configurar' });
-  });
-
-  it('lee los días con el token y el espacio de nombres, y descarta lo que no tiene la forma', async () => {
-    const valido = { ...base };
-    const s = servidor({ '/visitas/eventos/d20807.json': { '-AAAAAAAAAAAAAAAAAAA': valido, '-BBBBBBBBBBBBBBBBBBB': { ...valido, ip: 'x' }, malo: valido } });
-    const avance: number[] = [];
-    const r = await crearLectorVisitas(opciones(s.f)).leerDias(20806, 20807, { alAvanzar: (a) => avance.push(a.hechos) });
-    expect(r.eventos).toEqual([{ ...valido, id: '-AAAAAAAAAAAAAAAAAAA', dia: 'd20807' }]);
-    expect(r.bytes).toBeGreaterThan(0);
-    expect(avance.sort()).toEqual([1, 2]);
-    expect(s.pedidos[0]?.url).toMatch(/auth=TOKEN/);
-    expect(s.pedidos[0]?.url).toMatch(/ns=demo-pia-default-rtdb/);
-  });
-
-  it('limita el rango a 92 días y traduce el 401 a «sin permiso»', async () => {
-    const s = servidor({ '/visitas_acceso/uidAdmin.json': 'negado' });
-    const l = crearLectorVisitas(opciones(s.f));
-    await expect(l.leerDias(1, 100)).rejects.toMatchObject({ codigo: 'validacion' });
-    await expect(l.miAcceso()).rejects.toMatchObject({ codigo: 'sin-permiso' });
-  });
-
-  it('depura solo los días anteriores al corte, en una escritura', async () => {
-    const s = servidor({ '/visitas/eventos.json': { d20000: true, d20700: true, d20800: true, basura: true } });
-    const borrados = await crearLectorVisitas(opciones(s.f)).purgarAntesDe(20777);
-    expect(borrados).toEqual(['d20000', 'd20700']);
-    // Cada día se borra junto con su marca de depuración (las reglas la exigen).
-    expect(s.pedidos.at(-1)).toMatchObject({
-      metodo: 'PATCH',
-      cuerpo: {
-        'eventos/d20000': null, 'eventos/d20700': null,
-        'depuraciones/d20000': { por: 'uidAdmin', ts: { '.sv': 'timestamp' } }, 'depuraciones/d20700': { por: 'uidAdmin', ts: { '.sv': 'timestamp' } }
-      }
-    });
-    expect(s.pedidos.at(-1)?.url).toContain('/visitas.json?');
-  });
-
-  it('lista las depuraciones registradas, la más reciente primero, y descarta lo que no tiene la forma', async () => {
-    const s = servidor({ '/visitas/depuraciones.json': { d20000: { por: 'uidA', ts: 10 }, d20001: { por: 'uidB', ts: 20 }, basura: { por: 'x', ts: 1 }, d20002: { por: 3 } } });
-    expect(await crearLectorVisitas(opciones(s.f)).depuraciones()).toEqual([{ dia: 'd20001', por: 'uidB', ts: 20 }, { dia: 'd20000', por: 'uidA', ts: 10 }]);
-  });
-
-  it('reconcilia la lista de lectores con los roles (sin tocar la propia)', async () => {
-    const s = servidor({ '/visitas_acceso.json': { uidAdmin: { rol: 'admin' }, viejo: { rol: 'lector' } } });
-    const r = await crearLectorVisitas(opciones(s.f)).reconciliarAcceso([
-      { uid: 'uidAdmin', rol: 'admin', estado: 'active', modulos: [] },
-      { uid: 'nuevo', rol: 'data_operator', estado: 'active', modulos: ['visits'] }
-    ], 'uidAdmin');
-    expect(r).toEqual({ puestos: 1, quitados: 1 });
-    expect(s.pedidos.at(-1)).toMatchObject({ metodo: 'PATCH', cuerpo: { nuevo: { rol: 'lector', por: 'uidAdmin', ts: { '.sv': 'timestamp' } }, viejo: null } });
   });
 });

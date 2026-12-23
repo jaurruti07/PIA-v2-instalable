@@ -216,10 +216,11 @@ describe('utilidades', () => {
     expect(nombreArchivo(['Bitácora', '../x'], 'csv', new Date('2026-12-18T00:00:00Z'))).toBe('bitacora_x_2026-12-18.csv');
   });
 
-  it('errores de Firestore a mensajes propios (sin detalles internos)', () => {
-    const e = aErrorDatos({ code: 'permission-denied', message: 'Missing or insufficient permissions: /databases/…' });
-    expect(e.codigo).toBe('permiso');
-    expect(e.message).not.toContain('/databases');
-    expect(aErrorDatos(new Error('x')).codigo).toBe('interno');
+  it('un error interno no llega a la pantalla con su texto; un ErrorDatos pasa tal cual', () => {
+    const e = aErrorDatos(new Error('duplicate key value violates unique constraint "pia_vehiculos_pkey"'));
+    expect(e.codigo).toBe('interno');
+    expect(e.message).not.toContain('pia_vehiculos');
+    const propio = new ErrorDatos('conflicto', 'x');
+    expect(aErrorDatos(propio)).toBe(propio);
   });
 });

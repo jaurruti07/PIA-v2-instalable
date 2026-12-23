@@ -16,7 +16,7 @@ import {
   esIdMedicion, eventoAnalitica, guardarConsentimiento, leerConsentimiento, referenteAnalitica, tituloAnalitica,
   ubicacionAnalitica, type RegistroVisitas
 } from '@pia/datos/visitas';
-import { ID_MEDICION } from '@/config/firebase';
+import { ID_MEDICION } from '@/config/entorno';
 import { PAGINAS, type ClavePagina } from '@/lib/rutas';
 
 const ID = esIdMedicion(ID_MEDICION) ? ID_MEDICION : '';

@@ -1,6 +1,6 @@
 // Accesibilidad automática del sitio público con axe-core (@axe-core/playwright, solo en pruebas):
 // los estados principales de cada página en español, con las reglas WCAG 2.0/2.1/2.2 A y AA. Hallazgos
-// graves o críticos: cero (excepciones con motivo en EXCEPCIONES y en docs/admin-next.md).
+// graves o críticos: cero (excepciones con motivo en EXCEPCIONES y en docs/panel.md).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';

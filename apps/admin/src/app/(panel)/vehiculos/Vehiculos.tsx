@@ -77,8 +77,8 @@ export function Vehiculos() {
     resultados.current?.focus({ preventScroll: true });
   }, [pagina]);
 
-  // Total de la búsqueda (no solo «página 1: 25»). Sin filtro no se cuenta (costaría 50–80 lecturas);
-  // con solo institución, sale del catálogo ya cargado; con placa, conteo exacto por rangos (pocas lecturas).
+  // Total de la búsqueda (no solo «página 1: 25»). Sin filtro no se cuenta;
+  // con solo institución, sale del catálogo ya cargado; con placa, conteo exacto por rangos.
   const instFiltro = instituciones.find((i) => i.docId === institucionDocId);
   const conteo = useCarga(useCallback(async (): Promise<number | null> => {
     if (!prefijoPlaca) return null;

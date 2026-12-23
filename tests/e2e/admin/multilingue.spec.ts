@@ -1,4 +1,4 @@
-// Pruebas e2e de «Guía multilingüe» contra los emuladores (reglas reales): estado de traducciones,
+// Pruebas e2e de «Guía multilingüe» contra el servidor real: estado de traducciones,
 // agregar y quitar un término del diccionario, y guía de la portada. Se restauran
 // pia_multilingual_guide y el paquete multilingual.
 import { expect, test } from '@playwright/test';

@@ -1,0 +1,55 @@
+# Servidor PIA. Instalar: cp pia.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now pia
+[Unit]
+Description=Portal de Integridad Activa (PIA)
+Wants=network-online.target
+After=network-online.target postgresql.service
+# Si falla 10 veces en 5 minutos deja de intentarlo: casi siempre es un error en pia.env (journalctl -u pia).
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=exec
+User=pia
+Group=pia
+WorkingDirectory=/opt/pia/actual
+Environment=NODE_ENV=production
+# La ruta de Node.js es la que muestra `command -v node`.
+ExecStart=/usr/bin/node --env-file=/etc/pia/pia.env dist-servidor/servidor.mjs
+Restart=on-failure
+RestartSec=5
+# Al detenerlo, el servidor espera hasta 10 s a las solicitudes en curso.
+TimeoutStopSec=20
+
+# --- Aislamiento: el proceso solo necesita leer su carpeta, su configuración y la red ---
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+# La conexión del dueño de la base no es para el servidor.
+InaccessiblePaths=-/etc/pia/pia-migraciones.env
+# MemoryDenyWriteExecute no se puede activar: el motor de JavaScript compila código al vuelo.
+
+[Install]
+WantedBy=multi-user.target

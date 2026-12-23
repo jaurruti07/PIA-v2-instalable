@@ -1,8 +1,8 @@
 // Tipos del dominio público del PIA.
 //
-// Son la forma JSON que leen las páginas: la que producen los paquetes `published_data/{clave}`
-// (ver src/admin/, funciones docsA*) y la forma JSON de un vehículo (vehicleDocToJson).
-// La rama autoalojada devuelve exactamente estas mismas formas desde su API REST.
+// Son la forma JSON que leen las páginas: la que llevan los paquetes públicos
+// (ver src/admin/, funciones docsA*) y la forma JSON de un vehículo (vehicleDocToJson). El servidor las
+// entrega así en `/api/publico/…`.
 
 import type { CanalInstitucion, CanalesSettings } from './canales';
 import type { InstitucionDirectorio } from './directorio';
@@ -10,7 +10,7 @@ import type { RiesgoBundle } from './riesgo';
 import type { Tablero } from './tableros';
 import { CLAVES_I18N, type ClaveI18n, type PaqueteI18n } from './textos-i18n';
 
-/** Claves de los paquetes públicos (deben coincidir con firestore.rules). */
+/** Claves de los paquetes públicos. */
 export const BUNDLE_KEYS = [
   'canales', 'directorio', 'tableros', 'riesgo', 'portal', 'vehiculos_instituciones',
   'ui_config', 'canales_settings', 'pages_visibility',

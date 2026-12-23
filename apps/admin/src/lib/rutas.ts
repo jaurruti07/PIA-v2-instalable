@@ -1,6 +1,6 @@
 // Pantallas del panel: ruta, título, permiso, lugar en el menú y página pública relacionada. El menú,
 // la barra superior (título y migas), la guardia de rutas y los enlaces «Ver en el sitio público» usan
-// esta lista. El permiso aquí es solo de interfaz: firestore.rules decide en cada lectura y escritura.
+// esta lista. El permiso aquí es solo de interfaz: el servidor decide en cada petición.
 import type { PageKey } from '@pia/datos';
 import { NOMBRES_PANTALLA as N, type Pantalla } from '@pia/datos/admin';
 import type { NombreIcono } from '@/components/Icono';

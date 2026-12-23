@@ -1,15 +1,15 @@
 // Interfaz AdminData: la ÚNICA puerta de escritura del panel de administración.
 //
 // Las pantallas solo conocen esta interfaz (como las páginas públicas solo conocen PortalData).
-// La rama Firebase la implementa en ./firebase/ hablando directo con Firestore; la rama autoalojada
-// la implementará con su API REST sin tocar las pantallas.
+// El navegador usa un cliente HTTP (../autoalojado/admin.ts) que pide cada operación al servidor, y el
+// servidor la ejecuta con el motor (./motor/): validación, permisos, transacción y bitácora ocurren allí.
 //
 // Cada escritura hace, en este orden:
-//   1. validación de la entrada (./validacion.ts) y comprobación previa de permisos (solo UX),
+//   1. validación de la entrada (./validacion.ts) y comprobación de permisos (./permisos.ts),
 //   2. escritura relacional con control de concurrencia optimista (la `version` leída debe seguir
 //      vigente; si no, ErrorDatos('conflicto')) y, EN LA MISMA transacción, la entrada de la bitácora
-//      `pia_audit_logs` con el antes y el después de cada campo (./auditoria.ts); las reglas rechazan
-//      el cambio si falta la entrada,
+//      `pia_audit_logs` con el antes y el después de cada campo (./auditoria.ts): si la
+//      entrada no se puede guardar, el cambio tampoco,
 //   3. regeneración de los paquetes públicos afectados (`published_data/{clave}`); si falla, la
 //      escritura queda hecha y la clave queda «pendiente de publicar» para todo el panel (`pendientes()`).
 // Todo error sale como ErrorDatos (./errores.ts) con un mensaje listo para mostrar.
@@ -50,7 +50,7 @@ export interface ResultadoEscritura<T> {
   espaciosNormalizados?: readonly EspaciosNormalizados[];
 }
 
-/** Filtros de la bitácora: se ejecutan como consultas de Firestore (índices en firestore.indexes.json). */
+/** Filtros de la bitácora: se aplican en la consulta, no sobre lo ya cargado. */
 export interface FiltroBitacora {
   /** Valores de `module` (una pantalla puede tener la clave nueva y la anterior); a lo sumo 3. */
   modulos?: readonly string[];
@@ -72,7 +72,7 @@ export interface ExportacionBitacora {
   anotada: boolean;
 }
 
-/** Tope de entradas de una exportación de la bitácora (≈ 5 000 lecturas, 10 % de la cuota diaria). */
+/** Tope de entradas de una exportación de la bitácora. */
 export const MAX_EXPORTACION_BITACORA = 5000;
 
 /** Marca de un paquete público que quedó sin publicar después de guardar. */
@@ -84,7 +84,7 @@ export interface PublicacionPendiente {
   por: string;
 }
 
-/** La base de datos rechazó una operación por cuota diaria agotada (plan gratuito). */
+/** Cuota diaria de la base de datos: en esta versión no hay (siempre disponible). */
 export interface EstadoCuota {
   agotada: boolean;
   /** Cuándo lo notó este panel (ISO). */
@@ -122,13 +122,17 @@ export interface EstadoVisibilidad {
   actualizadoPor: string;
 }
 
-/** Resultado del alta de un usuario (función crearUsuario). El enlace va solo aquí: no se guarda. */
-export interface ResultadoAltaUsuario {
-  uid: string; email: string; indice: number;
-  /** Enlace de un solo uso para definir la contraseña; null si no se pudo generar. */
+/** Enlace de un solo uso para definir la contraseña. Va solo en la respuesta: no se guarda. */
+export interface EnlaceContrasena {
+  /** Para entregarlo a la persona; null si no hace falta porque ya se envió por correo. */
   enlace: string | null;
-  /** Se envió además el correo estándar de restablecimiento. */
+  /** Se envió por correo (el servidor tiene correo configurado y el envío no falló). */
   correoEnviado: boolean;
+}
+
+/** Resultado del alta de un usuario: el enlace se muestra siempre, aunque también se haya enviado. */
+export interface ResultadoAltaUsuario extends EnlaceContrasena {
+  uid: string; email: string; indice: number;
 }
 
 export interface UsuarioAdmin extends PerfilOperador {
@@ -153,7 +157,7 @@ export interface ResumenTablero {
   /** Últimos movimientos de la bitácora (vacío sin permiso). */
   actividadReciente: EntradaBitacora[];
   /**
-   * Conteos que NO se pudieron leer por un error (red, cuota): «error», no «sin dato». Un conteo en
+   * Conteos que NO se pudieron leer por un error (p. ej. sin conexión): «error», no «sin dato». Un conteo en
    * null que no está aquí es «sin dato» (sin permiso o sin paquete publicado).
    */
   conError: ConteoResumen[];
@@ -181,8 +185,6 @@ export interface ConteosVerificacion { soloPublicados: number; soloPanel: number
 
 export interface ResultadoVerificacion {
   paquetes: VerificacionPaquete[];
-  /** Documentos leídos para recalcular (cada uno cuenta como una lectura de la cuota). */
-  lecturas: number;
   /** Fecha del servidor de la entrada de bitácora, o '' si no se pudo anotar. */
   anotada: boolean;
 }
@@ -213,24 +215,24 @@ export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminData
   // Visibilidad de páginas (módulos `page-visibility` o `portal`)
   leerVisibilidad(): Promise<EstadoVisibilidad>;
   /**
-   * Visibilidad que ve el público ahora (paquete `published_data/pages_visibility`, una lectura, sin
+   * Visibilidad que ve el público ahora (paquete público `pages_visibility`, sin
    * exigir módulo). Claves ausentes o paquete inexistente: `visiblePorDefecto` de PAGINAS_PORTAL.
    * Lanza ErrorDatos solo por red o permisos.
    */
   visibilidadPublicada(): Promise<Record<PageKey, boolean>>;
   cambiarVisibilidad(pagina: PageKey, visible: boolean): Promise<ResultadoEscritura<EstadoVisibilidad>>;
 
-  // Usuarios (solo administradores). El panel no crea cuentas: el registro público está cerrado y
-  // las crea un administrador con el Admin SDK (scripts/firebase/crear-usuario.mjs).
+  // Usuarios (solo administradores, con la contraseña escrita hace menos de 5 minutos para cambiar algo).
+  // No hay registro público: las cuentas las crea la administración.
   listarUsuarios(): Promise<UsuarioAdmin[]>;
   actualizarUsuario(uid: string, cambios: CambiosUsuario, version: string): Promise<ResultadoEscritura<UsuarioAdmin>>;
-  enviarRestablecimiento(uid: string): Promise<ResultadoEscritura<null>>;
-  /** ¿Este entorno tiene la función de alta (crearUsuario)? Sin ella el panel no ofrece «Nuevo usuario». */
+  /** Genera un enlace nuevo para que la persona defina su contraseña (anula los anteriores). */
+  enviarRestablecimiento(uid: string): Promise<ResultadoEscritura<EnlaceContrasena>>;
+  /** ¿Se ofrece «Nuevo usuario»? En esta versión, siempre. */
   altaUsuariosDisponible(): boolean;
   /**
-   * Alta de un usuario con la función del servidor (administración, contraseña reciente). Devuelve el
-   * enlace de un solo uso para definir la contraseña (mostrarlo una vez; no se guarda) y si se envió
-   * además el correo estándar.
+   * Alta de un usuario (administración, contraseña reciente). Devuelve el enlace de un solo uso para
+   * definir la contraseña (mostrarlo una vez; no se guarda) y si se envió además por correo.
    */
   crearUsuario(entrada: EntradaUsuarioNuevo): Promise<ResultadoAltaUsuario>;
   eliminarUsuario(uid: string, version: string): Promise<ResultadoEscritura<null>>;
@@ -269,8 +271,7 @@ export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminData
   /**
    * Solo administradores. Recalcula los 15 paquetes públicos desde las colecciones SIN escribirlos y
    * los compara con lo publicado (hallazgo A01-04: el contenido del paquete lo arma el panel). Lee
-   * cada colección fuente completa (todo el sitio: unas 1 700 lecturas con los datos de prueba, medido;
-   * más un conteo por institución vehicular) y anota el resultado en la bitácora. `claves` limita la
+   * cada colección fuente completa y anota el resultado en la bitácora. `claves` limita la
    * verificación a esas partes del sitio (solo se leen sus colecciones); sin `claves`, todas.
    */
   verificarPublicacion(claves?: readonly BundleKey[]): Promise<ResultadoVerificacion>;
@@ -280,8 +281,7 @@ export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminData
    */
   exportarTodo(): Promise<Record<string, unknown>>;
   /**
-   * Solo administradores: la flota completa (`pia_vehiculos`, un documento leído por vehículo, unas
-   * 4 700 lecturas, ~9 % de la cuota diaria gratuita). Queda en la bitácora.
+   * Solo administradores: la flota completa (`pia_vehiculos`). Queda en la bitácora.
    */
   exportarFlota(): Promise<Record<string, unknown>>;
   /**
@@ -290,23 +290,18 @@ export interface AdminData extends AdminDataTableros, AdminDataRiesgo, AdminData
    */
   registrarExportacion(pantalla: Pantalla, detalle: string): Promise<boolean>;
   /**
-   * Anota en la bitácora una acción sin cambio de datos de Firestore (p. ej. depurar visitas, que viven
-   * en Realtime Database). `accion` ≤ 150 caracteres. false si no se pudo anotar.
-   */
-  registrarAccion(pantalla: Pantalla, accion: string, detalle: string): Promise<boolean>;
-  /**
-   * Paquetes pendientes de publicar que ve esta cuenta: los marcados en Firestore por cualquier
-   * operador (de los módulos que la cuenta puede publicar; todos para administradores) y los de esta
-   * pestaña. Se releen al suscribirse y al volver a la pestaña (a lo sumo cada minuto).
+   * Paquetes pendientes de publicar que ve esta cuenta: los marcados en la base de datos por cualquier
+   * operador (de los módulos que la cuenta puede publicar; todos para administradores). Llegan con cada
+   * respuesta del servidor y se releen al suscribirse y al volver a la pestaña (a lo sumo cada minuto).
    */
   pendientes(): BundleKey[];
   /** Detalle (desde cuándo y quién) de las marcas guardadas. */
   publicacionesPendientes(): PublicacionPendiente[];
   alCambiarPendientes(oyente: (claves: BundleKey[]) => void): () => void;
-  /** Relee las marcas de publicación pendiente (1 lectura si no hay ninguna). */
+  /** Relee las marcas de publicación pendiente. */
   actualizarPendientes(): Promise<void>;
 
-  /** Cuota diaria de Firestore agotada (la última operación lo dijo). */
+  /** En esta versión no hay cuota: siempre disponible. */
   estadoCuota(): EstadoCuota;
   alCambiarCuota(oyente: (e: EstadoCuota) => void): () => void;
 }

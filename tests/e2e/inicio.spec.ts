@@ -1,8 +1,8 @@
-// Portada (sitio Next) contra los emuladores con los datos de desarrollo (npm run seed).
+// Portada (sitio Next) contra el servidor real con el contenido inicial.
 // La síntesis de voz se reemplaza por un registro (addInitScript): en CI no hay audio y así se
 // puede afirmar qué se pidió leer, en qué voz y a qué velocidad.
 import { expect, test, type Page } from '@playwright/test';
-import { fijarVisibilidad, registrarFirestore, type Lectura } from './apoyo';
+import { fijarVisibilidad, lecturasDeVehiculos, listaVehiculos, registrarApi, type Lectura } from './apoyo';
 
 const PAGINA = '/es/';
 
@@ -10,7 +10,7 @@ let lecturas: Lectura[] = [];
 let violacionesCsp: string[] = [];
 
 test.beforeEach(async ({ page }) => {
-  lecturas = registrarFirestore(page);
+  lecturas = registrarApi(page);
   violacionesCsp = [];
   page.on('console', (m) => { if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violacionesCsp.push(m.text()); });
   await page.addInitScript(() => {
@@ -31,8 +31,9 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(() => {
   expect(violacionesCsp, 'violaciones de CSP en consola').toEqual([]);
-  // La portada nunca toca la colección de vehículos.
-  expect(lecturas.some((l) => l.url.includes('pia_vehiculos') || l.cuerpo.includes('pia_vehiculos'))).toBe(false);
+  // La portada nunca consulta vehículos.
+  expect(lecturasDeVehiculos(lecturas)).toEqual([]);
+  expect(listaVehiculos(lecturas)).toBe(false);
 });
 
 const habladas = (page: Page) => page.evaluate(() => (window as unknown as { __habladas: { text: string; lang: string; rate: number }[] }).__habladas);
@@ -46,8 +47,8 @@ test('muestra todas las secciones de la portada', async ({ page }) => {
   // Cuatro métricas (paquete `portal` o valores por defecto) y el valor completo para lectores de pantalla.
   await expect(page.locator('.stat-cell')).toHaveCount(4);
   await expect(page.getByText('Instancias de Asuntos de Probidad')).toBeVisible();
-  // La semilla trae una edición heredada en `texts_portal`, que el sitio ya no lee (se migra con
-  // `npm run migrar:textos`, ver docs/traducciones.md): sin migrar, se ve el catálogo.
+  // El contenido inicial trae una edición antigua en el paquete `texts_portal`, que el sitio ya no lee: se ve
+  // el catálogo (docs/traducciones.md).
   await expect(page.locator('.portal-band-text .lead')).toContainText('al servicio del Organismo Ejecutivo');
   // El enlace de denuncia es externo, en otra ventana y sin opener.
   const denuncia = page.getByRole('link', { name: /Presentar denuncia administrativa/ });

@@ -5,15 +5,15 @@
 // test/admin/tableros-riesgo-metricas.test.ts verifica que el paquete generado sea idéntico al del
 // modelo heredado con los datos de scripts/firebase/datos-iniciales/. La validación sigue a
 // sanitizeTablero (admin/js/api-local/sanitizers.js) y a schema-validator.js del panel heredado,
-// dentro de los límites de firestore.rules (isValidPiaTablerosGobierno).
+// dentro de los límites de su tabla.
 
-import { normalizeSector, toSafeDocId } from '../firebase/modelo';
+import { normalizeSector, toSafeDocId } from '../modelo-publico';
 import { COLECCIONES } from './constantes';
 import type { DocPia } from './modelo';
 import type { ResultadoEscritura } from './admin-data';
 import { fallar, hoyIso, int, opcion, porNumero, str, texto, urlHttp, type Campos, type Obj } from './tableros-riesgo-metricas-comun';
 
-/** Tipos de dependencia homologados (firestore.rules: isHomologatedSector). */
+/** Tipos de dependencia homologados (los admite la tabla). */
 export const TIPOS_DEPENDENCIA_TABLERO = Object.freeze(['Ministerios', 'Secretarías', 'Gobernaciones Departamentales', 'Otras dependencias'] as const);
 export type TipoDependenciaTablero = (typeof TIPOS_DEPENDENCIA_TABLERO)[number];
 
@@ -98,7 +98,7 @@ export function docsATableros(docs: readonly Obj[] = []): Tablero[] {
 }
 
 /**
- * Payload del paquete público `tableros` a partir de los documentos de Firestore: misma ida y vuelta
+ * Payload del paquete público `tableros` a partir de los documentos guardados: misma ida y vuelta
  * documentos -> JSON -> documentos -> JSON que buildBundlePayload(docsToDatasets(...)) del heredado.
  */
 export function payloadTableros(docs: readonly Obj[]): Tablero[] {
@@ -129,7 +129,7 @@ export interface TableroValidado {
   estado: string;
 }
 
-/** Límites: los del panel heredado (más estrictos que firestore.rules). */
+/** Límites: los del panel heredado (más estrictos que la tabla). */
 export const LIMITES_TABLERO = Object.freeze({
   nombre: 300, siglas: 80, dependencia: 300, enlace: 600, descripcion: 2000, estado: 60
 });

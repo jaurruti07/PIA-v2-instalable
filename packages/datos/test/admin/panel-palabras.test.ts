@@ -3,7 +3,7 @@
 // lo que contiene «Exportar todo».
 import { describe, expect, it } from 'vitest';
 import {
-  coincideBusqueda, concordanciaDe, conjuntosExportables, detalleBitacoraVisible, filaBitacora, mensajeMaximo, mensajeMinimo,
+  coincideBusqueda, concordanciaDe, conjuntosExportables, filaBitacora, mensajeMaximo, mensajeMinimo,
   mensajeObligatorio, moduloBitacoraVisible, nombreArchivoPantalla, nombreConSiglas, registroBitacoraVisible, rolBitacoraVisible,
   textoAcotado, type EntradaBitacora, type PerfilOperador
 } from '../../src/admin';
@@ -60,7 +60,7 @@ describe('nombres de archivo de exportación', () => {
 describe('bitácora en palabras', () => {
   const entrada = (e: Partial<EntradaBitacora>): EntradaBitacora => ({
     id: 'x', timestamp: '2026-12-20 10:00', user: 'Ana (N.º 3)', userRole: 'data_operator_3', action: 'EDICIÓN',
-    module: 'directorio', target: 'Ministerio de Salud', recordId: '12', details: 'Registro #12 actualizado.', cambios: {}, cambiosDeclarados: {}, valores: null, rutas: [], ...e
+    module: 'directorio', target: 'Ministerio de Salud', recordId: '12', details: 'Registro #12 actualizado.', cambios: {}, otrosCambios: {}, valores: null, rutas: [], ...e
   } as EntradaBitacora);
 
   it('pantalla con el nombre del menú, también para entradas anteriores', () => {
@@ -72,21 +72,21 @@ describe('bitácora en palabras', () => {
 
   it('rol sin sufijos internos', () => {
     expect(rolBitacoraVisible('admin')).toBe('Administrador(a)');
-    expect(rolBitacoraVisible('script')).toBe('Script de administración');
+    expect(rolBitacoraVisible('script')).toBe('Comando de administración');
     expect(rolBitacoraVisible('data_operator_871')).toBe('Operador(a) de datos N.º 871');
   });
 
   it('registro por nombre; destinos técnicos caen al identificador', () => {
     expect(registroBitacoraVisible(entrada({}))).toBe('Ministerio de Salud');
-    expect(registroBitacoraVisible(entrada({ target: 'pia_directorio (FIREBASE)', recordId: '12' }))).toBe('12');
+    expect(registroBitacoraVisible(entrada({ target: 'pia_directorio', recordId: '12' }))).toBe('12');
     expect(registroBitacoraVisible(entrada({ target: '', recordId: '' }))).toBe('—');
   });
 
-  it('detalle sin «en FIREBASE»', () => {
-    expect(detalleBitacoraVisible('Vehículo O-123ABC actualizado en FIREBASE. Actualizado por Ana.')).toBe('Vehículo O-123ABC actualizado. Por Ana.');
-    const fila = filaBitacora(entrada({ details: 'Algo en FIREBASE.' }));
+  it('fila de la exportación: 12 columnas, sin el nombre interno del rol', () => {
+    const fila = filaBitacora(entrada({ details: 'Vehículo O-123ABC actualizado.' }));
     expect(fila).toHaveLength(12);
-    expect(fila.join(' ')).not.toMatch(/FIREBASE|data_operator/);
+    expect(fila.join(' ')).toContain('Vehículo O-123ABC actualizado.');
+    expect(fila.join(' ')).not.toMatch(/data_operator/);
   });
 
   it('nombre con siglas sin repetir ni N/A', () => {

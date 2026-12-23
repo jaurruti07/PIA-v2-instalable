@@ -17,7 +17,7 @@
 //   comun + inicio; vehiculos = vehiculos + escaner + exportar; directorio, tableros, canales, riesgo).
 //   Así cada paquete lo escribe un solo módulo (no se repite el hallazgo A01-04 de los paquetes
 //   compartidos).
-// El contenido de los paquetes NO es confiable (las reglas no pueden validar un JSON serializado):
+// El contenido de los paquetes NO es confiable (la base de datos no valida un JSON serializado):
 // coercePaqueteI18n descarta todo lo que no sea texto plano con una clave válida, y el sitio comprueba
 // los marcadores de cada texto contra el español antes de usarlo.
 
@@ -32,7 +32,7 @@ export const IDIOMAS_TRADUCCION = IDIOMAS_TEXTOS.filter((i): i is Exclude<Idioma
 export const ESPACIOS_TEXTOS = ['comun', 'vehiculos', 'escaner', 'exportar', 'tableros', 'riesgo', 'directorio', 'canales', 'inicio'] as const;
 export type EspacioTextos = (typeof ESPACIOS_TEXTOS)[number];
 
-/** Módulo dueño de los textos en español de cada espacio (permiso del panel y de las reglas). */
+/** Módulo dueño de los textos en español de cada espacio (permiso del panel). */
 export const GRUPOS_ES = Object.freeze({
   portal: ['comun', 'inicio'],
   vehiculos: ['vehiculos', 'escaner', 'exportar'],
@@ -53,7 +53,7 @@ export const CLAVES_I18N = [
 ] as const;
 export type ClaveI18n = (typeof CLAVES_I18N)[number];
 
-/** Largo máximo de un texto (igual que las reglas de pia_textos_i18n). */
+/** Largo máximo de un texto (igual que la tabla pia_textos_i18n). */
 export const MAX_TEXTO_I18N = 4000;
 /** Largo máximo de una clave con puntos. */
 export const MAX_CLAVE_I18N = 150;

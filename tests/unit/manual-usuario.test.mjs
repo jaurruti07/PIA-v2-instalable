@@ -138,8 +138,8 @@ test('la ayuda, los recorridos y el manual no describen posiciones que cambian c
 const ABSOLUTA = /\b(nadie|nunca|siempre|jam[aá]s|imposible|garantiza\w*|en ning[uú]n caso)\b/i;
 /** Fragmento de la frase → dónde se hace cumplir (regla, código o configuración). */
 const ABSOLUTAS_COMPROBADAS = new Map([
-  ['Desde el panel nadie puede borrar ni cambiar una entrada de la bitácora', 'firestore.rules, pia_audit_logs: allow update, delete: if false (la consola queda fuera y la frase lo dice)'],
-  ['nunca muestra la flota completa', 'firestore.rules, pia_vehiculos: list solo con el módulo de vehículos (anónimo: get de una placa)'],
+  ['Desde el panel nadie puede borrar ni cambiar una entrada de la bitácora', 'apps/servidor/migraciones/001_esquema_inicial.sql: el grupo pia_panel solo tiene SELECT e INSERT en pia_audit_logs (quien administra la base queda fuera y la frase lo dice)'],
+  ['nunca muestra la flota completa', 'apps/servidor/src/publico/app.ts: la única ruta de vehículos pide una placa'],
 ]);
 
 test('la ayuda, los recorridos y el manual no hacen afirmaciones absolutas sin respaldo', () => {
@@ -158,10 +158,10 @@ test('la ayuda, los recorridos y el manual no hacen afirmaciones absolutas sin r
 
 // Reautenticación (R6-B2): toda frase que diga que el panel pide o confirma la contraseña lleva la
 // condición, con la frase única REAUTENTICACION de ayuda.ts. Excepciones: frases sobre otra
-// contraseña (la nueva, la inicial), no sobre la confirmación antes de guardar.
+// contraseña (la nueva), no sobre la confirmación antes de guardar.
 const PIDE_CONTRASENA = /contraseña/i;
 const PIDE = /\b(pide|pedirá|pedir|confirm\w*)\b/i;
-const OTRAS_CONTRASENAS = ['Confirmar nueva contraseña', 'el panel le pide elegir una propia'];
+const OTRAS_CONTRASENAS = ['Confirmar nueva contraseña'];
 
 test('cada mención de que el panel pide la contraseña dice cuándo (frase única REAUTENTICACION)', () => {
   const perfiles = [...PERFILES, null];

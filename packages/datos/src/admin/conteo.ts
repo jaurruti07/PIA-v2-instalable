@@ -1,19 +1,15 @@
-// Conteo exacto de documentos sin descargarlos y sin romper las reglas.
-//
-// firestore.rules exige `limit <= 500` en todo listado de pia_vehiculos, y una consulta de
-// agregación (count) se evalúa como un listado: un count sin límite se rechaza. Con límite 500 el
-// conteo se satura en 500. Solución: contar por RANGOS del id del documento (`veh_<PLACA>`); cada
-// rango que llega a 500 se divide por el siguiente carácter y se cuenta cada parte.
-// Costo: una lectura facturable por consulta de conteo (no por documento). Con ~4.600 vehículos son
-// del orden de 50–80 consultas, contra 4.600 lecturas de descargar la flota.
+// Conteo exacto de documentos sin descargarlos, por RANGOS del id (`veh_<PLACA>`): cada rango que llega
+// al tope de una consulta (500) se divide por el siguiente carácter y se cuenta cada parte. Viene de la
+// versión Firebase, cuyas reglas limitaban cada consulta; se conserva para que las dos ramas compartan
+// el código. Con ~4.600 vehículos son del orden de 50–80 consultas.
 
-/** Cuenta los documentos con id en [desde, hasta), con un máximo de `tope` (lo que permiten las reglas). */
+/** Cuenta los documentos con id en [desde, hasta), con un máximo de `tope` (el de una consulta). */
 export type ContarRango = (desde: string, hasta: string) => Promise<number>;
 
-/** Caracteres que pueden seguir a `prefijo` en un id (ordenados como los ordena Firestore). */
+/** Caracteres que pueden seguir a `prefijo` en un id (en orden por bytes, como `COLLATE "C"`). */
 export type Alfabeto = (prefijo: string) => readonly string[];
 
-/** Todos los caracteres que firestore.rules admite en un id (isValidId), en orden ASCII. */
+/** Todos los caracteres que admite un id, en orden ASCII. */
 export const ALFABETO_ID: readonly string[] = [...'-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz'];
 
 const LETRAS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -21,9 +17,9 @@ const DIGITOS = [...'0123456789'];
 
 /**
  * Alfabeto de los ids de vehículos: `veh_` + TIPO (1–3 letras) + `-` + 3–6 dígitos + 0–3 letras
- * (isCanonicalPlate de firestore.rules). Reduce las consultas al no probar caracteres imposibles.
- * Supone que todo id de pia_vehiculos cumple esa forma (las reglas lo exigen al escribir desde el
- * navegador, y la semilla y el cargador usan vehicleToDoc): un id fuera de la forma en un rango
+ * (la forma canónica). Reduce las consultas al no probar caracteres imposibles.
+ * Supone que todo id de pia_vehiculos cumple esa forma (la tabla lo exige, y el panel, la
+ * semilla y el cargador usan vehiculoADoc): un id fuera de la forma en un rango
  * saturado no se contaría.
  */
 export function alfabetoVehiculos(prefijo: string): readonly string[] {
@@ -43,7 +39,7 @@ export function finDePrefijo(prefijo: string): string {
 }
 
 export interface OpcionesConteo {
-  /** Límite de las consultas (las reglas: 500). */
+  /** Límite de cada consulta. */
   tope?: number;
   alfabeto?: Alfabeto;
   /** Máximo de consultas antes de abandonar (protección ante datos inesperados). */

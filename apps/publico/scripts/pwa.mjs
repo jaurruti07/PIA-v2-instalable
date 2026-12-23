@@ -3,8 +3,9 @@
 //
 // Política del service worker (sw.js, alcance '/'; port de sw.js del heredado, commit 94fd931, más
 // estricto):
-// - Solo cubre el cascarón estático del propio sitio. Nunca intercepta otros orígenes (Firestore,
-//   Google APIs, el panel —que es otro sitio de Hosting—), ni peticiones que no sean GET, ni JSON.
+// - Solo cubre el cascarón estático del propio sitio. Nunca intercepta la API (`/api/**`),
+//   otros orígenes (Google Analytics, el panel —que tiene su propio origen—), ni peticiones que no sean
+//   GET, ni JSON.
 // - Navegación (HTML): siempre la red (network-first); el HTML no se guarda. Sin red, la página
 //   «Sin conexión» del idioma de la URL. Así nunca se muestra una página vieja y los textos y datos
 //   siguen llegando por la caché propia de @pia/datos (stale-while-revalidate de 60 s).
@@ -111,7 +112,7 @@ self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
   if (peticion.method !== 'GET') return;
   const url = new URL(peticion.url);
-  // Otros orígenes (Firestore, Google APIs, redes sociales…): ni se tocan ni se guardan.
+  // Otros orígenes (Google Analytics, redes sociales…): ni se tocan ni se guardan.
   if (url.origin !== self.location.origin) return;
   if (peticion.mode === 'navigate') {
     evento.respondWith(navegar(peticion, url));
@@ -123,7 +124,7 @@ self.addEventListener('fetch', (evento) => {
     return;
   }
   if (RESPALDO.has(url.pathname)) evento.respondWith(redPrimero(peticion));
-  // Todo lo demás (imágenes de contenido, OCR, JSON…) va directo a la red, sin caché del worker.
+  // Todo lo demás (la API, imágenes de contenido, OCR, JSON…) va directo a la red, sin caché del worker.
 });
 `;
 }

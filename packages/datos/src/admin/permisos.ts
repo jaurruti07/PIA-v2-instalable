@@ -1,6 +1,5 @@
-// Permisos del panel. TODO lo de este archivo es experiencia de usuario (ocultar lo que no
-// corresponde y avisar antes de intentar): la barrera real son las reglas de firestore.rules,
-// que repiten estas mismas condiciones en cada lectura y escritura.
+// Permisos del panel. Las mismas funciones sirven en dos lados: el servidor las aplica en cada operación
+// (es la barrera real) y el panel las usa para ocultar lo que no corresponde y avisar antes de intentar.
 
 import type { BundleKey } from '../tipos';
 import { MODULOS_DE_PAQUETE, type ClaveModulo } from './constantes';
@@ -15,14 +14,14 @@ export interface PerfilOperador {
   email: string;
   nombre: string;
   rol: Rol;
-  /** Lista vacía = todos los módulos (convención del panel y de las reglas). */
+  /** Lista vacía = todos los módulos (convención del panel). */
   modulos: string[];
   estado: EstadoUsuario;
   indiceOperador: number;
 }
 
 /**
- * Port de userCanManage (modelo heredado) y de canManageAny (firestore.rules): administrador,
+ * Port de userCanManage (modelo heredado): administrador,
  * o operador activo con la lista vacía o con alguno de los módulos.
  */
 export function puedeGestionar(perfil: PerfilOperador | null | undefined, claves: ClaveModulo | readonly ClaveModulo[]): boolean {
@@ -86,7 +85,7 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
     case 'metricas':
       return puedeGestionar(perfil, 'portal');
     case 'guia-tecnica':
-      // Detalle técnico (arquitectura, reglas, despliegue): solo administración. El módulo 'guide' ya no
+      // Detalle técnico (arquitectura, servidor, despliegue): solo administración. El módulo 'guide' ya no
       // la abre; sigue dando acceso a la «Guía multilingüe». La ayuda de uso diario es la pantalla 'ayuda'.
       return esAdmin(perfil);
     case 'textos':
@@ -102,7 +101,7 @@ export function puedeVerPantalla(perfil: PerfilOperador | null | undefined, pant
   }
 }
 
-/** true si el perfil puede regenerar el paquete público (reglas de `published_data/{clave}`). */
+/** true si el perfil puede regenerar el paquete público `clave`. */
 export function puedePublicar(perfil: PerfilOperador | null | undefined, clave: BundleKey): boolean {
   return puedeGestionar(perfil, MODULOS_DE_PAQUETE[clave]);
 }

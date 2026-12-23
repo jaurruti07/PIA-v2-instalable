@@ -1,7 +1,7 @@
 'use client';
 // Formulario de un registro del Directorio de Acceso: datos de la Unidad de Información Pública y
 // hasta 5 enlaces de solicitud en línea y 5 de información pública de oficio. La validación real
-// está en validarDirectorio (@pia/datos/admin) y en firestore.rules.
+// está en validarDirectorio (@pia/datos/admin), que corre en el servidor.
 import { useState } from 'react';
 import { SECTORES } from '@pia/datos';
 import {

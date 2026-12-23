@@ -1,0 +1,25 @@
+{
+  "name": "@pia/servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor del PIA autoalojado: API pública, API del panel y archivos estáticos sobre Express y PostgreSQL.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/compilar.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test --test-concurrency=1 \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "nodemailer": "^11.1.0",
+    "pg": "^8.23.1"
+  }
+}

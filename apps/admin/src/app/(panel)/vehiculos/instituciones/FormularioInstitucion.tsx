@@ -1,7 +1,7 @@
 'use client';
 // Formulario de institución vehicular: datos básicos, los 7 criterios del lineamiento (estado y
 // documento de respaldo) y documentos públicos. La validación real está en validarInstitucion
-// (@pia/datos) y firestore.rules.
+// (@pia/datos), que corre en el servidor.
 import { useState } from 'react';
 import { CRITERIOS_VEHICULARES } from '@pia/datos';
 import {

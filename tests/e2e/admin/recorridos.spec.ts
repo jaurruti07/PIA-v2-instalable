@@ -1,5 +1,5 @@
-// Recorridos guiados del panel («Cómo funciona esta pantalla», components/Recorrido.tsx), contra los
-// emuladores:
+// Recorridos guiados del panel («Cómo funciona esta pantalla», components/Recorrido.tsx), contra el
+// servidor real:
 // - se abre solo la primera vez que la cuenta entra a una pantalla, y nunca más (aunque se recargue);
 //   si la persona ya empezó a trabajar (clic o tecla), no se abre: el botón lleva la marca «Nuevo»;
 // - se reabre con el botón del encabezado y desde la Ayuda (?recorrido=1), cuantas veces se quiera;
@@ -25,11 +25,10 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Pantalla, PerfilOperador } from '../../../packages/datos/src/admin/permisos';
 import { puedeVerPantalla } from '../../../packages/datos/src/admin/permisos';
 import { AYUDA_PANTALLAS, recorridoVisible, type ModoRecorrido } from '../../../apps/admin/src/lib/ayuda';
-import { cargarReglasVisitas, darAccesoVisitas, respaldarAcceso } from '../rtdb';
+import { loteActual } from '../base';
+import { origenPanel } from '../lotes';
 import { revisarSeguimiento } from '../seguimiento-recorrido';
-import { CLAVE_RECORRIDOS_AUTOMATICOS, crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
-
-test.describe.configure({ mode: 'serial' });
+import { CLAVE_RECORRIDOS_AUTOMATICOS, crearCuenta, ingresar, limpiar, uidDe } from './apoyo-admin';
 
 const CAPTURAS = process.env.PIA_E2E_CAPTURAS;
 const TELEFONO = { width: 390, height: 844 };
@@ -47,24 +46,18 @@ const RUTA: Readonly<Partial<Record<Pantalla, string>>> = {
 
 interface Cuenta { email: string; perfil: PerfilOperador }
 const cuentas: Record<'admin' | 'operador', Cuenta> = {} as Record<'admin' | 'operador', Cuenta>;
-let restaurarAcceso: (() => Promise<void>) | null = null;
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
   for (const [clave, rol, modulos] of [['admin', 'admin', []], ['operador', 'data_operator', ['vehiculos', 'directorio']]] as const) {
     const email = await crearCuenta(`recorrido-${clave}`, rol, [...modulos]);
-    const q = await db.collection('pia_users_roles').where('email', '==', email).limit(1).get();
-    const uid = q.docs[0]!.id;
+    const uid = await uidDe(email);
     cuentas[clave] = { email, perfil: { uid, email, nombre: clave, rol, modulos: [...modulos], estado: 'active', indiceOperador: 1 } };
   }
-  await cargarReglasVisitas();
-  restaurarAcceso = await respaldarAcceso();
-  await darAccesoVisitas(cuentas.admin.perfil.uid, 'admin');
 });
 
 test.afterAll(async () => {
   test.setTimeout(60_000);
-  await restaurarAcceso?.();
   await limpiar();
 });
 
@@ -364,8 +357,8 @@ for (const clave of ['admin', 'operador'] as const) {
   });
 }
 
-for (const vista of VISTAS_UBICACION) {
-  test(`${vista.width}×${vista.height}: cada paso deja su control ≥ 80 % a la vista, bajo la barra y sin el globo encima`, async ({ page }) => {
+for (const [vista, modo] of VISTAS_UBICACION.flatMap((v) => MODOS.map((m) => [v, m] as const))) {
+  test(`${vista.width}×${vista.height}, recorrido ${modo}: cada paso deja su control ≥ 80 % a la vista, bajo la barra y sin el globo encima`, async ({ page }) => {
     test.setTimeout(600_000);
     await page.setViewportSize(vista);
     const { perfil } = cuentas.admin;
@@ -377,12 +370,9 @@ for (const vista of VISTAS_UBICACION) {
       await page.goto(ruta);
       await expect(page.locator('h1').first()).toBeVisible();
       await sinCargando(page);
-      for (const modo of MODOS) {
-        if (recorridoVisible(ayuda, perfil, modo).length < 2) continue;
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.locator(modo === 'esencial' ? '[data-prueba="abrir-recorrido"]' : '[data-prueba="abrir-recorrido-completo"]').click();
-        fallas.push(...await recorrerConTeclado(page, pantalla, perfil, { ubicacion: true, modo }));
-      }
+      if (recorridoVisible(ayuda, perfil, modo).length < 2) continue;
+      await page.locator(modo === 'esencial' ? '[data-prueba="abrir-recorrido"]' : '[data-prueba="abrir-recorrido-completo"]').click();
+      fallas.push(...await recorrerConTeclado(page, pantalla, perfil, { ubicacion: true, modo }));
     }
     expect(fallas).toEqual([]);
   });
@@ -402,7 +392,7 @@ const VISTAS_SEGUIMIENTO = [
 for (const v of VISTAS_SEGUIMIENTO) {
   test(`el recuadro sigue al control al desplazarse y al cambiar la ventana (${v.nombre})`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const contexto = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: 'http://127.0.0.1:3400' });
+    const contexto = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: origenPanel(loteActual()) });
     const page = await contexto.newPage();
     try {
       await entrar(page, cuentas.admin, false);

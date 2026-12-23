@@ -12,7 +12,7 @@ export type Campos = Record<string, string>;
 export { agruparPor, bool, int, num, porNumero, str, type Obj } from './conversion';
 
 // ---------------------------------------------------------------------------
-// Validación por campo (mensajes listos para mostrar; las reglas siguen siendo la barrera real)
+// Validación por campo (mensajes listos para mostrar)
 // ---------------------------------------------------------------------------
 
 /** Texto con mínimo y máximo de caracteres (ver ./mensajes-campo.ts). */

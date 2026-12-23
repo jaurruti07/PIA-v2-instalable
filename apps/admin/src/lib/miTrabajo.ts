@@ -1,6 +1,6 @@
 // «Mi trabajo» (inicio del panel): tarjetas por módulo y lista de pendientes, calculadas SOLO con lo
 // que ya se leyó (paquetes públicos, una consulta de instituciones sin cambios, usuarios y bitácora
-// para administración). Lógica pura, sin React ni Firebase: la pantalla (Tablero.tsx) lee y guarda en
+// para administración). Lógica pura, sin React ni red: la pantalla (Tablero.tsx) lee y guarda en
 // caché; aquí solo se arma lo que se muestra.
 import {
   PAGINAS_PORTAL, auditarCanales, directorioSinEnlace, esAdmin, puedeGestionar, resumenCicloRiesgo, visibilidadDePaquete,
@@ -89,8 +89,6 @@ export interface LecturaMiTrabajo {
   actividad: EntradaBitacora[];
   /** Motivo si la bitácora no se pudo leer ('' = se leyó; vacía = sin actividad). */
   actividadError: string;
-  /** Lecturas facturables que costó (aproximadas: los paquetes cuentan 1 cada uno). */
-  lecturas: number;
 }
 
 export interface MiTrabajo {
@@ -150,7 +148,7 @@ export function armarMiTrabajo(perfil: PerfilOperador | null, l: LecturaMiTrabaj
     let unidad = 'registros';
     if (t.clave === 'vehiculos') {
       // Vehículos con institución vinculada según el paquete público (el conteo exacto de toda la
-      // colección está en la pantalla Vehículos; contarla aquí costaría 50–80 lecturas en cada visita).
+      // colección está en la pantalla Vehículos; contarla aquí en cada visita no aporta).
       const cat = catalogoVehicular(p);
       total = cat ? cat.reduce((n, i) => n + (i.totalVehiculos ?? 0), 0) : null;
       unidad = 'vehículos publicados';
@@ -271,10 +269,19 @@ export function armarMiTrabajo(perfil: PerfilOperador | null, l: LecturaMiTrabaj
 
   // Sin datos de un paquete, de la búsqueda de instituciones sin cambios o de los usuarios, «nada
   // pendiente» no se puede afirmar.
-  const incompleto = l.paquetesConError.length > 0
+  return { tarjetas, pendientes, portal, incompleto: faltanDatosPendientes(perfil, l) };
+}
+
+/** Falta algún dato con el que se calculan los pendientes de esta cuenta. */
+function faltanDatosPendientes(perfil: PerfilOperador | null, l: LecturaMiTrabajo): boolean {
+  return l.paquetesConError.length > 0
     || (puedeGestionar(perfil, 'vehiculos') && l.sinCambios === null)
     || (esAdmin(perfil) && l.usuarios === null);
-  return { tarjetas, pendientes, portal, incompleto };
+}
+
+/** Se pudo leer todo lo que el inicio pide para esta cuenta: solo así se guarda en la caché de la sesión. */
+export function lecturaCompleta(perfil: PerfilOperador | null, l: LecturaMiTrabajo): boolean {
+  return !l.actividadError && !faltanDatosPendientes(perfil, l);
 }
 
 const NOMBRE_IDIOMA: Readonly<Record<ClaveI18n, string>> = {

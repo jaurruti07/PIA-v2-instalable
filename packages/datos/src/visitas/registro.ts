@@ -1,33 +1,26 @@
-// Registro de visitas desde el navegador (sitio público). Escribe cada evento con un POST a la API
-// REST de Realtime Database (sin SDK ni websocket: unos pocos KB), sin esperar la respuesta, sin
-// bloquear ni romper la página y sin mostrar errores: si algo falla, el evento se pierde y la página
-// sigue igual.
+// Registro de visitas desde el navegador (sitio público). Manda cada evento con un POST al servidor del
+// portal (`/api/publico/visitas`, mismo origen), sin esperar la respuesta, sin bloquear ni romper la
+// página y sin mostrar errores: si algo falla, el evento se pierde y la página sigue igual.
 //
-// - Cuerpo `text/plain`: es una petición «simple» (sin la consulta previa CORS), una sola ida y vuelta.
 // - Al salir de la página (`pagehide`) se usa navigator.sendBeacon. En la práctica el navegador la pierde
 //   a menudo en una navegación completa (verificado con Chrome: la deja en cola y no la envía), así que:
 //   a) un clic en un enlace del sitio que va a recargar la página envía la salida en el mismo clic, con la
 //      página todavía viva (`salirAntesDeNavegar`), y
 //   b) el tiempo medido queda en la pestaña y la vista siguiente lo lleva en `ms_anterior`; el panel lo
 //      usa cuando la salida no llegó.
-// - El servidor pone la hora (`{".sv":"timestamp"}`) y las reglas exigen que el día de la ruta sea el
-//   de hoy en Guatemala. Si el reloj del equipo está corrido y la escritura se rechaza, se reintenta
-//   una vez con el día anterior y otra con el siguiente.
+// - La hora, el día (de Guatemala), el identificador del evento y la dirección IP los pone el servidor:
+//   el reloj del equipo no cuenta.
 // - Identificadores: `visitante` (al azar, en localStorage: distingue visitante nuevo de recurrente) y
 //   `sesion` (al azar, en sessionStorage: dura lo que la pestaña). No se usan cookies.
 import {
-  EVENTOS_MAXIMOS_PAGINA, EVENTOS_MAXIMOS_SESION, MS_MAXIMO, PATRONES, claveDia, esEventoValido,
-  numeroDia, type EventoNuevo, type OrigenBusqueda, type ResultadoBusqueda, type TipoEvento
+  EVENTOS_MAXIMOS_PAGINA, EVENTOS_MAXIMOS_SESION, MS_MAXIMO, PATRONES, esEventoValido, type EventoNuevo, type OrigenBusqueda, type ResultadoBusqueda, type TipoEvento
 } from './esquema';
 import {
   campana, claseDispositivo, familiaNavegador, familiaSistema, hostReferente, lengua, medida, rutaLimpia, zonaHoraria
 } from './contexto';
 
-/** Dónde escribir: URL de la base (`databaseURL`) y, en el emulador, el espacio de nombres (`?ns=`). */
-export interface ConfigRtdb {
-  url: string;
-  ns?: string | undefined;
-}
+/** Dónde se registran (mismo origen). */
+const RUTA_VISITAS = '/api/publico/visitas';
 
 /** Datos propios de un evento (además del contexto que agrega el registro). */
 export interface DatosEvento {
@@ -63,8 +56,9 @@ export interface EntornoRegistro {
   aleatorio(bytes: number): Uint8Array;
   local: Pick<Storage, 'getItem' | 'setItem'> | null;
   sesion: Pick<Storage, 'getItem' | 'setItem'> | null;
-  enviar(url: string, cuerpo: string): Promise<boolean>;
-  baliza(url: string, cuerpo: string): boolean;
+  /** Manda un evento; false (o rechazo) si no se guardó. */
+  enviar(cuerpo: string): Promise<boolean>;
+  baliza(cuerpo: string): boolean;
   ua: string;
   pantalla: { ancho: number; alto: number };
   ventana: { ancho: number; alto: number };
@@ -112,19 +106,13 @@ function guardar(alm: EntornoRegistro['sesion'], clave: string, valor: string): 
   try { alm?.setItem(clave, valor); } catch { /* almacenamiento lleno o bloqueado: se sigue sin él */ }
 }
 
-/** URL de escritura de un día. */
-export function urlDia(cfg: ConfigRtdb, dia: string): string {
-  const base = cfg.url.replace(/\/+$/, '');
-  return `${base}/visitas/eventos/${dia}.json${cfg.ns ? `?ns=${encodeURIComponent(cfg.ns)}` : ''}`;
-}
-
-/** Registro que no hace nada (base no configurada o fuera del navegador). */
+/** Registro que no hace nada (fuera del navegador). */
 const NULO: RegistroVisitas = Object.freeze({
   vista: () => undefined, evento: () => undefined, placaEnSeguimiento: () => undefined, salirAntesDeNavegar: () => undefined
 });
 
-export function crearRegistroVisitas(cfg: ConfigRtdb | null, entorno: EntornoRegistro | null): RegistroVisitas {
-  if (!cfg?.url || !entorno) return NULO;
+export function crearRegistroVisitas(entorno: EntornoRegistro | null): RegistroVisitas {
+  if (!entorno) return NULO;
   const e = entorno;
 
   let visitante = '';
@@ -144,8 +132,6 @@ export function crearRegistroVisitas(cfg: ConfigRtdb | null, entorno: EntornoReg
   let pagina: { ruta: string; idioma: string; inicio: number; salidaEnviada?: boolean } | null = null;
   let enviados = 0;
   let fallos = 0;
-  /** Corrección de día que funcionó (reloj del equipo corrido): 0, −1 o +1. */
-  let correccion = 0;
 
   const contexto = () => ({
     dispositivo: claseDispositivo(e.ua, e.pantalla.ancho, e.tactil),
@@ -161,7 +147,7 @@ export function crearRegistroVisitas(cfg: ConfigRtdb | null, entorno: EntornoReg
     if (!pagina || enviados >= EVENTOS_MAXIMOS_PAGINA || estado.n >= EVENTOS_MAXIMOS_SESION) return null;
     estado.n += 1;
     const ev: EventoNuevo = { tipo, visitante, sesion: estado.id, n: estado.n, ruta: pagina.ruta, idioma: pagina.idioma, ...extra };
-    // Sin campos vacíos (las reglas no aceptan null) y nada que las reglas rechazarían.
+    // Sin campos vacíos y nada que el servidor rechazaría.
     for (const k of Object.keys(ev) as (keyof EventoNuevo)[]) if (ev[k] === undefined) delete ev[k];
     persistir();
     if (!esEventoValido(ev, { sinTs: true })) return null;
@@ -169,25 +155,12 @@ export function crearRegistroVisitas(cfg: ConfigRtdb | null, entorno: EntornoReg
     return ev;
   }
 
-  const cuerpo = (ev: EventoNuevo) => JSON.stringify({ ...ev, ts: { '.sv': 'timestamp' } });
-
-  // Nunca lanza ni escribe en la consola. Si la base rechaza el día (reloj del equipo corrido) prueba
-  // el día anterior y el siguiente; si no hay red con la base (la promesa de envío falla) no insiste con
-  // otros días. Tras 3 eventos fallidos deja de enviar en esta carga de la página.
+  // Nunca lanza ni escribe en la consola. Tras 3 eventos fallidos seguidos deja de enviar en esta carga
+  // de la página.
   async function enviar(ev: EventoNuevo): Promise<void> {
     if (fallos >= 3) return;
-    const hoy = numeroDia(e.ahora());
-    const intentos = [correccion, ...[0, -1, 1].filter((d) => d !== correccion)];
-    for (const d of intentos) {
-      let ok: boolean;
-      try {
-        ok = await e.enviar(urlDia(cfg as ConfigRtdb, `d${hoy + d}`), cuerpo(ev));
-      } catch {
-        break; // base inalcanzable: otro día no lo arregla
-      }
-      if (ok) { correccion = d; fallos = 0; return; }
-    }
-    fallos += 1;
+    const guardado = await e.enviar(JSON.stringify(ev)).catch(() => false);
+    fallos = guardado ? 0 : fallos + 1;
   }
 
   function salida(conBaliza: boolean): void {
@@ -200,8 +173,7 @@ export function crearRegistroVisitas(cfg: ConfigRtdb | null, entorno: EntornoReg
     pagina = null;
     if (!ev) return;
     if (conBaliza) {
-      const dia = claveDia(e.ahora() + correccion * 86_400_000);
-      try { e.baliza(urlDia(cfg as ConfigRtdb, dia), cuerpo(ev)); } catch { /* sin baliza: se pierde */ }
+      try { e.baliza(JSON.stringify(ev)); } catch { /* sin baliza: se pierde */ }
     } else {
       void enviar(ev);
     }
@@ -266,15 +238,15 @@ export function entornoNavegador(): EntornoRegistro | null {
     aleatorio: (n) => crypto.getRandomValues(new Uint8Array(n)),
     local: almacen(() => window.localStorage),
     sesion: almacen(() => window.sessionStorage),
-    enviar: async (url, body) => {
-      const r = await fetch(url, {
-        method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    enviar: async (body) => {
+      const r = await fetch(RUTA_VISITAS, {
+        method: 'POST', body, headers: { 'Content-Type': 'application/json' },
         keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
       });
       return r.ok;
     },
-    baliza: (url, body) => typeof navigator.sendBeacon === 'function'
-      && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=UTF-8' })),
+    // Un texto sin Blob viaja como `text/plain`, que el servidor también acepta.
+    baliza: (body) => typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(RUTA_VISITAS, body),
     ua: navigator.userAgent,
     pantalla: { ancho: window.screen.width, alto: window.screen.height },
     ventana: { ancho: window.innerWidth, alto: window.innerHeight },

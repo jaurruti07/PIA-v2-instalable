@@ -1,7 +1,7 @@
 'use client';
-// Bitácora de auditoría (inmutable: las reglas no permiten editar ni borrar entradas).
+// Bitácora de auditoría (inmutable: el servidor solo puede agregar entradas, no editarlas ni borrarlas).
 //
-// - Filtros que consulta Firestore (no filtran solo lo cargado): pantalla, tipo de acción, cuenta
+// - Filtros que consulta la base (no filtran solo lo cargado): pantalla, tipo de acción, cuenta
 //   (correo exacto) y rango de fechas (hora de Guatemala). Orden: fecha del SERVIDOR (`updatedAt`),
 //   de la más reciente a la más antigua; páginas de 100 con «Cargar entradas anteriores».
 // - Tarjetas con el número de entradas de cada tipo en el rango filtrado (consultas de conteo).
@@ -9,14 +9,12 @@
 // - Exportar descarga TODO el rango filtrado (no solo lo cargado), hasta 5 000 entradas; la descarga
 //   queda anotada en la bitácora. Imprimir usa la hoja de estilo de impresión.
 //
-// Costo en lecturas de Firestore (cuota gratuita: 50 000 al día): cada página cobra 1 lectura por
-// entrada (100); cada tarjeta, 1 lectura por cada 1 000 entradas contadas (mínimo 1); exportar, 1 por
-// entrada exportada. Por eso las tarjetas y la exportación se piden con un botón, no al abrir.
+// Contar y exportar recorren todo el rango: se piden con un botón, no al abrir.
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import {
   CONTEO_OTRAS_BITACORA, CONTEO_TOTAL_BITACORA, ENCABEZADOS_BITACORA, GRUPOS_ACCION_BITACORA, MAX_EXPORTACION_BITACORA, PANTALLAS_FILTRO_BITACORA, construirCsv,
   AVISO_APARIENCIA, MARCA_RECORTE, detalleBitacoraMarcado, documentoBitacora, etiquetaCampo, fechaHoraGuatemala, filaBitacora, moduloBitacoraVisible, nombreArchivoPantalla,
-  registroBitacoraMarcado, registroBitacoraVisible, rolBitacoraVisible, tarjetasConteoBitacora, celdaCambio, tituloCambiosComprobados, valorCompletoVisible, type CeldaCambio, type EntradaBitacora, type FiltroBitacora, type Pagina
+  registroBitacoraMarcado, registroBitacoraVisible, rolBitacoraVisible, tarjetasConteoBitacora, celdaCambio, tituloCambios, valorCompletoVisible, type CeldaCambio, type EntradaBitacora, type FiltroBitacora, type Pagina
 } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { Dialogo } from '@/components/Dialogo';
@@ -116,26 +114,26 @@ function TablaCambios({ titulo, idTitulo, filas, valores }: { titulo?: string; i
 }
 
 /**
- * Antes → después de cada campo de una entrada. Primero lo comprobado por las reglas (el documento
- * principal, de `valores`); aparte, lo que el navegador declaró sin que las reglas lo comprueben.
+ * Antes → después de cada campo de una entrada. Primero el registro principal (de `valores`); aparte,
+ * los demás registros que se guardaron en el mismo cambio.
  */
 function DetalleCambios({ entrada }: { entrada: EntradaBitacora }) {
-  const idDeclarado = useId();
+  const idOtros = useId();
   const filas = Object.entries(entrada.cambios);
-  const declaradas = Object.entries(entrada.cambiosDeclarados);
-  if (!filas.length && !declaradas.length) {
+  const otros = Object.entries(entrada.otrosCambios);
+  if (!filas.length && !otros.length) {
     return <p>Esta entrada no guarda el detalle campo por campo (es anterior al 20/12/2026 o no cambió datos). Detalle: <span className="texto-exacto">{detalleBitacoraMarcado(entrada.details) || '—'}</span></p>;
   }
-  const apariencia = [...filas, ...declaradas].some(([, [, d]]) => d?.includes(AVISO_APARIENCIA));
+  const apariencia = [...filas, ...otros].some(([, [, d]]) => d?.includes(AVISO_APARIENCIA));
   return (
     <>
       {apariencia ? <p className="aviso-apariencia" role="note"><Icono nombre="alerta" /> {AVISO_APARIENCIA}: los caracteres que se ven iguales o no se ven van marcados con su código (por ejemplo «о [U+043E cirílica]» o «[U+200B espacio de ancho cero]»).</p> : null}
-      {filas.length ? <TablaCambios titulo={tituloCambiosComprobados(entrada)} filas={filas} valores={entrada.valores} /> : null}
-      {declaradas.length ? (
+      {filas.length ? <TablaCambios titulo={tituloCambios(entrada)} filas={filas} valores={entrada.valores} /> : null}
+      {otros.length ? (
         <>
-          <h3 className="titulo-bloque" id={idDeclarado}>Declarado por el panel, no comprobado</h3>
-          <p className="tenue">Lo escribió el navegador junto con la entrada y las reglas no comparan estos valores con los documentos: normalmente son otros documentos guardados en el mismo cambio (enlaces, criterios, KPI…).</p>
-          <TablaCambios idTitulo={idDeclarado} filas={declaradas} />
+          <h3 className="titulo-bloque" id={idOtros}>Otros registros guardados en el mismo cambio</h3>
+          <p className="tenue">Se guardaron junto con el registro principal: enlaces, criterios, KPI…</p>
+          <TablaCambios idTitulo={idOtros} filas={otros} />
         </>
       ) : null}
     </>
@@ -244,7 +242,7 @@ export function Bitacora() {
     {
       titulo: 'Registro',
       celda: (e) => documentoBitacora(e)
-        ? <><span className="texto-exacto">{registroBitacoraMarcado(e)}</span><br /><span className="tenue" title="Documento escrito (comprobado)">{documentoBitacora(e)}</span></>
+        ? <><span className="texto-exacto">{registroBitacoraMarcado(e)}</span><br /><span className="tenue" title="Documento escrito en la base">{documentoBitacora(e)}</span></>
         : <span className="texto-exacto">{registroBitacoraMarcado(e)}</span>
     },
     { titulo: 'Detalle', celda: (e) => detalleBitacoraMarcado(e.details), clase: 'celda-detalle' }
@@ -320,8 +318,7 @@ export function Bitacora() {
           <p>
             <button type="button" className="boton secundario" onClick={() => { void contar(); }} disabled={contando}>
               {contando ? 'Contando…' : 'Contar entradas por tipo'}
-            </button>{' '}
-            <span className="ayuda">Cuesta 1 lectura por cada 1 000 entradas del rango.</span>
+            </button>
           </p>
         )}
       </div>
@@ -354,7 +351,7 @@ export function Bitacora() {
           <div className="dialogo-cuerpo">
             <h2 id={idDialogo}>Cambios: {detalle.action}</h2>
             <p className="cabecera-cambios">
-              <span className="texto-exacto" title="Registro (texto escrito por el panel; letra que distingue I/l/1 y O/0)">{registroBitacoraMarcado(detalle)}</span>
+              <span className="texto-exacto" title="Registro (letra que distingue I/l/1 y O/0)">{registroBitacoraMarcado(detalle)}</span>
               {documentoBitacora(detalle) ? <> (documento: <span className="texto-exacto">{documentoBitacora(detalle)}</span>)</> : null} · {moduloBitacoraVisible(detalle)} · {fechaHoraGuatemala(detalle.timestamp)} · {detalle.user} ({rolBitacoraVisible(detalle.userRole)})
             </p>
             <DetalleCambios entrada={detalle} />

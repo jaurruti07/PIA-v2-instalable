@@ -1,5 +1,5 @@
 // Aplicación instalable del sitio público (apps/publico/scripts/pwa.mjs): el service worker no toca
-// Firestore ni otros orígenes, no guarda HTML, sirve la página «Sin conexión» del idioma sin red y
+// la API ni otros orígenes, no guarda HTML, sirve la página «Sin conexión» del idioma sin red y
 // versiona su caché por compilación; las páginas «Sin conexión» cumplen la CSP (sin scripts ni estilos
 // en línea) y escapan los textos.
 import assert from 'node:assert/strict';
@@ -65,12 +65,13 @@ test('la versión cambia con el contenido de la compilación', () => {
   assert.notEqual(versionCompilacion(['a', 'b']), versionCompilacion(['a', 'c']));
 });
 
-test('no intercepta otros orígenes, peticiones que no son GET, JSON ni consultas', () => {
+test('no intercepta la API, otros orígenes, peticiones que no son GET, JSON ni consultas', () => {
   const { manejadores } = cargarWorker({ red: async () => ({ ok: true, type: 'basic', clone() { return this; } }) });
   for (const e of [
-    evento('https://firestore.googleapis.com/v1/projects/x/databases/(default)/documents/published_data/portal'),
-    evento('http://127.0.0.1:8085/v1/projects/demo-pia/databases/(default)/documents:batchGet', { method: 'POST' }),
-    evento('https://identitytoolkit.googleapis.com/v1/accounts:lookup', { method: 'POST' }),
+    evento('https://www.googletagmanager.com/gtag/js?id=G-PRUEBAE2E0'),
+    evento(`${ORIGEN}/api/publico/paquetes/portal`),
+    evento(`${ORIGEN}/api/publico/vehiculos/O-123ABC`),
+    evento(`${ORIGEN}/api/publico/visitas`, { method: 'POST' }),
     evento(`${ORIGEN}/es/`, { method: 'POST', mode: 'navigate' }),
     evento(`${ORIGEN}/datos.json`),
     evento(`${ORIGEN}/img/L1.webp`),

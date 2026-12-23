@@ -1,7 +1,6 @@
-# Fluid Attacks DAST contra el sitio de PRUEBAS (proyecto propio pia-dev-6ffaa, autorizado).
-# Solo verificaciones estándar del escáner (encabezados, TLS, DNS, contenido de respuestas sin
-# autenticación): pocas peticiones. NO apuntarlo a producción sin autorización escrita del CNC, y no
-# repetirlo en bucle: el sitio lee Firestore y la cuota gratuita es de 50,000 lecturas al día.
+# Fluid Attacks DAST: encabezados, CSP, TLS, DNS y contenido de las respuestas, sin autenticación.
+# Son pocas solicitudes. Apúntelo al servidor de PRUEBAS de la institución, con TLS y con el dominio
+# definitivo; a producción, solo con autorización escrita.
 #   docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/dast:latest dast scan /repo/.fluidattacks/dast.yaml
 namespace: pia-portal
 language: ES
@@ -12,7 +11,7 @@ strictness_threshold: high
 dast:
   # Si un sitio no responde, falla en lugar de dar un falso «sin hallazgos».
   strict_connectivity: true
-  urls:
-    - url: https://pia-dev-6ffaa.web.app/
-    - url: https://pia-dev-6ffaa.web.app/es/vehiculos/
-    - url: https://pia-dev-6ffaa-admin.web.app/ingresar/
+  urls: # cambie los dos dominios de ejemplo
+    - url: https://portal.ejemplo.gob.gt/
+    - url: https://portal.ejemplo.gob.gt/es/vehiculos/
+    - url: https://panel.ejemplo.gob.gt/ingresar/

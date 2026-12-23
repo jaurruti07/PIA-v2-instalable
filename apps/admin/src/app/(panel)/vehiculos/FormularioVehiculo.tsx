@@ -1,6 +1,6 @@
 'use client';
-// Formulario de alta/edición de un vehículo. La validación real está en @pia/datos (validarVehiculo)
-// y en firestore.rules; aquí solo se muestran sus errores por campo.
+// Formulario de alta/edición de un vehículo. La validación real está en @pia/datos (validarVehiculo),
+// que corre en el servidor; aquí solo se muestran sus errores por campo.
 //
 // Forma de SAT (tipo + 0): bajo la placa se anuncia en qué se convertirá («Se guardará como O-948QXW.»).
 // `M0-` puede ser moto (M) o moto oficial (MO): el formulario muestra las dos placas, sin opción

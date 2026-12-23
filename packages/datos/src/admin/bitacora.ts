@@ -8,31 +8,27 @@
 //   «O-123ABC», «persona@cnc.gob.gt»). Los números de registro se reutilizan tras borrar, así que el
 //   nombre es lo que identifica el registro en la bitácora.
 // - `record_id`: el identificador técnico (número, placa, correo, clave).
-// - `details`: una frase que dice qué pasó y con qué registro, sin «en FIREBASE».
+// - `details`: una frase que dice qué pasó y con qué registro.
 
 import { marcarCaracteres } from '../caracteres';
 import { cambiosEnTexto, fechaHoraGuatemala } from './auditoria';
 import type { EntradaBitacora } from './modelo';
 import { NOMBRES_PANTALLA } from './permisos';
-import { ACCION_ALTA_USUARIO } from './mensajes-alta';
 
 /**
- * Quién escribió los documentos de la entrada y por tanto qué comprobó sus valores. Las altas de
- * usuarios las escribe el servidor con el Admin SDK (función `crearUsuario` o script): las reglas no
- * pasan por ahí (el navegador no puede crear cuentas), los comprobó el código del servidor.
+ * Quién hizo el cambio de la entrada: el servidor, a pedido de alguien en el panel, o un comando que TI
+ * ejecuta en el servidor (`crear-usuario`). En los dos casos el antes y el después salen de la base de
+ * datos, en la misma transacción que guarda el cambio.
  */
-export function escritorDeEntrada(e: Pick<EntradaBitacora, 'action' | 'userRole'>): 'reglas' | 'funcion' | 'script' {
-  if (e.userRole === 'script') return 'script';
-  return e.action === ACCION_ALTA_USUARIO ? 'funcion' : 'reglas';
+export function escritorDeEntrada(e: Pick<EntradaBitacora, 'userRole'>): 'servidor' | 'comando' {
+  return e.userRole === 'script' ? 'comando' : 'servidor';
 }
 
 /** Título de la tabla de cambios según quién los escribió («Ver cambios»). */
-export function tituloCambiosComprobados(e: Pick<EntradaBitacora, 'action' | 'userRole'>): string {
-  switch (escritorDeEntrada(e)) {
-    case 'funcion': return 'Campos escritos por la función del servidor (crearUsuario; los comprobó su código, no las reglas)';
-    case 'script': return 'Campos escritos por el script de administración (Admin SDK; no pasan por las reglas)';
-    default: return 'Campos que cambiaron (comprobados por las reglas)';
-  }
+export function tituloCambios(e: Pick<EntradaBitacora, 'userRole'>): string {
+  return escritorDeEntrada(e) === 'comando'
+    ? 'Campos escritos por el comando de administración del servidor'
+    : 'Campos que cambiaron (registrados por el servidor)';
 }
 
 /** Claves de módulo de las entradas anteriores (y del modelo heredado) -> nombre del menú. */
@@ -82,7 +78,9 @@ export const GRUPOS_ACCION_BITACORA: Readonly<Record<string, readonly string[]>>
     'PÁGINA MOSTRADA', 'PÁGINA OCULTADA', 'IMPORTACIÓN', 'ACTIVACIÓN DE USUARIO', 'DESACTIVACIÓN DE USUARIO'
   ],
   Eliminaciones: ['ELIMINACIÓN', 'ELIMINACIÓN DE USUARIO'],
-  Sesiones: ['INICIO DE SESIÓN', 'CIERRE DE SESIÓN', 'CIERRE POR INACTIVIDAD', 'CIERRE POR 12 HORAS'],
+  Sesiones: [
+    'INICIO DE SESIÓN', 'INGRESO FALLIDO', 'CIERRE DE SESIÓN', 'CIERRE POR INACTIVIDAD', 'CIERRE POR 12 HORAS', 'CAMBIO DE CONTRASEÑA'
+  ],
   'Exportaciones y publicaciones': ['EXPORTACIÓN', 'PUBLICACIÓN', 'VERIFICACIÓN DE PUBLICACIÓN', 'RESTABLECIMIENTO DE CONTRASEÑA'],
   // Las exportaciones de visitas cuentan en «Exportaciones y publicaciones» (acción EXPORTACIÓN).
   'Depuraciones de visitas': ['DEPURACIÓN DE VISITAS']
@@ -118,18 +116,18 @@ export function moduloBitacoraVisible(e: Pick<EntradaBitacora, 'module' | 'targe
   return pantalla ?? MODULOS_ANTERIORES[e.module] ?? e.module;
 }
 
-/** Rol en palabras: «Administrador(a)», «Operador(a) de datos N.º 871», «Script de administración». */
+/** Rol en palabras: «Administrador(a)», «Operador(a) de datos N.º 871», «Comando de administración». */
 export function rolBitacoraVisible(rol: string): string {
   if (rol === 'admin') return 'Administrador(a)';
-  if (rol === 'script') return 'Script de administración';
+  if (rol === 'script') return 'Comando de administración';
   const m = /^data_operator(?:_(\d{1,4}))?$/.exec(rol);
   if (m) return m[1] ? `Operador(a) de datos N.º ${m[1]}` : 'Operador(a) de datos';
   return rol;
 }
 
-/** true si el destino es un nombre técnico de colección o paquete (entradas anteriores). */
+/** true si el destino es un nombre técnico de colección o paquete, no el nombre de un registro. */
 function destinoTecnico(target: string): boolean {
-  return target.endsWith('(FIREBASE)') || /^(pia_|published_data|ui_config|pages_visibility|canales_settings|data_portal)/.test(target);
+  return /^(pia_|published_data|ui_config|pages_visibility|canales_settings|data_portal)/.test(target);
 }
 
 /** Registro afectado en palabras: el nombre (entradas nuevas) o, si no lo hay, el identificador. */
@@ -148,21 +146,15 @@ export function registroBitacoraMarcado(e: Pick<EntradaBitacora, 'target' | 'rec
   return marcarCaracteres(registroBitacoraVisible(e), { inusuales: true });
 }
 export function detalleBitacoraMarcado(detalle: string): string {
-  return marcarCaracteres(detalleBitacoraVisible(detalle), { inusuales: true });
+  return marcarCaracteres(detalle, { inusuales: true });
 }
 
 /**
- * Documento que la entrada escribió de verdad (rutas[0], comprobado por las reglas: G de la segunda
- * ronda). El «Registro» (`target`) lo escribe el panel en palabras y las reglas no lo pueden
- * comprobar, así que la pantalla y la exportación muestran este dato al lado.
+ * Documento que la entrada escribió (rutas[0]). El «Registro» (`target`) es su nombre en palabras; los
+ * números de registro se reutilizan, así que la pantalla y la exportación muestran los dos.
  */
 export function documentoBitacora(e: Pick<EntradaBitacora, 'rutas' | 'recordId'>): string {
   return e.rutas[0] ?? e.recordId;
-}
-
-/** Detalle sin la jerga de almacenamiento que traían las entradas anteriores («en FIREBASE»). */
-export function detalleBitacoraVisible(detalle: string): string {
-  return detalle.replace(/\s+en FIREBASE\b/g, '').replace(/\s*\(FIREBASE\)/g, '').replace(/\.\s+Actualizado por\b/g, '. Por');
 }
 
 /**
@@ -171,17 +163,17 @@ export function detalleBitacoraVisible(detalle: string): string {
  */
 export const ENCABEZADOS_BITACORA = Object.freeze([
   'Fecha y hora (Guatemala)', 'Fecha (UTC, ISO 8601)', 'Usuario', 'Rol', 'Acción', 'Pantalla', 'Registro', 'Documento escrito',
-  'Detalle', 'Cambios comprobados (antes → después)', 'Otros cambios declarados por el panel (no comprobados)',
-  'Comprobado por'
+  'Detalle', 'Cambios (antes → después)', 'Otros cambios del mismo guardado (antes → después)',
+  'Registrado por'
 ]);
 
-const COMPROBADO_POR = Object.freeze({ reglas: 'Reglas de la base de datos', funcion: 'Función del servidor (crearUsuario)', script: 'Script de administración' });
+const REGISTRADO_POR = Object.freeze({ servidor: 'Servidor del panel', comando: 'Comando de administración' });
 
 export function filaBitacora(e: EntradaBitacora): string[] {
   return [
     fechaHoraGuatemala(e.timestamp), e.timestamp, e.user, rolBitacoraVisible(e.userRole), e.action, moduloBitacoraVisible(e),
     registroBitacoraMarcado(e), documentoBitacora(e), detalleBitacoraMarcado(e.details), cambiosEnTexto(e.cambios),
-    cambiosEnTexto(e.cambiosDeclarados), COMPROBADO_POR[escritorDeEntrada(e)]
+    cambiosEnTexto(e.otrosCambios), REGISTRADO_POR[escritorDeEntrada(e)]
   ];
 }
 

@@ -1,6 +1,5 @@
 // Política de seguridad de contenido (CSP) de las páginas exportadas. Módulo aparte de postbuild.mjs
 // para poder probarlo (tests/unit/csp-publico.test.mjs).
-import { origenesConexion } from './entorno.mjs';
 
 /**
  * Orígenes de Google Analytics 4 (gtag.js) sin funciones publicitarias, tal como los publica Google:
@@ -14,13 +13,11 @@ export const ORIGENES_ANALITICA = Object.freeze({
 });
 
 /**
- * @param {{ hashes: string[], emulador: boolean, baseVisitas?: string, analitica?: boolean }} opciones hashes SHA-256 (base64) de los scripts
- *   en línea de la página; `emulador` agrega el emulador local de Firestore a connect-src (solo en
- *   compilaciones con `--entorno emulador`); `baseVisitas`, la URL de la base de visitas
- *   (Realtime Database) del entorno: solo su origen exacto entra en connect-src; `analitica`, la
- *   compilación tiene ID de medición de Google Analytics: agrega ORIGENES_ANALITICA.
+ * La API es del mismo origen: connect-src queda en 'self', salvo Google Analytics.
+ * @param {{ hashes: string[], analitica?: boolean }} opciones hashes SHA-256 (base64) de los scripts en
+ *   línea de la página; `analitica`, la compilación tiene ID de medición: agrega ORIGENES_ANALITICA.
  */
-export function politicaCsp({ hashes, emulador, baseVisitas = '', analitica = false }) {
+export function politicaCsp({ hashes, analitica = false }) {
   const ga = analitica ? ORIGENES_ANALITICA : { script: [], connect: [] };
   return [
     "default-src 'self'",
@@ -29,7 +26,7 @@ export function politicaCsp({ hashes, emulador, baseVisitas = '', analitica = fa
     "style-src 'self'",
     "img-src 'self' blob: data: https:",
     "font-src 'self'",
-    `connect-src ${[...origenesConexion(emulador), ...(baseVisitas ? [new URL(baseVisitas).origin] : []), ...ga.connect].join(' ')}`,
+    ["connect-src 'self'", ...ga.connect].join(' '),
     "worker-src 'self'",
     "media-src 'self' blob:",
     "object-src 'none'",

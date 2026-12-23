@@ -1,5 +1,5 @@
-// Google Analytics 4 en el sitio público (docs/google-analytics.md), con la compilación de las e2e
-// (ID de prueba G-PRUEBAE2E0, package.json → test:e2e). NUNCA se sale a la red de Google: todo host de
+// Google Analytics 4 en el sitio público (docs/google-analytics.md), con una compilación propia
+// (ID de prueba G-PRUEBAE2E0, tests/e2e/compilar.mjs). NUNCA se sale a la red de Google: todo host de
 // Google se intercepta; gtag.js se sustituye por un doble que procesa dataLayer como el real y, por cada
 // `event`, hace un POST a region1.google-analytics.com/g/collect con TODO lo que recibió (así se puede
 // buscar la placa en lo que habría salido hacia Google).
@@ -8,22 +8,15 @@
 // (ni al recargar); retirar el permiso desde el aviso de privacidad apaga el envío y borra las cookies
 // _ga; la placa y los identificadores propios no aparecen en ninguna petición a Google; la CSP lleva
 // exactamente los orígenes de Google; el aviso pasa axe.
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
+import { LOTES, origenPublico } from './lotes';
 
 const ID = 'G-PRUEBAE2E0';
-const ORIGEN = 'http://127.0.0.1:3200';
+const ORIGEN = origenPublico(LOTES.analitica);
 const GOOGLE = /^https?:\/\/([a-z0-9-]+\.)*(googletagmanager\.com|google-analytics\.com|google\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com)(:\d+)?\//;
 const PLACA = 'O-001BBH';
-
-// La compilación de dist/publico debe llevar el ID de prueba (test:e2e lo hace). Con otra compilación
-// (p. ej. la de `npm run emulators`) estas pruebas no aplican.
-const portada = fileURLToPath(new URL('../../dist/publico/es/index.html', import.meta.url));
-const conAnalitica = existsSync(portada) && readFileSync(portada, 'utf8').includes('https://www.googletagmanager.com');
-test.skip(!conAnalitica, 'dist/publico se compiló sin el ID de Google Analytics de prueba (use npm run test:e2e)');
 
 // Recorrido ya visto (no tapa la página); SIN decisión sobre Google Analytics.
 const RECORRIDO_VISTO = ['portal', 'directorio', 'canales', 'tableros', 'riesgo', 'vehiculos']
@@ -203,7 +196,7 @@ test('CSP: exactamente los orígenes de Google Analytics en script-src y connect
   const csp = (await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')) ?? '';
   const directiva = (n: string) => new RegExp(`(?:^|; )${n} ([^;]+)`).exec(csp)?.[1]?.trim();
   expect(directiva('connect-src')).toBe(
-    "'self' http://127.0.0.1:8085 http://127.0.0.1:9000 https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com");
+    "'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com");
   expect(directiva('script-src')).toMatch(/^'self' 'wasm-unsafe-eval' https:\/\/www\.googletagmanager\.com( 'sha256-[A-Za-z0-9+/=]+')*$/);
   expect(csp).not.toContain('unsafe-inline');
 });

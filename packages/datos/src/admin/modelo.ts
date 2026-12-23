@@ -1,4 +1,4 @@
-// Conversión JSON <-> documentos de Firestore para los módulos del panel nuevo.
+// Conversión JSON <-> documentos (filas de la base de datos) para los módulos del panel nuevo.
 //
 // Port en TypeScript de las funciones equivalentes del modelo heredado (js/firebase/model.js, ya
 // borrado): vehículos, catálogo de instituciones vehiculares, visibilidad de páginas, usuarios,
@@ -9,13 +9,13 @@
 import type { BundleKey } from '../tipos';
 import { isBundleKey } from '../tipos';
 import { normalizePlate } from '../placa';
-import { toSafeDocId, vehiculoInstitucionDocId } from '../firebase/modelo';
+import { toSafeDocId, vehiculoInstitucionDocId } from '../modelo-publico';
 import {
   COLECCIONES, COLECCION_PAQUETES, ESTADOS_CRITERIO, MAX_CARACTERES_PAQUETE, MODULOS, VERSION_ESQUEMA
 } from './constantes';
 import type { PerfilOperador, Rol, EstadoUsuario } from './permisos';
 import { bool, esObjeto, int, str, type Obj } from './conversion';
-import { MAX_RUTAS_BITACORA, cambiosDeDoc, cambiosVerificados, valoresDeDoc, type Cambios, type ValoresCrudos } from './auditoria';
+import { MAX_RUTAS_BITACORA, cambiosDeDoc, separarCambios, valoresDeDoc, type Cambios, type ValoresCrudos } from './auditoria';
 
 /** Documento a escribir: colección, id y datos (sin `updatedAt`, que agrega quien escribe). */
 export interface DocPia<T extends object = Record<string, unknown>> {
@@ -295,7 +295,7 @@ export function docsAVisibilidad(docs: readonly Obj[] = []): EstadoVisibilidadJs
 }
 
 // ============================================================================
-// USUARIOS (pia_users_roles) — ID del documento = uid de Firebase Authentication
+// USUARIOS (pia_users_roles) — ID del documento = uid de la cuenta
 // ============================================================================
 
 export interface DocUsuario {
@@ -344,7 +344,7 @@ export interface EntradaBitacoraNueva {
   target?: string; recordId?: string; details?: string; timestampIso?: string; logId?: string;
   /** Campos que cambiaron, { campo: [antes, después] } (./auditoria.ts). */
   cambios?: Cambios;
-  /** Documentos escritos en la misma operación ('coleccion/docId'); las reglas los comprueban. */
+  /** Documentos escritos en la misma operación ('coleccion/docId'); el principal va primero. */
   rutas?: readonly string[];
   /** Valores crudos del documento principal (valoresCambiados de ./auditoria.ts). */
   valores?: ValoresCrudos;
@@ -388,14 +388,12 @@ export function bitacoraADoc(e: EntradaBitacoraNueva): DocPia<DocBitacora> {
 export interface EntradaBitacora {
   id: string; userOid: string; user: string; userRole: string; action: string; module: string;
   target: string; recordId: string; details: string;
-  /** Fecha de la entrada: SOLO la del servidor (`updatedAt`, que las reglas exigen = hora de la escritura).
-   * `timestamp_iso` lo escribe el navegador (las reglas lo acotan a ±2 h) y no se muestra. */
+  /** Fecha de la entrada: la que puso la base de datos al guardarla (`updatedAt`). */
   timestamp: string;
-  /** Campos que cambiaron del documento principal, COMPROBADOS por las reglas (calculados de `valores`). */
+  /** Campos que cambiaron del documento principal (calculados de `valores`). */
   cambios: Cambios;
-  /** Lo demás que declaró el navegador (otros documentos del mismo cambio, «(más campos)»): no lo
-   * comprueban las reglas; la pantalla y la exportación lo muestran aparte, como declarado. */
-  cambiosDeclarados: Cambios;
+  /** Los de otros documentos del mismo guardado y la línea «(más campos)»: se muestran aparte. */
+  otrosCambios: Cambios;
   /** Valores crudos COMPLETOS del documento principal (sin recortar): la pantalla los muestra al
    * desplegar un valor largo y la exportación JSON los lleva enteros. null si la entrada no tiene. */
   valores: ValoresCrudos | null;
@@ -410,18 +408,12 @@ function fechaServidor(v: unknown): string {
   return '';
 }
 
-function cambiosMostrables(d: Obj): { cambios: Cambios; cambiosDeclarados: Cambios } {
-  const c = cambiosVerificados(cambiosDeDoc(d.cambios), valoresDeDoc(d.valores), Array.isArray(d.rutas) ? str(d.rutas[0], 300) : '');
-  return { cambios: c.comprobados, cambiosDeclarados: c.declarados };
-}
-
 export function docABitacora(d: Obj): EntradaBitacora {
   return {
     id: str(d.log_id), userOid: str(d.user_oid), user: str(d.user_email), userRole: str(d.user_role),
     action: str(d.action), module: str(d.module), target: str(d.target), recordId: str(d.record_id),
     details: str(d.details), timestamp: fechaServidor(d.updatedAt),
-    // Del documento principal se muestra lo que las reglas comprobaron (`valores`), no lo declarado.
-    ...cambiosMostrables(d),
+    ...separarCambios(cambiosDeDoc(d.cambios), valoresDeDoc(d.valores), Array.isArray(d.rutas) ? str(d.rutas[0], 300) : ''),
     valores: valoresDeDoc(d.valores),
     rutas: Array.isArray(d.rutas) ? (d.rutas as unknown[]).map((r) => str(r, 300)) : []
   };

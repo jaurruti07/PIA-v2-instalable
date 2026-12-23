@@ -1,4 +1,4 @@
-// Canales por la Integridad (sitio Next) contra los emuladores con los datos de desarrollo
+// Canales por la Integridad (sitio Next) contra el servidor real con el contenido inicial
 // (paquete `canales`, 66 instituciones; 15 Secretarías; protocolos y tablero CNC ocultos en
 // `canales_settings`).
 import { expect, test, type Page } from '@playwright/test';

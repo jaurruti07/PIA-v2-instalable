@@ -1,5 +1,5 @@
 'use client';
-// Elegir una imagen sin subir archivos (no hay Cloud Storage en el plan gratuito): una de las
+// Elegir una imagen sin subir archivos (el servidor no recibe archivos): una de las
 // imágenes que publica el sitio público (lista del optimizador de apps/publico) o una dirección https.
 // Las imágenes del sitio se eligen viendo su miniatura (generada al compilar en /miniaturas/, ver
 // scripts/miniaturas.mjs): grupo de botones de opción nativos, operable con el teclado (Tab entra al

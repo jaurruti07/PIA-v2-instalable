@@ -30,6 +30,8 @@ import {
 export interface EventoLeido extends EventoVisita {
   id: string;
   dia: string;
+  /** Dirección IP de la conexión (falta si el servidor está configurado para no guardarla). */
+  ip?: string | undefined;
 }
 
 /** Fila de una tabla de vistas: vistas de página y sesiones distintas. */
@@ -403,11 +405,10 @@ export function recorridoSesion(eventos: readonly EventoLeido[], sesion: string)
 }
 
 /**
- * Columnas del CSV de eventos: fecha legible, día, ruta del evento en la base y todos los campos del
- * esquema. La ruta («visitas/eventos/d20807/-Nx…») reemplaza a la clave sola: las claves de Firebase
- * empiezan con «-», que Excel lee como fórmula y la protección anteponía un apóstrofo en cada fila.
+ * Columnas del CSV de eventos: fecha legible, día, evento (día y clave: una clave sola puede empezar con
+ * «-», que Excel lee como fórmula), dirección IP y todos los campos del esquema.
  */
-const COLUMNAS_CSV = ['fecha_guatemala', 'dia', 'ruta_evento', ...CAMPOS_EVENTO] as const;
+const COLUMNAS_CSV = ['fecha_guatemala', 'dia', 'evento', 'ip', ...CAMPOS_EVENTO] as const;
 
 /** CSV de los eventos (seguro contra fórmulas: construirCsv). */
 export function csvEventos(eventos: readonly EventoLeido[]): string {
@@ -415,7 +416,7 @@ export function csvEventos(eventos: readonly EventoLeido[]): string {
     const o = e as unknown as Record<string, unknown>;
     return COLUMNAS_CSV.map((c) => {
       if (c === 'fecha_guatemala') return fechaHoraGuatemala(e.ts);
-      if (c === 'ruta_evento') return `visitas/eventos/${e.dia}/${e.id}`;
+      if (c === 'evento') return `${e.dia}/${e.id}`;
       const v = o[c];
       if (v === undefined || v === null) return '';
       if (typeof v === 'number') return v;

@@ -1,57 +1,53 @@
 'use client';
-// Punto único de acceso al motor del panel. Las pantallas usan sesion() y datos() y nunca importan
-// Firebase: la rama autoalojada reemplaza solo este archivo (y src/config/firebase.ts).
-import type { AdminData, LecturasPanel } from '@pia/datos/admin';
-import { createFirebaseAdminData, createFirebaseLecturasPanel, createFirebaseSesion, serviciosFirebase, type SesionAdmin } from '@pia/datos/admin/firebase';
+// Punto único de acceso a la API del panel. Las pantallas usan sesion(), datos(), lecturas() y visitas() y
+// nunca llaman al servidor directamente.
+import type { AdminData, LecturasPanel, SesionAdmin } from '@pia/datos/admin';
+import { crearAdminDataRest, crearClientePanel, crearLectorVisitasRest, crearSesionRest, type ClientePanel } from '@pia/datos/autoalojado';
 import type { DatosVisitas } from '@pia/datos/visitas';
-import { crearLectorVisitas } from '@pia/datos/visitas/firebase';
-import { BASE_VISITAS, CONFIG_ADMIN, ENTORNO, URL_SITIO_PUBLICO } from '@/config/firebase';
+import { ENTORNO, URL_SITIO_PUBLICO } from '@/config/entorno';
 
-let sesionActual: SesionAdmin | null = null;
-let datosActuales: AdminData | null = null;
-let lecturasActuales: LecturasPanel | null = null;
-
-export function sesion(): SesionAdmin {
-  sesionActual ??= createFirebaseSesion(CONFIG_ADMIN);
-  return sesionActual;
+interface Panel {
+  cliente: ClientePanel;
+  sesion: SesionAdmin;
+  datos: AdminData;
+  lecturas: LecturasPanel;
 }
 
-export function datos(): AdminData {
-  datosActuales ??= createFirebaseAdminData(CONFIG_ADMIN, sesion());
-  return datosActuales;
+let panel: Panel | null = null;
+let visitasActuales: DatosVisitas | null = null;
+
+/** Se crea en el primer uso (en el navegador), con un solo cliente para que el 401 de cualquiera cierre la sesión. */
+function crear(): Panel {
+  if (!panel) {
+    const cliente = crearClientePanel();
+    const nueva = crearSesionRest(cliente);
+    panel = { cliente, sesion: nueva, ...crearAdminDataRest(cliente, nueva) };
+  }
+  return panel;
 }
+
+export const sesion = (): SesionAdmin => crear().sesion;
+
+export const datos = (): AdminData => crear().datos;
 
 /** Lecturas baratas de solo lectura (paquetes públicos, total de una búsqueda de vehículos). */
-export function lecturas(): LecturasPanel {
-  lecturasActuales ??= createFirebaseLecturasPanel(CONFIG_ADMIN);
-  return lecturasActuales;
+export const lecturas = (): LecturasPanel => crear().lecturas;
+
+/** Auditoría de visitas. El servidor decide quién lee y quién depura. */
+export function visitas(): DatosVisitas {
+  visitasActuales ??= crearLectorVisitasRest(crear().cliente);
+  return visitasActuales;
 }
 
 /**
  * Etiqueta del entorno para la pastilla del menú ('' en producción: no se muestra). Producción es un
- * entorno cuyo nombre empieza por «prod» (p. ej. `--entorno produccion`).
+ * entorno cuyo nombre empieza por «prod» (PIA_ENTORNO=produccion).
  */
-export const ETIQUETA_ENTORNO = /^prod/i.test(ENTORNO) ? ''
-  : ENTORNO === 'dev' ? 'DESARROLLO'
-    : ENTORNO === 'emulador' ? 'PRUEBAS LOCALES'
-      : ENTORNO ? ENTORNO.toUpperCase() : 'DEMOSTRACIÓN';
+export const ETIQUETA_ENTORNO = ENTORNO.startsWith('prod') ? ''
+  : ENTORNO === 'local' ? 'PRUEBAS LOCALES'
+    : ENTORNO ? ENTORNO.toUpperCase() : 'ENTORNO SIN DECLARAR';
 
 /** Origen del sitio público de este entorno ('' si no se declaró): enlaces «Ver en el sitio público». */
 export { URL_SITIO_PUBLICO };
 
-export type { EstadoSesion, SesionAdmin } from '@pia/datos/admin/firebase';
-
-let visitasActuales: DatosVisitas | null = null;
-
-/**
- * Auditoría de visitas (Realtime Database por REST, con el token de la sesión del panel). Las reglas
- * (database.rules.json) deciden quién lee: la lista /visitas_acceso, no los roles de Firestore.
- */
-export function visitas(): DatosVisitas {
-  visitasActuales ??= crearLectorVisitas({
-    rtdb: BASE_VISITAS,
-    token: async () => (await serviciosFirebase(CONFIG_ADMIN).auth.currentUser?.getIdToken()) ?? null,
-    uid: () => serviciosFirebase(CONFIG_ADMIN).auth.currentUser?.uid ?? ''
-  });
-  return visitasActuales;
-}
+export type { EstadoSesion, SesionAdmin } from '@pia/datos/admin';

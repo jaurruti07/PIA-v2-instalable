@@ -7,10 +7,8 @@
       "entry": [
         "scripts/**/*.{mjs,js,sh}",
         "tests/unit/*.test.mjs",
-        "tests/rules/*.test.mjs",
-        "tests/emulador/*.test.mjs",
         "tests/e2e/**/*.spec.ts",
-        "tests/e2e/**/servidor-*.mjs"
+        "tests/e2e/{compilar.mjs,servidores.ts}"
       ],
       "project": ["scripts/**/*.{mjs,js}", "tests/**/*.{ts,mjs}", "*.{ts,mjs}"]
     },
@@ -25,10 +23,10 @@
       "entry": ["scripts/*.mjs"],
       "project": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs"]
     },
-    "functions": {
-      // src/index.ts lo carga Firebase (no lo importa nadie del repositorio); el compilador lo empaqueta.
-      "entry": ["src/index.ts", "scripts/*.mjs"],
-      "project": ["src/**/*.ts", "scripts/**/*.mjs"]
+    "apps/servidor": {
+      // compilar.mjs empaqueta src/index.ts y cada comando de src/cli.
+      "entry": ["src/cli/*.ts", "scripts/*.mjs", "test/**/*.test.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.mjs", "test/**/*.ts"]
     },
     "packages/datos": {
       "entry": ["test/**/*.test.ts"],

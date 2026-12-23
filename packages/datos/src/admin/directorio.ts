@@ -8,7 +8,7 @@
 
 import { problemaAscii } from '../caracteres';
 import { SECTORES } from '../tipos';
-import { normalizeSector, toSafeDocId } from '../firebase/modelo';
+import { normalizeSector, toSafeDocId } from '../modelo-publico';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
 import {
@@ -148,7 +148,7 @@ export function docsADirectorio(padres: readonly Obj[] = [], enlaces: readonly O
 // ---------------------------------------------------------------------------
 
 /** Máximo de enlaces por tipo (el formulario heredado ofrecía 5 casillas de cada uno). */
-/** Largo máximo de dirección y horario (ver LARGOS_CANAL: más corto que las reglas, por la tarjeta pública). */
+/** Largo máximo de dirección y horario (ver LARGOS_CANAL: más corto que la columna, por la tarjeta pública). */
 export const LARGOS_DIRECTORIO = Object.freeze({ direccion: 250, horario_atencion: 120 });
 
 export const MAX_ENLACES_DIRECTORIO = 5;
@@ -216,7 +216,7 @@ export function directorioSinEnlace(lista: readonly Partial<RegistroDirectorio>[
 }
 
 /**
- * Valida un registro del directorio (sanitizeDirectorio del panel heredado + firestore.rules), con
+ * Valida un registro del directorio (sanitizeDirectorio del panel heredado), con
  * errores por campo. Sin recortes silenciosos: un texto más largo que el máximo es un error.
  * Las casillas «solicitud en línea» / «información de oficio» quedan marcadas si hay enlaces; marcadas sin
  * enlaces solo si hay sitio web (el sitio público abre ese).

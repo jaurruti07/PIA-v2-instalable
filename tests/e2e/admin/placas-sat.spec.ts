@@ -1,7 +1,7 @@
 // Placas en la forma de SAT en el formulario de vehículos del panel (regla del proyecto: `M0-` puede
 // ser moto M o moto oficial MO y nunca se decide en silencio; las demás formas se normalizan y se
-// anuncia el resultado). Mismos requisitos que panel.spec.ts: emuladores con datos y
-// `npm run build:admin -- --entorno emulador`. Cuentas desechables; todo se restaura en afterAll.
+// anuncia el resultado).
+// Cuentas desechables; todo se restaura en afterAll.
 import { expect, test, type Page } from '@playwright/test';
 import { crearCuenta, db, ingresar, limpiar, registrarVehiculo, respaldar } from './apoyo-admin';
 
@@ -15,7 +15,7 @@ test.beforeAll(async () => {
   await respaldar('published_data/vehiculos_instituciones');
   operador = await crearCuenta('operador-placas-sat', 'data_operator', ['vehiculos']);
   const inst = (await db.collection('pia_vehiculos_instituciones').limit(1).get()).docs[0];
-  institucion = String(inst?.get('nombre') ?? '');
+  institucion = String(inst?.get('nombre'));
 });
 
 test.afterAll(async () => {

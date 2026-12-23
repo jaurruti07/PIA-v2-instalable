@@ -1,13 +1,12 @@
 // Auditoría de visitas del sitio público: forma de cada evento, límites y validación.
 //
-// Los eventos se guardan en Firebase Realtime Database (solo las visitas; el contenido sigue en
-// Firestore) bajo /visitas/eventos/{día}/{id}. Las MISMAS restricciones están en database.rules.json:
-// si cambia una, cambie la otra (tests/rules/visitas.test.mjs prueba las reglas con estos valores).
-// Ver docs/auditoria-de-visitas.md.
+// Los eventos se guardan en la tabla `pia_visitas` (una columna por campo). El servidor valida cada uno
+// con esEventoValido y la tabla repite las restricciones: si cambia una, cambie la otra.
 //
-// Nada de lo que se guarda identifica a una persona: no hay IP, ni nombre, ni correo, ni texto libre
-// escrito por el visitante salvo la placa consultada (dato público). Los identificadores de visitante y
-// de sesión son números al azar generados en el navegador.
+// Lo que manda el navegador no identifica a una persona: ni nombre, ni correo, ni texto libre escrito
+// por el visitante salvo la placa consultada (dato público). Los identificadores de visitante y de
+// sesión son números al azar generados en el navegador. El servidor agrega la hora y, si así está
+// configurado, la dirección IP de la conexión (EventoLeido.ip).
 
 /** Tipos de evento. */
 export const TIPOS_EVENTO = Object.freeze([
@@ -37,7 +36,7 @@ export type Sistema = (typeof SISTEMAS)[number];
 export type ResultadoBusqueda = (typeof RESULTADOS_BUSQUEDA)[number];
 export type OrigenBusqueda = (typeof ORIGENES_BUSQUEDA)[number];
 
-/** Expresiones de database.rules.json (sin las barras). */
+/** Formatos admitidos (la tabla exige los mismos). */
 export const PATRONES = Object.freeze({
   /** Identificador al azar de visitante o de sesión: 16 bytes en base64url. */
   id: /^[A-Za-z0-9_-]{22}$/,
@@ -49,7 +48,7 @@ export const PATRONES = Object.freeze({
   lengua: /^[A-Za-z0-9-]{2,35}$/,
   placa: /^[A-Z]{1,3}-[0-9]{3,6}[A-Z]{0,3}$/,
   detalle: /^[a-z0-9_:.-]{1,60}$/,
-  /** Clave de un evento: identificador de `push` de Realtime Database. */
+  /** Clave de un evento: la genera el servidor. */
   clave: /^[A-Za-z0-9_-]{20}$/,
   /** Clave de un día: «d» + días desde 1970-01-01 en hora de Guatemala. */
   dia: /^d[0-9]{5}$/
@@ -57,7 +56,7 @@ export const PATRONES = Object.freeze({
 
 /** Máximo de milisegundos en una página que se guarda (un día). */
 export const MS_MAXIMO = 86_400_000;
-/** Máximo de eventos por sesión de pestaña (database.rules.json limita `n`). */
+/** Máximo de eventos por sesión de pestaña (límite de `n`). */
 export const EVENTOS_MAXIMOS_SESION = 100_000;
 /** Eventos que una página puede enviar (freno ante un bucle de la propia página). */
 export const EVENTOS_MAXIMOS_PAGINA = 300;
@@ -69,7 +68,7 @@ const MS_DIA = 86_400_000;
 /** Evento tal como se guarda (el `ts` lo pone el servidor). */
 export interface EventoVisita {
   tipo: TipoEvento;
-  /** Milisegundos desde 1970 (hora del servidor de Firebase). */
+  /** Milisegundos desde 1970 (hora del servidor). */
   ts: number;
   visitante: string;
   sesion: string;
@@ -102,7 +101,7 @@ export interface EventoVisita {
   ms?: number | undefined;
 }
 
-/** Campos que el navegador envía; `ts` va como marcador del servidor. */
+/** Campos que el navegador envía (`ts` lo pone el servidor). */
 export type EventoNuevo = Omit<EventoVisita, 'ts'>;
 
 export const CAMPOS_OBLIGATORIOS = Object.freeze(['tipo', 'ts', 'visitante', 'sesion', 'n', 'ruta', 'idioma'] as const);
@@ -134,7 +133,7 @@ const CAMPOS_NUMERO: Readonly<Record<string, readonly [number, number]>> = Objec
   ms_anterior: [0, MS_MAXIMO],
   ms: [0, MS_MAXIMO]
 });
-/** Todos los campos permitidos (database.rules.json rechaza cualquier otro). */
+/** Todos los campos permitidos (cualquier otro se rechaza). */
 export const CAMPOS_EVENTO: readonly string[] = Object.freeze([...Object.keys(CAMPOS_TEXTO), ...Object.keys(CAMPOS_NUMERO), 'nuevo']);
 
 function textoValido(v: unknown, regla: RegExp | readonly string[]): boolean {
@@ -146,8 +145,8 @@ function textoValido(v: unknown, regla: RegExp | readonly string[]): boolean {
 const CON_PLACA: readonly TipoEvento[] = ['busqueda', 'denuncia'];
 
 /**
- * Evento válido según las mismas reglas de database.rules.json (sin `ts` si `sinTs`). Lo usan el
- * registro (no envía lo que las reglas rechazarían) y el panel (descarta lo que no tenga la forma).
+ * Evento válido (sin `ts` si `sinTs`). Lo usan el registro (no envía lo que se rechazaría), el servidor
+ * (rechaza lo que no cumpla) y el panel (descarta lo que no tenga la forma).
  */
 export function esEventoValido(v: unknown, { sinTs = false }: { sinTs?: boolean } = {}): boolean {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
@@ -180,7 +179,7 @@ export function numeroDia(msUtc: number): number {
   return Math.floor((msUtc - DESFASE_GUATEMALA_MS) / MS_DIA);
 }
 
-/** Clave del día en la base («d20807»), la misma que calculan las reglas con `now`. */
+/** Clave del día en la base («d20807»). */
 export function claveDia(msUtc: number): string {
   return `d${numeroDia(msUtc)}`;
 }

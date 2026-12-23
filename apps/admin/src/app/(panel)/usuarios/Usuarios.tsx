@@ -1,14 +1,13 @@
 'use client';
 // Usuarios del panel (solo administración): edición de nombre, rol y módulos, activar/desactivar,
 // restablecimiento de contraseña y quitar del panel. No se puede bloquear la propia cuenta.
-// Alta: «Nuevo usuario» llama a la función del servidor `crearUsuario` (Admin SDK); el registro público
-// de Firebase Authentication sigue cerrado (OWASP A02-07). El enlace para definir la contraseña se
-// muestra una vez y no se guarda. Sin la función desplegada, el alta la hace TI con
-// `npm run usuarios:crear` (docs/alta-de-usuarios.md).
-// Todo cambio de una cuenta pide antes la contraseña (useReautenticar): las reglas exigen que se haya
-// escrito hace menos de 5 minutos (firestore.rules, autenticacionReciente()).
+// Alta: solo desde aquí o con el comando `crear-usuario` del servidor; nadie puede registrarse por su
+// cuenta (docs/alta-de-usuarios.md). El enlace para definir la contraseña se muestra una vez: el servidor
+// guarda su huella, no el enlace.
+// Todo cambio de una cuenta pide antes la contraseña (useReautenticar): el servidor exige que se haya
+// escrito hace menos de 5 minutos.
 import { useCallback, useId, useState } from 'react';
-import { ETIQUETAS_ROL, ErrorDatos, MODULOS_ASIGNABLES, coincideBusqueda, validarUsuarioNuevo, type ResultadoAltaUsuario, type UsuarioAdmin } from '@pia/datos/admin';
+import { ETIQUETAS_ROL, ErrorDatos, MODULOS_ASIGNABLES, coincideBusqueda, validarUsuarioNuevo, type UsuarioAdmin } from '@pia/datos/admin';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
 import { Dialogo } from '@/components/Dialogo';
@@ -17,12 +16,12 @@ import { useReautenticar } from '@/components/Reautenticar';
 import { EncabezadoPagina, Pastilla } from '@/components/Pagina';
 import { BotonEditar, BotonEliminar, BotonFila, Tabla, type Columna } from '@/components/Tabla';
 import { useSesion } from '@/components/Sesion';
-import { ErrorVisitas, rolVisitasEsperado } from '@pia/datos/visitas';
-import { datos, visitas } from '@/lib/datos';
+import { datos, sesion } from '@/lib/datos';
 import { camposError, esConflicto, mensajeError, mensajeErrorFormulario, SIN_CAMBIOS, esSinCambios } from '@/lib/errores';
 import { fecha } from '@/lib/formato';
 import { useAvisarResultado } from '@/lib/resultado';
 import { useCarga } from '@/lib/useCarga';
+import { EnlaceEntregado, type Entrega } from './EnlaceEntregado';
 import { FormularioUsuario, valoresDe, valoresNuevo, type ValoresUsuario } from './FormularioUsuario';
 
 const NOMBRE_MODULO = new Map(MODULOS_ASIGNABLES.map((m) => [m.clave as string, m.etiqueta]));
@@ -47,26 +46,12 @@ export function Usuarios() {
   const [guardando, setGuardando] = useState(false);
   const [filtro, setFiltro] = useState('');
   // Alta: formulario abierto, o el resultado (con el enlace de un solo uso, solo en memoria).
-  const [alta, setAlta] = useState<'formulario' | ResultadoAltaUsuario | null>(null);
+  const [alta, setAlta] = useState<'formulario' | Entrega | null>(null);
   const tituloAltaId = useId();
-  const altaDisponible = datos().altaUsuariosDisponible();
 
   const abrir = (usuario: UsuarioAdmin) => {
     setErrorForm({ mensaje: '', campos: {} });
     setDialogo({ usuario });
-  };
-
-  // La lista de lectores de la auditoría de visitas (Realtime Database) sigue al rol, a los módulos y al
-  // estado: se corrige después de cada cambio. Si falla, la pantalla «Visitas» la reconcilia al abrirla
-  // un administrador (y `npm run visitas:acceso` desde una terminal). Si quien edita aún no está en esa
-  // lista (sin-permiso) no se avisa: no es un error del cambio guardado y el aviso taparía su confirmación.
-  const sincronizarVisitas = (u: Pick<UsuarioAdmin, 'uid' | 'email'>, perfil: UsuarioAdmin | null) => {
-    const v = visitas();
-    if (!v.configurada || u.uid === uidPropio) return;
-    v.ponerAcceso(u.uid, rolVisitasEsperado(perfil)).catch((e: unknown) => {
-      if (e instanceof ErrorVisitas && e.codigo === 'sin-permiso') return;
-      avisar(`Aviso: no se pudo actualizar el acceso de ${u.email} a «Visitas». Se corregirá al abrir esa pantalla.`, 'error');
-    });
   };
 
   const tratarConflicto = (e: unknown) => {
@@ -129,7 +114,6 @@ export function Usuarios() {
       avisarResultado(r, cambiaRol
         ? `Rol de ${r.valor.email} cambiado a ${ETIQUETAS_ROL[r.valor.rol]}.`
         : `Usuario ${r.valor.email} actualizado.`, { publico: false });
-      sincronizarVisitas(r.valor, r.valor);
       setDialogo(null);
       recargar();
     } catch (e) {
@@ -158,7 +142,7 @@ export function Usuarios() {
       email: v.email, nombre: v.nombre, rol: v.rol,
       modulos: v.rol === 'admin' || todos ? [] : v.modulos, todosLosModulos: v.rol === 'admin' || todos
     };
-    // Primero los errores de los campos (las mismas reglas que la función): sin confirmar ni pedir la
+    // Primero los errores de los campos (las mismas reglas que el servidor): sin confirmar ni pedir la
     // contraseña por algo que no se va a poder crear.
     try {
       validarUsuarioNuevo(entrada);
@@ -191,12 +175,10 @@ export function Usuarios() {
     }
     try {
       const r = await datos().crearUsuario(entrada);
-      setAlta(r);
-      sincronizarVisitas(r, { uid: r.uid, email: r.email, nombre: v.nombre, rol: v.rol, modulos: v.rol === 'admin' || todos ? [] : v.modulos, estado: 'active' } as UsuarioAdmin);
+      setAlta({ tipo: 'alta', email: r.email, indice: r.indice, enlace: r.enlace, correoEnviado: r.correoEnviado });
       recargar();
     } catch (e) {
-      // Sin la función (no desplegada / sin plan Blaze) el mensaje dice cómo hacerlo por el respaldo. Sin
-      // respuesta (500, conexión cortada) el alta pudo confirmarse: la lista se actualiza para que se vea.
+      // Sin respuesta (500, conexión cortada) el alta pudo confirmarse: la lista se actualiza para que se vea.
       if (!(e instanceof ErrorDatos && (e.codigo === 'validacion' || e.codigo === 'reautenticar'))) recargar();
       setErrorForm({ mensaje: e instanceof ErrorDatos && e.codigo === 'reautenticar' ? `${e.message} Pulse «Crear usuario» de nuevo.` : mensajeErrorFormulario(e), campos: camposError(e) });
     } finally {
@@ -219,14 +201,13 @@ export function Usuarios() {
       titulo: activar ? 'Activar usuario' : 'Desactivar usuario',
       mensaje: activar
         ? `¿Activar a ${u.email}? Podrá volver a ingresar al panel.`
-        : `¿Desactivar a ${u.email}? No podrá leer ni modificar datos aunque tenga una sesión abierta: la base de datos se lo impide.`,
+        : `¿Desactivar a ${u.email}? Se cerrará su sesión si la tiene abierta y no podrá volver a ingresar hasta que la active.`,
       accion: activar ? 'Activar' : 'Desactivar', peligro: !activar
     });
     if (!ok || !(await reautenticar(`${activar ? 'Activar' : 'Desactivar'} a ${u.email}`))) return;
     try {
       const r = await datos().actualizarUsuario(u.uid, { estado: activar ? 'active' : 'inactive' }, u.version);
       avisarResultado(r, `Usuario ${u.email} ${activar ? 'activado' : 'desactivado'}.`, { publico: false });
-      sincronizarVisitas(u, r.valor);
       recargar();
     } catch (e) {
       tratarConflicto(e);
@@ -234,11 +215,16 @@ export function Usuarios() {
   };
 
   const restablecer = async (u: UsuarioAdmin) => {
-    const ok = await confirmar({ titulo: 'Enviar restablecimiento', mensaje: `¿Enviar a ${u.email} un correo para restablecer su contraseña?`, accion: 'Enviar' });
-    if (!ok) return;
+    const conCorreo = sesion().correoDisponible() !== false;
+    const ok = await confirmar({
+      titulo: 'Restablecer contraseña',
+      mensaje: `Se creará un enlace de un solo uso para que ${u.email} defina una contraseña nueva${conCorreo ? ' y se le enviará por correo' : '; este panel no envía correos, así que usted se lo entregará'}. Su contraseña actual sirve hasta que la cambie. ¿Continuar?`,
+      accion: conCorreo ? 'Enviar enlace' : 'Crear enlace'
+    });
+    if (!ok || !(await reautenticar(`Restablecer la contraseña de ${u.email}`))) return;
     try {
-      const r = await datos().enviarRestablecimiento(u.uid);
-      avisarResultado(r, `Correo de restablecimiento enviado a ${u.email}.`, { publico: false });
+      const { valor } = await datos().enviarRestablecimiento(u.uid);
+      setAlta({ tipo: 'restablecer', email: u.email, ...valor });
     } catch (e) {
       avisar(mensajeError(e), 'error');
     }
@@ -247,7 +233,7 @@ export function Usuarios() {
   const quitar = async (u: UsuarioAdmin, marcar: () => void) => {
     const ok = await confirmar({
       titulo: 'Quitar usuario del panel',
-      mensaje: `¿Quitar a ${u.email} del panel? Pierde todo acceso. La cuenta de inicio de sesión de Firebase sigue existiendo: para borrarla use la consola de Firebase. Si solo quiere suspenderla, use «Desactivar».`,
+      mensaje: `¿Quitar a ${u.email} del panel? Pierde todo acceso y se borran su cuenta de ingreso y sus sesiones; lo que hizo sigue en la bitácora. Si solo quiere suspenderla, use «Desactivar».`,
       accion: 'Quitar', peligro: true
     });
     if (!ok || !(await reautenticar(`Quitar a ${u.email} del panel`))) return;
@@ -255,7 +241,6 @@ export function Usuarios() {
     try {
       const r = await datos().eliminarUsuario(u.uid, u.version);
       avisarResultado(r, `Usuario ${u.email} quitado del panel.`, { publico: false });
-      sincronizarVisitas(u, null);
       recargar();
     } catch (e) {
       tratarConflicto(e);
@@ -278,23 +263,7 @@ export function Usuarios() {
   return (
     <section className="seccion">
       <EncabezadoPagina titulo="Usuarios" descripcion="Cuentas con acceso al panel: rol, módulos asignados y estado."
-        principal={altaDisponible ? (
-          <button type="button" className="boton primario" onClick={abrirAlta} data-prueba="nuevo-usuario"><Icono nombre="mas" /> Nuevo usuario</button>
-        ) : null} />
-      {altaDisponible ? null : <div className="aviso-fijo aviso-info aviso-explicacion" data-prueba="alta-usuarios">
-        <p><strong>¿Cómo se agrega una persona?</strong> Por seguridad nadie puede crearse una cuenta, ni siquiera desde este panel.
-          Pídala por correo a la persona de TI que administra el panel e indique:</p>
-        <ul>
-          <li>su correo institucional;</li>
-          <li>su nombre o la dependencia que representa;</li>
-          <li>el rol (administración u operación de datos) y, si es operador(a), los módulos que manejará.</li>
-        </ul>
-        <p>La persona recibe un enlace de un solo uso para definir su contraseña. Después, aquí se cambian su rol, sus módulos y su estado.</p>
-        <details>
-          <summary>Para el personal técnico</summary>
-          <p>En este entorno no está desplegada la función de alta (<code>crearUsuario</code>, requiere el plan Blaze). El alta se hace con <code>npm run usuarios:crear</code> (Admin SDK); vea docs/alta-de-usuarios.md.</p>
-        </details>
-      </div>}
+        principal={<button type="button" className="boton primario" onClick={abrirAlta} data-prueba="nuevo-usuario"><Icono nombre="mas" /> Nuevo usuario</button>} />
       <div className="filtros">
         <div className="campo">
           <label htmlFor="filtro-usuarios">Buscar por nombre, correo, rol, módulo o estado</label>
@@ -359,50 +328,9 @@ export function Usuarios() {
             onCancelar={() => setAlta(null)}
           />
         ) : alta ? (
-          <ResultadoAlta resultado={alta} tituloId={tituloAltaId} onCopiar={(e) => { void copiarEnlace(e); }} onCerrar={() => setAlta(null)} />
+          <EnlaceEntregado entrega={alta} tituloId={tituloAltaId} onCopiar={(e) => { void copiarEnlace(e); }} onCerrar={() => setAlta(null)} />
         ) : null}
       </Dialogo>
     </section>
-  );
-}
-
-/**
- * Usuario creado: el enlace de un solo uso para definir la contraseña se muestra UNA vez (no se guarda ni
- * se anota en la bitácora) con «Copiar enlace» y la advertencia de entregarlo solo a esa persona.
- */
-function ResultadoAlta({ resultado, tituloId, onCopiar, onCerrar }: { resultado: ResultadoAltaUsuario; tituloId: string; onCopiar: (enlace: string) => void; onCerrar: () => void }) {
-  const idEnlace = useId();
-  return (
-    <div className="dialogo-cuerpo" data-prueba="alta-resultado">
-      <h2 id={tituloId}>Usuario creado</h2>
-      <p role="status"><strong>{resultado.email}</strong> ya tiene cuenta en el panel (N.º de operador {resultado.indice}). Quedó anotado en la bitácora.</p>
-      {resultado.correoEnviado
-        ? <p>Se le envió además el correo estándar para definir su contraseña, con <strong>otro enlace</strong>. Hay dos enlaces válidos a la vez (el
-          del correo y este): cualquiera de los dos sirve, una sola vez cada uno. Si el correo le llega (revise correo no deseado), no hace falta
-          entregarle este.</p>
-        : <p className="aviso-fijo aviso-error">No se pudo enviar el correo: entréguele este enlace para que defina su contraseña.</p>}
-      {resultado.enlace ? (
-        <>
-          <div className="campo">
-            <label htmlFor={idEnlace}>Enlace de un solo uso para definir la contraseña</label>
-            <textarea id={idEnlace} className="enlace-alta" readOnly rows={3} value={resultado.enlace} onFocus={(e) => e.currentTarget.select()} />
-          </div>
-          <p className="aviso-fijo aviso-error" role="note">
-            <Icono nombre="alerta" /> Quien tenga este enlace puede definir la contraseña de la cuenta: entréguelo solo a esa persona, por un medio
-            seguro. Se muestra una sola vez y no se guarda en ningún lado; sirve una sola vez y caduca pronto (plazo de Firebase).
-            Si caduca, use «Restablecer contraseña» en la lista.
-          </p>
-          <div className="dialogo-pie">
-            <button type="button" className="boton secundario" onClick={() => onCopiar(resultado.enlace ?? '')}>Copiar enlace</button>
-            <button type="button" className="boton primario" onClick={onCerrar}>Listo</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p>No se pudo generar el enlace. La cuenta sí quedó creada: use «Restablecer contraseña» en la lista para enviarle el correo.</p>
-          <div className="dialogo-pie"><button type="button" className="boton primario" onClick={onCerrar}>Listo</button></div>
-        </>
-      )}
-    </div>
   );
 }

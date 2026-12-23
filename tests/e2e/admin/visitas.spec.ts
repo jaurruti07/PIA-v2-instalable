@@ -1,20 +1,17 @@
-// Pantalla «Visitas» del panel: con eventos de prueba en el emulador de Realtime Database, una cuenta
-// de administración (en la lista /visitas_acceso) ve totales, placas consultadas y placas con
+// Pantalla «Visitas» del panel: con eventos de prueba en la base, una cuenta
+// de administración ve totales, placas consultadas y placas con
 // intención de denuncia, y el recorrido de la sesión. Una cuenta de operador sin el módulo no la ve.
-// Deja el emulador como estaba (eventos y lista de lectores).
+// Deja la base como estaba.
 import { expect, test } from '@playwright/test';
-import { cargarReglasVisitas, borrarEventos, darAccesoVisitas, escribirEvento, respaldarAcceso } from '../rtdb';
-import { crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
+import { borrarEventos, escribirEvento } from '../visitas-bd';
+import { crearCuenta, ingresar, limpiar } from './apoyo-admin';
 
 const SESION = 'E2eSesionVisitas000001';
 const VISITANTE = 'E2eVisitanteVisitas001';
 const PLACA = 'P-999ZZZ';
 const ids: string[] = [];
-let restaurarAcceso: (() => Promise<void>) | null = null;
 
 test.beforeAll(async () => {
-  await cargarReglasVisitas();
-  restaurarAcceso = await respaldarAcceso();
   const base = { visitante: VISITANTE, sesion: SESION, idioma: 'es' };
   ids.push(
     await escribirEvento({ ...base, tipo: 'vista', n: 1, ruta: '/es/vehiculos/', nuevo: true, dispositivo: 'movil', navegador: 'chrome', sistema: 'android', referente: 'www.facebook.com' }),
@@ -26,14 +23,11 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await borrarEventos(ids);
-  await restaurarAcceso?.();
   await limpiar();
 });
 
 test('administración: totales, placas con intención de denuncia y recorrido de la sesión', async ({ page }, info) => {
-  const correo = await crearCuenta('visitas-admin', 'admin');
-  await darAccesoVisitas(await uidDe(correo), 'admin');
-  await ingresar(page, correo);
+  await ingresar(page, await crearCuenta('visitas-admin', 'admin'));
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Visitas', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Visitas del sitio público' })).toBeVisible();
@@ -67,16 +61,33 @@ test('administración: totales, placas con intención de denuncia y recorrido de
   info.annotations.push({ type: 'visitas', description: 'pantalla verificada' });
 });
 
+test('más eventos de los que la pantalla descarga: avisa que las cifras no son el total', async ({ page }) => {
+  test.setTimeout(60_000);
+  await ingresar(page, await crearCuenta('visitas-muchas', 'admin'));
+  await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
+  // Un servidor con visitas de sobra: páginas grandes, y siempre dice que hay más.
+  let paginas = 0;
+  let evento: object = {};
+  await page.route('**/api/admin/visitas/eventos?*', async (ruta) => {
+    // La primera página sale del servidor (un evento con su forma real); las demás solo existen aquí.
+    if (!new URL(ruta.request().url()).searchParams.has('tras')) {
+      evento = (await (await ruta.fetch()).json() as { eventos: object[] }).eventos[0]!;
+    }
+    const pagina = ++paginas;
+    await ruta.fulfill({ json: { eventos: Array.from({ length: 50_000 }, (_, i) => ({ ...evento, id: `${pagina}-${i}` })), siguiente: `pagina-${pagina}` } });
+  });
+  await page.goto('/visitas/');
+  const aviso = page.locator('[data-prueba="visitas-incompletas"]');
+  await expect(aviso).toBeVisible({ timeout: 40_000 });
+  await expect(aviso).toContainText('Estas cifras no son el total.');
+  await expect(aviso).toContainText('200,000 eventos');
+  await expect(page.locator('[data-prueba="consulta-visitas"]')).toContainText('consulta incompleta');
+  // No siguió pidiendo sin fin.
+  expect(paginas).toBeLessThanOrEqual(5);
+});
+
 test('operador sin el módulo «visits»: la pantalla no está en el menú', async ({ page }) => {
   await ingresar(page, await crearCuenta('visitas-operador', 'data_operator', ['vehiculos']));
   await expect(page.getByRole('heading', { name: 'Mi trabajo', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Visitas', exact: true })).toHaveCount(0);
 });
-
-/** uid de una cuenta desechable (crearCuenta guarda su rol en pia_users_roles/{uid}). */
-async function uidDe(correo: string): Promise<string> {
-  const q = await db.collection('pia_users_roles').where('email', '==', correo).limit(1).get();
-  const uid = q.docs[0]?.id;
-  if (!uid) throw new Error(`No se encontró la cuenta ${correo}`);
-  return uid;
-}

@@ -1,117 +1,51 @@
-// Integración de Textos del sitio, KPIs/imágenes de fondo y Guía multilingüe contra los emuladores de
-// Firebase (reglas reales de firestore.rules). Solo corre con PIA_PRUEBAS_EMULADOR=1:
-//   PIA_PRUEBAS_EMULADOR=1 npx vitest run test/admin/textos-ui-multilingue.integracion.test.ts
-// Respalda en beforeAll las colecciones que toca y todos los paquetes públicos, y en afterAll (aunque
-// falle una prueba) los deja exactamente como estaban (incluido updatedAt); además borra sus cuentas
-// desechables y las entradas de bitácora que generaron. Ver respaldo-emulador.ts.
+// Integración de Textos del sitio, KPIs/imágenes de fondo y Guía multilingüe,
+// de punta a punta contra el servidor y PostgreSQL (ver apoyo-integracion.ts). Solo corre con PIA_PRUEBAS_BD=1.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { App } from 'firebase-admin/app';
-import type { Firestore as AdminFirestore } from 'firebase-admin/firestore';
-import type { Auth as AdminAuth } from 'firebase-admin/auth';
-import { ErrorDatos, estadoImagen, idiomasSitio } from '../../src/admin';
-import { createFirebaseAdminData, createFirebaseSesion, type ConfigAdminFirebase } from '../../src/admin/firebase';
+import { estadoImagen, idiomasSitio } from '../../src/admin';
 import { resolverTexto } from '../../src/textos-editables';
-import { borrarCuentas, crearRespaldo, type RespaldoEmulador } from './respaldo-emulador';
+import { ACTIVO, codigoDe, prepararIntegracion, type AccesoDirecto, type CuentaPrueba, type Integracion } from './apoyo-integracion';
 
-const ACTIVO = process.env.PIA_PRUEBAS_EMULADOR === '1';
-const CLAVE = 'Clave-Prueba-2026';
-const sufijo = `tum${Date.now().toString(36)}`;
-const COLECCIONES = ['pia_site_texts', 'pia_modules_ui_kpis', 'pia_modules_ui_backgrounds', 'pia_modules_ui_section_images', 'pia_multilingual_guide'];
+const sufijo = 'tum1';
 
-let adminApp: App;
-let adb: AdminFirestore;
-let aauth: AdminAuth;
-const uids: string[] = [];
-let respaldo: RespaldoEmulador | undefined;
-
-function cfg(nombre: string): ConfigAdminFirebase {
-  return {
-    firebaseConfig: { apiKey: 'demo-api-key-no-es-real', projectId: 'demo-pia', authDomain: 'demo-pia.firebaseapp.com', appId: '1:0:web:0' },
-    emulador: { host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099 },
-    persistencia: 'memoria',
-    nombreApp: `prueba-${nombre}-${sufijo}`
-  };
-}
-
-async function cuenta(nombre: string, rol: 'admin' | 'data_operator', modulos: string[] = []): Promise<string> {
-  const email = `${nombre}-${sufijo}@pruebas.invalid`;
-  const u = await aauth.createUser({ email, password: CLAVE });
-  uids.push(u.uid);
-  await adb.doc(`pia_users_roles/${u.uid}`).set({
-    docId: u.uid, email, display_name: `Prueba ${nombre}`, role: rol, modules: modulos, status: 'active',
-    operator_index: 960 + uids.length, updated_at_iso: '', updatedAt: new Date()
-  });
-  return email;
-}
-
-async function entrar(nombre: string, email: string) {
-  const c = cfg(nombre);
-  const sesion = createFirebaseSesion(c);
-  await sesion.iniciar(email, CLAVE);
-  return createFirebaseAdminData(c, sesion);
-}
+let i: Integracion | undefined;
+let adb: AccesoDirecto;
 
 async function paqueteCrudo(clave: string): Promise<string> {
   const s = await adb.doc(`published_data/${clave}`).get();
-  return String(s.get('payload') ?? 'null');
+  return s.texto('payload') || 'null';
 }
 
 async function paquete<T>(clave: string): Promise<T> {
   return JSON.parse(await paqueteCrudo(clave)) as T;
 }
 
-async function codigoDe(p: Promise<unknown>): Promise<string> {
-  try {
-    await p;
-  } catch (e) {
-    return e instanceof ErrorDatos ? e.codigo : `otro: ${String(e)}`;
-  }
-  return 'sin error';
-}
-
-async function bitacoraDe(email: string): Promise<{ action: string; module: string; details: string }[]> {
+async function bitacoraDe({ correo: email }: CuentaPrueba): Promise<{ action: string; module: string; details: string }[]> {
   const s = await adb.collection('pia_audit_logs').where('user_email', '==', email).get();
   return s.docs.map((d) => ({ action: String(d.get('action')), module: String(d.get('module')), details: String(d.get('details')) }));
 }
 
-describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emuladores', () => {
-  const correos: Record<string, string> = {};
+describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra el servidor', () => {
+  const cuentas: Record<string, CuentaPrueba> = {};
+  const entrar = async (c: CuentaPrueba) => (await i!.entrar(c)).datos;
 
   beforeAll(async () => {
-    process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
-    process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-    const { initializeApp } = await import('firebase-admin/app');
-    const { getFirestore } = await import('firebase-admin/firestore');
-    const { getAuth } = await import('firebase-admin/auth');
-    adminApp = initializeApp({ projectId: 'demo-pia' }, `textos-ui-${sufijo}`);
-    adb = getFirestore(adminApp);
-    aauth = getAuth(adminApp);
-    respaldo = crearRespaldo(adb);
-    await respaldo.colecciones([...COLECCIONES, 'pia_ui_media_assets', 'published_data']);
-    correos.portal = await cuenta('portal', 'data_operator', ['portal']);
-    correos.directorio = await cuenta('directorio', 'data_operator', ['directorio']);
-    correos.riesgo = await cuenta('riesgo', 'data_operator', ['riesgo']);
-    correos.vehiculos = await cuenta('vehiculos', 'data_operator', ['vehiculos']);
-    correos.guia = await cuenta('guia', 'data_operator', ['multilingual-guide']);
+    i = await prepararIntegracion();
+    ({ adb } = i);
+    for (const m of ['portal', 'directorio', 'riesgo', 'vehiculos']) cuentas[m] = await i.cuenta(m, 'data_operator', [m]);
+    cuentas.guia = await i.cuenta('guia', 'data_operator', ['multilingual-guide']);
   }, 30_000);
 
-  afterAll(async () => {
-    if (!adb) return;
-    await respaldo?.restaurar();
-    await borrarCuentas(adb, aauth, uids);
-    const { deleteApp } = await import('firebase-admin/app');
-    await deleteApp(adminApp);
-  }, 60_000);
+  afterAll(async () => { await i?.cerrar(); });
 
   it('textos: lectura con permisos por módulo', async () => {
-    const a = await entrar('dir-a', correos.directorio!);
+    const a = await entrar(cuentas.directorio!);
     const e = await a.leerTextos('directorio');
     expect(e.textos.some((t) => t.clave === 'hero.lema')).toBe(true);
     expect(await codigoDe(a.leerTextos('portal'))).toBe('permiso');
   }, 60_000);
 
   it('de punta a punta: dato en español y su traducción por diccionario en otro idioma', async () => {
-    const portal = await entrar('portal', correos.portal!);
+    const portal = await entrar(cuentas.portal!);
     const e = await portal.leerTextos('portal');
     const t = e.textos.find((x) => x.clave === 'hero.eyebrow')!;
     // Un dato en español distinto del catálogo (p. ej. el título de una métrica cambiado en el panel):
@@ -124,7 +58,7 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
 
     const multi = await paquete<{ i18n: Record<string, Record<string, string>> }>('multilingual');
     expect(multi.i18n.kiche?.[es]).toBe(quc);
-    expect(await paqueteCrudo('multilingual')).not.toContain(correos.portal);
+    expect(await paqueteCrudo('multilingual')).not.toContain(cuentas.portal!.correo);
     // Lo que mostraría el sitio público con ese paquete (misma función que usa apps/publico).
     const fuentes = { es: t.porDefecto, traducido: t.porDefecto, editadoEs: es };
     expect(resolverTexto({ ...fuentes, idioma: 'es' })).toBe(es);
@@ -134,9 +68,9 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
   }, 60_000);
 
   it('diccionario: concurrencia por término, límite de 80 por idioma, permisos y restaurar', async () => {
-    const a = await entrar('guia-a', correos.guia!);
-    const b = await entrar('guia-b', correos.guia!);
-    const dir = await entrar('dir-guia', correos.directorio!);
+    const a = await entrar(cuentas.guia!);
+    const b = await entrar(cuentas.guia!);
+    const dir = await entrar(cuentas.directorio!);
     expect(await codigoDe(dir.leerMultilingue())).toBe('permiso');
 
     const m = await a.leerMultilingue();
@@ -165,12 +99,12 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
     expect(Object.keys(e3.diccionario.en!.terminos)).toHaveLength(n);
     expect(e3.portal.en?.guia.modules.full?.title).not.toBe(titulo);
     // Las entradas de la cuenta son de la guía multilingüe (y sus ingresos al panel, módulo 'sesion').
-    expect((await bitacoraDe(correos.guia!)).filter((l) => l.module !== 'sesion').every((l) => l.module === 'guia-multilingue')).toBe(true);
+    expect((await bitacoraDe(cuentas.guia!)).filter((l) => l.module !== 'sesion').every((l) => l.module === 'guia-multilingue')).toBe(true);
   }, 60_000);
 
   it('KPIs e imágenes: imagen no publicada, https, conflicto, permisos y restaurar', async () => {
-    const r = await entrar('riesgo', correos.riesgo!);
-    const v = await entrar('vehiculos', correos.vehiculos!);
+    const r = await entrar(cuentas.riesgo!);
+    const v = await entrar(cuentas.vehiculos!);
     const e = await r.leerUiModulo('riesgo');
     expect(e.fondos.map((f) => estadoImagen(f.url))).toContain('no-publicada');
     expect(await codigoDe(v.leerUiModulo('riesgo'))).toBe('permiso');
@@ -196,14 +130,14 @@ describe.runIf(ACTIVO)('Textos, KPIs/fondos y guía multilingüe contra los emul
     const rest2 = await r.restaurarUi('riesgo', 'kpis', rest.valor.version);
     expect(rest2.valor.kpis[0]?.titulo).not.toBe(`KPI ${sufijo}`);
 
-    const p = await entrar('portal-ui', correos.portal!);
+    const p = await entrar(cuentas.portal!);
     const ep = await p.leerUiModulo('portal');
     expect(ep.kpis).toEqual([]);
     const s = await p.guardarImagenSeccion('portal', 'porqueExiste', '/img/riesgo.png', ep.version);
     expect(s.valor.imagenesSeccion.porqueExiste).toBe('/img/riesgo.png');
     const ui2 = await paquete<{ sectionImages: { portal: Record<string, string> } }>('ui_config');
     expect(ui2.sectionImages.portal.porqueExiste).toBe('/img/riesgo.png');
-    expect(await paqueteCrudo('ui_config')).not.toContain(correos.portal);
-    expect((await bitacoraDe(correos.riesgo!)).map((l) => l.action)).toEqual(expect.arrayContaining(['ACTUALIZACIÓN', 'RESTAURACIÓN']));
+    expect(await paqueteCrudo('ui_config')).not.toContain(cuentas.portal!.correo);
+    expect((await bitacoraDe(cuentas.riesgo!)).map((l) => l.action)).toEqual(expect.arrayContaining(['ACTUALIZACIÓN', 'RESTAURACIÓN']));
   }, 60_000);
 });

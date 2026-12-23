@@ -3,8 +3,8 @@
 // lo aplica a los textos editables fuera del español (resolverTexto de @pia/datos): si el texto en
 // español (editado o el original) está en el diccionario del idioma, se muestra esa traducción.
 //
-// Límites del modelo (se informan, no se esconden): como máximo 80 términos por idioma (reglas de
-// Firestore) y 64 caracteres por término en español (multilingueADocs recorta las claves).
+// Límites del modelo (se informan, no se esconden): como máximo 80 términos por idioma (restricción
+// de la base) y 64 caracteres por término en español (multilingueADocs recorta las claves).
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { CONFIRMAR_DESCARTE, useCambiosSinGuardar } from '@/components/CambiosPendientes';
 import {

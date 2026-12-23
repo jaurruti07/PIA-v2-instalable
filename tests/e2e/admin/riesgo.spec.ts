@@ -1,11 +1,12 @@
-// Pruebas e2e de la pantalla «Riesgo en la Mira» del panel nuevo contra los emuladores (reglas reales).
+// Pruebas e2e de la pantalla «Riesgo en la Mira» del panel nuevo contra el servidor real.
 // Trabaja en un ciclo de prueba (2099) para no tocar las cifras de los ciclos de la semilla. Las
 // colecciones de riesgo y su paquete público se respaldan completos y se restauran en afterAll.
 import { expect, test, type Page } from '@playwright/test';
+import type { Datos } from '../base';
 import { crearCuenta, db, ingresar, limpiar, paquete, respaldar } from './apoyo-admin';
 
 const COLECCIONES = ['pia_riesgo_ciclos', 'pia_riesgo_instituciones'];
-const respaldoColecciones = new Map<string, Map<string, FirebaseFirestore.DocumentData>>();
+const respaldoColecciones = new Map<string, Map<string, Datos>>();
 const ANIO = '2099';
 
 test.describe.configure({ mode: 'serial' });
@@ -16,7 +17,7 @@ test.beforeAll(async () => {
   test.setTimeout(60_000);
   for (const c of COLECCIONES) {
     const snap = await db.collection(c).get();
-    respaldoColecciones.set(c, new Map(snap.docs.map((d) => [d.id, d.data()])));
+    respaldoColecciones.set(c, new Map(snap.docs.map((d) => [d.id, d.data() ?? {}])));
   }
   await respaldar('published_data/riesgo');
   operador = await crearCuenta('op-riesgo', 'data_operator', ['riesgo']);
@@ -100,7 +101,7 @@ test('operador de riesgo: ciclo nuevo, instituciones, cifras recalculadas, estad
   await fila.getByRole('button', { name: 'Eliminar Institución E2E de riesgo' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
   await expect(page.getByText('0 de 0 instituciones.')).toBeVisible();
-  // record_id = id del documento escrito (rutas[0]), comprobado por las reglas.
+  // record_id = id del documento escrito (rutas[0]).
   // (institución de riesgo: rinst_<año>_<id>).
   const logs = (await db.collection('pia_audit_logs').where('module', '==', 'riesgo').get()).docs.filter((d) => /^rinst_\d+_1$/.test(String(d.get('record_id'))));
   expect(logs.map((d) => String(d.get('action'))).sort()).toEqual(expect.arrayContaining(['ACTUALIZACIÓN', 'CREACIÓN', 'ELIMINACIÓN']));

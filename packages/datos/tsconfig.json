@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],
-    // Las pruebas importan scripts .mjs del repositorio (generar-catalogos-admin, migracion-textos):
+    // Las pruebas importan scripts .mjs del repositorio (generar-catalogos-admin):
     // allowJs les da tipos inferidos; checkJs queda apagado (esos scripts los revisa ESLint).
     "allowJs": true,
     "checkJs": false

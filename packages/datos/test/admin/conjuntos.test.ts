@@ -24,7 +24,7 @@ const semilla = (nombre: string, porDefecto: unknown): unknown => {
   }
 };
 
-// Misma lectura que scripts/firebase/datos-semilla.mjs (incluido el asistente apagado).
+// Misma lectura que la carga inicial (apps/servidor/src/bd/semilla.ts), más el asistente apagado.
 const ds = {
   canales: semilla('canales.json', []),
   directorio: semilla('directorio.json', []),

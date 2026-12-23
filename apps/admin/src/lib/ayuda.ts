@@ -2,7 +2,7 @@
 // (components/Recorrido.tsx: sus pasos y lo que señala cada uno), la página Ayuda (/ayuda/) y el
 // manual de usuario (docs/manual-de-usuario.md, que genera scripts/admin/generar-manual.mjs).
 //
-// Solo datos: sin React ni Firebase (el generador del manual lo importa desde Node). Cada paso cita
+// Solo datos: sin React ni red (el generador del manual lo importa desde Node). Cada paso cita
 // los botones y menús tal como los muestra la pantalla, entre «comillas latinas». Si cambia una
 // etiqueta en una pantalla, cámbiela aquí y corra `npm run manual:generar`
 // (`tests/unit/manual-usuario.test.mjs` falla si el manual quedó desactualizado, y
@@ -147,7 +147,7 @@ const PESTANAS_RECORRIDO: readonly PasoAyuda[] = [
 ];
 /**
  * Qué valores rechazan los formularios del módulo (los mismos límites de la validación de @pia/datos y
- * de firestore.rules). Explicación sin control señalado: vale para todos los campos del formulario.
+ * de las restricciones de la base). Explicación sin control señalado: vale para todos los campos del formulario.
  */
 function queRechaza({ web = false, correo = false, telefono = false } = {}): PasoAyuda {
   const partes = ['Cada texto tiene un largo máximo: el cuadro muestra «N de M caracteres» y no deja escribir más.'];
@@ -206,7 +206,7 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
       nota('M y MO del mismo número', 'Si registra una placa M y ya existe la MO del mismo número (o al revés), el panel pregunta «¿Es el mismo vehículo?». Pulse «Volver al formulario» para revisar, o regístrela de todos modos si es otra moto.', 'boton:Nuevo vehículo'),
       nota('Cambiar la placa', 'Si al editar cambia la «Placa», el vehículo pasa a la placa nueva: la anterior deja de existir y en el sitio público ya no se encuentra (la bitácora guarda la placa anterior). Si la placa nueva ya está registrada, no se guarda. «Tipo de placa» sigue a la placa: si la placa trae su tipo (o usted elige M o MO), la lista cambia sola.', 'boton:Editar', { opcional: true }),
       nota('Sin exportación de la flota', 'Esta pantalla no exporta la flota: la lista lee los vehículos de 25 en 25, no la flota completa. Si necesita una copia completa, pídala a la administración.'),
-      nota('Copia completa', `${PREFIJO_SOLO_ADMIN}la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Lleva chasis y motor (datos internos) y cuesta una lectura por vehículo.`),
+      nota('Copia completa', `${PREFIJO_SOLO_ADMIN}la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Queda anotada en la bitácora.`),
       VER_SITIO, FRANJA, SIN_GUARDAR, PUBLICACION_PENDIENTE, ...PESTANAS_RECORRIDO,
       queRechaza()
     ],
@@ -357,10 +357,10 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
     recorrido: [
       paso('Buscar', 'Escriba en «Buscar por nombre, correo, rol, módulo o estado» para encontrar a la persona.', 'campo:Buscar por nombre, correo, rol, módulo o estado'),
       paso('Editar rol y módulos', 'Pulse «Editar» para cambiar su nombre, su «Rol» o sus «Módulos asignados», y luego «Guardar». Todo cambio de rol pide confirmación diciendo qué gana o pierde la cuenta.', 'boton:Editar', { opcional: true }),
-      paso('Restablecer contraseña', 'Pulse «Restablecer contraseña» para enviarle un correo con el enlace para elegir otra.', 'boton:Restablecer contraseña', { opcional: true }),
-      paso('Activar, desactivar, quitar', 'Pulse «Desactivar» para quitarle el acceso: desde ese momento la base de datos del contenido rechaza lo que esa cuenta intente leer o guardar, aunque tenga el panel abierto. Al guardar, el panel también le quita el acceso a «Visitas», que tiene su propia lista de lectores. «Activar» lo devuelve. «Quitar» la saca del panel.', 'boton:Desactivar || boton:Quitar', { opcional: true }),
-      paso('Cuentas nuevas', `Con «Nuevo usuario» se crea una cuenta («Crear usuario»). ${REAUTENTICACION} El panel muestra una sola vez un enlace de un solo uso para que la persona elija su contraseña: no se guarda y vence (si vence, use «Restablecer contraseña»). La persona también recibe el correo de restablecimiento. Si esta instalación no tiene la función de alta, en lugar del botón aparece un aviso: las cuentas las crea el equipo técnico con un comando (vea la «Guía técnica»).`, 'boton:Nuevo usuario || css:[data-prueba="alta-usuarios"]'),
-      nota('Confirmar su identidad', `${REAUTENTICACION} Para las cuentas, la base de datos exige además que la haya escrito en los últimos 5 minutos (el panel deja 1 minuto de margen). Mientras no la pide, cualquiera frente a la pantalla puede guardar: no deje el panel abierto en un equipo sin vigilancia.`),
+      paso('Restablecer contraseña', `Pulse «Restablecer contraseña» para crear un enlace de un solo uso con el que la persona elige otra. Si el servidor puede enviar correos, se lo envía; si no, el panel le muestra el enlace para que usted se lo entregue. Vence en 1 hora.`, 'boton:Restablecer contraseña', { opcional: true }),
+      paso('Activar, desactivar, quitar', 'Pulse «Desactivar» para quitarle el acceso: desde ese momento el servidor rechaza lo que esa cuenta intente leer o guardar, aunque tenga el panel abierto. «Activar» lo devuelve. «Quitar» borra la cuenta; lo que hizo sigue en la bitácora.', 'boton:Desactivar || boton:Quitar', { opcional: true }),
+      paso('Cuentas nuevas', `Con «Nuevo usuario» se crea una cuenta («Crear usuario»). ${REAUTENTICACION} El panel muestra una sola vez un enlace de un solo uso para que la persona elija su contraseña: vence en 72 horas (si vence, use «Restablecer contraseña»). También dice si se le envió por correo; si no, entrégueselo usted, solo a esa persona.`, 'boton:Nuevo usuario'),
+      nota('Confirmar su identidad', `${REAUTENTICACION} Para las cuentas, el servidor exige además que la haya escrito en los últimos 5 minutos (el panel deja 1 minuto de margen). Mientras no la pide, cualquiera frente a la pantalla puede guardar: no deje el panel abierto en un equipo sin vigilancia.`),
       ESPACIOS_COMUNES
     ],
     cuandoLoVe: NO_PUBLICO
@@ -376,9 +376,9 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
       paso('Más entradas', 'Si hay más de 100 entradas, pulse «Cargar entradas anteriores» al final de la lista.', 'boton:Cargar entradas anteriores', { opcional: true }),
       paso('Imprimir y exportar', 'Puede «Imprimir» la lista o exportarla desde «Más acciones» (CSV o JSON); la exportación también queda anotada en la bitácora, como «EXPORTACIÓN».', 'boton:Más acciones'),
       paso('Ver cambios', '«Ver cambios» en cada fila muestra el antes y el después de cada campo (entradas desde el 20/12/2026).', 'boton:Ver cambios', { opcional: true }),
-      paso('Comprobado y declarado', 'En «Ver cambios», el título de la primera tabla dice quién comprobó esos campos del documento principal: las reglas de la base de datos (cambios hechos en el panel: «Campos que cambiaron (comprobados por las reglas)»), la función del servidor (altas de usuarios) o el script de administración (Admin SDK: sus campos no los comprueban las reglas); la exportación CSV lo trae en la columna «Comprobado por». «Declarado por el panel, no comprobado» lo escribió el navegador junto con la entrada (otros documentos del mismo cambio): las reglas no lo comparan con lo guardado.', undefined, { avanzado: true }),
+      paso('Quién registra los cambios', 'En «Ver cambios», la primera tabla trae los campos del registro principal; su título dice quién los escribió: el servidor del panel («Campos que cambiaron (registrados por el servidor)») o un comando que corrió el equipo técnico en el servidor. La exportación CSV lo trae en la columna «Registrado por». «Otros registros guardados en el mismo cambio» son los que se guardaron junto con el principal (enlaces, criterios, KPI…).', undefined, { avanzado: true }),
       paso('Caracteres que cambiaron', 'Cada cambio dice en qué posición empieza y qué caracteres cambiaron, con su código (U+…), para que la diferencia se note aunque los caracteres se vean iguales. Lo que se quitó va tachado y lo que se agregó, subrayado; los caracteres invisibles van por su nombre (por ejemplo «[U+200B espacio de ancho cero]») y, si los dos valores se ven idénticos, un aviso lo dice.', undefined, { avanzado: true }),
-      paso('Lo que la bitácora no prueba', 'La bitácora no prueba: que lo «declarado por el panel» sea cierto; quién estaba frente a la pantalla (quien use una sesión abierta actúa con el nombre de esa cuenta); el detalle campo por campo de las entradas anteriores al 20/12/2026; que el sitio público ya muestre el cambio (para eso está «Verificar publicación», en el Inicio); los cambios hechos fuera del panel (consola de Firebase o programas del equipo técnico; sí quedan las cuentas creadas con el comando de alta). Quien administre el proyecto en Google Cloud puede editar o borrar entradas desde la consola: las reglas solo lo impiden a las cuentas del panel. La hora es la del servidor al guardar.', undefined, { avanzado: true })
+      paso('Lo que la bitácora no prueba', 'La bitácora no prueba: quién estaba frente a la pantalla (quien use una sesión abierta actúa con el nombre de esa cuenta); el detalle campo por campo de las entradas anteriores al 20/12/2026; que el sitio público ya muestre el cambio (para eso está «Verificar publicación», en el Inicio); los cambios hechos directamente en la base de datos, fuera del panel. Quien administre el servidor de base de datos puede editar o borrar entradas: el panel no puede. La hora es la del servidor al guardar.', undefined, { avanzado: true })
     ],
     cuandoLoVe: NO_PUBLICO
   },
@@ -388,12 +388,12 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
     quien: 'Administración, o cuentas a las que se asignó a propósito el módulo de visitas («todos los módulos» no lo incluye).',
     administracion: true,
     recorrido: [
-      paso('Fechas', 'Elija las fechas en «Desde» y «Hasta» y pulse «Consultar».', 'campo:Desde'),
+      paso('Fechas', 'Elija las fechas en «Desde» y «Hasta» y pulse «Consultar». Si sale el aviso «Estas cifras no son el total», elija menos días: también lo que exporte estaría incompleto.', 'campo:Desde'),
       paso('Cifras y pestañas', 'Lea las tarjetas y recorra las pestañas «Resumen», «Placas», «Procedencia y equipos» y «Sesiones». Cada tabla trae una nota que explica qué cuenta cada columna: un visitante es un navegador, no una persona, y la última página de una sesión puede quedar sin tiempo.', 'css:[data-prueba="consulta-visitas"] || css:main [role="tablist"]', { opcional: true }),
       paso('Placas', 'En «Placas», las búsquedas de placas de ejemplo no se cuentan salvo que marque «Incluir las placas de ejemplo de la página». «Placas con intención de denuncia» cuenta clics en «Reportar»: no prueba que se haya presentado una denuncia.', 'pestana:Placas', { pestana: 'Placas', opcional: true }),
       paso('Sesiones', 'En «Sesiones» filtre por placa, procedencia, campaña, equipo o identificador y abra un recorrido para ver los pasos de una visita.', 'pestana:Sesiones', { pestana: 'Sesiones', opcional: true }),
       paso('Exportar', 'Para guardar los datos use «Más acciones» (CSV o JSON); la exportación queda anotada en la bitácora.', 'boton:Más acciones', { opcional: true }),
-      paso('Conservación', `${PREFIJO_SOLO_ADMIN}en la pestaña «Conservación», «Depurar visitas antiguas» borra las visitas de hace más de los meses que elija (las reglas no dejan borrar los últimos 30 días); cada día borrado queda en «Días depurados» con quién y cuándo: las reglas lo exigen a las cuentas del panel, pero quien administre el proyecto desde la consola podría borrar sin dejarlo.`, 'pestana:Conservación', { pestana: 'Conservación', opcional: true })
+      paso('Conservación', `${PREFIJO_SOLO_ADMIN}en la pestaña «Conservación», «Depurar visitas antiguas» borra las visitas de hace más de los meses que elija (el servidor no deja borrar los últimos 30 días); cada día borrado queda en «Días depurados», con quién y cuándo, y en la bitácora.`, 'pestana:Conservación', { pestana: 'Conservación', opcional: true })
     ],
     cuandoLoVe: NO_PUBLICO
   },
@@ -416,7 +416,7 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
       paso('Contraseña actual', 'Escriba su «Contraseña actual».', 'campo:Contraseña actual'),
       paso('Nueva contraseña', `Escriba la «Nueva contraseña»: al menos ${LARGO_MINIMO_CONTRASENA} caracteres, con letras y números, y sin su usuario de correo.`, 'campo:Nueva contraseña'),
       paso('Confirmar', 'Repítala en «Confirmar nueva contraseña».', 'campo:Confirmar nueva contraseña'),
-      paso('Guardar', 'Pulse «Guardar contraseña». Verá el aviso «Contraseña actualizada.».', 'boton:Guardar contraseña')
+      paso('Guardar', 'Pulse «Guardar contraseña». Verá el aviso «Contraseña actualizada.». Si su cuenta estaba abierta en otros equipos o navegadores, allí se cierra la sesión.', 'boton:Guardar contraseña')
     ],
     cuandoLoVe: NO_PUBLICO
   }
@@ -510,13 +510,13 @@ export const GUIAS_TAREAS: readonly GuiaTarea[] = Object.freeze([
     pasos: [
       'Abra la dirección del panel que le dio su administrador.',
       'Escriba su «Correo institucional» y su «Contraseña», y pulse «Ingresar».',
-      'Si su cuenta todavía usa la contraseña inicial, el panel le pide elegir una propia antes de seguir: llene los tres campos y pulse «Guardar contraseña».',
+      'La primera vez no tiene contraseña: abra el enlace de un solo uso que recibió, escriba dos veces la que quiera usar, pulse «Guardar contraseña» y luego «Ir a ingresar».',
       'Para cambiarla cuando quiera: abra «Mi cuenta» y elija «Cambiar contraseña».',
-      'Si la olvidó: en la pantalla de ingreso pulse «¿Olvidó su contraseña?», escriba su correo y pulse «Enviar enlace». Abra el correo que recibe y siga el enlace.',
+      'Si la olvidó: en la pantalla de ingreso pulse «¿Olvidó su contraseña?», escriba su correo y pulse «Enviar enlace». Abra el correo que recibe y siga el enlace. Si el panel no envía correos, esa pantalla se lo dice: pida el enlace a su administrador.',
       'Para salir: «Mi cuenta» → «Cerrar sesión».'
     ],
     notas: [
-      'La sesión dura mientras la pestaña esté abierta. Se cierra tras 30 minutos sin actividad (el panel avisa 2 minutos antes: pulse «Seguir conectado») y, aunque se use, el panel la cierra 12 horas después de ingresar. Lo que no haya guardado se pierde.',
+      'La sesión vale para todas las pestañas del navegador: si la cierra en una, se cierra en todas. Se cierra sola tras 30 minutos sin actividad (el panel avisa 2 minutos antes: pulse «Seguir conectado») y, aunque se use, 12 horas después de ingresar. Lo que no haya guardado se pierde. Cerrar la pestaña no cierra la sesión: en un equipo compartido use «Cerrar sesión».',
       'Por seguridad, el panel no dice si un correo existe: si no le llega el enlace, revise que escribió bien su correo y pregunte a su administrador.'
     ]
   },
@@ -615,7 +615,7 @@ export const GUIAS_TAREAS: readonly GuiaTarea[] = Object.freeze([
       'Use los filtros de la pantalla para encontrar un cambio; si hay más de 100 entradas, pulse «Cargar entradas anteriores» al final de la lista.',
       'Para guardar una copia, use «Imprimir» o exporte desde «Más acciones».'
     ],
-    notas: ['Desde el panel nadie puede borrar ni cambiar una entrada de la bitácora, ni siquiera la administración: las reglas de la base de datos lo impiden. Quien administre el proyecto en Google Cloud sí podría hacerlo desde la consola.']
+    notas: ['Desde el panel nadie puede borrar ni cambiar una entrada de la bitácora, ni siquiera la administración: el servidor del panel solo tiene permiso de leer y agregar entradas. Quien administre el servidor de base de datos sí podría hacerlo.']
   },
   {
     id: 'pedir-cuenta',
@@ -626,7 +626,7 @@ export const GUIAS_TAREAS: readonly GuiaTarea[] = Object.freeze([
       'No hay registro abierto: la cuenta la crea la administración. Pídala a su administrador.',
       'Indique el correo institucional de la persona, su nombre o la dependencia que representa, y el rol: administración u operación de datos (con los módulos que manejará).',
       'La administración crea la cuenta y la persona recibe un enlace de un solo uso para elegir su contraseña.',
-      `${PREFIJO_SOLO_ADMIN}cree la cuenta con «Nuevo usuario» en «Usuarios»; si esa función no está instalada en este entorno, la crea el equipo técnico con un comando.`,
+      `${PREFIJO_SOLO_ADMIN}cree la cuenta con «Nuevo usuario» en «Usuarios».`,
       `${PREFIJO_SOLO_ADMIN}para cambiar los módulos de una cuenta que ya existe, use «Editar» en «Usuarios».`
     ],
     notas: [
@@ -650,7 +650,7 @@ export const GUIAS_TAREAS: readonly GuiaTarea[] = Object.freeze([
     notas: [
       'La copia de respaldo de «Inicio» queda anotada en la bitácora («EXPORTACIÓN»). Las exportaciones CSV o JSON de la lista de un módulo se generan en su navegador y no se anotan.',
       `${PREFIJO_SOLO_ADMIN}también quedan anotadas la flota completa (que el panel ofrece solo a la administración), la bitácora y las visitas.`,
-      `${PREFIJO_SOLO_ADMIN}la copia completa y la de la flota llevan datos internos (chasis y motor de los vehículos, cuentas del panel): guárdelas en un lugar seguro.`
+      `${PREFIJO_SOLO_ADMIN}la copia completa lleva datos internos (las cuentas del panel): guárdela en un lugar seguro.`
     ]
   }
 ] satisfies GuiaTarea[]);
@@ -680,7 +680,7 @@ export const GLOSARIO_AYUDA: readonly { termino: string; definicion: string; adm
   { termino: 'Borrador automático', definicion: 'Traducción hecha por máquina que todavía no revisa un hablante del idioma. Los idiomas con borradores muestran en el sitio un aviso de «traducción preliminar».' },
   { termino: 'Página oculta', definicion: 'Página del sitio que no aparece en el menú; quien abre su dirección va a la portada. Sus datos se conservan.' },
   { termino: 'Placa exacta', definicion: 'El sitio público solo muestra un vehículo cuando se escribe su placa completa; nunca muestra la flota completa.', pantalla: 'vehiculos' },
-  { termino: 'Sesión', definicion: 'Tiempo en que su cuenta está abierta en una pestaña: termina al cerrar la pestaña, tras 30 minutos sin uso o 12 horas después de ingresar.' }
+  { termino: 'Sesión', definicion: 'Tiempo en que su cuenta está abierta en el navegador: termina al pulsar «Cerrar sesión», tras 30 minutos sin uso o 12 horas después de ingresar.' }
 ]);
 
 /** true si el paso o la nota es solo para administración (PREFIJO_SOLO_ADMIN). */

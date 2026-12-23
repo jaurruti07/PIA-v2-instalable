@@ -1,20 +1,20 @@
 # Panel de administración (`@pia/admin`)
 
-Aplicación Next.js (exportación estática a `dist-admin/`, destino de Hosting `admin`) del panel de
-administración del PIA, separada del sitio público y solo en español. Ingreso con correo y contraseña
-(Firebase Authentication), sesión por pestaña y todos los módulos: vehículos e instituciones
-vehiculares, directorio, canales, tableros, riesgo, métricas, textos e idiomas (con Excel), apariencia,
-guía multilingüe, visibilidad de páginas, usuarios y bitácora.
+Aplicación Next.js (exportación estática a `dist-admin/`) del panel de administración del PIA, separada del sitio
+público y solo en español. La entrega el puerto del panel del servidor (`apps/servidor`), que responde también su
+API en `/api/admin/…`. Ingreso con correo y contraseña; la sesión es del navegador: vale en todas sus pestañas y
+salir en una las cierra todas.
 
 ```bash
-npm run dev:admin                              # http://127.0.0.1:3300 contra los emuladores
-npm run build:admin -- --entorno emulador      # o --entorno dev / sin entorno (configuración ficticia)
-npm run test:e2e:admin                         # pruebas e2e contra los emuladores (puerto 3400)
+npm run dev:admin                              # http://127.0.0.1:3300; pasa /api al servidor en 127.0.0.1:8081
+npm run build:admin -- --entorno local         # compilación de pruebas
+npm run build:admin                            # instalación real: lee PIA_ENTORNO y PIA_URL_PUBLICA
 ```
 
-Las pantallas solo usan `sesion()`/`datos()` de `src/lib/datos.ts` (ESLint prohíbe importar Firebase en
-otro lugar); la lógica de escritura vive en `@pia/datos/admin`. Lint, tipos y knip se corren desde la
-raíz (`npm run lint`, `npm run knip`); reglas en [`docs/convenciones.md`](../../docs/convenciones.md).
+Con `dev:admin`, arranque el servidor con `PIA_ORIGEN_PANEL=http://127.0.0.1:3300`.
 
-Arquitectura, API `AdminData`, modelo de seguridad, despliegue y la receta para agregar módulos:
-[`docs/admin-next.md`](../../docs/admin-next.md).
+Las pantallas solo usan `sesion()`/`datos()` de `src/lib/datos.ts` (ESLint prohíbe crear los clientes de la API en
+otro lugar). Las reglas de negocio viven en `@pia/datos/admin` y las escrituras y los permisos, en el servidor.
+Lint, tipos y knip se corren desde la raíz; reglas en [`docs/convenciones.md`](../../docs/convenciones.md).
+
+API y seguridad: [`docs/arquitectura-autoalojada.md`](../../docs/arquitectura-autoalojada.md).

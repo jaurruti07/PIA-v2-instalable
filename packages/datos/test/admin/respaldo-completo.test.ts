@@ -1,30 +1,12 @@
-// «Exportar todo» debe llevar todo lo que el panel edita. La fuente de «lo que el panel puede escribir»
-// es firestore.rules: toda colección con una regla de escritura que no sea `if false` tiene que estar en
-// CONJUNTOS_EXPORTACION o, con motivo, en COLECCIONES_FUERA_DEL_RESPALDO. Si alguien abre la escritura
-// de una colección nueva y olvida el respaldo, esta prueba falla.
-import { readFileSync } from 'node:fs';
+// «Exportar todo» debe llevar todo lo que el panel edita. La fuente de «lo que el panel puede escribir» es el
+// catálogo de tablas del servidor: cada una tiene que estar en CONJUNTOS_EXPORTACION o, con motivo, en
+// COLECCIONES_FUERA_DEL_RESPALDO. Si alguien agrega una tabla y olvida el respaldo, esta prueba falla.
 import { describe, expect, it } from 'vitest';
 import {
   COLECCIONES, COLECCIONES_FUERA_DEL_RESPALDO, COLECCION_TEXTOS_I18N, CONJUNTOS_EXPORTACION, conjuntosExportacion,
   puedeExportar, type PerfilOperador
 } from '../../src/admin';
-
-const REGLAS = readFileSync(new URL('../../../../firestore.rules', import.meta.url), 'utf8');
-
-/** Colecciones de primer nivel con alguna regla de escritura distinta de `if false`. */
-function coleccionesEscribibles(reglas: string): string[] {
-  const out: string[] = [];
-  const re = /^ {4}match \/([a-z0-9_]+)\/\{\w+\} \{\n([\s\S]*?)^ {4}\}$/gm;
-  for (const m of reglas.matchAll(re)) {
-    const [, coleccion, cuerpo] = m;
-    if (!coleccion || cuerpo === undefined) continue;
-    const escrituras = [...cuerpo.matchAll(/allow ([a-z, ]+):\s*if\s+([^;]+);/g)]
-      .filter(([, ops]) => /create|update|delete|write/.test(ops ?? ''))
-      .map(([, , cond]) => (cond ?? '').trim());
-    if (escrituras.some((c) => c !== 'false')) out.push(coleccion);
-  }
-  return out;
-}
+import { CATALOGO } from '../../../../apps/servidor/src/bd/catalogo';
 
 const enRespaldo = new Set(Object.values(CONJUNTOS_EXPORTACION).flatMap(([cols]) => cols));
 
@@ -33,20 +15,10 @@ const perfil = (p: Partial<PerfilOperador>): PerfilOperador => ({
 });
 
 describe('«Exportar todo» respalda todo lo que el panel edita', () => {
-  it('el análisis de firestore.rules encuentra las colecciones (control de la propia prueba)', () => {
-    const escribibles = coleccionesEscribibles(REGLAS);
-    expect(escribibles).toEqual(expect.arrayContaining([
-      'published_data', COLECCIONES.vehiculos, COLECCIONES.usersRoles, COLECCION_TEXTOS_I18N, COLECCIONES.auditLogs
-    ]));
-    // Las colecciones cerradas no cuentan como escribibles.
-    for (const c of ['pia_chatbot_knowledge', 'pia_page_visits', 'pia_site_texts', 'pia_ui_media_assets', 'pia_storage_migrations']) {
-      expect(escribibles).not.toContain(c);
-    }
-  });
-
-  it('toda colección escribible está en un conjunto del respaldo o excluida con motivo', () => {
-    const faltan = coleccionesEscribibles(REGLAS).filter((c) => !enRespaldo.has(c) && !(c in COLECCIONES_FUERA_DEL_RESPALDO));
-    expect(faltan).toEqual([]);
+  it('toda tabla del panel está en un conjunto del respaldo o excluida con motivo', () => {
+    const tablas = [...CATALOGO.keys()];
+    expect(tablas).toEqual(expect.arrayContaining(['published_data', COLECCIONES.vehiculos, COLECCIONES.usersRoles, COLECCION_TEXTOS_I18N, COLECCIONES.auditLogs]));
+    expect(tablas.filter((c) => !enRespaldo.has(c) && !(c in COLECCIONES_FUERA_DEL_RESPALDO))).toEqual([]);
   });
 
   it('incluye los textos e idiomas (pia_textos_i18n) y los roles; ninguna exclusión está también en el respaldo', () => {

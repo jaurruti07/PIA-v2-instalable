@@ -1,15 +1,7 @@
-// Utilidades de las pruebas e2e: acceso de administrador al emulador de Firestore (para fijar la
-// visibilidad de páginas y restaurarla) y registro de las peticiones a Firestore de la página.
+// Utilidades de las pruebas e2e: cambiar un paquete público en la base (y dejarlo como estaba) y registrar
+// lo que la página le pide a la API.
 import type { Page, Request } from '@playwright/test';
-
-process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8085';
-process.env.GCLOUD_PROJECT ??= 'demo-pia';
-
-const { initializeApp, getApps } = await import('firebase-admin/app');
-const { getFirestore } = await import('firebase-admin/firestore');
-
-const app = getApps()[0] ?? initializeApp({ projectId: 'demo-pia' });
-const db = getFirestore(app);
+import { db } from './base';
 
 type Paginas = Record<string, boolean>;
 type Payload = Record<string, unknown>;
@@ -19,13 +11,13 @@ type Payload = Record<string, unknown>;
  * que deja el documento como estaba (llamarla siempre en `finally`).
  */
 export async function fijarPaquete(clave: string, cambiar: (previo: Payload) => Payload): Promise<() => Promise<void>> {
-  const ref = db.collection('published_data').doc(clave);
-  const original = await ref.get();
-  const previo = original.exists ? (JSON.parse(String(original.get('payload'))) as Payload) : {};
-  const payload = cambiar(previo);
-  await ref.set({ ...(original.data() ?? { docId: clave, schemaVersion: 2 }), payload: JSON.stringify(payload) });
+  const ref = db.doc(`published_data/${clave}`);
+  const original = (await ref.get()).data();
+  const previo = original ? (JSON.parse(String(original.payload)) as Payload) : {};
+  // La fecha cambia con cada escritura, como al publicar: por ella sabe el servidor que hay algo nuevo.
+  await ref.set({ ...(original ?? { schemaVersion: 2, itemCount: 0 }), payload: JSON.stringify(cambiar(previo)), updatedAt: new Date() });
   return async () => {
-    if (original.exists) await ref.set(original.data() ?? {});
+    if (original) await ref.set(original);
     else await ref.delete();
   };
 }
@@ -40,33 +32,28 @@ export function fijarVisibilidad(cambios: Paginas): Promise<() => Promise<void>>
 
 export interface Lectura { metodo: string; url: string; cuerpo: string }
 
-/** Registra las peticiones de la página al emulador / servicio de Firestore. */
-export function registrarFirestore(page: Page): Lectura[] {
+/** Registra lo que la página le pide a la API (sin el registro de visitas, que no lee nada). */
+export function registrarApi(page: Page): Lectura[] {
   const lecturas: Lectura[] = [];
   page.on('request', (r: Request) => {
-    const url = r.url();
-    if (url.includes(':8085/') || url.includes('firestore.googleapis.com')) {
-      if (r.method() === 'OPTIONS') return;
-      lecturas.push({ metodo: r.method(), url, cuerpo: r.postData() ?? '' });
-    }
+    const { pathname } = new URL(r.url());
+    if (pathname.startsWith('/api/') && pathname !== '/api/publico/visitas') lecturas.push({ metodo: r.method(), url: r.url(), cuerpo: r.postData() ?? '' });
   });
   return lecturas;
 }
 
-/** Lecturas de documentos de vehículos (cada documento pedido cuenta una vez). */
+/** Placas consultadas, en orden (cada consulta cuenta una vez). */
 export function lecturasDeVehiculos(lecturas: Lectura[]): string[] {
-  const docs: string[] = [];
-  for (const l of lecturas) {
-    for (const m of `${l.url} ${l.cuerpo}`.matchAll(/pia_vehiculos\/(veh_[A-Z0-9-]+)/g)) docs.push(m[1] ?? '');
-  }
-  return docs;
+  return lecturas.flatMap(({ url }) => {
+    const placa = /^\/api\/publico\/vehiculos\/([^/]+)$/.exec(new URL(url).pathname)?.[1];
+    return placa ? [decodeURIComponent(placa)] : [];
+  });
 }
 
-/** true si alguna petición lista o consulta la colección completa de vehículos. */
+/** true si la página pidió algo que no sea un paquete público o un vehículo por su placa exacta. */
 export function listaVehiculos(lecturas: Lectura[]): boolean {
-  return lecturas.some((l) =>
-    /\/documents\/pia_vehiculos(\?|$)/.test(l.url) ||
-    (/:runQuery|:runAggregationQuery|:listDocuments|:partitionQuery/.test(l.url) && `${l.url}${l.cuerpo}`.includes('pia_vehiculos')) ||
-    /"collectionId"\s*:\s*"pia_vehiculos"/.test(l.cuerpo)
-  );
+  return lecturas.some(({ metodo, url }) => {
+    const { pathname, search } = new URL(url);
+    return metodo !== 'GET' || search !== '' || !/^\/api\/publico\/(paquetes\/[\w-]+|vehiculos\/[A-Z]{1,3}-[0-9A-Z]{3,6})$/.test(pathname);
+  });
 }

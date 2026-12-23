@@ -1,198 +1,137 @@
-# Portal de Integridad Activa (PIA) — rama Firebase
+# Portal de Integridad Activa (PIA) — versión autoalojada
 
-Portal público de la Comisión Nacional contra la Corrupción (CNC) de Guatemala y su panel de
-administración. Esta rama funciona **sin servidor propio**: dos sitios estáticos (Next.js con
-exportación estática) publicados en Firebase Hosting, que leen y escriben en Cloud Firestore; el
-panel se usa con Firebase Authentication (correo y contraseña).
+Portal público de la Comisión Nacional contra la Corrupción (CNC) de Guatemala y su panel de administración,
+para instalarse en un servidor de la institución: **un proceso de Node.js y una base PostgreSQL**, sin servicios
+de nube.
 
-Está prevista otra rama, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas
-páginas públicas y el mismo modelo de datos; solo cambiarán la capa de acceso a datos, el inicio de
-sesión y el despliegue. **Esa rama todavía no está construida** (ver
-[`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md)).
+La otra versión (rama `firebase`) tiene las mismas páginas públicas y el mismo modelo de datos sobre Firebase.
+Cambian el acceso a datos, el inicio de sesión y la instalación.
 
-Reglas de código y cómo se hacen cumplir: [`docs/convenciones.md`](docs/convenciones.md). Resumen para
-agentes de programación: [`AGENTS.md`](AGENTS.md).
+## Instalarla
+
+La entrega trae los sitios y el servidor ya compilados: para instalar no hay que compilar nada. Empiece por
+[`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md), que cubre Docker, Linux y Windows Server.
+
+**Antes de abrir el sitio al público** hay que quitar las 30 placas ficticias de la semilla, cargar la flota real **solo
+si la CNC ya la aprobó** (ocultar la página no impide consultarla) y recompilar los sitios con el dominio real.
 
 ## Documentación
 
-| Documento | Para quién | Contenido |
-|---|---|---|
-| [`docs/opciones-de-hospedaje.md`](docs/opciones-de-hospedaje.md) | Dirección y TI del CNC | Firebase o servidor propio: costo, operación, seguridad, residencia de datos y recomendación |
-| [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md) | TI del CNC | Tareas para poner el portal en producción, por fases |
-| [`docs/pipeline.md`](docs/pipeline.md) | TI del CNC | Despliegue manual en Firebase y guía para montar el pipeline de CI/CD |
-| [`docs/ejemplos/github-actions/`](docs/ejemplos/github-actions/LEEME.md) | TI del CNC | Flujos de GitHub Actions de ejemplo (inactivos) |
-| [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md) | TI del CNC | Arquitectura objetivo y preparación del servidor propio (rama pendiente) |
-| [`docs/base-de-datos-firebase.md`](docs/base-de-datos-firebase.md) | TI y desarrollo | Colecciones de Firestore, paquetes públicos, roles, cuotas, carga de datos y respaldos |
-| [`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md) | CNC, TI y desarrollo | Auditoría de visitas del sitio público (Realtime Database): qué se registra, placas con intención de denuncia, quién lo lee, costos y configuración |
-| [`docs/google-analytics.md`](docs/google-analytics.md) | CNC, TI y desarrollo | Google Analytics 4 del sitio público (con consentimiento, sin placas): qué mide, CSP, ID por entorno, cómo crear la propiedad de producción, dar acceso, leerlo y por qué no coincide con «Visitas» |
-| [`docs/checklist-entrega.md`](docs/checklist-entrega.md) | CNC y equipo desarrollador | Entregables del proyecto y su estado |
-| [`docs/alta-de-usuarios.md`](docs/alta-de-usuarios.md) | Administración, TI y seguridad | Alta de usuarios desde el panel (función `crearUsuario`): uso, diseño, modelo de amenazas, despliegue y costo |
-| [`docs/admin-next.md`](docs/admin-next.md) | Desarrollo y administración | Panel de administración: sesión, cuentas, permisos, despliegue |
-| [`docs/migracion-next.md`](docs/migracion-next.md) | Desarrollo | Sitio público: estructura, entornos, acceso a datos, idiomas |
-| [`docs/traducciones.md`](docs/traducciones.md) | Personal de contenido | Textos e idiomas: edición en el panel, Excel, estados |
-| [`docs/convenciones.md`](docs/convenciones.md) | Desarrollo | Reglas de código y cómo se revisan |
-| [`docs/seguridad/`](docs/seguridad/owasp-top10.md) | TI y seguridad | Auditoría OWASP Top 10, escáneres de Fluid Attacks, ajustes de consola |
+| Documento | Contenido |
+|---|---|
+| [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md) | Instalación, comprobación, límites, actualización, operación y problemas frecuentes |
+| [`docs/respaldo-y-restauracion.md`](docs/respaldo-y-restauracion.md) | Respaldos, restauración y simulacro |
+| [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md) | Tareas y decisiones de la CNC |
+| [`docs/opciones-de-hospedaje.md`](docs/opciones-de-hospedaje.md) | Servidor propio o Firebase |
+| [`docs/manual-de-usuario.md`](docs/manual-de-usuario.md) | Manual del panel (se genera con `npm run manual:generar`) |
+| [`docs/alta-de-usuarios.md`](docs/alta-de-usuarios.md) | Cuentas, roles, contraseñas y sesión |
+| [`docs/traducciones.md`](docs/traducciones.md) | Textos e idiomas: edición en el panel, Excel, estados |
+| [`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md) | Qué se registra del uso del sitio y cómo se conserva |
+| [`docs/google-analytics.md`](docs/google-analytics.md) | Google Analytics 4 del sitio público (opcional, con consentimiento) |
+| [`docs/arquitectura-autoalojada.md`](docs/arquitectura-autoalojada.md) | Contrato técnico: piezas, API, seguridad, variables, comandos |
+| [`docs/base-de-datos.md`](docs/base-de-datos.md) | Tablas, permisos, entrada y salida de datos |
+| [`docs/sitio-publico.md`](docs/sitio-publico.md), [`docs/panel.md`](docs/panel.md) | Cómo están hechas las dos aplicaciones |
+| [`docs/convenciones.md`](docs/convenciones.md), [`docs/pipeline.md`](docs/pipeline.md) | Reglas de código y revisiones de un pipeline |
+| [`docs/seguridad/`](docs/seguridad/) | Auditoría y escáneres |
+
+Resumen para agentes de programación: [`AGENTS.md`](AGENTS.md).
 
 ## Qué contiene
 
 | Sitio | Rutas | Contenido |
 |---|---|---|
 | Público (`apps/publico`) | `/<idioma>/` (es, en y seis idiomas mayas) | Portada, Canales por la Integridad, Directorio: Acceso al Ejecutivo, Tu Gobierno en Números, Riesgo en la Mira y Transparencia Vehicular (consulta por placa exacta) |
-| Panel (`apps/admin`) | sitio aparte, solo en español | Edición de los módulos, textos e idiomas, visibilidad de páginas, usuarios y bitácora |
+| Panel (`apps/admin`) | sitio aparte, solo en español | Edición de los módulos, textos e idiomas, visibilidad de páginas, usuarios, visitas y bitácora |
 
-Cada página pública puede ocultarse desde el panel (*Visibilidad de páginas*). En los datos iniciales
-Transparencia Vehicular está **visible** (como en el sitio de la CNC desde el 18 de diciembre de 2026).
-
-El sitio público incluye además, como el sitio de la CNC: un **recorrido guiado** por página (botón
-flotante abajo a la izquierda; se abre solo en la primera visita) y la **aplicación instalable** (PWA:
-botón «Instalar aplicación PIA» en la portada y el pie, manifiesto, íconos, service worker y página «Sin
-conexión»). Detalle en `docs/migracion-next.md` («Recorrido guiado» y «Aplicación instalable»).
+El sitio público incluye un recorrido guiado por página y es una aplicación instalable (manifiesto, service
+worker solo para archivos estáticos y página «Sin conexión»).
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-  V[Visitante] -->|HTML, JS, imágenes| HP[Hosting: dist/publico]
-  V -->|get published_data/clave<br/>get pia_vehiculos/veh_PLACA| F[(Cloud Firestore<br/>default)]
-  O[Operador] --> HA[Hosting: dist-admin]
-  O -->|correo y contraseña| A[Firebase Authentication]
-  O -->|lecturas y escrituras<br/>según pia_users_roles/uid| F
-  R[firestore.rules] -.protege.- F
+  V[Visitante] --> P[Proxy con TLS]
+  P -->|puerto público| S[Servidor PIA<br/>Node.js]
+  O[Operador, red interna] --> PI[Proxy con TLS]
+  PI -->|puerto del panel| S
+  S -->|usuario de solo lectura pública| B[(PostgreSQL)]
+  S -->|usuario del panel| B
 ```
 
-- **Sin servidor:** no hay Cloud Functions, Storage ni APIs de pago; todo cabe en el plan gratuito.
-- **Acceso a datos en un solo lugar:** las pantallas solo llaman a `datos()` de `src/lib/datos.ts` de
-  cada app; ese archivo es el único que conoce Firebase (`@pia/datos/firebase`). La rama autoalojada
-  reemplaza esa capa.
-- **Emuladores:** con `--entorno emulador` las apps se conectan a los emuladores locales.
+- **Dos puertos.** El público no tiene montada ninguna ruta de administración; el del panel solo se publica en la
+  red interna. Cada uno entra a la base con su propio usuario y sus propios permisos.
+- **Mismo origen.** Las páginas son estáticas y piden sus datos a `/api/…` del servidor que las entregó: no hay
+  ninguna dirección de API que configurar.
+- **La flota nunca se descarga.** La consulta pública responde una placa exacta a la vez. Los registros de vehículos
+  no llevan chasis, motor ni nombres de personas.
 
 ## Estructura del repositorio
 
 ```
-apps/publico/               Sitio público (Next.js, exportación estática → dist/publico)
-  messages/<idioma>/        Catálogos de textos (next-intl)
-  recursos/                 Imágenes originales y favicon (se optimizan y copian al compilar)
-  scripts/                  compilar.mjs, entorno.mjs, csp.mjs, postbuild.mjs…
-apps/admin/                 Panel de administración (Next.js, exportación estática → dist-admin)
-packages/datos/             @pia/datos: tipos, reglas de placa, validación, caché, PortalData (lectura)
-                            y AdminData (escritura, @pia/datos/admin) con su implementación Firebase
-firestore.rules, firestore.indexes.json
-firebase.json, .firebaserc  Hosting (destinos publico y admin), emuladores, proyectos
-scripts/firebase/           seed.mjs, cargar-vehiculos.mjs, verificar-semilla.mjs, entornos/<entorno>.config.js,
-                            datos-iniciales/ (JSON de la carga inicial; ver su README)
-scripts/ci/, scripts/admin/ Revisión de la compilación, pruebas de CI, catálogos generados del panel
-tests/unit/                 Pruebas de la CSP compilada (node:test)
-tests/rules/                Pruebas de firestore.rules contra el emulador
-tests/e2e/                  Playwright contra los emuladores y la compilación
-docs/                       Guías (ver «Documentación»); docs/ejemplos/github-actions/: flujos de CI/CD de ejemplo
+apps/publico/         Sitio público (Next.js, exportación estática → dist/publico)
+apps/admin/           Panel de administración (Next.js, exportación estática → dist-admin)
+apps/servidor/        Servidor, migraciones y comandos (→ dist-servidor)
+packages/datos/       @pia/datos: tipos, reglas de placa, validación, motor del panel y clientes de la API
+scripts/firebase/datos-iniciales/   Contenido inicial (JSON) que carga `cargar-semilla`
+scripts/admin/, scripts/ci/         Catálogos y manual generados; revisión de la compilación
+instalacion/          Configuración de ejemplo, Docker, systemd, nginx, Windows y respaldos
+datos/                Solo en la entrega: flota lista para cargar (campos públicos, pendiente de revisión)
+tests/unit/, tests/e2e/             node:test y Playwright (las de cada paquete están en el paquete)
+docs/                 Guías
 ```
-
-## Modelo de datos
-
-Una base `(default)` con dos capas:
-
-1. **Colecciones `pia_*`** (instituciones, enlaces, criterios, documentos, vehículos, métricas,
-   textos, KPIs, fondos, guía multilingüe, roles, bitácora…; lista en `COLECCIONES` de
-   `packages/datos/src/admin/constantes.ts`). Son la fuente de verdad, solo las usa el panel y ninguna
-   se lee de forma anónima. `firestore.rules` declara 29: 25 en `COLECCIONES`, `pia_textos_i18n`
-   (pantalla «Textos e idiomas») y 3 que solo existen en las reglas y nada escribe
-   (`pia_chatbot_conversations`, `pia_page_visits`, `pia_page_visit_events`).
-   La auditoría de visitas no está en Firestore: usa Realtime Database, aparte
-   ([`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md)).
-2. **Paquetes públicos `published_data/{clave}`**: el contenido completo que necesita una página, ya
-   armado. El panel los regenera después de cada cambio.
-
-Los vehículos son la excepción: **un documento por placa** (`pia_vehiculos/veh_{PLACA}`), que el
-público solo puede pedir por su identificador exacto (`get`), nunca listar. Así una búsqueda es una
-lectura y nadie puede descargar la flota. Chasis y motor nunca son públicos.
-
-## Seguridad
-
-- `firestore.rules` es la barrera real: deniega todo por defecto y valida forma, tipos y tamaño.
-- **Roles:** `pia_users_roles/{uid}` define `role` (`admin` o `data_operator`), `status` y `modules`.
-  Una cuenta sin ese documento, o desactivada, no tiene acceso. Las reglas no contienen correos.
-- **Bitácora:** cada cambio del panel agrega una entrada en `pia_audit_logs`; nadie puede editarlas
-  ni borrarlas.
-- **CSP estricta** por página (calculada al compilar), sin estilos ni scripts en línea.
-- **Service worker** del sitio público solo para el cascarón estático: nunca guarda HTML, ni respuestas
-  de Firestore u otros orígenes; el panel no lo lleva (ver `docs/seguridad/owasp-top10.md`, A08).
-- Auditoría OWASP Top 10, escáneres de Fluid Attacks y ajustes de consola: `docs/seguridad/`.
 
 ## Desarrollo local
 
-Requisitos: **Node.js 22** (`.nvmrc`; `engines` admite también 24, sin probar) y **Java 21** para los
-emuladores de `firebase-tools` 15. No hace falta cuenta de Google: el proyecto `demo-pia` solo existe en
-los emuladores.
+Requisitos: **Node.js 22** y **PostgreSQL 17**. Las variables del servidor están en la sección 7 de
+`docs/arquitectura-autoalojada.md`; en un equipo sin TLS hace falta `PIA_COOKIE_INSEGURA=1`.
 
 ```bash
 npm install
-npm run emulators                    # compila ambas apps (--entorno emulador) y arranca los emuladores
-# en otra terminal:
-npm run seed -- --reset              # carga datos-iniciales/ y la cuenta de administración de prueba
-npm run cargar:vehiculos -- <vehiculos_publicos.json> --reemplazar   # flota (opcional)
-npm run dev:publico                  # http://127.0.0.1:3100
-npm run dev:admin                    # http://127.0.0.1:3300
+npm run migrar                       # crea las tablas (usa PIA_BD_MIGRACIONES_URL)
+npm run cargar-semilla               # contenido inicial; los vehículos son de demostración
+npm run cargar-vehiculos -- <vehiculos_publicos.json> --reemplazar     # flota real (opcional)
+npm run crear-usuario -- --correo <correo> --nombre "<nombre>" --rol admin   # imprime un enlace de un solo uso
+npm run servidor                     # 127.0.0.1:8080 (público) y 127.0.0.1:8081 (panel)
+
+npm run dev:publico                  # http://127.0.0.1:3100, pasa /api al puerto 8080
+npm run dev:admin                    # http://127.0.0.1:3300, pasa /api al puerto 8081
 ```
 
-| Servicio | Dirección |
-|---|---|
-| Sitio público compilado (Hosting) | http://127.0.0.1:5050/ |
-| Interfaz de los emuladores | http://127.0.0.1:4000/ |
-| Firestore / Authentication | 127.0.0.1:8085 / 127.0.0.1:9099 |
+Para usar el panel con `dev:admin`, arranque el servidor con `PIA_ORIGEN_PANEL=http://127.0.0.1:3300`: rechaza
+los cambios que vengan de otro origen.
 
-**Cuenta de prueba:** la primera vez, `npm run seed` copia `scripts/firebase/seed.config.example.json`
-a `scripts/firebase/seed.config.json` (ignorado por git). Esos valores solo sirven en los emuladores.
+### Compilación
+
+```bash
+PIA_ENTORNO=produccion PIA_URL_PUBLICA=https://<dominio> npm run build:publico
+PIA_ENTORNO=produccion PIA_URL_PUBLICA=https://<dominio> npm run build:admin
+npm run build:servidor
+npm run verificar:compilacion        # CSP, conexiones solo a su servidor, sin archivos internos
+```
+
+Esas variables (y `PIA_GA_ID`, si se usa Google Analytics) se leen **al compilar los sitios**, no al arrancar el
+servidor. Las pruebas en esta máquina se compilan con `-- --entorno local`.
 
 ### Revisión y pruebas
 
 ```bash
 npm run lint                 # ESLint (configuración única) + tsc en cada espacio de trabajo
 npm run knip                 # archivos, exportaciones y dependencias sin uso (debe dar 0)
-npm run format:check         # Prettier (informativo: el código aún no se reformateó en bloque)
-npm run test:unit            # CSP compilada + Vitest de @pia/datos
-npm run test:rules           # reglas (arranca sus propios emuladores; no correr con los emuladores arriba)
-npm run test:rules:local     # reglas contra los emuladores ya abiertos
-npm run test:emulador        # integración de AdminData contra los emuladores
-npm run test:e2e             # compila ambas apps y corre Playwright
-npm run verificar:semilla    # el emulador debe ser igual a la semilla
+npm run test:unit            # sitios y @pia/datos; no necesita base de datos
+npm run test:servidor        # servidor, contra una base desechable
+npm run test:integracion     # motor del panel, contra una base desechable
+npm run test:e2e             # Playwright contra el servidor real
 ```
 
-No corra dos compilaciones o dos `test:e2e` a la vez: comparten `dist/publico`, `dist-admin` y el
-emulador.
-
-El repositorio no ejecuta flujos de CI/CD: el pipeline lo monta y opera el equipo de TI del CNC. Qué
-debe correr y en qué orden (lint, knip, `npm audit --omit=dev`, unitarias, compilación de publicación
-con su revisión de CSP, reglas y, contra emuladores limpios, integración y Playwright) está en
-[`docs/pipeline.md`](docs/pipeline.md), con ejemplos para GitHub Actions en
-[`docs/ejemplos/github-actions/`](docs/ejemplos/github-actions/LEEME.md).
-
-## Despliegue
-
-- Pruebas del equipo desarrollador (`pia-dev-6ffaa`): `npm run deploy:dev` compila ambas apps con
-  `--entorno dev` y despliega Hosting (destinos `publico` y `admin`) y Firestore (reglas e índices).
-- Cualquier otro proyecto: despliegue manual paso a paso en [`docs/pipeline.md`](docs/pipeline.md).
-  Producción debe ser un proyecto nuevo bajo una **cuenta institucional del CNC**, con su
-  `scripts/firebase/entornos/<entorno>.config.js` y sus destinos en `.firebaserc`. Ajustes de consola:
-  [`docs/seguridad/configuracion-firebase.md`](docs/seguridad/configuracion-firebase.md); lista de
-  tareas: [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md).
-- La carga inicial de un proyecto real usa `npx tsx scripts/firebase/seed.mjs --project <id> --produccion`
-  con una credencial de cuenta de servicio guardada **fuera del repositorio** (ver el encabezado del
-  script). Antes de abrir el sitio, reemplace los vehículos de demostración por la base revisada.
+No corra dos compilaciones o dos `test:e2e` a la vez: comparten `dist/publico` y `dist-admin`.
 
 ## Límites de esta versión
 
 - Sin carga de imágenes: los fondos se eligen por ruta o URL `https://`.
-- Sin lectura de placas por IA (Gemini) ni asistente Lupita: el lector de placas usa solo Tesseract.js
-  en el navegador.
-- Sin listado de la flota: la consulta pública es solo por placa exacta.
-- Desactivar a un usuario con la sesión abierta surte efecto en su siguiente escritura.
-- `npm run seed` y otros scripts usan variables de entorno con sintaxis de shell Unix (en Windows,
-  WSL o Git Bash).
-
-## Pendientes conocidos
-
-- Definir con el CNC si los datos de gobierno pueden alojarse en Google, quién es dueño de la
-  facturación y si Firebase es la solución final o un puente hasta tener servidor.
-- Reemplazar los vehículos de demostración por la base revisada.
-- Las imágenes originales de `apps/publico/recursos/img/` pesan unos 37 MB (la compilación publica
-  versiones WebP optimizadas).
+- Sin lectura de placas por IA (Gemini) ni asistente Lupita: el lector de placas usa solo Tesseract.js en el
+  navegador.
+- Los textos en idiomas mayas son borradores automáticos sin revisar (el sitio lo avisa); los de inglés tampoco están
+  revisados.
+- `scripts/firebase/datos-iniciales/vehiculos-demo.json` son placas ficticias: `cargar-vehiculos … --reemplazar` las
+  quita.
+- Sin pruebas de carga y sin probar en Windows Server.

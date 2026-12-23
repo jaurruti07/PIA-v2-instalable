@@ -1,5 +1,5 @@
-// Tu Gobierno en Números (sitio Next) contra los emuladores con los datos iniciales
-// (scripts/firebase/datos-iniciales/tableros.json: 82 tableros, 28 de Ministerios).
+// Tu Gobierno en Números (sitio Next) contra el servidor real con el contenido inicial
+// (datos iniciales, tableros.json: 82 tableros, 28 de Ministerios).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
 

@@ -1,0 +1,6 @@
+# Solo entra a la imagen lo que usa el Dockerfile.
+*
+!dist/publico
+!dist-admin
+!dist-servidor
+!instalacion/docker/comando.sh

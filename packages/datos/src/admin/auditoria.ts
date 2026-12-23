@@ -1,4 +1,4 @@
-// Antes y después de cada cambio, para la bitácora (`cambios` de pia_audit_logs), sin Firebase.
+// Antes y después de cada cambio, para la bitácora (`cambios` de pia_audit_logs).
 //
 // Cada entrada de creación, edición o eliminación guarda SOLO los campos que cambiaron:
 //   cambios = { campo: [antes, después] }      (texto o null: null = el campo no existía / se borró)
@@ -7,20 +7,19 @@
 // - Varios documentos en un mismo cambio (una institución con sus criterios y documentos): los campos
 //   del primero van tal cual; los de los demás, con el documento delante («crit_x › cumple»).
 // - Cuentas del panel: todos sus campos (correo, «nombre o dependencia», rol, módulos, estado, número);
-//   ya los ve la administración en «Usuarios» y su cambio debe quedar trazado (las reglas lo exigen).
-//   Los vehículos no tienen chasis, motor ni nombres (las reglas lo impiden), así que no hay qué filtrar.
+//   ya los ve la administración en «Usuarios» y su cambio debe quedar trazado.
+//   Los vehículos no tienen chasis, motor ni nombres (sus tablas no los guardan), así que no hay qué filtrar.
 // - Listas de registros dentro de un documento (las métricas de la portada) y mapas: elemento por
 //   elemento y campo por campo (diferencias()).
 // - Tamaño acotado: cada valor a lo sumo MAX_VALOR caracteres (se marca el recorte) y a lo sumo
-//   MAX_CAMPOS campos (los que sobran se cuentan en una sola línea). Muy por debajo del 1 MiB de un
-//   documento de Firestore, aun con las rutas de un lote grande. Si un texto largo cambia después del
+//   MAX_CAMPOS campos (los que sobran se cuentan en una sola línea). Si un texto largo cambia después del
 //   recorte, se muestra el tramo que difiere con su contexto y el largo (extractoDiferencia): el antes
 //   y el después de un cambio real nunca se ven iguales (parVisible).
 // Las etiquetas para mostrar los campos (ETIQUETAS_CAMPO) están aquí: la pantalla y la exportación
 // dicen «Marca», no «brand».
 
 import { AVISO_APARIENCIA, describirCaracter, esInusual, marcarCaracteres, mismaApariencia } from '../caracteres';
-import { COLECCIONES, COLECCION_PAQUETES, COLECCION_PUBLICACION_PENDIENTE, COLECCION_SELLOS_BITACORA, nombreModuloAsignable } from './constantes';
+import { COLECCIONES, COLECCION_PAQUETES, COLECCION_PUBLICACION_PENDIENTE, nombreModuloAsignable } from './constantes';
 
 /** { campo: [antes, después] } (texto; null = no existía o se borró). */
 export type Cambios = Record<string, [string | null, string | null]>;
@@ -33,7 +32,7 @@ export const MARCA_RECORTE = '…[recortado';
 export const CLAVE_CAMPOS_OMITIDOS = '(más campos)';
 /** Separador entre el documento y el campo en los cambios de varios documentos. */
 export const SEPARADOR_DOCUMENTO = ' › ';
-/** Máximo de rutas por entrada (las reglas lo exigen; un lote de Firestore admite 500 escrituras). */
+/** Máximo de rutas por entrada (lo exige también la tabla). */
 export const MAX_RUTAS_BITACORA = 500;
 
 /** Campos que se reescriben en cada guardado (marcas técnicas): no son un cambio del contenido. */
@@ -42,7 +41,7 @@ const IGNORADOS: ReadonlySet<string> = new Set([
 ]);
 
 /** Colecciones que no se describen campo a campo (paquetes públicos: se regeneran de las demás). */
-const SIN_DETALLE: ReadonlySet<string> = new Set([COLECCION_PAQUETES, COLECCION_PUBLICACION_PENDIENTE, COLECCION_SELLOS_BITACORA]);
+const SIN_DETALLE: ReadonlySet<string> = new Set([COLECCION_PAQUETES, COLECCION_PUBLICACION_PENDIENTE]);
 
 type Obj = Record<string, unknown>;
 
@@ -389,7 +388,7 @@ export function calcularCambios(docs: readonly DocumentoCambiado[]): Cambios {
     }
   }
   if (todos.length <= MAX_CAMPOS_CAMBIOS) return Object.fromEntries(todos);
-  // 60 campos + la línea «(más campos)» = 61: las reglas solo aceptan la marca con el tope lleno.
+  // 60 campos + la línea «(más campos)» = 61.
   const visibles = todos.slice(0, MAX_CAMPOS_CAMBIOS);
   return Object.fromEntries([
     ...visibles,
@@ -399,7 +398,7 @@ export function calcularCambios(docs: readonly DocumentoCambiado[]): Cambios {
 
 /**
  * Valores crudos del documento principal de la entrada (rutas[0]): cada campo de primer nivel que
- * cambió (sin las marcas técnicas), antes y después, tal como están en Firestore. Las reglas los
+ * cambió (sin las marcas técnicas), antes y después, tal como están en la base. Las reglas los
  * comparan con el documento real (MapDiff, sin recorrer campos: costo fijo), así que lo que la
  * bitácora muestra del documento principal SALE de aquí y es cierto (docABitacora).
  * Criterio de «cambió» = el de las reglas (affectedKeys): un campo que aparece, desaparece o cuyo
@@ -453,22 +452,23 @@ export function valoresDeDoc(v: unknown): ValoresCrudos | null {
   return { antes: v.antes, despues: v.despues };
 }
 
-/** Cambios de una entrada para mostrar, separados por lo que las reglas comprobaron. */
+/** Cambios de una entrada para mostrar: los del documento principal y los demás del mismo guardado. */
 export interface CambiosMostrables {
-  /** Del documento principal, calculados de `valores` (las reglas los comparan con el documento real). */
-  comprobados: Cambios;
-  /** El resto de lo declarado por el navegador (otros documentos del mismo cambio, la línea «(más
-   * campos)», o un campo del documento principal que `valores` no respalda): se muestra aparte, como
-   * «declarado por el panel, no comprobado». */
-  declarados: Cambios;
+  /** Del documento principal, calculados de `valores` (completos, sin recortar). */
+  cambios: Cambios;
+  /** Los de otros documentos del mismo guardado (criterios, documentos de respaldo, enlaces) y la línea
+   * «(más campos)». */
+  otrosCambios: Cambios;
 }
 
-export function cambiosVerificados(cambios: Cambios, valores: ValoresCrudos | null, ruta: string): CambiosMostrables {
-  if (!valores) return { comprobados: {}, declarados: cambios };
+export function separarCambios(cambios: Cambios, valores: ValoresCrudos | null, ruta: string): CambiosMostrables {
+  if (!valores) return { cambios: {}, otrosCambios: cambios };
   const propios = new Set([...Object.keys(valores.antes), ...Object.keys(valores.despues)]);
-  const comprobados = calcularCambios([{ ruta, antes: valores.antes, despues: valores.despues }]);
-  const declarados = Object.entries(cambios).filter(([k]) => !propios.has(k.split(/[ .]/)[0] ?? k));
-  return { comprobados, declarados: Object.fromEntries(declarados) };
+  const otros = Object.entries(cambios).filter(([k]) => !propios.has(k.split(/[ .]/)[0] ?? k));
+  return {
+    cambios: calcularCambios([{ ruta, antes: valores.antes, despues: valores.despues }]),
+    otrosCambios: Object.fromEntries(otros)
+  };
 }
 
 /** Lee `cambios` de un documento de la bitácora (entradas anteriores: vacío). */
@@ -593,7 +593,7 @@ export function cambiosEnTexto(cambios: Cambios | undefined): string {
 }
 
 // ---------------------------------------------------------------------------
-// Fechas de Guatemala (UTC-6 todo el año, sin horario de verano) y cuota de Firestore
+// Fechas de Guatemala (UTC-6 todo el año, sin horario de verano)
 // ---------------------------------------------------------------------------
 
 const DESFASE_GUATEMALA_MS = 6 * 3_600_000;
@@ -611,28 +611,6 @@ export function fechaGuatemala(d: Date): string {
   return new Date(d.getTime() - DESFASE_GUATEMALA_MS).toISOString().slice(0, 10);
 }
 
-function partesEn(zona: string, d: Date): { y: number; m: number; d: number; h: number } {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone: zona, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23'
-  }).formatToParts(d).map((x) => [x.type, x.value]));
-  return { y: Number(p.year), m: Number(p.month), d: Number(p.day), h: Number(p.hour) };
-}
-
-/**
- * Próxima renovación de la cuota diaria gratuita de Firestore: la medianoche de la hora del Pacífico
- * (America/Los_Angeles, con su horario de verano). En Guatemala son las 02:00 (invierno del norte) o
- * la 01:00 (verano del norte).
- */
-export function proximaRenovacionCuota(ahora: Date = new Date()): Date {
-  const hoy = partesEn('America/Los_Angeles', ahora);
-  const manana = new Date(Date.UTC(hoy.y, hoy.m - 1, hoy.d + 1));
-  for (const horasUtc of [7, 8]) {
-    const candidato = new Date(manana.getTime() + horasUtc * 3_600_000);
-    if (partesEn('America/Los_Angeles', candidato).h === 0) return candidato;
-  }
-  return new Date(manana.getTime() + 8 * 3_600_000);
-}
-
 const FECHA_HORA_GT = new Intl.DateTimeFormat('es-GT', {
   timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
@@ -642,11 +620,6 @@ const FECHA_HORA_GT = new Intl.DateTimeFormat('es-GT', {
 export function fechaHoraGuatemala(iso: string): string {
   const d = iso ? new Date(iso) : null;
   return d && !Number.isNaN(d.getTime()) ? FECHA_HORA_GT.format(d) : '—';
-}
-
-/** «01:00» o «02:00»: hora de Guatemala de un instante. */
-export function horaGuatemala(d: Date): string {
-  return new Date(d.getTime() - DESFASE_GUATEMALA_MS).toISOString().slice(11, 16);
 }
 
 /**

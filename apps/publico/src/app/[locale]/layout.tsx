@@ -23,7 +23,7 @@ import { IDIOMAS, INFO_IDIOMAS, esIdioma, idiomaDe } from '@/i18n/idiomas';
 import { ProveedorTextos } from '@/i18n/ProveedorTextos';
 import { ProveedorInfoTraduccion } from '@/i18n/InfoTraduccion';
 import { coberturaIdiomas } from '@/i18n/cobertura';
-import { URL_SITIO_PUBLICO } from '@/config/firebase';
+import { URL_SITIO_PUBLICO } from '@/config/entorno';
 import { AvisoTraduccion } from '@/components/AvisoTraduccion';
 import { AplicacionPwa } from '@/features/pwa/AplicacionPwa';
 import { RecorridoGuiado } from '@/features/recorrido/RecorridoGuiado';

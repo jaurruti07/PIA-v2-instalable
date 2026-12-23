@@ -21,8 +21,9 @@ import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { puedeVerPantalla, type Pantalla, type PerfilOperador } from '../../../packages/datos/src/admin/permisos';
 import { AYUDA_PANTALLAS, GUIAS_TAREAS, PREFIJO_SOLO_ADMIN, guiaVisible, textosVisibles } from '../../../apps/admin/src/lib/ayuda';
-import { borrarEventos, cargarReglasVisitas, darAccesoVisitas, escribirEvento, respaldarAcceso } from '../rtdb';
-import { crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
+import { sql } from '../base';
+import { borrarEventos, escribirEvento } from '../visitas-bd';
+import { crearCuenta, ingresar, limpiar } from './apoyo-admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -53,11 +54,12 @@ const NO_SON_CONTROLES = new Set([
 const NO_VERIFICABLES: Readonly<Record<string, string>> = {
   'Seguir conectado': 'aviso de inactividad: aparece a los 28 minutos sin uso',
   'Ver todas las opciones': 'botón del último paso del recorrido esencial (dentro del recorrido)',
-  'Crear usuario': 'botón del diálogo «Nuevo usuario» (solo con la función de alta desplegada)',
+  'Estas cifras no son el total': 'Visitas: solo cuando la consulta llega al máximo de eventos (visitas.spec.ts)',
+  'Crear usuario': 'botón del diálogo «Nuevo usuario»',
   'EXPORTACIÓN': 'acción de una entrada que solo existe después de exportar la bitácora',
-  'Comprobado por': 'columna de la exportación CSV de la bitácora',
-  'Campos que cambiaron (comprobados por las reglas)': 'dentro de «Ver cambios» de una entrada con detalle por campo',
-  'Declarado por el panel, no comprobado': 'dentro de «Ver cambios» de una entrada con documentos secundarios',
+  'Registrado por': 'columna de la exportación CSV de la bitácora',
+  'Campos que cambiaron (registrados por el servidor)': 'dentro de «Ver cambios» de una entrada con detalle por campo',
+  'Otros registros guardados en el mismo cambio': 'dentro de «Ver cambios» de una entrada con documentos secundarios',
   'Hay cambios guardados que todavía no se ven en el sitio público': 'solo si falla la publicación de un paquete',
   'Reintentar publicación': 'solo si hay una publicación pendiente',
   'Cargar entradas anteriores': 'solo si la bitácora tiene más de 100 entradas con el filtro',
@@ -99,15 +101,6 @@ const informe: string[] = [];
 const fallas: string[] = [];
 /** Eventos de visitas de la prueba (para que la pantalla Visitas tenga tablas que mostrar). */
 const eventos: string[] = [];
-let restaurarAcceso: (() => Promise<void>) | null = null;
-
-/** uid de una cuenta desechable (crearCuenta guarda su rol en pia_users_roles/{uid}). */
-async function uidDe(correo: string): Promise<string> {
-  const q = await db.collection('pia_users_roles').where('email', '==', correo).limit(1).get();
-  const uid = q.docs[0]?.id;
-  if (!uid) throw new Error(`No se encontró la cuenta ${correo}`);
-  return uid;
-}
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
@@ -119,10 +112,7 @@ test.beforeAll(async () => {
     const email = await crearCuenta(nombre, rol, modulos);
     cuentas.push({ nombre, email, perfil: { uid: nombre, email, nombre, rol, modulos, estado: 'active', indiceOperador: 1 } });
   }
-  // Visitas: la cuenta de administración en la lista de lectores y una búsqueda con «Reportar».
-  await cargarReglasVisitas();
-  restaurarAcceso = await respaldarAcceso();
-  await darAccesoVisitas(await uidDe(cuentas[0]!.email), 'admin');
+  // Visitas: una búsqueda con «Reportar».
   const base = { visitante: 'E2eVisitanteAyuda00001', sesion: 'E2eSesionAyuda00000001', idioma: 'es', ruta: '/es/vehiculos/' };
   eventos.push(
     await escribirEvento({ ...base, tipo: 'vista', n: 1, nuevo: true, dispositivo: 'movil', navegador: 'chrome', sistema: 'android' }),
@@ -134,7 +124,6 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   test.setTimeout(60_000);
   await borrarEventos(eventos);
-  await restaurarAcceso?.();
   await limpiar();
 });
 
@@ -237,17 +226,16 @@ const ACCIONES: Partial<Record<Pantalla, (page: Page, junta: (t: string) => void
     await dialogo.getByLabel(/^Placa/).first().fill('M0-123ABC');
     junta(await textos(page));
     // Una moto M existente: registrar la MO del mismo número pregunta «¿Es el mismo vehículo?».
-    const m = await db.collection('pia_vehiculos').orderBy('__name__').startAt('veh_M-').endAt('veh_M-\uf8ff').limit(1).get();
-    if (!m.empty) {
-      const placa = m.docs[0]!.id.slice(4);
-      await dialogo.getByLabel(/^Placa/).first().fill(`MO-${placa.slice(2)}`);
-      await dialogo.getByLabel(/^Institución/).fill('Institución E2E ayuda');
-      await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
-      const pregunta = page.getByRole('dialog', { name: '¿Es el mismo vehículo?' });
-      await expect(pregunta).toBeVisible();
-      junta(await textos(page));
-      await pregunta.getByRole('button', { name: 'Volver al formulario' }).click();
-    }
+    const [moto] = await sql("SELECT plate FROM pia_vehiculos WHERE plate LIKE 'M-%' ORDER BY plate LIMIT 1");
+    const placa = String(moto?.plate);
+    expect(placa).toMatch(/^M-\d{3}[A-Z]{3}$/);
+    await dialogo.getByLabel(/^Placa/).first().fill(`MO-${placa.slice(2)}`);
+    await dialogo.getByLabel(/^Institución/).fill('Institución E2E ayuda');
+    await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
+    const pregunta = page.getByRole('dialog', { name: '¿Es el mismo vehículo?' });
+    await expect(pregunta).toBeVisible();
+    junta(await textos(page));
+    await pregunta.getByRole('button', { name: 'Volver al formulario' }).click();
     await cerrarDialogo(page, junta);
     await recorrerPestanas(page, junta);
   },
@@ -398,6 +386,13 @@ test('las guías de tareas citan controles reales', async ({ page }) => {
   await page.getByRole('button', { name: '¿Olvidó su contraseña?' }).click();
   await esperarCalma(page);
   ingreso += ` ${await textos(page)}`;
+  // Donde se define la contraseña con el enlace: el formulario y lo que se ve si el enlace no está completo.
+  for (const fragmento of ['#token=prueba', '']) {
+    await page.goto('/ingresar/');
+    await page.goto(`/definir-contrasena/${fragmento}`);
+    await expect(page.getByRole('heading', { name: 'Definir contraseña' })).toBeVisible();
+    ingreso += ` ${await textos(page)}`;
+  }
   const todo = [...recogido.values()].flatMap((m) => [...m.values()]).join(' ') + ` ${ingreso}`;
   informe.push('\n## Guías de tareas (todas las cuentas y la pantalla de ingreso)');
   for (const g of GUIAS_TAREAS) {

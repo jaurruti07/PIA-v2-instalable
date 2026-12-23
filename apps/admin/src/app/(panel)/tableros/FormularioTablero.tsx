@@ -1,6 +1,6 @@
 'use client';
 // Formulario de un tablero de Tu Gobierno en Números. La validación real está en validarTablero
-// (@pia/datos/admin) y en firestore.rules; la fecha de actualización es automática.
+// (@pia/datos/admin), que corre en el servidor; la fecha de actualización es automática.
 import { useState } from 'react';
 import {
   CATALOGO_SUGERIDO_TABLEROS, ESTADOS_TABLERO, LIMITES_TABLERO, TIPOS_DEPENDENCIA_TABLERO, fechaActualizacionHoy,

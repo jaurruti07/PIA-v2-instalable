@@ -1,8 +1,8 @@
 // «Verificar publicación» (hallazgo A01-04 de docs/seguridad/owasp-top10.md): compara un paquete
-// público publicado con el que dan hoy las colecciones, sin Firebase (se prueba con datos sueltos).
+// público publicado con el que dan hoy las colecciones (se prueba con datos sueltos).
 
 import type { BundleKey } from '../tipos';
-import { parseBundleDoc } from '../firebase/modelo';
+import { parseBundleDoc } from '../modelo-publico';
 import type { ConteosVerificacion, VerificacionPaquete } from './admin-data';
 import { SEPARADOR_DOCUMENTO, esMapa, etiquetaCampo, identidad, nombreElemento, parVisible } from './auditoria';
 

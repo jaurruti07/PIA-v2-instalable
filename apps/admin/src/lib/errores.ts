@@ -1,6 +1,6 @@
 // Mensaje para mostrar a partir de cualquier error. Los de @pia/datos (ErrorDatos) ya vienen en
 // español y sin detalles internos; cualquier otro se reemplaza por un mensaje genérico.
-import { ErrorDatos } from '@pia/datos/admin';
+import { ErrorDatos, MENSAJES } from '@pia/datos/admin';
 
 export function mensajeError(e: unknown): string {
   if (e instanceof ErrorDatos) return e.message;
@@ -8,12 +8,13 @@ export function mensajeError(e: unknown): string {
 }
 
 /**
- * Mensaje para un formulario que sigue abierto tras el error: sin conexión, se aclara que lo escrito
- * no se perdió y que basta con volver a guardar cuando vuelva la conexión.
+ * Mensaje para un formulario que sigue abierto tras el error: si la petición no llegó a salir, se aclara que
+ * lo escrito no se perdió y que basta con volver a guardar. Si lo que faltó fue la respuesta, no se sabe si
+ * se guardó, y eso es lo que dice el mensaje del error.
  */
 export function mensajeErrorFormulario(e: unknown): string {
-  if (e instanceof ErrorDatos && e.codigo === 'sin-conexion') {
-    return 'No hay conexión a internet (o con la base de datos), así que no se guardó. Lo que escribió se conserva en este formulario: cuando vuelva la conexión, pulse «Guardar» de nuevo.';
+  if (e instanceof ErrorDatos && e.codigo === 'sin-conexion' && e.message === MENSAJES.sinConexion) {
+    return 'No hay conexión con el servidor del panel, así que no se guardó. Lo que escribió se conserva en este formulario: cuando vuelva la conexión, pulse «Guardar» de nuevo.';
   }
   return mensajeError(e);
 }

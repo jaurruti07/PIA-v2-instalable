@@ -2,7 +2,7 @@
 // falte en otro idioma se muestra en español (ver request.ts).
 //
 // Para agregar un idioma: añadirlo aquí, crear messages/<código>/ con los archivos que se tengan
-// traducidos (los que falten caen al español) y volver a compilar. Ver docs/migracion-next.md.
+// traducidos (los que falten caen al español) y volver a compilar. Ver docs/sitio-publico.md.
 
 export const IDIOMAS = ['es', 'en', 'quc', 'kek', 'cak', 'mam', 'tzj', 'poh'] as const;
 export type Idioma = (typeof IDIOMAS)[number];

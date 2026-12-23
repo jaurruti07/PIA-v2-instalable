@@ -41,7 +41,7 @@ export interface DocPortalMetricas {
 
 /** Id del único documento de métricas. */
 export const DOC_METRICAS_PORTAL = 'portal_1';
-/** Máximo de métricas (firestore.rules: metricas.size() <= 30). */
+/** Máximo de métricas (lo exige también la tabla). */
 export const MAX_METRICAS_PORTAL = 30;
 /** Más de esta cantidad de métricas visibles activa el carrusel de la portada pública. */
 export const UMBRAL_CARRUSEL_METRICAS = 4;

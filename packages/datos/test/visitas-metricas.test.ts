@@ -143,8 +143,8 @@ describe('cifras de la pantalla Visitas (juego de eventos a mano)', () => {
 
   it('CSV: la ruta del evento en lugar de la clave sola, sin apóstrofo; la protección sigue para el texto', () => {
     const csv = csvEventos([EVENTOS[0] as EventoLeido]).replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(csv[0]).toMatch(/^"fecha_guatemala","dia","ruta_evento","tipo"/);
-    expect(csv[1]).toContain(`"visitas/eventos/d20807/${EVENTOS[0]?.id ?? ''}"`);
+    expect(csv[0]).toMatch(/^"fecha_guatemala","dia","evento","ip","tipo"/);
+    expect(csv[1]).toContain(`"d20807/${EVENTOS[0]?.id ?? ''}"`);
     expect(csv[1]).not.toContain(`"'-N`);
   });
 });

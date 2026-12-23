@@ -1,4 +1,4 @@
-// «Textos e idiomas» del panel: lógica pura (sin Firebase) de las sobrescrituras de textos.
+// «Textos e idiomas» del panel: lógica pura de las sobrescrituras de textos.
 //
 // - Fuente de verdad: `pia_textos_i18n/{idioma}.{espacio}.{clave}`, un documento por sobrescritura.
 // - Publicación: paquetes `i18n_<idioma>` (traducciones) e `i18n_es_<grupo>` (español), ver
@@ -108,7 +108,7 @@ export function docASobrescritura(d: Record<string, unknown>, marca = ''): Sobre
   return { ...s, version: versionSobrescritura(s, marca) };
 }
 
-/** Sobrescritura -> documento de Firestore (sin updatedAt, que pone el servidor). */
+/** Sobrescritura -> documento (sin updatedAt, que pone el servidor). */
 export function sobrescrituraADoc(s: Omit<SobrescrituraTexto, 'version' | 'actualizadoPor' | 'actualizadoEn'>, correo: string, ahoraIso: string): Record<string, unknown> {
   return {
     docId: docIdTextoI18n(s.idioma, s.espacio, s.clave), idioma: s.idioma, espacio: s.espacio, clave: s.clave,
@@ -363,7 +363,7 @@ export function estadoCatalogoDe(c: CatalogoIdiomaGenerado): EstadoCatalogo {
 }
 
 // ---------------------------------------------------------------------------
-// API del panel (implementación Firebase en ./firebase/traducciones.ts)
+// API del panel (implementada en ./motor/traducciones.ts)
 // ---------------------------------------------------------------------------
 
 export interface VistaIdioma {

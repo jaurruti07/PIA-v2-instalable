@@ -2,12 +2,13 @@
 // guardados) se normalizan y el aviso de «guardado» dice cuántos y en qué campo. Canales: un registro
 // desechable; la colección y sus paquetes se restauran en afterAll.
 import { expect, test, type Page } from '@playwright/test';
+import type { Datos } from '../base';
 import { crearCuenta, db, ingresar, limpiar, respaldar } from './apoyo-admin';
 
 const COLECCION = 'pia_canales_integridad';
 const TABLEROS = 'pia_tableros_gobierno';
-let respaldoColeccion = new Map<string, FirebaseFirestore.DocumentData>();
-let respaldoTableros = new Map<string, FirebaseFirestore.DocumentData>();
+let respaldoColeccion = new Map<string, Datos>();
+let respaldoTableros = new Map<string, Datos>();
 
 test.describe.configure({ mode: 'serial' });
 
@@ -17,8 +18,8 @@ const nombre = `Institución E2E espacios ${Date.now().toString(36)}`;
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
-  respaldoColeccion = new Map((await db.collection(COLECCION).get()).docs.map((d) => [d.id, d.data()]));
-  respaldoTableros = new Map((await db.collection(TABLEROS).get()).docs.map((d) => [d.id, d.data()]));
+  respaldoColeccion = new Map((await db.collection(COLECCION).get()).docs.map((d) => [d.id, d.data() ?? {}]));
+  respaldoTableros = new Map((await db.collection(TABLEROS).get()).docs.map((d) => [d.id, d.data() ?? {}]));
   for (const r of ['published_data/canales', 'published_data/canales_settings', 'pia_canales_config/config_1', 'published_data/tableros']) await respaldar(r);
   operador = await crearCuenta('op-canales-espacios', 'data_operator', ['canales']);
   operadorTableros = await crearCuenta('op-tableros-espacios', 'data_operator', ['tableros']);

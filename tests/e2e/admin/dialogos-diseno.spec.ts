@@ -14,6 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { loteActual } from '../base';
+import { origenPanel } from '../lotes';
 import { crearCuenta, ingresar, limpiar } from './apoyo-admin';
 
 test.describe.configure({ mode: 'serial' });
@@ -143,7 +145,7 @@ async function cerrar(page: Page): Promise<void> {
 for (const v of VISTAS) {
   test(`diálogos de alta y edición sin controles encimados, con etiquetas y dentro de la ventana (${v.nombre})`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const contexto = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: 'http://127.0.0.1:3400' });
+    const contexto = await browser.newContext({ viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: origenPanel(loteActual()) });
     const page = await contexto.newPage();
     try {
       await ingresar(page, email);

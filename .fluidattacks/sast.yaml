@@ -1,6 +1,5 @@
-# Fluid Attacks SAST (escáner gratuito, imagen fluidattacks/sast) sobre el código NUEVO del portal.
-# Uso local y en el flujo de ejemplo docs/ejemplos/github-actions/workflows/seguridad.yml (ver
-# docs/seguridad/fluid-attacks.md):
+# Fluid Attacks SAST (escáner gratuito, imagen fluidattacks/sast) sobre el código del portal y del
+# instalador (ver docs/seguridad/fluid-attacks.md):
 #   docker run --rm -v "$PWD:/repo" -w /repo fluidattacks/sast:latest sast scan /repo/.fluidattacks/sast.yaml
 # Rutas con sintaxis de .gitignore, relativas a working_dir. node_modules y .git se omiten siempre.
 namespace: pia-portal
@@ -17,10 +16,7 @@ sast:
     - packages/
     - scripts/
     - tests/
-    - docs/ejemplos/github-actions/
-    - firestore.rules
-    - firebase.json
-    - firestore.indexes.json
+    - instalacion/
     - package.json
     - playwright.config.ts
     - eslint.config.mjs
@@ -28,6 +24,7 @@ sast:
     # Compilados y generados
     - dist/
     - dist-admin/
+    - dist-servidor/
     - apps/*/out/
     - apps/*/.next/
     - "**/*.tsbuildinfo"

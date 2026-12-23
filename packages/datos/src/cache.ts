@@ -1,4 +1,4 @@
-// Caché y reglas comunes de acceso a datos, independientes del motor (Firebase o REST).
+// Caché y reglas comunes de acceso a datos, independientes del motor de lectura.
 //
 // - Paquetes: memoria + sessionStorage con «stale-while-revalidate». La copia en caché se entrega de
 //   inmediato; si tiene más de la ventana de frescura (60 s) se vuelve a leer EN SEGUNDO PLANO y, si el

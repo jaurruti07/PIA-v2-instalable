@@ -15,7 +15,9 @@ sca:
     - package-lock.json
     - apps/publico/package.json
     - apps/admin/package.json
+    - apps/servidor/package.json
     - packages/datos/package.json
   exclude:
     - dist/
     - dist-admin/
+    - dist-servidor/

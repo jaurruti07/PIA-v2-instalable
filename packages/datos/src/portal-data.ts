@@ -1,8 +1,7 @@
 // Interfaz única de acceso a datos de las páginas públicas.
 //
-// Ningún componente importa Firebase (ni hace fetch a la API) directamente: todo pasa por un
-// `PortalData`. Esta rama lo crea con createFirebasePortalData (@pia/datos/firebase); la rama
-// autoalojada implementará un `PortalBackend` REST y reutilizará createPortalData sin tocar páginas.
+// Ningún componente hace fetch directamente: todo pasa por un `PortalData`. Lo crea createPortalData con
+// el `PortalBackend` REST de este servidor (createRestBackend, @pia/datos/autoalojado).
 
 import type { ClavePublica, InstitucionVehicular, MapaPublico, Vehiculo } from './tipos';
 
@@ -17,11 +16,11 @@ export interface GetVehicleOptions {
 }
 
 export interface PortalData {
-  /** Motor de datos: 'firebase' en esta rama, 'rest' en la autoalojada. */
+  /** Nombre del motor de datos ('rest'). */
   readonly backend: string;
 
   /**
-   * Paquete público (`published_data/{clave}` en Firestore; `GET /api/public/{clave}` en REST).
+   * Paquete público (`GET /api/publico/paquetes/{clave}`).
    * «Stale-while-revalidate»: si hay copia en caché (memoria o sessionStorage) se devuelve de
    * inmediato; si tiene más de la ventana de frescura (60 s), se vuelve a leer en segundo plano y los
    * suscriptores (subscribe) reciben el valor nuevo si cambió. Sin copia: una lectura (deduplicada).
@@ -51,8 +50,8 @@ export interface PortalData {
   invalidate(): void;
 
   /**
-   * Vehículo por placa EXACTA (una lectura; dos solo si una M/MO se resuelve con el otro tipo).
-   * Nunca lista la colección. El texto que no es placa válida resuelve null SIN tocar la red.
+   * Vehículo por placa EXACTA (el servidor prueba el otro tipo si una M/MO no está). No existe forma
+   * de listar vehículos. El texto que no es placa válida resuelve null SIN tocar la red.
    * Resuelve con el vehículo (con la placa con la que está registrado) o null; rechaza sin conexión.
    */
   getVehicleByPlate(raw: string, options?: GetVehicleOptions): Promise<Vehiculo | null>;
@@ -66,8 +65,8 @@ export interface PortalBackend {
   /** Payload crudo de un paquete (objeto o arreglo ya parseado), o null si no existe. */
   fetchBundle(key: ClavePublica): Promise<unknown>;
   /**
-   * Vehículo por placa canónica (ya normalizada). Debe probar plateCandidates(plate) en orden y
-   * devolver el primero que exista, o null. Forma JSON de Vehiculo (se valida después).
+   * Vehículo por placa canónica (ya normalizada): el primero de plateCandidates(plate) que exista, o
+   * null. Forma JSON de Vehiculo (se valida después).
    */
   fetchVehicle(canonicalPlate: string, options: GetVehicleOptions): Promise<unknown>;
 }

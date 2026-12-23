@@ -1,4 +1,4 @@
-// Directorio: Acceso al Ejecutivo (sitio Next) contra los emuladores con los datos de desarrollo
+// Directorio: Acceso al Ejecutivo (sitio Next) contra el servidor real con el contenido inicial
 // (paquete `directorio`, 67 instituciones; 14 Secretarías).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';

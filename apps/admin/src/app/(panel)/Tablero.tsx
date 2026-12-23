@@ -4,9 +4,9 @@
 // - «Pendientes»: publicación pendiente, páginas ocultas, observaciones de calidad en Canales,
 //   instituciones vehiculares sin vehículos o sin cambios en 6 meses, traducciones en borrador y, para
 //   administración, cuentas desactivadas y el estado del portal.
-// - Barato en lecturas: solo los paquetes públicos de SUS módulos (una lectura cada uno) más una
-//   consulta de instituciones sin cambios; nada de contar la flota. Se guarda en sessionStorage para la
-//   sesión (volver al inicio no lee nada) y «Actualizar» vuelve a leer. Ver lib/miTrabajo.ts.
+// - Lee poco: solo los paquetes públicos de SUS módulos más una consulta de instituciones sin cambios;
+//   nada de contar la flota. Se guarda en sessionStorage (volver al inicio no lee nada) y «Actualizar»
+//   vuelve a leer. Ver lib/miTrabajo.ts.
 // - Republicar (administración) y las exportaciones siguen aquí, en «Más acciones».
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +26,7 @@ import { descargar } from '@/lib/descargar';
 import { mensajeError } from '@/lib/errores';
 import { fecha, numero, plural } from '@/lib/formato';
 import {
-  MESES_SIN_CAMBIOS, armarMiTrabajo, haceDias, paquetesNecesarios,
+  MESES_SIN_CAMBIOS, armarMiTrabajo, haceDias, lecturaCompleta, paquetesNecesarios,
   type ClaveTarjeta, type LecturaMiTrabajo, type Pendiente
 } from '@/lib/miTrabajo';
 import { guardarCacheMiTrabajo, leerCacheMiTrabajo, olvidarMiTrabajo, type CacheMiTrabajo as Cache } from '@/lib/cacheMiTrabajo';
@@ -37,8 +37,6 @@ type ParteSitio = keyof typeof NOMBRES_PAQUETE;
 const DIFERENCIAS_VISIBLES = 5;
 /** Partes del sitio público que se pueden verificar una por una. */
 const PARTES_SITIO = Object.keys(NOMBRES_PAQUETE) as ParteSitio[];
-/** Costo medido de verificar todo (emulador con los datos de prueba: 1 680 lecturas, 20/12/2026). */
-const COSTO_VERIFICAR_TODO = 'Verificar todo el sitio lee todas las colecciones públicas: unas 1 700 lecturas de la cuota diaria con los datos actuales (medido), más un conteo de vehículos por institución.';
 
 const ICONOS: Readonly<Record<ClaveTarjeta, NombreIcono>> = {
   vehiculos: 'vehiculo', directorio: 'libro', canales: 'megafono', tableros: 'grafica', riesgo: 'alerta', metricas: 'cifras'
@@ -54,15 +52,12 @@ async function leerMiTrabajo(perfil: PerfilOperador): Promise<LecturaMiTrabajo> 
     esAdmin(perfil)
       ? datos().listarUsuarios().then((l) => l.map((u) => ({ nombre: u.nombre, email: u.email, estado: u.estado }))).catch(() => null)
       : Promise.resolve(null),
-    // Error ≠ vacío: si la bitácora no se pudo leer (p. ej. cuota agotada) se guarda el motivo.
+    // Error ≠ vacío: si la bitácora no se pudo leer (p. ej. sin conexión) se guarda el motivo.
     puedeGestionar(perfil, 'audit')
       ? datos().listarBitacora({ tamano: 7 }).then((r) => ({ entradas: r.elementos, error: '' }), (e: unknown) => ({ entradas: [], error: mensajeError(e) }))
       : Promise.resolve({ entradas: [], error: '' })
   ]);
-  // Lecturas facturables: una por paquete, una por documento devuelto (mínimo una por consulta).
-  const lecturasHechas = claves.length + (sinCambios ? Math.max(1, sinCambios.length) : 0) + (usuarios ? Math.max(1, usuarios.length) : 0)
-    + (puedeGestionar(perfil, 'audit') ? Math.max(1, actividad.entradas.length) : 0);
-  return { paquetes, paquetesConError, sinCambios, usuarios, actividad: actividad.entradas, actividadError: actividad.error, lecturas: lecturasHechas };
+  return { paquetes, paquetesConError, sinCambios, usuarios, actividad: actividad.entradas, actividadError: actividad.error };
 }
 
 export function Tablero() {
@@ -79,7 +74,7 @@ export function Tablero() {
   const [parteVerificar, setParteVerificar] = useState<ParteSitio | ''>('');
   const [cache, setCache] = useState<Cache | null>(null);
   const [error, setError] = useState('');
-  // Publicaciones pendientes: la misma fuente que el aviso de Marco (marcas guardadas en Firestore, con
+  // Publicaciones pendientes: la misma fuente que el aviso de Marco (marcas guardadas en la base, con
   // desde cuándo y quién), así el inicio y el aviso dicen lo mismo; se actualiza al cambiar.
   const [pendientesPub, setPendientesPub] = useState<PublicacionPendiente[]>(() => datos().publicacionesPendientes());
   const [ahora, setAhora] = useState(() => new Date());
@@ -96,7 +91,10 @@ export function Tablero() {
       // «Actualizar» también vuelve a leer las marcas de publicación pendiente.
       if (forzar) await datos().actualizarPendientes().catch(() => undefined);
       const nueva: Cache = { uid: perfil.uid, leido: new Date().toISOString(), lectura: await leerMiTrabajo(perfil) };
-      guardarCacheMiTrabajo(nueva);
+      // Con algo sin leer (red cortada, página recargada a media lectura) no se guarda: la próxima vez se
+      // lee de nuevo, en lugar de repetir el aviso toda la sesión.
+      if (lecturaCompleta(perfil, nueva.lectura)) guardarCacheMiTrabajo(nueva);
+      else olvidarMiTrabajo();
       setCache(nueva);
       setAhora(new Date());
       setRecienActualizado(forzar);
@@ -177,8 +175,8 @@ export function Tablero() {
     const ok = await confirmar({
       titulo: 'Verificar publicación',
       mensaje: parte
-        ? `Se recalcula «${NOMBRES_PAQUETE[parte]}» desde los datos del panel, SIN publicar nada, y se compara con lo publicado. Lee las colecciones de esa parte (una lectura por registro${parte === 'vehiculos_instituciones' ? ', más un conteo de vehículos por institución' : ''}); el resultado dice cuántas fueron. Queda anotado en la bitácora.`
-        : `Se recalcula todo lo que muestra el sitio público desde los datos del panel, SIN publicar nada, y se compara con lo publicado. ${COSTO_VERIFICAR_TODO} Para gastar menos, elija una sola parte. Queda anotado en la bitácora.`,
+        ? `Se recalcula «${NOMBRES_PAQUETE[parte]}» desde los datos del panel, SIN publicar nada, y se compara con lo publicado. Queda anotado en la bitácora.`
+        : `Se recalcula todo lo que muestra el sitio público desde los datos del panel, SIN publicar nada, y se compara con lo publicado. Puede tardar unos segundos; para que sea más rápido, elija una sola parte. Queda anotado en la bitácora.`,
       accion: 'Verificar'
     });
     if (!ok) return;
@@ -218,11 +216,11 @@ export function Tablero() {
     }
   };
 
-  // Flota completa (solo administración; exportarTodo ya no la incluye): cuesta una lectura por vehículo.
+  // Flota completa (solo administración; exportarTodo ya no la incluye).
   const descargarFlota = async () => {
     const ok = await confirmar({
       titulo: 'Exportar la flota completa',
-      mensaje: 'La flota completa son unas 4 700 placas: descargarla cuesta una lectura por vehículo (~9 % de la cuota diaria gratuita de Firestore, que se renueva a la medianoche hora del Pacífico, 01:00–02:00 en Guatemala). Úsela solo para respaldos. El archivo lleva chasis y motor (datos internos). La descarga queda registrada en la bitácora.',
+      mensaje: 'El archivo JSON lleva todos los vehículos del portal, con la institución de cada uno. Úselo solo para respaldos: la ciudadanía consulta placa por placa, nunca la lista completa. La descarga queda registrada en la bitácora.',
       accion: 'Descargar'
     });
     if (!ok) return;
@@ -276,12 +274,12 @@ export function Tablero() {
       {admin && verificarAbierto ? (
         <section aria-labelledby="titulo-verificar" data-prueba="panel-verificacion">
           <h2 className="titulo-bloque" id="titulo-verificar">Verificar publicación</h2>
-          <p className="tenue">Compara lo que muestra el sitio público con lo que dan hoy los datos del panel, sin publicar nada. {COSTO_VERIFICAR_TODO} Una sola parte lee solo sus colecciones.</p>
+          <p className="tenue">Compara lo que muestra el sitio público con lo que dan hoy los datos del panel, sin publicar nada. Verificar todo el sitio puede tardar unos segundos.</p>
           <form className="filtros" onSubmit={(e) => { e.preventDefault(); void verificar(); }}>
             <div className="campo">
               <label htmlFor="parte-verificar">Qué verificar</label>
               <select id="parte-verificar" value={parteVerificar} onChange={(e) => setParteVerificar(e.target.value as ParteSitio | '')}>
-                <option value="">Todo el sitio público (unas 1 700 lecturas)</option>
+                <option value="">Todo el sitio público</option>
                 {PARTES_SITIO.map((k) => <option key={k} value={k}>{NOMBRES_PAQUETE[k]}</option>)}
               </select>
             </div>
@@ -294,7 +292,6 @@ export function Tablero() {
         <section aria-labelledby="titulo-verificacion" data-prueba="resultado-verificacion">
           <h2 className="titulo-bloque" id="titulo-verificacion">Verificación de la publicación</h2>
           <p className="tenue">
-            {plural(verificacion.lecturas, 'lectura', 'lecturas')} de la cuota diaria.{' '}
             {verificacion.anotada ? 'Anotada en la bitácora.' : 'No se pudo anotar en la bitácora.'}{' '}
             «No coincide» = el sitio muestra algo distinto de lo que dan los datos del panel: un cambio sin publicar o un paquete escrito fuera del panel. «Republicar datos públicos» lo corrige; la bitácora dice quién publicó cada parte.
           </p>
@@ -337,7 +334,7 @@ export function Tablero() {
       ) : null}
       <p className="tenue estado-lectura" role="status" data-prueba="estado-inicio">
         {cache
-          ? `${recienActualizado ? 'Datos actualizados' : 'Datos leídos'} el ${fecha(cache.leido).replace(/\.$/, '')}.${admin && cache.lectura.lecturas ? ` Esta consulta usó ${plural(cache.lectura.lecturas, 'lectura', 'lecturas')} de la cuota diaria de la base de datos.` : ''} Se guardan mientras dure la sesión; use «Actualizar» para leer de nuevo.`
+          ? `${recienActualizado ? 'Datos actualizados' : 'Datos leídos'} el ${fecha(cache.leido).replace(/\.$/, '')}. Se conservan mientras esta pestaña esté abierta; use «Actualizar» para leer de nuevo.`
           : ocupado === 'leer' ? 'Cargando…' : ''}
       </p>
 

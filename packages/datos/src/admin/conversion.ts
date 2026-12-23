@@ -1,4 +1,4 @@
-// Conversión de valores para los documentos de Firestore (lado de escritura).
+// Conversión de valores para los documentos guardados (lado de escritura).
 //
 // Misma semántica que las utilidades internas del modelo heredado (js/firebase/model.js, ya borrado):
 // `str` aplica String() a cualquier valor (un número o un booleano se guardan como texto) y `int`

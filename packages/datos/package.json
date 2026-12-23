@@ -7,29 +7,27 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./firebase": "./src/firebase/index.ts",
     "./admin": "./src/admin/index.ts",
-    "./admin/firebase": "./src/admin/firebase/index.ts",
+    "./admin/almacen": "./src/admin/almacen.ts",
+    "./admin/motor": "./src/admin/motor/index.ts",
     "./admin/servidor": "./src/admin/servidor/index.ts",
-    "./visitas": "./src/visitas/index.ts",
-    "./visitas/firebase": "./src/visitas/firebase.ts"
+    "./autoalojado": "./src/autoalojado/index.ts",
+    "./visitas": "./src/visitas/index.ts"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:emulador": "PIA_PRUEBAS_EMULADOR=1 vitest run integracion"
+    "test:integracion": "PIA_PRUEBAS_BD=1 vitest run integracion"
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",
     "fflate": "^0.8.4",
-    "firebase": "^13.5.1",
     "read-excel-file": "^9.3.29",
     "write-excel-file": "^4.1.20"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2",
-    "firebase-admin": "^14.7.0"
+    "vitest": "^5.1.2"
   }
 }

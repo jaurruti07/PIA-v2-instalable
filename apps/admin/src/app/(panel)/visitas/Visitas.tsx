@@ -1,19 +1,19 @@
 'use client';
-// Auditoría de visitas del sitio público (docs/auditoria-de-visitas.md). Los eventos están en Realtime
-// Database, un nodo por día de Guatemala; esta pantalla descarga los días del rango elegido (una lectura
-// por día, hasta DIAS_MAXIMOS_CONSULTA) y calcula todo en el navegador: totales, páginas, procedencia,
-// equipos, placas consultadas, placas con intención de denuncia y el recorrido de cada sesión.
+// Auditoría de visitas del sitio público (docs/auditoria-de-visitas.md). Los eventos están en la base del
+// portal; esta pantalla descarga los días (de Guatemala) del rango elegido, hasta DIAS_MAXIMOS_CONSULTA, y
+// calcula todo en el navegador: totales, páginas, procedencia, equipos, placas consultadas, placas con
+// intención de denuncia y el recorrido de cada sesión.
 //
-// Quién lee lo deciden las reglas (database.rules.json) con la lista /visitas_acceso, no los roles de
-// Firestore. Al abrir la pantalla, un administrador reconcilia esa lista con los usuarios del panel.
-// Exportar y depurar quedan anotados en la bitácora; depurar es solo de administración, pide escribir
-// una palabra y nunca toca los últimos DIAS_PROTEGIDOS días (las reglas tampoco lo permiten).
+// Quién lee lo decide el servidor con el perfil de la cuenta (administración, o el módulo «Visitas»
+// asignado a propósito). Exportar y depurar quedan anotados en la bitácora; depurar es solo de
+// administración, pide escribir una palabra y nunca toca los últimos DIAS_PROTEGIDOS días (el servidor
+// tampoco lo permite).
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { nombreArchivoPantalla } from '@pia/datos/admin';
 import {
   DIAS_MAXIMOS_CONSULTA, DIAS_PROTEGIDOS, csvEventos, diaDeFecha, fechaDeDia, fechaHoraGuatemala, numeroDeClave,
-  numeroDia, recorridoSesion, resumirVisitas, SIN_PROCEDENCIA, type Cuenta, type CuentaAccion, type Depuracion,
-  type EventoLeido, type OrigenLeido, type PlacaConsultada, type PlacaDenunciada, type ResumenSesion, type RolVisitas
+  numeroDia, recorridoSesion, resumirVisitas, rolVisitasEsperado, SIN_PROCEDENCIA, type AvanceLectura, type Cuenta, type CuentaAccion, type Depuracion,
+  type EventoLeido, type OrigenLeido, type PlacaConsultada, type PlacaDenunciada, type ResumenSesion
 } from '@pia/datos/visitas';
 import { useAvisos } from '@/components/Avisos';
 import { useConfirmar } from '@/components/Confirmar';
@@ -30,9 +30,8 @@ import { numero, plural } from '@/lib/formato';
 import './visitas.css';
 
 type Pestana = 'resumen' | 'placas' | 'procedencia' | 'sesiones' | 'datos';
-type Acceso = { tipo: 'cargando' } | { tipo: 'sin-configurar' } | { tipo: 'sin-acceso'; detalle: string } | { tipo: 'ok'; rol: RolVisitas };
 
-/** Por encima de esto se pide confirmar antes de descargar (cada día es una lectura completa del día). */
+/** Por encima de esto se pide confirmar antes de descargar (llegan todos los eventos de cada día). */
 const DIAS_AVISO = 31;
 const SESIONES_MOSTRADAS = 300;
 const PALABRA_DEPURAR = 'DEPURAR';
@@ -67,7 +66,6 @@ const duracion = (ms: number | null | undefined) => {
   const s = Math.round(ms / 1000);
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
 };
-const kb = (bytes: number) => (bytes < 1024 * 1024 ? `${numero(Math.ceil(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 const corto = (id: string) => id.slice(0, 6);
 
 function TonoResultado({ r }: { r: string }) {
@@ -131,12 +129,12 @@ export function Visitas() {
   const perfil = sesionActual.tipo === 'activo' ? sesionActual.perfil : null;
   const idDesde = useId();
   const idHasta = useId();
-  const [acceso, setAcceso] = useState<Acceso>(() => (visitas().configurada ? { tipo: 'cargando' } : { tipo: 'sin-configurar' }));
+  const rol = rolVisitasEsperado(perfil);
   const [desde, setDesde] = useState(() => fechaDeDia(hoy() - 6));
   const [hasta, setHasta] = useState(() => fechaDeDia(hoy()));
   const [eventos, setEventos] = useState<EventoLeido[] | null>(null);
-  const [consultado, setConsultado] = useState<{ desde: number; hasta: number; bytes: number; ahora: number } | null>(null);
-  const [avance, setAvance] = useState<{ hechos: number; total: number; bytes: number } | null>(null);
+  const [consultado, setConsultado] = useState<{ desde: number; hasta: number; ahora: number; completa: boolean } | null>(null);
+  const [avance, setAvance] = useState<AvanceLectura | null>(null);
   const [error, setError] = useState('');
   const [pestana, setPestana] = useState<Pestana>('resumen');
   const [filtroSesion, setFiltroSesion] = useState('');
@@ -150,12 +148,12 @@ export function Visitas() {
     const c = new AbortController();
     cancelar.current = c;
     setError('');
-    setAvance({ hechos: 0, total: h - d + 1, bytes: 0 });
+    setAvance({ hechos: 0, total: h - d + 1 });
     try {
       const r = await visitas().leerDias(d, h, { senal: c.signal, alAvanzar: setAvance });
       if (c.signal.aborted) return;
       setEventos(r.eventos);
-      setConsultado({ desde: d, hasta: h, bytes: r.bytes, ahora: Date.now() });
+      setConsultado({ desde: d, hasta: h, ahora: Date.now(), completa: r.completa });
       setSesionAbierta(null);
     } catch (e) {
       if (!c.signal.aborted) setError(mensajeError(e));
@@ -169,40 +167,13 @@ export function Visitas() {
 
   useEffect(() => () => cancelar.current?.abort(), []);
 
-  // Acceso: entrada propia en /visitas_acceso; un administrador reconcilia la lista con los usuarios.
-  // Con acceso, primera consulta: los últimos 7 días.
+  // Al abrir se consultan los últimos 7 días.
+  const conAcceso = rol !== null;
   useEffect(() => {
-    const v = visitas();
-    if (!perfil || !v.configurada) return;
-    let vivo = true;
-    void (async () => {
-      try {
-        const rol = await v.miAcceso();
-        if (!vivo) return;
-        if (!rol) {
-          setAcceso({ tipo: 'sin-acceso', detalle: perfil.rol === 'admin'
-            ? 'Su cuenta de administración todavía no está en la lista de lectores de visitas. Otro administrador la agrega al abrir esta pantalla, o el equipo técnico con «npm run visitas:acceso».'
-            : 'Su cuenta todavía no está en la lista de lectores de visitas. Se agrega cuando un administrador abre esta pantalla.' });
-          return;
-        }
-        setAcceso({ tipo: 'ok', rol });
-        void consultar(hoy() - 6, hoy());
-        if (rol === 'admin' && perfil.rol === 'admin') {
-          try {
-            const r = await v.reconciliarAcceso(await datos().listarUsuarios(), perfil.uid);
-            if (vivo && r.puestos + r.quitados > 0) {
-              avisar(`Acceso a «Visitas» actualizado: ${plural(r.puestos, 'cuenta agregada o cambiada', 'cuentas agregadas o cambiadas')}, ${plural(r.quitados, 'quitada', 'quitadas')}.`, 'exito');
-            }
-          } catch (e) {
-            if (vivo) avisar(`No se pudo revisar la lista de lectores de visitas: ${mensajeError(e)}`, 'error');
-          }
-        }
-      } catch (e) {
-        if (vivo) setAcceso({ tipo: 'sin-acceso', detalle: mensajeError(e) });
-      }
-    })();
-    return () => { vivo = false; };
-  }, [perfil, avisar, consultar]);
+    if (!conAcceso) return;
+    const t = window.setTimeout(() => { void consultar(hoy() - 6, hoy()); }, 0);
+    return () => window.clearTimeout(t);
+  }, [conAcceso, consultar]);
 
   const dDesde = diaDeFecha(desde);
   const dHasta = diaDeFecha(hasta);
@@ -218,7 +189,7 @@ export function Visitas() {
     if (errorRango || dDesde === null || dHasta === null) return;
     if (dias > DIAS_AVISO && !await confirmar({
       titulo: 'Rango amplio',
-      mensaje: `Va a descargar ${dias} días de visitas (una lectura por día). Con mucho tráfico puede tardar y gastar parte de la cuota mensual de descarga de la base. ¿Continuar?`,
+      mensaje: `Va a descargar ${dias} días de visitas. Con mucho tráfico puede tardar. ¿Continuar?`,
       accion: 'Consultar'
     })) return;
     void consultar(dDesde, dHasta);
@@ -232,16 +203,18 @@ export function Visitas() {
   const exportar = (formato: 'csv' | 'json') => {
     if (!eventos || !consultado) return;
     const ordenados = [...eventos].sort((a, b) => a.ts - b.ts);
-    const extra = [fechaDeDia(consultado.desde), fechaDeDia(consultado.hasta)];
+    // Un archivo incompleto lo dice en su nombre, en el aviso y en la bitácora.
+    const extra = [fechaDeDia(consultado.desde), fechaDeDia(consultado.hasta), ...(consultado.completa ? [] : ['incompleto'])];
     if (formato === 'csv') descargar(nombreArchivoPantalla('visitas', 'csv', extra), csvEventos(ordenados), 'text/csv;charset=utf-8');
     else descargar(nombreArchivoPantalla('visitas', 'json', extra), JSON.stringify(ordenados, null, 2), 'application/json');
-    const que = `Visitas exportadas en ${formato.toUpperCase()}: ${ordenados.length} eventos del ${rango}.`;
+    const que = `Visitas exportadas en ${formato.toUpperCase()}: ${ordenados.length} eventos del ${rango}${consultado.completa ? '' : ' (incompleto: quedó parte del rango sin leer)'}.`;
+    const hecho = `Se exportaron ${ordenados.length} eventos${consultado.completa ? '' : ', pero el archivo está incompleto: quedó parte del rango sin leer'}.`;
     void datos().registrarExportacion('visitas', que).then((ok) => {
-      avisar(ok ? `Se exportaron ${ordenados.length} eventos.` : `Se exportaron ${ordenados.length} eventos. Aviso: no se pudo anotar la exportación en la bitácora.`, ok ? 'exito' : 'error');
-    }, () => avisar(`Se exportaron ${ordenados.length} eventos. Aviso: no se pudo anotar la exportación en la bitácora.`, 'error'));
+      avisar(ok ? hecho : `${hecho} Aviso: no se pudo anotar la exportación en la bitácora.`, ok ? 'exito' : 'error');
+    }, () => avisar(`${hecho} Aviso: no se pudo anotar la exportación en la bitácora.`, 'error'));
   };
 
-  const esAdminVisitas = acceso.tipo === 'ok' && acceso.rol === 'admin';
+  const esAdminVisitas = rol === 'admin';
   const pestanas = [
     { id: 'resumen' as const, nombre: 'Resumen', icono: 'cifras' as const },
     { id: 'placas' as const, nombre: 'Placas', icono: 'vehiculo' as const },
@@ -253,32 +226,14 @@ export function Visitas() {
   const encabezado = (
     <EncabezadoPagina
       titulo="Visitas del sitio público"
-      descripcion="Auditoría de uso del portal ciudadano: páginas, placas consultadas, placas con intención de denuncia y recorrido de cada sesión. Sin nombres, correos ni direcciones IP."
+      descripcion="Auditoría de uso del portal ciudadano: páginas, placas consultadas, placas con intención de denuncia y recorrido de cada sesión. Sin nombres ni correos; la dirección IP solo aparece si el servidor está configurado para guardarla."
       sitioPublico={false}
       masAcciones={resumen ? <BotonesExportar onExportar={exportar} deshabilitado={!eventos?.length} unidad="eventos" /> : undefined}
     />
   );
 
-  if (acceso.tipo !== 'ok') {
-    return (
-      <section className="seccion visitas">
-        {encabezado}
-        {acceso.tipo === 'cargando' ? <p className="tenue" role="status">Comprobando el acceso…</p> : null}
-        {acceso.tipo === 'sin-configurar' ? (
-          <div className="panel aviso-visitas" role="status">
-            <h2>La auditoría de visitas no está configurada en este entorno</h2>
-            <p>Falta la base de Realtime Database (<code>databaseURL</code> en la configuración del entorno). El sitio público no registra visitas hasta que se configure; el resto del panel funciona igual. Pasos en <code>docs/auditoria-de-visitas.md</code>.</p>
-          </div>
-        ) : null}
-        {acceso.tipo === 'sin-acceso' ? (
-          <div className="panel aviso-visitas" role="alert">
-            <h2>Sin acceso a las visitas</h2>
-            <p>{acceso.detalle}</p>
-          </div>
-        ) : null}
-      </section>
-    );
-  }
+  // La guardia del menú ya no deja llegar aquí sin permiso; el servidor lo comprueba en cada petición.
+  if (!conAcceso) return <section className="seccion visitas">{encabezado}</section>;
 
   return (
     <section className="seccion visitas">
@@ -299,19 +254,26 @@ export function Visitas() {
           {avance ? <button type="button" className="boton secundario" onClick={() => cancelar.current?.abort()}>Detener</button> : null}
         </div>
         <p className={`nota-rango${errorRango ? ' error-formulario' : ' tenue'}`} aria-live="polite">
-          {errorRango || `${dias} ${dias === 1 ? 'día' : 'días'} = ${dias} ${dias === 1 ? 'lectura' : 'lecturas'} (máximo ${DIAS_MAXIMOS_CONSULTA}). Fechas en hora de Guatemala.`}
+          {errorRango || `${plural(dias, 'día', 'días')} (máximo ${DIAS_MAXIMOS_CONSULTA}). Fechas en hora de Guatemala.`}
         </p>
       </form>
       {avance ? (
         <div className="progreso-visitas" role="status">
           <progress max={avance.total} value={avance.hechos} aria-label="Días descargados" />
-          <span>{avance.hechos} de {avance.total} días · {kb(avance.bytes)} descargados</span>
+          <span>{avance.hechos} de {avance.total} días</span>
         </div>
       ) : null}
       {error ? <p className="error-formulario" role="alert">{error}</p> : null}
       {consultado && resumen ? (
         <p className="tenue resumen-consulta" data-prueba="consulta-visitas">
-          Del {rango}: {numero(resumen.eventos)} eventos · {kb(consultado.bytes)} descargados.
+          Del {rango}: {plural(resumen.eventos, 'evento', 'eventos')}{consultado.completa ? '' : ' leídos (consulta incompleta)'}.
+        </p>
+      ) : null}
+      {consultado && resumen && !consultado.completa ? (
+        <p className="aviso-fijo aviso-error" role="alert" data-prueba="visitas-incompletas">
+          <strong>Estas cifras no son el total.</strong> La consulta llegó al máximo de eventos que esta pantalla descarga y parte del
+          rango quedó sin leer: las tarjetas, las tablas, los recorridos y lo que exporte solo cuentan los {numero(resumen.eventos)} eventos
+          leídos. {consultado.hasta > consultado.desde ? 'Elija menos días y consulte de nuevo.' : 'Para ver ese día completo, pida los datos a quien administra el servidor.'}
         </p>
       ) : null}
 
@@ -333,10 +295,10 @@ export function Visitas() {
             dentro del rango cuenta en los dos, por eso no suman el total.
           </p>
           <p className="tenue definiciones-visitas" data-prueba="nota-google-analytics">
-            Esta pantalla es la auditoría propia del portal: cuenta a todos los visitantes y es el registro oficial. El sitio público
-            también envía a Google Analytics, solo de quienes lo aceptan y sin placas, las páginas y las acciones; sus informes están
-            en <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Google Analytics</a> (o en la consola de
-            Firebase → Analytics). Sus cifras serán menores y no coincidirán con estas: ver docs/google-analytics.md.
+            Esta pantalla es la auditoría propia del portal: cuenta a todos los visitantes y es el registro oficial. Si el sitio público
+            se compiló con Google Analytics, también le envía, solo de quienes lo aceptan y sin placas, las páginas y las acciones; esos
+            informes están en <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Google Analytics</a>.
+            Sus cifras serán menores y no coincidirán con estas: ver docs/google-analytics.md.
           </p>
 
           <Pestanas pestanas={pestanas} activa={pestana} onCambiar={setPestana} etiqueta="Vistas de la auditoría" prefijo="visitas" />
@@ -395,7 +357,7 @@ export function Visitas() {
             {pestana === 'datos' && esAdminVisitas ? (
               <div className="panel">
                 <h2>Conservación de los datos</h2>
-                <p>Las visitas se guardan hasta que alguien las depure. Depurar borra para siempre los días más antiguos que el plazo que usted elija (de {MESES[0]} a {MESES[MESES.length - 1]} meses): los últimos {MESES[0]} meses se conservan siempre, y aunque alguien saltara el panel, las reglas de la base impiden borrar los últimos {DIAS_PROTEGIDOS} días. Antes de depurar, exporte el rango si lo necesita conservar.</p>
+                <p>Las visitas se guardan hasta que alguien las depure. Depurar borra para siempre los días más antiguos que el plazo que usted elija (de {MESES[0]} a {MESES[MESES.length - 1]} meses): los últimos {MESES[0]} meses se conservan siempre, y el servidor no acepta borrar los últimos {DIAS_PROTEGIDOS} días, lo pida quien lo pida. Antes de depurar, exporte el rango si lo necesita conservar; si la consulta sale incompleta, expórtelo por partes, con menos días.</p>
                 <button type="button" className="boton peligro" onClick={() => setDepurar(true)}><Icono nombre="papelera" />Depurar visitas antiguas…</button>
                 <ListaDepuraciones version={versionDepuraciones} />
               </div>
@@ -528,6 +490,7 @@ function PestanaSesiones({ sesiones, filtro, onFiltro, abierta, onAbrir, recorri
                   {e.resultado ? <> · {NOMBRES_RESULTADO[e.resultado]}</> : null}
                   {e.detalle ? <> · {NOMBRES_DETALLE[e.detalle] ?? e.detalle}</> : null}
                   {typeof e.ms === 'number' ? <> · {duracion(e.ms)} en la página</> : null}
+                  {e.ip ? <> · IP {e.ip}</> : null}
                 </span>
               </li>
             ))}
@@ -558,9 +521,8 @@ function PestanaSesiones({ sesiones, filtro, onFiltro, abierta, onAbrir, recorri
 }
 
 /**
- * Días depurados: la base guarda una marca por día (quién y cuándo) en la misma escritura que lo borra,
- * y las reglas no dejan borrar sin ella ni quitarla después. Así queda rastro aunque el borrado se haga
- * por la API, fuera de esta pantalla (la bitácora solo anota lo que pasa por el panel).
+ * Días depurados: el servidor guarda una marca por día (quién y cuándo) y la entrada de la bitácora en la
+ * misma transacción que lo borra, y ninguna de las dos se puede quitar desde el panel.
  */
 function ListaDepuraciones({ version }: { version: number }) {
   const [lista, setLista] = useState<Depuracion[] | null>(null);
@@ -622,8 +584,7 @@ function FormularioDepurar({ onTerminar }: { onTerminar: () => void }) {
       const primero = borrados[0];
       const ultimo = borrados.at(-1);
       const detalle = `Visitas depuradas: ${borrados.length} ${borrados.length === 1 ? 'día anterior' : 'días anteriores'} al ${fechaDeDia(corte)}${primero && ultimo ? ` (del ${fechaDeDia(numeroDeClave(primero) ?? 0)} al ${fechaDeDia(numeroDeClave(ultimo) ?? 0)})` : ''}.`;
-      const ok = await datos().registrarAccion('visitas', 'DEPURACIÓN DE VISITAS', detalle).catch(() => false);
-      avisar(ok ? `${detalle}` : `${detalle} Aviso: no se pudo anotar en la bitácora.`, ok ? 'exito' : 'error');
+      avisar(detalle, 'exito');
       onTerminar();
     } catch (err) {
       setError(mensajeError(err));

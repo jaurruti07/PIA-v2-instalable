@@ -112,7 +112,7 @@ describe('bitácora = auditLogToDoc / auditLogDocToJson', () => {
     expect(rutas).toEqual([]);
     expect(valores).toEqual({ antes: {}, despues: {} });
     expect({ ...nuevo, data: comunes }).toEqual(heredado('auditLogToDoc', e));
-    const { cambios: _c, cambiosDeclarados: _d, valores: _v, rutas: _r, ...vista } = docABitacora({ ...nuevo.data });
+    const { cambios: _c, otrosCambios: _d, valores: _v, rutas: _r, ...vista } = docABitacora({ ...nuevo.data });
     // Diferencia deliberada (2.ª ronda): la fecha es SOLO la del servidor (`updatedAt`); el heredado
     // mostraba `timestamp_iso`, que escribe el navegador.
     expect(vista.timestamp).toBe('');

@@ -1,0 +1,121 @@
+# PIA autoalojado con Docker Compose: PostgreSQL, migraciones y servidor. El proxy inverso con TLS va aparte.
+# Guía: docs/despliegue-autoalojado.md, «Camino A: Docker».
+#
+# Lo que cambia de una instalación a otra NO se edita aquí (una actualización reemplaza este archivo): se pone
+# en un archivo `.env` junto a este, que Docker Compose lee solo, o en variables de entorno.
+#
+#   PIA_CONFIGURACION   carpeta con pia.env, pia-migraciones.env y bd-superusuario.clave   (/etc/pia)
+#   PIA_DATOS           carpeta con los archivos que se cargan (flota, respaldos)           (/var/lib/pia/datos)
+#   PIA_PUBLICO_EN      dirección y puerto del equipo para el sitio público                 (127.0.0.1:8080)
+#   PIA_PANEL_EN        dirección y puerto del equipo para el panel                         (127.0.0.1:8081)
+#   PIA_VERSION         etiqueta de la imagen                                               (local)
+#
+# ATENCIÓN: Docker abre los puertos publicados por encima de ufw. Si el proxy está en otra máquina, use una
+# dirección interna (10.0.0.5:8081), nunca 0.0.0.0.
+name: pia
+
+x-pia: &pia
+  image: pia-autoalojado:${PIA_VERSION:-local}
+  build:
+    context: ../..
+    dockerfile: instalacion/docker/Dockerfile
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &registros
+    driver: json-file
+    options: { max-size: 20m, max-file: "10" }
+
+services:
+  base:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /etc/pia/bd-superusuario.clave
+      # Detecta daños del disco en los archivos de la base.
+      POSTGRES_INITDB_ARGS: --data-checksums
+      PIA_RAIZ: /pia
+      # Zona horaria de los registros; las fechas se guardan siempre con su zona.
+      TZ: America/Guatemala
+    volumes:
+      - datos_base:/var/lib/postgresql/data
+      - ${PIA_CONFIGURACION:-/etc/pia}/bd-superusuario.clave:/etc/pia/bd-superusuario.clave:ro
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia.env:/etc/pia/pia.env:ro
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia-migraciones.env:/etc/pia/pia-migraciones.env:ro
+      # Crea las cuentas y la base la primera vez (solo con el volumen vacío).
+      - ../crear-base.sh:/docker-entrypoint-initdb.d/crear-base.sh:ro
+      - ../../dist-servidor/roles.sql:/pia/dist-servidor/roles.sql:ro
+    # Sin `ports`: la base no se publica, ni siquiera en este equipo.
+    networks: [interna]
+    shm_size: 128m
+    stop_grace_period: 1m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Por TCP: mientras se crea la base, PostgreSQL solo atiende por el socket y todavía no está listo.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, postgres]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    logging: *registros
+
+  # Corre una vez en cada `up`, antes que el servidor. Es la única parte, con `herramientas`, que conoce la
+  # conexión del dueño de la base.
+  migrar:
+    <<: *pia
+    command: [pia-comando, migrar]
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on:
+      base: { condition: service_healthy }
+    volumes:
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia.env:/etc/pia/pia.env:ro
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia-migraciones.env:/etc/pia/pia-migraciones.env:ro
+    networks: [interna]
+
+  servidor:
+    <<: *pia
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    depends_on:
+      base: { condition: service_healthy }
+      migrar: { condition: service_completed_successfully }
+    environment:
+      # Dentro del contenedor hay que escuchar en todas sus direcciones; hacia afuera manda `ports`. Estos tres
+      # valores tienen prioridad sobre pia.env.
+      PIA_ESCUCHAR: 0.0.0.0
+      PIA_PUERTO_PUBLICO: "8080"
+      PIA_PUERTO_PANEL: "8081"
+    volumes:
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia.env:/etc/pia/pia.env:ro
+    ports:
+      - "${PIA_PUBLICO_EN:-127.0.0.1:8080}:8080"
+      - "${PIA_PANEL_EN:-127.0.0.1:8081}:8081"
+    # `externa` es para publicar los puertos y salir al SMTP.
+    networks: [interna, externa]
+
+  # Comandos sueltos: docker compose run --rm herramientas <comando> …
+  herramientas:
+    <<: *pia
+    profiles: [herramientas]
+    entrypoint: [pia-comando]
+    command: []
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on:
+      base: { condition: service_healthy }
+    volumes:
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia.env:/etc/pia/pia.env:ro
+      - ${PIA_CONFIGURACION:-/etc/pia}/pia-migraciones.env:/etc/pia/pia-migraciones.env:ro
+      - ${PIA_DATOS:-/var/lib/pia/datos}:/datos
+    networks: [interna]
+
+networks:
+  interna:
+    internal: true
+  externa:
+
+volumes:
+  datos_base:

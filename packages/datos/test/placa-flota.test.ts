@@ -2,36 +2,35 @@
 //
 // La lista de prefijos sale de ./fixtures/prefijos-flota.json (resumen de salida/vehiculos_publicos.json;
 // la prueba no lee el archivo de la flota). Para cada placa de ejemplo se recorre el camino real:
-// 1. el cargador (scripts/firebase/cargar-vehiculos.mjs) solo acepta placas con normalizePlate(p) === p
+// 1. el cargador (`cargar-vehiculos`) solo acepta placas con normalizePlate(p) === p
 //    y les da el id de vehiculoADoc (`veh_<placa>`);
 // 2. el sitio público (BusquedaPlaca.tsx: formatPlateInput -> normalizePlate -> getVehicleByPlate) lee
-//    con el motor Firebase real (createFirebasePortalData), con Firestore simulado en memoria;
+//    con el cliente REST real (createRestBackend), con el servidor simulado en memoria;
 // 3. el panel (busquedaPlaca) arma la consulta con tipo (rango de ids) o sin tipo (`in` sobre ids).
-import type * as FirestoreLite from 'firebase/firestore/lite';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { createPortalData } from '../src';
+import { COLECCIONES, MAX_PLACAS_SIN_TIPO, TIPOS_PLACA, busquedaPlaca, vehiculoADoc } from '../src/admin';
+import { createRestBackend } from '../src/autoalojado';
+import { vehicleDocToJson } from '../src/modelo-publico';
+import {
+  formatPlateInput, normalizePlate, plateCandidates, TIPOS_PLACA_CATALOGADOS, TIPOS_PLACA_CONOCIDOS, TIPOS_PLACA_NO_CATALOGADOS
+} from '../src/placa';
 import prefijosFlota from './fixtures/prefijos-flota.json';
 
-const memoria = vi.hoisted(() => ({ docs: new Map<string, unknown>(), lecturas: [] as string[] }));
+const memoria = { docs: new Map<string, unknown>(), lecturas: [] as string[], pedidos: [] as string[] };
 
-vi.mock('firebase/firestore/lite', async (original) => {
-  const real = await original<typeof FirestoreLite>();
-  return {
-    ...real,
-    getFirestore: () => ({}),
-    connectFirestoreEmulator: () => undefined,
-    doc: (_db: unknown, ...partes: string[]) => ({ path: partes.join('/') }),
-    getDoc: (ref: { path: string }) => {
-      memoria.lecturas.push(ref.path);
-      const data = memoria.docs.get(ref.path);
-      return Promise.resolve({ exists: () => data !== undefined, data: () => data });
-    }
-  };
-});
-
-const { formatPlateInput, normalizePlate, plateCandidates, TIPOS_PLACA_CATALOGADOS, TIPOS_PLACA_CONOCIDOS, TIPOS_PLACA_NO_CATALOGADOS } =
-  await import('../src/placa');
-const { createFirebasePortalData } = await import('../src/firebase');
-const { COLECCIONES, MAX_PLACAS_SIN_TIPO, TIPOS_PLACA, busquedaPlaca, vehiculoADoc } = await import('../src/admin');
+/** `GET /api/publico/vehiculos/:placa` como lo define el contrato: el primero de plateCandidates que exista. */
+const servidor = (url: string): Promise<Response> => {
+  memoria.pedidos.push(url);
+  const placa = decodeURIComponent(url.replace('/api/publico/vehiculos/', ''));
+  for (const p of plateCandidates(placa)) {
+    const ruta = `${COLECCIONES.vehiculos}/veh_${p}`;
+    memoria.lecturas.push(ruta);
+    const d = memoria.docs.get(ruta);
+    if (d) return Promise.resolve(Response.json(vehicleDocToJson(d as Record<string, unknown>)));
+  }
+  return Promise.resolve(new Response('null', { status: 404 }));
+};
 
 const PREFIJOS: Record<string, { cantidad: number; ejemplos: string[] }> = prefijosFlota.prefijos;
 const EJEMPLOS = Object.entries(PREFIJOS).flatMap(([tipo, p]) => p.ejemplos.map((placa) => [tipo, placa] as const));
@@ -46,10 +45,7 @@ function docDelCargador(placa: string) {
 /** Lo que hace la página pública con lo que escribe la persona (BusquedaPlaca.tsx). */
 async function consultaPublica(entrada: string) {
   memoria.lecturas.length = 0;
-  const datos = createFirebasePortalData(
-    { firebaseConfig: { projectId: 'demo-pia', apiKey: 'demo' }, emulator: false, appName: `prueba-${Math.random()}` },
-    { storage: null }
-  );
+  const datos = createPortalData(createRestBackend({ fetch: servidor }), { storage: null });
   const placa = normalizePlate(formatPlateInput(entrada));
   const vehiculo = placa ? await datos.getVehicleByPlate(placa) : null;
   return { vehiculo, lecturas: [...memoria.lecturas] };
@@ -125,7 +121,7 @@ describe.each(EJEMPLOS)('placa %s: %s', (_tipo, placa) => {
 });
 
 describe('límites', () => {
-  it('la búsqueda sin tipo cabe en un `in` de Firestore (30 valores) aun con M <-> MO', () => {
+  it('la búsqueda sin tipo cabe en el límite de placas por consulta aun con M <-> MO', () => {
     const ids = new Set(TIPOS_PLACA_CONOCIDOS.flatMap((t) => plateCandidates(`${t}-123ABC`)));
     expect(ids.size).toBe(TIPOS_PLACA_CONOCIDOS.length);
     expect(ids.size).toBeLessThanOrEqual(MAX_PLACAS_SIN_TIPO);

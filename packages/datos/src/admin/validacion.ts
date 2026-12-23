@@ -1,8 +1,8 @@
-// Validación de lo que escribe un operador, ANTES de convertirlo en documentos de Firestore.
+// Validación de lo que escribe un operador, ANTES de convertirlo en documentos. La aplica el servidor en
+// cada operación; el panel usa algunas de estas funciones para avisar mientras se escribe.
 //
-// Las longitudes y formatos coinciden con firestore.rules (isValidPia*): así el operador recibe un
-// mensaje claro por campo en lugar de un «permiso denegado» genérico de las reglas. Las reglas
-// siguen siendo la barrera real; esto es la primera línea.
+// Las longitudes y formatos coinciden con las restricciones de las tablas (apps/servidor/migraciones):
+// así el operador recibe un mensaje claro por campo y la base de datos es la segunda barrera.
 //
 // Principio del proyecto: sin correcciones silenciosas. Un texto más largo que el máximo es un
 // error del campo (no se recorta), y un año vacío queda como 0 = «no indicado» (no se inventa).
@@ -186,7 +186,7 @@ export const MAX_DOCUMENTOS_PUBLICOS = 20;
 
 export function validarInstitucion(e: EntradaInstitucion): InstitucionValidada {
   const campos: Campos = {};
-  // El nombre es también el id de la institución (firestore.rules: id <= 191 caracteres).
+  // El nombre es también el id de la institución (como máximo 191 caracteres).
   const nombre = texto(campos, 'nombre', e.nombre, 'El nombre de la institución', { min: 3, max: 191 });
   const siglas = texto(campos, 'siglas', e.siglas, 'Las siglas', { min: 1, max: 100 });
   const sector = texto(campos, 'sector', e.sector, 'El sector', { min: 1, max: 160 });
@@ -230,8 +230,7 @@ export const LARGO_MINIMO_CONTRASENA = 12;
 export const LARGO_MAXIMO_CONTRASENA = 128;
 
 /**
- * Política de contraseñas del panel (lo que el formulario exige; la política real debe configurarse
- * también en Firebase Authentication > Configuración > Política de contraseñas, ver docs/admin-next.md).
+ * Política de contraseñas del panel: la aplican el servidor (es la que vale) y los formularios.
  * Devuelve el mensaje de error o '' si la contraseña es aceptable.
  */
 export function problemaContrasena(contrasena: string, { correo = '' } = {}): string {
@@ -244,9 +243,9 @@ export function problemaContrasena(contrasena: string, { correo = '' } = {}): st
 }
 
 /**
- * Alta de un usuario del panel. Las cuentas las crea un administrador con el Admin SDK
- * (`scripts/firebase/crear-usuario.mjs`): nadie elige la contraseña al crearla; la persona la define
- * con el enlace de restablecimiento que imprime el script (ver docs/admin-next.md).
+ * Alta de un usuario del panel (la hace un administrador desde «Usuarios», o TI con el comando
+ * `crear-usuario`): nadie elige la contraseña al crearla; la persona la define con un enlace de un solo
+ * uso.
  */
 export interface EntradaUsuarioNuevo {
   email: string;
@@ -275,7 +274,7 @@ export const MENSAJE_SIN_MODULOS = 'Marque al menos un módulo o elija «Todos l
 
 /**
  * Módulos de un operador de datos. En `pia_users_roles` la lista vacía significa «todos los módulos»
- * (así lo leen las reglas y puedeGestionar), de modo que nunca se acepta vacía por descuido: dar todos
+ * (así lo lee puedeGestionar), de modo que nunca se acepta vacía por descuido: dar todos
  * los módulos exige `todosLosModulos: true` explícito; sin él, una lista vacía es un error del campo.
  */
 export function validarModulosOperador(campos: Campos, modulos: readonly string[] | undefined, todos: boolean | undefined): ClaveModulo[] {

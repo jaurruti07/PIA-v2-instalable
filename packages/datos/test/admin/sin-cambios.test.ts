@@ -1,36 +1,33 @@
 // Guardar sin cambiar nada (5.ª ronda, María): la capa de datos no escribe y lo dice con un código
 // propio ('sin-cambios'), con el MISMO criterio que la bitácora y las reglas (difiereDelGuardado).
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { doc, type BaseDocumentos } from '../../src/admin/almacen';
+import { difiereDelGuardado } from '../../src/admin/auditoria';
+import { ErrorDatos } from '../../src/admin/errores';
+import { crearAuditoria } from '../../src/admin/motor/auditoria';
 
 const escrituras: string[] = [];
-
-vi.mock('firebase/firestore/lite', () => ({
-  doc: (_db: unknown, coleccion: string, id: string) => ({ path: `${coleccion}/${id}` }),
-  serverTimestamp: () => ({ marca: 'servidor' }),
-  setDoc: () => Promise.resolve(),
-  runTransaction: async (_db: unknown, fn: (t: unknown) => Promise<unknown>) => {
-    const pendientes: string[] = [];
-    const t = {
-      get: (ref: { path: string }) => Promise.resolve({ exists: () => true, data: () => GUARDADO[ref.path] }),
-      set: (ref: { path: string }) => { pendientes.push(`set ${ref.path}`); return t; },
-      delete: (ref: { path: string }) => { pendientes.push(`delete ${ref.path}`); return t; }
-    };
-    const r = await fn(t);
-    escrituras.push(...pendientes); // solo se «confirma» si la función no lanzó
-    return r;
-  }
-}));
-
-const { crearAuditoria } = await import('../../src/admin/firebase/auditoria');
-const { difiereDelGuardado } = await import('../../src/admin/auditoria');
-const { ErrorDatos } = await import('../../src/admin/errores');
 
 const GUARDADO: Record<string, Record<string, unknown>> = {
   'pia_canales_integridad/canal_1': { docId: 'canal_1', institucion: 'MAGA', correo: 'a@maga.gob.gt', updatedAt: { seconds: 1 }, updated_at_iso: '2026-12-01' }
 };
 
-const auditoria = crearAuditoria({} as never, () => ({ uid: 'u1', email: 'op@cnc.gob.gt', role: 'data_operator_2' }));
-const ref = { path: 'pia_canales_integridad/canal_1' } as never;
+/** Base con lo de GUARDADO; anota lo que se escribiría, solo si la función no lanzó. */
+const db = {
+  async transaccion(fn) {
+    const pendientes: string[] = [];
+    const r = await fn({
+      leer: (coleccion, id) => Promise.resolve(GUARDADO[`${coleccion}/${id}`] ?? null),
+      escribir(coleccion, id) { pendientes.push(`set ${coleccion}/${id}`); },
+      borrar(coleccion, id) { pendientes.push(`delete ${coleccion}/${id}`); }
+    });
+    escrituras.push(...pendientes);
+    return r;
+  }
+} as Partial<BaseDocumentos> as BaseDocumentos;
+
+const auditoria = crearAuditoria(db, () => ({ uid: 'u1', email: 'op@cnc.gob.gt', role: 'data_operator_2' }));
+const ref = doc(db, 'pia_canales_integridad', 'canal_1');
 const entrada = { action: 'ACTUALIZACIÓN', module: 'canales' };
 
 describe('difiereDelGuardado: mismo criterio que la bitácora', () => {
@@ -58,7 +55,7 @@ describe('auditoria.transaccion no escribe un cambio vacío', () => {
     expect(escrituras).toEqual([]);
   });
 
-  it('con un cambio real: se escriben el documento, la entrada y el sello', async () => {
+  it('con un cambio real: se escriben el documento y la entrada, y nada más', async () => {
     escrituras.length = 0;
     const g = GUARDADO['pia_canales_integridad/canal_1'] ?? {};
     await auditoria.transaccion(async (tx) => {
@@ -66,31 +63,14 @@ describe('auditoria.transaccion no escribe un cambio vacío', () => {
       tx.set(ref, { ...g, correo: 'nuevo@maga.gob.gt' });
     }, entrada);
     expect(escrituras[0]).toBe('set pia_canales_integridad/canal_1');
-    expect(escrituras.some((e) => e.startsWith('set pia_audit_logs/'))).toBe(true);
-    expect(escrituras).toContain('set pia_audit_sellos/u1');
-  });
-});
-
-describe('sin conexión, la transacción no se intenta ni se reintenta (5.ª ronda)', () => {
-  it('navigator.onLine === false: ErrorDatos «sin-conexion» y ninguna escritura', async () => {
-    escrituras.length = 0;
-    vi.stubGlobal('navigator', { onLine: false });
-    try {
-      const p = auditoria.transaccion(async (tx) => {
-        await tx.get(ref);
-        tx.set(ref, { correo: 'otro@maga.gob.gt' });
-      }, entrada);
-      await expect(p).rejects.toMatchObject({ codigo: 'sin-conexion' });
-      expect(escrituras).toEqual([]);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(escrituras[1]).toMatch(/^set pia_audit_logs\//);
+    expect(escrituras).toHaveLength(2);
   });
 });
 
 describe('lo que el formulario solo normalizó se escribe como estaba guardado (R5-B4)', () => {
   it('U+202F y espacio final sin tocar: se conservan; un cambio real se escribe', async () => {
-    const { conservarSinTocar } = await import('../../src/admin/firebase/auditoria');
+    const { conservarSinTocar } = await import('../../src/admin/motor/auditoria');
     const guardado = { direccion: 'Zona\u202f1', formulario: 'https://x.gob.gt/a ', correo: 'a@x.gt' };
     expect(conservarSinTocar(guardado, { direccion: 'Zona 1', formulario: 'https://x.gob.gt/a', correo: 'a@x.gt' }))
       .toEqual(guardado);
@@ -101,7 +81,7 @@ describe('lo que el formulario solo normalizó se escribe como estaba guardado (
   it('re-guardar un registro de la semilla con U+202F sin tocarlo: «sin cambios», nada escrito', async () => {
     escrituras.length = 0;
     GUARDADO['pia_canales_integridad/canal_2'] = { docId: 'canal_2', direccion: 'Zona\u202f13', horario: '08:00\u202f-\u202f16:00' };
-    const ref2 = { path: 'pia_canales_integridad/canal_2' } as never;
+    const ref2 = doc(db, 'pia_canales_integridad', 'canal_2');
     const p = auditoria.transaccion(async (tx) => {
       await tx.get(ref2);
       tx.set(ref2, { docId: 'canal_2', direccion: 'Zona 13', horario: '08:00 - 16:00' });
@@ -115,7 +95,7 @@ describe('la normalización de espacios especiales en un campo EDITADO se dice (
   it('editar «horario» con U+202F: se escribe normalizado y el resultado dice cuántos y en qué campo; «direccion» sin tocar queda igual', async () => {
     escrituras.length = 0;
     GUARDADO['pia_canales_integridad/canal_3'] = { docId: 'canal_3', direccion: 'Zona\u202f13', horario: '08:00\u202f-\u202f16:00' };
-    const ref3 = { path: 'pia_canales_integridad/canal_3' } as never;
+    const ref3 = doc(db, 'pia_canales_integridad', 'canal_3');
     await auditoria.transaccion(async (tx) => {
       await tx.get(ref3);
       tx.set(ref3, { docId: 'canal_3', direccion: 'Zona 13', horario: '08:00 - 17:00' });
@@ -192,7 +172,7 @@ describe('8.ª ronda (María): se cuentan los espacios especiales ESCRITOS o PEG
   it('la transacción usa la entrada anotada: NBSP pegado en un campo cuyo guardado no tenía ninguno', async () => {
     escrituras.length = 0;
     GUARDADO['pia_directorio_acceso/dir_1'] = { docId: 'dir_1', horario_atencion: '8:00 - 16:00' };
-    const ref1 = { path: 'pia_directorio_acceso/dir_1' } as never;
+    const ref1 = doc(db, 'pia_directorio_acceso', 'dir_1');
     const crudo = 'Lun a vie,\u00a08:00\u202f-\u202f16:00';
     auditoria.anotarEntrada([{ horario_atencion: crudo }, 3]);
     await auditoria.transaccion(async (tx) => {

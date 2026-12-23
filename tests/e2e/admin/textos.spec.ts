@@ -1,4 +1,4 @@
-// Pruebas e2e de «Textos e idiomas» contra los emuladores (reglas reales): permisos por idioma,
+// Pruebas e2e de «Textos e idiomas» contra el servidor real: permisos por idioma,
 // guardar una traducción con apóstrofos, verla en el sitio público SIN cerrar la pestaña (revalidación
 // al volver a la pestaña y enlace «Ver en el sitio público» con ?actualizar=1), restaurar, y exportar
 // / importar Excel con vista previa. Se restauran pia_textos_i18n y los paquetes i18n_* tocados.
@@ -8,15 +8,14 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import writeXlsxFile from 'write-excel-file/node';
 import { leerExcelTextos } from '../../../packages/datos/src/admin/traducciones-excel';
+import { LOTES, origenPublico } from '../lotes';
 import { crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
 import { paqueteJson, respaldarColecciones, restaurarColecciones } from './apoyo-contenido-sitio';
 
 test.describe.configure({ mode: 'serial' });
 
-// Sitio público de pruebas (servidor estático de playwright.config.ts). Con PIA_E2E_SOLO_ADMIN=1 no
-// se arranca: las pruebas que lo necesitan se omiten.
-const PUBLICO = 'http://127.0.0.1:3200';
-const SIN_PUBLICO = process.env.PIA_E2E_SOLO_ADMIN === '1';
+/** Sitio público del mismo servidor (el mismo lote que este archivo: playwright.config.ts). */
+const PUBLICO = origenPublico(LOTES.panel1);
 const sufijo = Date.now().toString(36);
 const CLAVE_PIE = 'comun:editables.footer.brand_phrase';
 const DOC_PIE = 'quc.comun.editables.footer.brand_phrase';
@@ -99,7 +98,6 @@ test('operador del portal: edita el español de su página y solo lee los demás
 });
 
 test('traducción al K\'iche\' visible en el sitio público sin cerrar la pestaña', async ({ page, context }) => {
-  test.skip(SIN_PUBLICO, 'Necesita el sitio público (npm run test:e2e).');
   test.setTimeout(60_000);
   const nuevo = `Tzij K'iche' e2e ${sufijo}`;
 
@@ -133,7 +131,8 @@ test('traducción al K\'iche\' visible en el sitio público sin cerrar la pesta�
   await expect(page.getByText(/Texto restaurado al del catálogo\./)).toBeVisible();
   const enlace = page.locator('[data-prueba="ver-sitio-publico"]');
   const href = await enlace.getAttribute('href');
-  expect(href).toMatch(/^http:\/\/127\.0\.0\.1:5050\/quc\/\?actualizar=1$/);
+  // La dirección pública con que se compiló el panel (tests/e2e/compilar.mjs).
+  expect(href).toBe(`${origenPublico(LOTES.publico)}/quc/?actualizar=1`);
   expect(await enlace.getAttribute('rel')).toContain('noopener');
   const url = new URL(href ?? '');
   await sitio.goto(`${PUBLICO}${url.pathname}${url.search}`);
@@ -143,7 +142,6 @@ test('traducción al K\'iche\' visible en el sitio público sin cerrar la pesta�
 });
 
 test('aviso de traducción automática: visible y se puede cerrar en maya; nunca en español ni inglés', async ({ page }) => {
-  test.skip(SIN_PUBLICO, 'Necesita el sitio público (npm run test:e2e).');
   await page.goto(`${PUBLICO}/kek/`);
   const aviso = page.locator('[data-prueba="aviso-traduccion"]');
   await expect(aviso).toBeVisible();

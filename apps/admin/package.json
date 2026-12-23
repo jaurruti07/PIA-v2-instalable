@@ -2,7 +2,7 @@
   "name": "@pia/admin",
   "version": "0.1.0",
   "private": true,
-  "description": "Panel de administración del PIA (Next.js, exportación estática, Firebase Authentication + Firestore).",
+  "description": "Panel de administración del PIA (Next.js, exportación estática).",
   "type": "module",
   "scripts": {
     "dev": "node scripts/compilar.mjs dev",

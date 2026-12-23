@@ -2,7 +2,10 @@
 // (commits 7a2d6a8 y 94fd931 de origin/main).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
+import { LOTES, origenPublico } from './lotes';
 import { revisarSeguimiento } from './seguimiento-recorrido';
+
+const ORIGEN = origenPublico(LOTES.analitica);
 
 let violacionesCsp: string[] = [];
 
@@ -20,7 +23,7 @@ const recorrido = (page: Page) => page.getByRole('dialog', { name: 'Recorrido gu
 test.describe('recorrido guiado (primera visita)', () => {
   // Almacenamiento vacío: el recorrido aún no se vio en ninguna página (Google Analytics ya rechazado:
   // su aviso se prueba en analitica.spec.ts).
-  test.use({ storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:3200', localStorage: [{ name: 'pia_analitica_v1', value: 'rechazado' }] }] } });
+  test.use({ storageState: { cookies: [], origins: [{ origin: ORIGEN, localStorage: [{ name: 'pia_analitica_v1', value: 'rechazado' }] }] } });
 
   test('se abre solo, avanza con botones y flechas, Esc lo cierra y se recuerda', async ({ page }) => {
     await page.goto('/es/');
@@ -92,8 +95,8 @@ for (const v of [
   test(`recorrido: el recuadro sigue al elemento al desplazarse y al cambiar la ventana (${v.nombre})`, async ({ browser }) => {
     test.setTimeout(180_000);
     const contexto = await browser.newContext({
-      viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: 'http://127.0.0.1:3200',
-      storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:3200', localStorage: [
+      viewport: v.viewport, deviceScaleFactor: v.escala, baseURL: ORIGEN,
+      storageState: { cookies: [], origins: [{ origin: ORIGEN, localStorage: [
         { name: 'pia_analitica_v1', value: 'rechazado' },
         ...['portal', 'vehiculos'].map((p) => ({ name: `pia_tour_seen_v1_${p}`, value: '1' }))
       ] }] }
@@ -158,21 +161,21 @@ test('botón «Instalar aplicación PIA» en la portada y el pie: abre la guía 
 test.describe('service worker', () => {
   test.use({ serviceWorkers: 'allow' });
 
-  test('se registra, no intercepta Firestore y sin red muestra la página «Sin conexión» del idioma', async ({ page, context }) => {
+  test('se registra, no intercepta la API y sin red muestra la página «Sin conexión» del idioma', async ({ page, context }) => {
     await page.goto('/es/');
     const registro = await page.evaluate(async () => {
       const r = await navigator.serviceWorker.ready;
       return { alcance: r.scope, script: r.active?.scriptURL ?? '' };
     });
-    expect(registro.alcance).toBe('http://127.0.0.1:3200/');
-    expect(registro.script).toBe('http://127.0.0.1:3200/sw.js');
+    expect(registro.alcance).toBe(`${ORIGEN}/`);
+    expect(registro.script).toBe(`${ORIGEN}/sw.js`);
     await page.reload();
     expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-    // Las lecturas de Firestore van directo a la red (el worker no las responde).
-    const firestore = page.waitForResponse((r) => r.url().includes('127.0.0.1:8085'));
+    // Las lecturas de la API van directo a la red (el worker no las responde).
+    const api = page.waitForResponse((r) => r.url().includes('/api/publico/paquetes/'));
     await page.goto('/es/directorio/');
-    expect((await firestore).fromServiceWorker()).toBe(false);
-    // La caché del worker solo guarda el cascarón: nada de HTML de páginas ni de Firestore.
+    expect((await api).fromServiceWorker()).toBe(false);
+    // La caché del worker solo guarda el cascarón: nada de HTML de páginas ni de la API.
     const guardadas = await page.evaluate(async () => {
       const urls: string[] = [];
       for (const nombre of await caches.keys()) {
@@ -181,7 +184,7 @@ test.describe('service worker', () => {
       return urls;
     });
     expect(guardadas).toContain('/sin-conexion/es.html');
-    expect(guardadas.filter((u) => /^\/(es|en)\//.test(u) || u.includes('8085'))).toEqual([]);
+    expect(guardadas.filter((u) => /^\/(es|en)\//.test(u) || u.startsWith('/api/'))).toEqual([]);
 
     await context.setOffline(true);
     try {

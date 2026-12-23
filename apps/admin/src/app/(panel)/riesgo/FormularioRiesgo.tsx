@@ -1,7 +1,7 @@
 'use client';
 // Formularios de Riesgo en la Mira: una institución evaluada en un ciclo y un ciclo (año) nuevo.
-// La validación real está en validarInstitucionRiesgo / validarAnioRiesgo (@pia/datos/admin) y en
-// firestore.rules; la fecha de actualización es automática.
+// La validación real está en validarInstitucionRiesgo / validarAnioRiesgo (@pia/datos/admin), que
+// corre en el servidor; la fecha de actualización es automática.
 import { useState } from 'react';
 import {
   ESTADOS_RECOLECCION, ESTADOS_RIESGO, NIVELES_RIESGO, SECTORES_RIESGO, VERIFICACIONES_CGC, fechaActualizacionHoy,

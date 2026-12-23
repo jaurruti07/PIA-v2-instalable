@@ -116,7 +116,7 @@ export function problemaCaracteres(t: string): string {
 
 /**
  * Caracteres que admite un teléfono: ASCII visible, vocales con tilde, ñ y la raya «–». Es EXACTAMENTE
- * lo que exige isTelefonoString() de firestore.rules. Un teléfono es en la práctica un texto corto
+ * lo que exige la restricción del teléfono en la base de datos. Un teléfono es en la práctica un texto corto
  * («2230-5000 ext. 123 al 125», «Tel. 2411-1111», «5555-1234 WhatsApp», «1-801-000-0000 (gratuito)»):
  * no se limita a una lista de palabras; lo que se impide son los invisibles y otros alfabetos.
  */

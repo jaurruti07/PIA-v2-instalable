@@ -1,5 +1,5 @@
-// Pruebas e2e de la pantalla «Métricas del portal» del panel nuevo contra los emuladores (reglas
-// reales). El documento de métricas y su paquete público se respaldan y se restauran en afterAll.
+// Pruebas e2e de la pantalla «Métricas del portal» del panel nuevo contra el servidor real.
+// El documento de métricas y su paquete público se respaldan y se restauran en afterAll.
 import { expect, test, type Page } from '@playwright/test';
 import { crearCuenta, db, ingresar, limpiar, paquete, respaldar } from './apoyo-admin';
 

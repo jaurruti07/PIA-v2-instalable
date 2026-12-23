@@ -6,7 +6,7 @@
 // «Mi cuenta» pregunta antes si hay cambios sin guardar (./CambiosPendientes.tsx).
 //
 // La guardia es de INTERFAZ: evita mostrar pantallas que la cuenta no puede usar. La protección real
-// está en firestore.rules (cada lectura y escritura se autoriza allí con el rol de pia_users_roles).
+// está en el servidor (cada petición se autoriza allí con el rol y los módulos de la cuenta).
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -17,7 +17,6 @@ import { fecha } from '@/lib/formato';
 import { GRUPOS_MENU, RUTAS, RUTA_CONTRASENA, RUTA_INGRESO, rutaDe, type Ruta } from '@/lib/rutas';
 import { urlSitioPublico } from '@/lib/sitioPublico';
 import { useAvisos, ZonaAvisos } from './Avisos';
-import { AvisoCuota } from './AvisoCuota';
 import { useConfirmarSalida } from './CambiosPendientes';
 import { Dialogo } from './Dialogo';
 import { Desplegable } from './Desplegable';
@@ -26,8 +25,8 @@ import { ProveedorRecorrido } from './Recorrido';
 import { MOTIVO_SESION_CERRADA, useCierrePorInactividad, useSesion } from './Sesion';
 
 /**
- * Paquetes públicos con publicación pendiente: los de esta pestaña y las marcas guardadas en Firestore
- * (pia_publicacion_pendiente) que esta cuenta puede publicar. La instantánea es un texto (estable).
+ * Paquetes públicos con publicación pendiente que esta cuenta puede publicar (llegan con cada respuesta
+ * del servidor). La instantánea es un texto (estable).
  */
 function usePendientes(activo: boolean): PublicacionPendiente[] {
   const texto = useSyncExternalStore(
@@ -101,17 +100,15 @@ export function Marco({ children }: { children: ReactNode }) {
   const idAvisoInactividad = useId();
 
   const ruta = rutaDe(pathname);
-  const forzarCambio = activo && estado.debeCambiarContrasena && ruta?.ruta !== RUTA_CONTRASENA;
 
   useEffect(() => {
     if (estado.tipo === 'anonimo') router.replace(RUTA_INGRESO);
-    else if (forzarCambio) router.replace(RUTA_CONTRASENA);
-  }, [estado.tipo, forzarCambio, router]);
+  }, [estado.tipo, router]);
 
   // Al cambiar de pantalla el cajón (móvil) se cierra.
   useEffect(() => { cajon.current?.close(); }, [pathname]);
 
-  if (estado.tipo !== 'activo' || forzarCambio) {
+  if (estado.tipo !== 'activo') {
     return <div className="cargando-pantalla" role="status" aria-live="polite">Verificando la sesión…</div>;
   }
 
@@ -176,7 +173,6 @@ export function Marco({ children }: { children: ReactNode }) {
           <ZonaAvisos />
         </header>
         <main id="contenido" className="contenido" tabIndex={-1}>
-          <AvisoCuota activo={activo} />
           {pendientes.length ? (
             <div className="aviso-fijo aviso-error" role="alert" data-prueba="publicacion-pendiente">
               <p>

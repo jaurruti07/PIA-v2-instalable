@@ -1,11 +1,12 @@
 // «Guardar» en un formulario de edición sin ningún cambio, en todos los módulos (round 5, B3): antes,
-// las reglas rechazaban la actualización sin cambios y el panel decía que la cuenta no tenía permiso.
+// se rechazaba la actualización sin cambios y el panel decía que la cuenta no tenía permiso.
 // Ahora el formulario no escribe nada: avisa «No hay cambios que guardar», se cierra y la bitácora no
 // gana ninguna entrada. Volver a escribir el mismo valor (con espacios de más en los bordes) tampoco
 // es un cambio. Un cambio real sí se guarda (control: la detección no tapa los guardados).
 import { expect, test, type Page } from '@playwright/test';
 import { SIN_CAMBIOS } from '../../../apps/admin/src/lib/errores';
-import { crearCuenta, db, ingresar, limpiar } from './apoyo-admin';
+import { sql } from '../base';
+import { crearCuenta, ingresar, limpiar } from './apoyo-admin';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -33,7 +34,8 @@ test.afterAll(async () => {
 });
 
 async function entradasBitacora(): Promise<number> {
-  return (await db.collection('pia_audit_logs').count().get()).data().count;
+  const [fila] = await sql('SELECT count(*)::int AS n FROM pia_audit_logs');
+  return Number(fila?.n);
 }
 
 async function abrirEdicion(page: Page, m: (typeof MODULOS)[number]): Promise<void> {

@@ -1,5 +1,5 @@
-// Riesgo en la Mira (sitio Next) contra los emuladores con los datos iniciales
-// (scripts/firebase/datos-iniciales/riesgo.json: 2025 con 68 instituciones — 14 cumplen, 7 parcial,
+// Riesgo en la Mira (sitio Next) contra el servidor real con el contenido inicial
+// (datos iniciales, riesgo.json: 2025 con 68 instituciones — 14 cumplen, 7 parcial,
 // 47 en proceso —; 2026 en proceso y 2027/2028 sin iniciar, sin instituciones).
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';

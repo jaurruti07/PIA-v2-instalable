@@ -6,7 +6,7 @@
 // recalcula como riesgoRibbon de admin/js/api-local/handlers/modules.js cada vez que cambian las
 // instituciones del ciclo. Las pruebas de paridad están en test/admin/tableros-riesgo-metricas.test.ts.
 
-import { toSafeDocId } from '../firebase/modelo';
+import { toSafeDocId } from '../modelo-publico';
 import { aniosRiesgo, anioMasRecienteConDatos, coerceRiesgo, tieneDatos } from '../riesgo';
 import { COLECCIONES } from './constantes';
 import { ErrorDatos } from './errores';
@@ -309,7 +309,7 @@ export function validarInstitucionRiesgo(e: EntradaInstitucionRiesgo): Instituci
   const campos: Campos = {};
   const siglas = texto(campos, 'siglas', e.siglas, 'Las siglas', { max: 100 });
   // Obligatorio y de al menos 3 caracteres tras recortar (como schema-validator.js del heredado,
-  // commit c5c9a61); firestore.rules exige lo mismo con nombre.trim().size() >= 3.
+  // commit c5c9a61); la tabla exige lo mismo.
   const nombre = texto(campos, 'nombre', e.nombre, 'El nombre de la institución', { min: 3, max: 300 });
   const sector = opcion(campos, 'sector', e.sector, SECTORES_RIESGO, 'El sector');
   const estado = opcion(campos, 'estado', e.estado, ESTADOS_RIESGO.map((x) => x.valor), 'El estado de cumplimiento');

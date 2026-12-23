@@ -7,7 +7,7 @@ import { apariencia } from '../../src/caracteres';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  calcularCambios, valoresCambiados, cambiosVerificados, cambiosEnTexto, etiquetaCampo, parVisible, valorCambioVisible,
+  calcularCambios, valoresCambiados, separarCambios, cambiosEnTexto, etiquetaCampo, parVisible, valorCambioVisible,
   CLAVE_CAMPOS_OMITIDOS, ETIQUETAS_CAMPO, MAX_CAMPOS_CAMBIOS
 } from '../../src/admin/auditoria';
 import { conjuntosADocs, type ConjuntosJson } from '../../src/admin/conjuntos';
@@ -135,24 +135,24 @@ describe('contenedores: elemento por elemento (N2)', () => {
   });
 });
 
-describe('cambiosVerificados: la bitácora muestra los valores comprobados, no los declarados', () => {
+describe('separarCambios: lo del documento principal se calcula de `valores`; el resto va aparte', () => {
   it('un `cambios` que miente sobre el documento principal se reemplaza por `valores`', () => {
     const declarados = { correo: ['viejo@x.test', 'viejo@x.test'] as [string, string], 'crit_1 › cumple': ['true', 'false'] as [string, string] };
     const valores = { antes: { correo: 'viejo@x.test' }, despues: { correo: 'nuevo@x.test' } };
-    const r = cambiosVerificados(declarados, valores, 'pia_canales_integridad/x');
-    expect({ ...r, comprobados: sinNotas(r.comprobados) }).toEqual({
-      comprobados: { correo: ['viejo@x.test', 'nuevo@x.test'] }, declarados: { 'crit_1 › cumple': ['true', 'false'] }
+    const r = separarCambios(declarados, valores, 'pia_canales_integridad/x');
+    expect({ ...r, cambios: sinNotas(r.cambios) }).toEqual({
+      cambios: { correo: ['viejo@x.test', 'nuevo@x.test'] }, otrosCambios: { 'crit_1 › cumple': ['true', 'false'] }
     });
   });
 
-  it('m3: con la marca y 59 campos inventados, solo lo respaldado por `valores` sale como comprobado', () => {
+  it('m3: con la marca y 59 campos inventados, solo lo respaldado por `valores` sale como cambio del documento', () => {
     const inventados = Object.fromEntries(Array.from({ length: 59 }, (_, i) => [`campo_falso_${i}`, ['a', 'a'] as [string, string]]));
     const declarados = { correo: ['x', 'y'] as [string, string], ...inventados, [CLAVE_CAMPOS_OMITIDOS]: ['5 campos más', null] as [string, null] };
-    const r = cambiosVerificados(declarados, { antes: { correo: 'x' }, despues: { correo: 'y' } }, 'pia_directorio_acceso/d');
-    expect(Object.keys(r.comprobados)).toEqual(['correo']);
-    expect(Object.keys(r.declarados)).toHaveLength(60);
-    // Sin `valores` nada está comprobado.
-    expect(cambiosVerificados(declarados, null, 'x/y').comprobados).toEqual({});
+    const r = separarCambios(declarados, { antes: { correo: 'x' }, despues: { correo: 'y' } }, 'pia_directorio_acceso/d');
+    expect(Object.keys(r.cambios)).toEqual(['correo']);
+    expect(Object.keys(r.otrosCambios)).toHaveLength(60);
+    // Sin `valores` (entradas anteriores) todo va aparte.
+    expect(separarCambios(declarados, null, 'x/y').cambios).toEqual({});
   });
 
   it('cuentas: nombre o dependencia y correo con antes/después (N3)', () => {

@@ -1,13 +1,15 @@
-// @pia/datos/admin: lado de escritura del panel de administración, sin dependencia de Firebase
-// (tipos, permisos, validación, conversión a documentos, conteo por rangos). La implementación
-// Firebase está en '@pia/datos/admin/firebase'.
+// @pia/datos/admin: lado de escritura del panel de administración que comparten el servidor y el
+// navegador (tipos, permisos, validación, conversión a documentos, conteo por rangos). El motor que
+// escribe está en ./motor (solo servidor); el cliente del panel, en '@pia/datos/autoalojado'.
 export * from './constantes';
 export * from './permisos';
 export * from './errores';
+export * from './sesion';
 export * from './validacion';
 export * from './conteo';
 export * from './utilidades';
 export * from './admin-data';
+export * from './operaciones';
 export * from './directorio';
 export * from './canales';
 export * from './tableros';

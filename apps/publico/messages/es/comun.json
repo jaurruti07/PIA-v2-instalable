@@ -323,7 +323,7 @@
   "privacidad": {
     "enlace": "Privacidad y registro de visitas",
     "titulo": "Privacidad y registro de visitas",
-    "intro": "Para rendir cuentas sobre el uso del portal, la Comisión Nacional contra la Corrupción registra de forma anónima cómo se usa este sitio.",
+    "intro": "Para rendir cuentas sobre el uso del portal, la Comisión Nacional contra la Corrupción registra cómo se usa este sitio, sin pedirle ni guardar su nombre.",
     "queTitulo": "Qué se registra",
     "que1": "Las páginas que se abren, en qué orden, en qué idioma y cuánto tiempo se permanece en cada una.",
     "que2": "Las placas que se consultan y si están o no en la base de vehículos; también si después se pulsa «Reportar», se abre un canal de denuncia o la plataforma Vigilando la Integridad.",
@@ -331,7 +331,7 @@
     "que4": "Datos técnicos generales: tipo de dispositivo, familia de navegador y de sistema (sin versión), tamaño de pantalla y de ventana, zona horaria, idioma del navegador y el nombre del sitio desde el que llegó, con sus parámetros de campaña (utm).",
     "que5": "Para este registro no se usan cookies: solo se guardan en este navegador dos números al azar (uno distingue una primera visita de una repetida y otro, que dura lo que la pestaña, agrupa sus páginas) y, por 30 minutos, la última placa que reportó, para relacionarla con el canal de denuncia que abra después.",
     "noTitulo": "Qué no se registra",
-    "no": "Su nombre, correo, dirección IP o ubicación, ni nada de lo que escriba aparte de la placa consultada. Lo que comunique por un canal de denuncia lo recibe la institución correspondiente, no este registro. Como en cualquier sitio web, el servicio que aloja el portal (Google Firebase) recibe la dirección de conexión para poder responder; el portal no la guarda.",
+    "no": "Su nombre, correo o ubicación, ni nada de lo que escriba aparte de la placa consultada. Lo que comunique por un canal de denuncia lo recibe la institución correspondiente, no este registro. Como en cualquier sitio web, el servidor del portal recibe la dirección de conexión (IP) para poder responder; si la Comisión lo activa, puede guardarla junto con este registro.",
     "quienTitulo": "Quién lo consulta",
     "quien": "Solo personal autorizado de la Comisión, desde su panel de administración, para conocer el uso del portal y detectar placas que la ciudadanía busca o reporta.",
     "gaTitulo": "Google Analytics (solo si lo acepta)",

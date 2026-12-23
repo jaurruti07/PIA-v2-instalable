@@ -1,57 +1,13 @@
-// Integración de AdminData y de la sesión contra los emuladores de Firebase (reglas reales).
-// Solo corre con PIA_PRUEBAS_EMULADOR=1 (npm run test:emulador --workspace @pia/datos) y los
-// emuladores en marcha (Firestore 8085, Auth 9099, proyecto demo-pia). Crea cuentas desechables
-// con firebase-admin; respalda en beforeAll todo lo que toca (vehículos, visibilidad, TODOS los paquetes
-// públicos, que `republicarTodo` regenera) y en afterAll (aunque falle una prueba) lo deja como estaba,
-// además de borrar cuentas y bitácora. Ver respaldo-emulador.ts.
+// Integración de AdminData y de la sesión: vehículos, visibilidad, publicación, respaldo y búsqueda,
+// de punta a punta contra el servidor y PostgreSQL (ver apoyo-integracion.ts). Solo corre con PIA_PRUEBAS_BD=1.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { App } from 'firebase-admin/app';
-import type { Firestore as AdminFirestore } from 'firebase-admin/firestore';
-import type { Auth as AdminAuth } from 'firebase-admin/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore/lite';
 import { ErrorDatos } from '../../src/admin';
-import { vehiculoInstitucionDocId } from '../../src/firebase/modelo';
-import { createFirebaseAdminData, createFirebaseSesion, serviciosFirebase, type ConfigAdminFirebase } from '../../src/admin/firebase';
-import { borrarCuentas, crearRespaldo, type RespaldoEmulador } from './respaldo-emulador';
+import { vehiculoInstitucionDocId } from '../../src/modelo-publico';
+import { ACTIVO, prepararIntegracion, type AccesoDirecto, type CuentaPrueba, type Integracion } from './apoyo-integracion';
 
-const ACTIVO = process.env.PIA_PRUEBAS_EMULADOR === '1';
-const CLAVE = 'Clave-Prueba-2026';
-const sufijo = `${Date.now().toString(36)}`;
-
-let adminApp: App;
-let adb: AdminFirestore;
-let aauth: AdminAuth;
-const uids: string[] = [];
-let respaldo: RespaldoEmulador | undefined;
-
-function cfg(nombre: string): ConfigAdminFirebase {
-  return {
-    firebaseConfig: { apiKey: 'demo-api-key-no-es-real', projectId: 'demo-pia', authDomain: 'demo-pia.firebaseapp.com', appId: '1:0:web:0' },
-    emulador: { host: '127.0.0.1', puertoFirestore: 8085, puertoAuth: 9099 },
-    persistencia: 'memoria',
-    nombreApp: `prueba-${nombre}-${sufijo}`
-  };
-}
-
-async function cuenta(nombre: string, rol: 'admin' | 'data_operator' | null, modulos: string[] = [], estado = 'active'): Promise<string> {
-  const email = `${nombre}-${sufijo}@pruebas.invalid`;
-  const u = await aauth.createUser({ email, password: CLAVE });
-  uids.push(u.uid);
-  if (rol) {
-    await adb.doc(`pia_users_roles/${u.uid}`).set({
-      docId: u.uid, email, display_name: `Prueba ${nombre}`, role: rol, modules: modulos, status: estado,
-      operator_index: 900 + uids.length, updated_at_iso: '', updatedAt: new Date()
-    });
-  }
-  return email;
-}
-
-async function entrar(nombre: string, email: string) {
-  const c = cfg(nombre);
-  const sesion = createFirebaseSesion(c);
-  await sesion.iniciar(email, CLAVE);
-  return { sesion, datos: createFirebaseAdminData(c, sesion), db: serviciosFirebase(c).db };
-}
+let i: Integracion | undefined;
+let adb: AccesoDirecto;
+let entrar: Integracion['entrar'];
 
 async function placaLibre(): Promise<string> {
   for (let i = 0; i < 50; i++) {
@@ -62,55 +18,37 @@ async function placaLibre(): Promise<string> {
   throw new Error('sin placa libre');
 }
 
-describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
-  let correoAdmin = '';
-  let correoOperador = '';
-  let correoSinRol = '';
+describe.runIf(ACTIVO)('AdminData contra el servidor', () => {
+  let cuentaAdmin: CuentaPrueba;
+  let cuentaOperador: CuentaPrueba;
   let institucion = { docId: '', nombre: '' };
 
   beforeAll(async () => {
-    process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
-    process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-    const { initializeApp } = await import('firebase-admin/app');
-    const { getFirestore } = await import('firebase-admin/firestore');
-    const { getAuth } = await import('firebase-admin/auth');
-    adminApp = initializeApp({ projectId: 'demo-pia' }, `integracion-${sufijo}`);
-    adb = getFirestore(adminApp);
-    aauth = getAuth(adminApp);
-    // Respaldo completo ANTES de escribir nada: `republicarTodo` regenera los 15 paquetes públicos.
-    respaldo = crearRespaldo(adb);
-    await respaldo.colecciones(['pia_vehiculos', 'pia_pages_visibility', 'published_data']);
-    correoAdmin = await cuenta('admin', 'admin');
-    correoOperador = await cuenta('operador', 'data_operator', ['page-visibility']);
-    correoSinRol = await cuenta('sinrol', null);
+    i = await prepararIntegracion();
+    ({ adb, entrar } = i);
+    cuentaAdmin = await i.cuenta('admin', 'admin');
+    cuentaOperador = await i.cuenta('operador', 'data_operator', ['page-visibility']);
     const inst = (await adb.collection('pia_vehiculos_instituciones').limit(1).get()).docs[0];
-    institucion = { docId: inst?.id ?? '', nombre: String(inst?.get('nombre') ?? '') };
+    institucion = { docId: inst?.id ?? '', nombre: inst?.texto('nombre') ?? '' };
   }, 30_000);
 
-  afterAll(async () => {
-    if (!adb) return;
-    await respaldo?.restaurar();
-    await borrarCuentas(adb, aauth, uids);
-    const { deleteApp } = await import('firebase-admin/app');
-    await deleteApp(adminApp);
-  }, 60_000);
+  afterAll(async () => { await i?.cerrar(); });
 
-  it('inicio de sesión: correcto, contraseña errónea (mensaje genérico) y cuenta sin rol', async () => {
-    const { sesion } = await entrar('login', correoAdmin);
+  it('inicio de sesión: correcto; contraseña errónea, cuenta inexistente e inactiva con el mismo mensaje', async () => {
+    const { sesion } = await entrar(cuentaAdmin);
     expect(sesion.perfil()?.rol).toBe('admin');
-    // Cuenta creada con contraseña inicial: debe cambiarla.
-    const e = sesion.estado();
-    expect(e.tipo === 'activo' && e.debeCambiarContrasena).toBe(true);
+    expect(sesion.estado().tipo).toBe('activo');
     await sesion.cerrar();
 
-    const otra = createFirebaseSesion(cfg('login-mala'));
-    await expect(otra.iniciar(correoAdmin, 'incorrecta-123456')).rejects.toThrow('Correo o contraseña incorrectos.');
-    await expect(otra.iniciar(`no-existe-${sufijo}@pruebas.invalid`, CLAVE)).rejects.toThrow('Correo o contraseña incorrectos.');
-    await expect(otra.iniciar(correoSinRol, CLAVE)).rejects.toThrow(/no tiene acceso activo/);
+    const otra = i!.navegador().sesion;
+    await expect(otra.iniciar(cuentaAdmin.correo, 'incorrecta-123456')).rejects.toThrow('Correo o contraseña incorrectos.');
+    await expect(otra.iniciar('no-existe@pruebas.invalid', cuentaAdmin.contrasena)).rejects.toThrow('Correo o contraseña incorrectos.');
+    const inactiva = await i!.servidor.usuario({ rol: 'admin', estado: 'inactive' });
+    await expect(otra.iniciar(inactiva.correo, inactiva.contrasena)).rejects.toThrow('Correo o contraseña incorrectos.');
   }, 30_000);
 
   it('crear vehículo: actualiza el total público de su institución, la consulta por placa y la bitácora', async () => {
-    const { datos, sesion } = await entrar('vehiculo', correoAdmin);
+    const { datos, sesion } = await entrar(cuentaAdmin);
     const antes = JSON.parse(String((await adb.doc('published_data/vehiculos_instituciones').get()).get('payload'))) as { catalogInstituciones: { id: string; nombre: string; totalVehiculos: number }[] };
     const totalAntes = antes.catalogInstituciones.find((i) => i.nombre === institucion.nombre)?.totalVehiculos ?? 0;
     const placa = await placaLibre();
@@ -132,7 +70,7 @@ describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
   }, 60_000);
 
   it('edición con versión vieja: conflicto', async () => {
-    const { datos, sesion } = await entrar('conflicto', correoAdmin);
+    const { datos, sesion } = await entrar(cuentaAdmin);
     const placa = await placaLibre();
     const creado = (await datos.crearVehiculo({ plate: placa, department: 'Institución de prueba sin catálogo' })).valor;
     await adb.doc(`pia_vehiculos/veh_${placa}`).update({ color: 'CAMBIADO POR OTRO', updatedAt: new Date() });
@@ -147,32 +85,27 @@ describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
     await sesion.cerrar();
   }, 60_000);
 
-  it('operador limitado por módulo: el panel y las REGLAS rechazan escribir vehículos', async () => {
-    const { datos, db, sesion } = await entrar('operador', correoOperador);
+  it('operador limitado por módulo: el servidor rechaza escribir vehículos', async () => {
+    const { datos, sesion } = await entrar(cuentaOperador);
     await expect(datos.crearVehiculo({ plate: 'O-123ABC', department: 'X' })).rejects.toMatchObject({ codigo: 'permiso' });
-    // Directo contra Firestore, saltándose la comprobación del panel: las reglas deciden.
-    const intento = setDoc(doc(db, 'pia_vehiculos', 'veh_O-999ZZZ'), {
-      docId: 'veh_O-999ZZZ', fk_institucion_doc_id: '', plate: 'O-999ZZZ', plate_type: 'O', department: 'X', tipo_inst: '',
-      brand: '', model: '', color: '', year: 0, authorized_use: '', last_update: '', updatedAt: serverTimestamp()
-    });
-    await expect(intento).rejects.toMatchObject({ code: 'permission-denied' });
+    expect((await adb.doc('pia_vehiculos/veh_O-123ABC').get()).get('department')).not.toBe('X');
     await sesion.cerrar();
   }, 30_000);
 
   it('visibilidad: el operador con el módulo la cambia y el paquete público no lleva su correo', async () => {
-    const { datos, sesion } = await entrar('visibilidad', correoOperador);
+    const { datos, sesion } = await entrar(cuentaOperador);
     const antes = await datos.leerVisibilidad();
     const r = await datos.cambiarVisibilidad('riesgo', !antes.paginas.riesgo);
     expect(r.valor.paginas.riesgo).toBe(!antes.paginas.riesgo);
     const payload = String((await adb.doc('published_data/pages_visibility').get()).get('payload'));
     expect((JSON.parse(payload) as { pages: Record<string, boolean> }).pages.riesgo).toBe(!antes.paginas.riesgo);
     expect(payload).not.toContain('pruebas.invalid');
-    expect((await adb.doc('pia_pages_visibility/page_riesgo').get()).get('updated_by')).toBe(correoOperador);
+    expect((await adb.doc('pia_pages_visibility/page_riesgo').get()).get('updated_by')).toBe(cuentaOperador.correo);
     await sesion.cerrar();
   }, 30_000);
 
   it('republicar todo (admin): regenera los 15 paquetes sin identidad de editores; exportar todo', async () => {
-    const { datos, sesion } = await entrar('republicar', correoAdmin);
+    const { datos, sesion } = await entrar(cuentaAdmin);
     const r = await datos.republicarTodo();
     expect(r.pendientes).toEqual([]);
     expect(r.publicados).toHaveLength(15);
@@ -185,29 +118,29 @@ describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
     const muestra = cat.catalogInstituciones.slice(0, 3);
     for (const i of muestra) {
       const id = vehiculoInstitucionDocId(i.id);
-      const real = (await adb.collection('pia_vehiculos').where('fk_institucion_doc_id', '==', id).count().get()).data().count;
+      const real = await adb.collection('pia_vehiculos').where('fk_institucion_doc_id', '==', id).contar();
       if (real > 0) expect(i.totalVehiculos).toBe(real);
     }
     const exportado = await datos.exportarTodo();
     expect(Object.keys(exportado)).toEqual(expect.arrayContaining(['exportedAt', 'exportedBy', 'textosI18n', 'usuarios']));
     expect(Object.keys(exportado).length).toBeGreaterThan(5);
     const usuarios = exportado.usuarios as { email: string; rol: string }[];
-    expect(usuarios.some((u) => u.email === correoAdmin && u.rol === 'admin')).toBe(true);
+    expect(usuarios.some((u) => u.email === cuentaAdmin.correo && u.rol === 'admin')).toBe(true);
     expect(Array.isArray(exportado.textosI18n)).toBe(true);
     await sesion.cerrar();
   }, 120_000);
 
   it('exportar todo (operador): lleva los textos e idiomas pero nunca las cuentas', async () => {
-    const { datos, sesion } = await entrar('exportar-operador', correoOperador);
+    const { datos, sesion } = await entrar(cuentaOperador);
     const exportado = await datos.exportarTodo();
     expect(Object.keys(exportado)).toContain('textosI18n');
     expect(Object.keys(exportado)).not.toContain('usuarios');
-    expect(JSON.stringify(exportado)).not.toContain(correoAdmin);
+    expect(JSON.stringify(exportado)).not.toContain(cuentaAdmin.correo);
     await sesion.cerrar();
   }, 60_000);
 
   it('búsqueda tolerante: número sin tipo, M <-> MO y forma de SAT, sin corregir placas', async () => {
-    const { datos, sesion } = await entrar('busqueda', correoAdmin);
+    const { datos, sesion } = await entrar(cuentaAdmin);
     // Dos números libres: uno como moto (M) y otro como oficial (O).
     const libre = async (tipos: string[]): Promise<string> => {
       for (let i = 0; i < 200; i++) {
@@ -244,8 +177,7 @@ describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
   }, 60_000);
 
   it('visibilidad publicada: la lee un operador sin el módulo de visibilidad', async () => {
-    const correo = await cuenta('solo-directorio', 'data_operator', ['directorio']);
-    const { datos, sesion } = await entrar('vis-publicada', correo);
+    const { datos, sesion } = await entrar(await i!.cuenta('solo-directorio', 'data_operator', ['directorio']));
     await expect(datos.leerVisibilidad()).rejects.toMatchObject({ codigo: 'permiso' });
     const v = await datos.visibilidadPublicada();
     const payload = JSON.parse(String((await adb.doc('published_data/pages_visibility').get()).get('payload'))) as { pages: Record<string, boolean> };
@@ -254,9 +186,9 @@ describe.runIf(ACTIVO)('AdminData contra los emuladores', () => {
   }, 30_000);
 
   it('tablero: el conteo de vehículos es exacto sin descargar la flota', async () => {
-    const { datos, sesion } = await entrar('tablero', correoAdmin);
+    const { datos, sesion } = await entrar(cuentaAdmin);
     const resumen = await datos.resumen();
-    const real = (await adb.collection('pia_vehiculos').count().get()).data().count;
+    const real = await adb.collection('pia_vehiculos').contar();
     expect(resumen.vehiculos).toBe(real);
     // Riesgo: el ciclo vigente sale de los datos (no un año fijo) y el total es el de ese ciclo.
     const riesgo = JSON.parse(String((await adb.doc('published_data/riesgo').get()).get('payload'))) as { years: Record<string, { instituciones: unknown[] }> };

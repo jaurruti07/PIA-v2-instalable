@@ -1,11 +1,11 @@
 // Constantes del panel de administración: colecciones, módulos asignables, paquetes públicos y
-// catálogo de páginas. Deben coincidir con firestore.rules (test/admin/paridad.test.ts las compara
-// además con los valores congelados del modelo heredado).
+// catálogo de páginas (test/admin/paridad.test.ts las compara con los valores congelados del modelo
+// heredado).
 
 import { TIPOS_PLACA_CONOCIDOS, type TIPOS_PLACA_CATALOGADOS } from '../placa';
 import type { BundleKey, PageKey } from '../tipos';
 
-/** Colecciones relacionales que usa el panel (los mismos de COLLECTIONS en el modelo heredado). */
+/** Colecciones que usa el panel = tablas de la base de datos (los nombres del modelo heredado). */
 export const COLECCIONES = Object.freeze({
   canales: 'pia_canales_integridad',
   directorio: 'pia_directorio_acceso',
@@ -29,7 +29,7 @@ export const COLECCIONES = Object.freeze({
   usersRoles: 'pia_users_roles',
   auditLogs: 'pia_audit_logs',
   // Sin pantalla en el panel: el asistente Lupita está apagado (sus datos se conservan en la semilla)
-  // y las otras dos solo las revisa la guardia del emulador.
+  // y las otras dos solo existen en el modelo heredado.
   chatbotKnowledge: 'pia_chatbot_knowledge',
   chatbotSettings: 'pia_chatbot_settings',
   uiMediaAssets: 'pia_ui_media_assets',
@@ -39,37 +39,27 @@ export const COLECCIONES = Object.freeze({
 export type NombreColeccion = (typeof COLECCIONES)[keyof typeof COLECCIONES];
 
 /**
- * Colecciones nuevas de este panel (fuera de COLECCIONES, que replica las del modelo heredado):
- * - el sello por usuario que une cada cambio a su entrada de bitácora en la misma escritura (las
- *   reglas lo exigen; ver firestore.rules, «Bitácora obligatoria»);
- * - las marcas de paquetes públicos que quedaron sin regenerar después de guardar (las ve todo el panel).
+ * Marcas de paquetes públicos que quedaron sin regenerar después de guardar (las ve todo el panel). Fuera
+ * de COLECCIONES, que replica las del modelo heredado.
  */
-export const COLECCION_SELLOS_BITACORA = 'pia_audit_sellos';
 export const COLECCION_PUBLICACION_PENDIENTE = 'pia_publicacion_pendiente';
 /**
- * Contadores del servidor (solo Admin SDK; las reglas niegan todo acceso de cliente):
- * `usuarios` = siguiente N.º de operador; `altas_<uid>` = altas de ese administrador en la última hora
- * (`marcas`) y las que tiene en curso (`reservas`); `turno_alta_<k>` = turnos de alta de todo el panel.
+ * Contadores del servidor (ninguna operación del panel los entrega ni los cambia directamente):
+ * `usuarios` = siguiente N.º de operador; `altas_<uid>` = horas de las altas de ese administrador (`marcas`),
+ * para el límite por hora.
  */
 export const COLECCION_CONTADORES = 'pia_contadores';
-
-/**
- * Altas en curso, una por correo (id = huella SHA-256 del correo): se escribe ANTES de crear la cuenta
- * de acceso y se borra en la misma transacción que crea el rol. Una cuenta sin rol con su marca es un
- * alta que no terminó (solo Admin SDK; las reglas niegan todo acceso de cliente).
- */
-export const COLECCION_ALTAS_EN_CURSO = 'pia_altas_en_curso';
 
 /** Colección de los paquetes públicos (lectura anónima con `get`). */
 export const COLECCION_PAQUETES = 'published_data';
 
-/** Versión de esquema de los paquetes (firestore.rules exige 2). */
+/** Versión de esquema de los paquetes (la tabla exige 2). */
 export const VERSION_ESQUEMA = 2;
 
-/** Tamaño máximo del payload de un paquete (firestore.rules). */
+/** Tamaño máximo del payload de un paquete (lo limita también la tabla). */
 export const MAX_CARACTERES_PAQUETE = 900000;
 
-/** Las reglas exigen `limit <= 500` en todo listado. */
+/** Documentos por consulta: los listados completos se leen por páginas de este tamaño. */
 export const TAMANO_PAGINA_MAXIMO = 500;
 
 /** Claves de módulo que se pueden asignar a un operador (MODULE_KEYS del modelo heredado). */
@@ -93,7 +83,7 @@ export const MODULOS_ASIGNABLES: readonly { clave: ClaveModulo; etiqueta: string
   { clave: 'page-visibility', etiqueta: 'Páginas del Portal (Visibilidad)' },
   { clave: 'portal', etiqueta: 'Métricas y Textos del Portal Principal' },
   { clave: 'audit', etiqueta: 'Bitácora de Auditoría' },
-  // Auditoría de visitas (Realtime Database). Solo con la casilla: «todos los módulos» no la incluye.
+  // Auditoría de visitas (tabla pia_visitas). Solo con la casilla: «todos los módulos» no la incluye.
   { clave: 'visits', etiqueta: 'Visitas (auditoría del sitio público)' },
   { clave: 'multilingual-guide', etiqueta: 'Guía Multilingüe' },
   { clave: 'guide', etiqueta: 'Guía Técnica del Sistema' }
@@ -104,7 +94,7 @@ export function nombreModuloAsignable(clave: string): string {
   return MODULOS_ASIGNABLES.find((m) => m.clave === clave)?.etiqueta ?? clave;
 }
 
-/** Módulos que pueden regenerar cada paquete público (BUNDLE_MODULES del modelo heredado y firestore.rules). */
+/** Módulos que pueden regenerar cada paquete público (BUNDLE_MODULES del modelo heredado). */
 export const MODULOS_DE_PAQUETE: Readonly<Record<BundleKey, readonly ClaveModulo[]>> = Object.freeze({
   canales: ['canales'],
   directorio: ['directorio'],
@@ -125,7 +115,7 @@ export const MODULOS_DE_PAQUETE: Readonly<Record<BundleKey, readonly ClaveModulo
 
 /**
  * Pantalla del panel (`module` de la bitácora) bajo la que se anota la publicación de un paquete
- * público. Igual que pantallaDePaquete() de firestore.rules: los paquetes de idioma (i18n_*) y de
+ * público: los paquetes de idioma (i18n_*) y de
  * textos (texts_*) son de «Textos e idiomas».
  */
 export function pantallaDePaquete(clave: string): string {

@@ -1,7 +1,7 @@
 import { toText } from './texto';
 
 // Validación de valores que vienen de la base de datos antes de usarlos en URLs o clases CSS.
-// Todo lo que sale de Firestore (o de la API REST) se trata como no confiable.
+// Todo lo que llega del servidor se trata como no confiable.
 
 const UNSAFE_URL_CHARS = /[\s"'`<>\\]/;
 

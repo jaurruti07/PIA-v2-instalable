@@ -1,6 +1,5 @@
 // @pia/datos: tipos del dominio, reglas de placas, validación y la interfaz PortalData.
-// La implementación Firebase está en '@pia/datos/firebase' (import separado para que el SDK solo
-// entre al paquete de quien lo usa).
+// Los clientes HTTP (sitio público y panel) están en '@pia/datos/autoalojado'.
 export * from './tipos';
 export * from './placa';
 export * from './ocr-placa';
@@ -8,6 +7,7 @@ export * from './seguridad';
 export * from './csv';
 export * from './vehiculos';
 export * from './portal-data';
+export * from './modelo-publico';
 export { createPortalData, TimeoutError, STORAGE_PREFIX, DEFAULT_FRESH_MS, DEFAULT_MAX_STALE_MS, DEFAULT_TIMEOUT_MS } from './cache';
 export type { CacheOptions, StorageLike } from './cache';
 export { coerceBundle, coerceVehiculo, coerceInstitucion, isPlainObject } from './validacion';

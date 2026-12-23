@@ -1,8 +1,8 @@
-// Transparencia Vehicular (sitio Next) contra los emuladores con los datos reales de desarrollo.
-// Placas reales del emulador: O-001BBH (ISUZU NPR 2008), M-001BZD (registrada como M),
+// Transparencia Vehicular (sitio Next) contra el servidor real, con la flota de
+// tests/fixtures/vehiculos-publicos.fixture.json: O-001BBH (ISUZU NPR 2008), M-001BZD (registrada como M),
 // MO-001JWG (registrada como MO).
 import { expect, test, type Page } from '@playwright/test';
-import { fijarVisibilidad, lecturasDeVehiculos, listaVehiculos, registrarFirestore, type Lectura } from './apoyo';
+import { fijarVisibilidad, lecturasDeVehiculos, listaVehiculos, registrarApi, type Lectura } from './apoyo';
 
 const PAGINA = '/es/vehiculos/';
 
@@ -14,14 +14,14 @@ let lecturas: Lectura[] = [];
 let violacionesCsp: string[] = [];
 
 test.beforeEach(async ({ page }) => {
-  lecturas = registrarFirestore(page);
+  lecturas = registrarApi(page);
   violacionesCsp = [];
   page.on('console', (m) => { if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violacionesCsp.push(m.text()); });
 });
 
 test.afterEach(() => {
-  // Ninguna prueba puede listar o consultar la colección de vehículos.
-  expect(listaVehiculos(lecturas), 'se listó o consultó pia_vehiculos').toBe(false);
+  // La página solo pide vehículos por su placa exacta.
+  expect(listaVehiculos(lecturas), 'se pidieron vehículos sin placa').toBe(false);
   expect(violacionesCsp, 'violaciones de CSP en consola').toEqual([]);
 });
 
@@ -44,23 +44,23 @@ test('placa encontrada: muestra los datos públicos con una sola lectura', async
   await expect(t).toContainText('Tipo de vehículo');
   await expect(t).toContainText('Unidad ejecutora');
   await expect(t).not.toContainText('Se buscó');
-  expect(lecturasDeVehiculos(lecturas)).toEqual(['veh_O-001BBH']);
+  expect(lecturasDeVehiculos(lecturas)).toEqual(['O-001BBH']);
 });
 
 test('forma de SAT (O0-…) se normaliza antes de consultar', async ({ page }) => {
   await page.goto(PAGINA);
   await buscar(page, 'o0-001bbh');
   await expect(tarjeta(page).getByRole('heading', { name: /O-001BBH/ })).toBeVisible();
-  expect(lecturasDeVehiculos(lecturas)).toEqual(['veh_O-001BBH']);
+  expect(lecturasDeVehiculos(lecturas)).toEqual(['O-001BBH']);
 });
 
-test('M escrita como MO se resuelve con la placa registrada y lo avisa', async ({ page }) => {
+test('M escrita como MO se resuelve con la placa registrada y lo avisa, con una sola petición', async ({ page }) => {
   await page.goto(PAGINA);
   await buscar(page, 'MO-001BZD');
   const t = tarjeta(page);
   await expect(t.getByRole('heading', { name: /M-001BZD/ })).toBeVisible();
   await expect(t).toContainText('Se buscó MO-001BZD; está registrada como M-001BZD');
-  expect(lecturasDeVehiculos(lecturas)).toEqual(['veh_MO-001BZD', 'veh_M-001BZD']);
+  expect(lecturasDeVehiculos(lecturas)).toEqual(['MO-001BZD']);
 });
 
 test('MO escrita como M se resuelve con la placa registrada', async ({ page }) => {
@@ -76,7 +76,7 @@ test('placa no registrada: tarjeta de no encontrado', async ({ page }) => {
   const t = tarjeta(page);
   await expect(t).toContainText('Información no localizada para la placa: O-999ZZZ');
   await expect(t).toContainText('No registrado');
-  expect(lecturasDeVehiculos(lecturas)).toEqual(['veh_O-999ZZZ']);
+  expect(lecturasDeVehiculos(lecturas)).toEqual(['O-999ZZZ']);
 });
 
 test('texto que no es placa: muestra la pista y no consulta', async ({ page }) => {
@@ -96,7 +96,7 @@ test('placas de ejemplo consultan al hacer clic', async ({ page }) => {
   await page.goto(PAGINA);
   await page.getByRole('button', { name: 'Buscar la placa de ejemplo TC-901STU' }).click();
   await expect(tarjeta(page)).toBeVisible();
-  expect(lecturasDeVehiculos(lecturas)).toEqual(['veh_TC-901STU']);
+  expect(lecturasDeVehiculos(lecturas)).toEqual(['TC-901STU']);
 });
 
 test('catálogo: filtro por tipo de institución y paginación', async ({ page }) => {

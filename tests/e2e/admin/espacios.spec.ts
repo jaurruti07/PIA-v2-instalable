@@ -51,8 +51,7 @@ test('Mi trabajo: tarjetas de mis módulos, pendientes y segunda visita sin lect
 
   // Ir y volver en la misma sesión: el inicio sale de la caché, sin leer paquetes.
   const lecturas: string[] = [];
-  // Firestore lite lee con POST …:batchGet: la ruta del documento va en el cuerpo, no en la dirección.
-  page.on('request', (r) => { if (`${r.url()} ${r.postData() ?? ''}`.includes('published_data')) lecturas.push(`${r.method()} ${r.url().replace(/^.*\/documents/, '')} ${(r.postData() ?? '').match(/published_data\/[\w-]+/g)?.join(',') ?? ''}`); });
+  page.on('request', (r) => { if (r.url().endsWith('/api/admin/operaciones/paquetes')) lecturas.push(r.postData() ?? ''); });
   await menu(page).getByRole('link', { name: 'Vehículos', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Vehículos', level: 1 })).toBeVisible();
   await page.waitForLoadState('networkidle');
@@ -141,7 +140,7 @@ test('Ayuda, recorrido de la pantalla y Guía técnica solo para administración
   await page.keyboard.press('Escape');
   expect(titulos.join(' ')).toContain('Nuevo vehículo');
 
-  // Otra ventana sin sesión (la sesión de Firebase no vive en cookies).
+  // Otro navegador, sin sesión.
   const otra = await browser.newPage();
   await entrarComo(otra, admin);
   await menu(otra).getByRole('link', { name: 'Guía técnica' }).click();

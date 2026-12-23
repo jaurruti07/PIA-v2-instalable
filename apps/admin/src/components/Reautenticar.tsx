@@ -6,16 +6,16 @@
 //
 // Pide la contraseña de la cuenta y resuelve true si es correcta (false si se cancela). Si la
 // contraseña se escribió hace menos de 4 minutos (ingreso o reautenticación anterior), resuelve true
-// sin preguntar. Las reglas exigen además, para escribir pia_users_roles, que el token tenga
-// `auth_time` de hace menos de 5 minutos (firestore.rules, autenticacionReciente()): esta pantalla es
-// la comodidad; la barrera está en el servidor.
+// sin preguntar. El servidor exige además, para crear, cambiar o quitar cuentas y restablecer
+// contraseñas, haberla escrito hace menos de 5 minutos: esta pantalla es la comodidad; la barrera está
+// en el servidor.
 import { createContext, useCallback, useContext, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ErrorFormulario } from './Campo';
 import { Dialogo } from './Dialogo';
 import { sesion } from '@/lib/datos';
 import { mensajeError } from '@/lib/errores';
 
-/** Ventana en la que no se vuelve a pedir la contraseña (las reglas dan 5 minutos). */
+/** Ventana en la que no se vuelve a pedir la contraseña (el servidor da 5 minutos). */
 const VIGENCIA_MS = 4 * 60 * 1000;
 
 type Reautenticar = (accion: string) => Promise<boolean>;
@@ -36,7 +36,7 @@ export function ProveedorReautenticar({ children }: { children: ReactNode }) {
   const campoId = useId();
 
   const reautenticar = useCallback<Reautenticar>(async (a) => {
-    const hace = await sesion().autenticadoHace().catch(() => null);
+    const hace = sesion().autenticadoHace();
     if (hace !== null && hace < VIGENCIA_MS) return true;
     resolver.current?.(false);
     setContrasena('');

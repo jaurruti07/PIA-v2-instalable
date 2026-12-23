@@ -1,13 +1,12 @@
-// Auditoría de visitas (docs/auditoria-de-visitas.md): el sitio público registra en el emulador de
-// Realtime Database la vista de cada página, la búsqueda de una placa y el clic en «Reportar», con un
+// Auditoría de visitas (docs/auditoria-de-visitas.md): el sitio público registra en la base la
+// vista de cada página, la búsqueda de una placa y el clic en «Reportar», con un
 // visitante y una sesión al azar y sin datos personales. Cada prueba borra sus eventos.
 import { expect, test, type Page } from '@playwright/test';
 import { fijarVisibilidad } from './apoyo';
-import { borrarEventos, cargarReglasVisitas, eventosDeHoy } from './rtdb';
+import { borrarEventos, eventosDeHoy } from './visitas-bd';
 
 let restaurar: (() => Promise<void>) | null = null;
 test.beforeAll(async () => {
-  await cargarReglasVisitas();
   restaurar = await fijarVisibilidad({ vehiculos: true, canales: true });
 });
 test.afterAll(async () => { await restaurar?.(); });
@@ -44,9 +43,9 @@ test('una vista, una búsqueda y «Reportar» quedan registradas con la placa y 
   expect(new Set(eventos.map((e) => e.sesion)).size).toBe(1);
 });
 
-test('base de visitas inalcanzable: sin errores de la página, sin demoras y sin insistir', async ({ page }) => {
+test('registro de visitas inalcanzable: sin errores de la página, sin demoras y sin insistir', async ({ page }) => {
   const intentos: string[] = [];
-  await page.route('http://127.0.0.1:9000/**', (ruta) => { intentos.push(ruta.request().url()); return ruta.abort('connectionrefused'); });
+  await page.route('**/api/publico/visitas', (ruta) => { intentos.push(ruta.request().url()); return ruta.abort('connectionrefused'); });
   const erroresJs: string[] = [];
   const consola: string[] = [];
   page.on('pageerror', (e) => erroresJs.push(e.message));
@@ -76,7 +75,8 @@ test('el aviso de privacidad del pie explica lo que se registra', async ({ page 
   const dialogo = page.getByRole('dialog', { name: 'Privacidad y registro de visitas' });
   await expect(dialogo).toBeVisible();
   await expect(dialogo).toContainText('placas que se consultan');
-  await expect(dialogo).toContainText('dirección IP');
+  await expect(dialogo).toContainText('dirección de conexión (IP)');
+  await expect(dialogo).toContainText('puede guardarla junto con este registro');
   await dialogo.getByRole('button', { name: 'Cerrar' }).first().click();
   await expect(dialogo).toBeHidden();
 });

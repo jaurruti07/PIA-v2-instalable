@@ -323,7 +323,7 @@
   "privacidad": {
     "enlace": "Privacy and visit log",
     "titulo": "Privacy and visit log",
-    "intro": "To be accountable for how the portal is used, the National Commission against Corruption anonymously records how this site is used.",
+    "intro": "To be accountable for how the portal is used, the National Commission against Corruption records how this site is used, without asking for or storing your name.",
     "queTitulo": "What is recorded",
     "que1": "The pages opened, in what order, in which language and how long each one stays open.",
     "que2": "The license plates searched and whether they are in the vehicle database; also whether “Report” is then pressed, a reporting channel is opened or the Vigilando la Integridad platform is visited.",
@@ -331,7 +331,7 @@
     "que4": "General technical data: device type, browser and system family (no version), screen and window size, time zone, browser language and the name of the site you came from, with its campaign parameters (utm).",
     "que5": "This log uses no cookies: this browser only stores two random numbers (one tells a first visit from a repeat visit; the other, which lasts as long as the tab, groups its pages) and, for 30 minutes, the last plate you reported, to link it to the reporting channel you open next.",
     "noTitulo": "What is not recorded",
-    "no": "Your name, email, IP address or location, or anything you type other than the plate searched. What you send through a reporting channel goes to the corresponding institution, not to this log. As with any website, the service hosting the portal (Google Firebase) receives the connection address in order to respond; the portal does not store it.",
+    "no": "Your name, email or location, or anything you type other than the plate searched. What you send through a reporting channel goes to the corresponding institution, not to this log. As with any website, the portal's server receives the connection (IP) address in order to respond; if the Commission enables it, it may store that address with this log.",
     "quienTitulo": "Who can see it",
     "quien": "Only authorized Commission staff, from their administration panel, to understand how the portal is used and to spot plates that citizens search for or report.",
     "gaTitulo": "Google Analytics (only if you accept)",

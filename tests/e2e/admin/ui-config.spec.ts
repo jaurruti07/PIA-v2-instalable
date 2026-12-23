@@ -1,4 +1,4 @@
-// Pruebas e2e de «KPIs e imágenes de fondo» contra los emuladores (reglas reales): imagen no publicada
+// Pruebas e2e de «KPIs e imágenes de fondo» contra el servidor real: imagen no publicada
 // de la semilla, imagen https, KPI manual, ocultar y restaurar predeterminados. Se restauran las
 // colecciones de UI y el paquete ui_config.
 import { expect, test } from '@playwright/test';

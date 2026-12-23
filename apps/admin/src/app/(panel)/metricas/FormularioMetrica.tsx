@@ -1,6 +1,6 @@
 'use client';
-// Formulario de una métrica del portal. La validación real está en validarMetrica (@pia/datos/admin)
-// y en firestore.rules. El ícono es una clase Font Awesome que dibuja la portada pública (selector
+// Formulario de una métrica del portal. La validación real está en validarMetrica (@pia/datos/admin),
+// que corre en el servidor. El ícono es una clase Font Awesome que dibuja la portada pública (selector
 // compartido con los KPI: components/SelectorIcono.tsx).
 import { useState, type FormEvent } from 'react';
 import { type EntradaMetrica, type MetricaPortal } from '@pia/datos/admin';

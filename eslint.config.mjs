@@ -1,25 +1,34 @@
-// ESLint único del repositorio (npm run lint): apps, @pia/datos, scripts, pruebas y firestore.rules.
+// ESLint único del repositorio (npm run lint): apps, servidor, @pia/datos, scripts y pruebas.
 // Las reglas y su porqué están en docs/convenciones.md. Desactivar una regla en una línea exige un
 // comentario con el motivo (`-- motivo`); el lint lo exige con reportUnusedDisableDirectives.
-import firebaseRulesPlugin from '@firebase/eslint-plugin-security-rules';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-const APPS = ['apps/*/src/**/*.{ts,tsx}', 'apps/*/*.ts'];
-const TS = ['apps/**/*.{ts,tsx}', 'packages/**/*.ts', 'functions/src/**/*.ts', 'tests/**/*.ts', '*.ts'];
-const MJS = ['scripts/**/*.{mjs,js}', 'apps/*/scripts/**/*.mjs', 'functions/scripts/**/*.mjs', 'tests/**/*.mjs', 'apps/publico/public/redireccion-idioma.js', '*.mjs'];
+const APPS = ['apps/{publico,admin}/src/**/*.{ts,tsx}', 'apps/{publico,admin}/*.ts'];
+const TS = ['apps/**/*.{ts,tsx}', 'packages/**/*.ts', 'tests/**/*.ts', '*.ts'];
+const MJS = ['scripts/**/*.{mjs,js}', 'apps/*/scripts/**/*.mjs', 'tests/**/*.mjs', 'apps/publico/public/redireccion-idioma.js', '*.mjs'];
 
 // Plugins que trae eslint-config-next (misma versión que usa Next).
 const conPlugin = (nombre) => nextVitals.find((c) => c.plugins?.[nombre]).plugins[nombre];
 const reactHooks = conPlugin('react-hooks');
 const jsxA11y = conPlugin('jsx-a11y');
 
-/** Acceso a datos: solo los archivos de la capa de datos conocen Firebase. */
+/** Acceso a datos: solo src/lib/datos.ts de cada app crea los clientes de la API. */
 const SOLO_CAPA_DE_DATOS = {
-  regex: '^(firebase(/.*)?|firebase-admin(/.*)?|@pia/datos/firebase|@pia/datos/admin/firebase|@pia/datos/visitas/firebase|@/config/firebase)$',
-  message: 'Las pantallas no hablan con Firebase: use datos()/sesion() de @/lib/datos (solo ese archivo conoce el motor).'
+  regex: '^(@pia/datos/autoalojado|@/config/entorno)$',
+  message: 'Las pantallas no hablan con la API: use datos()/sesion() de @/lib/datos (solo ese archivo conoce el servidor).'
+};
+/** Lo que corre en el servidor (base de datos, permisos, escrituras) no entra al navegador. */
+const SIN_SERVIDOR = {
+  regex: '^(@pia/datos/admin/(motor|servidor|almacen)|@pia/servidor(/.*)?|pg|express)$',
+  message: 'Ese código corre en el servidor (apps/servidor): el navegador usa la API por @/lib/datos.'
+};
+/** Esta versión no usa Firebase: sus paquetes no deben volver con un cambio traído de la otra rama. */
+const SIN_FIREBASE = {
+  regex: '^(firebase|firebase-admin|firebase-functions|@firebase)(/.*)?$',
+  message: 'La versión autoalojada no usa Firebase: los datos pasan por el servidor del PIA.'
 };
 const SIN_XLSX = {
   group: ['xlsx', 'xlsx/*'],
@@ -29,14 +38,11 @@ const SIN_XLSX = {
 export default defineConfig(
   {
     ignores: [
-      '**/node_modules/**', '**/.next/**', '**/out/**', 'dist/**', 'dist-admin/**', 'functions/dist/**', 'apps/*/public/vendor/**',
+      '**/node_modules/**', '**/.next/**', '**/out/**', 'dist/**', 'dist-admin/**', 'dist-servidor/**', 'apps/*/public/vendor/**',
       'test-results/**', 'playwright-report/**', 'resultados-fluid/**', '**/next-env.d.ts', '**/*.generado.ts'
     ]
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-
-  // --- Reglas de Firestore --------------------------------------------------------------------
-  { ...firebaseRulesPlugin.configs['flat/recommended'], files: ['firestore.rules'] },
 
   // --- Apps (Next 16, React 19) -----------------------------------------------------------------
   ...nextVitals.map((c) => ({ ...c, files: APPS })),
@@ -57,7 +63,7 @@ export default defineConfig(
       // (o por el DOM en un efecto, como el zoom del escáner).
       'react/forbid-dom-props': ['error', { forbid: ['style'] }],
       'react/forbid-component-props': ['error', { forbid: ['style'] }],
-      'no-restricted-imports': ['error', { patterns: [SOLO_CAPA_DE_DATOS, SIN_XLSX] }],
+      'no-restricted-imports': ['error', { patterns: [SOLO_CAPA_DE_DATOS, SIN_SERVIDOR, SIN_FIREBASE, SIN_XLSX] }],
       'no-console': ['error', { allow: ['warn', 'error'] }],
       // next/image no sirve con exportación estática (sin optimizador) y agrega estilos en línea.
       '@next/next/no-img-element': 'off',
@@ -66,9 +72,9 @@ export default defineConfig(
     }
   },
   {
-    // Únicos archivos de las apps que conocen el motor de datos (la rama autoalojada los reemplaza).
-    files: ['apps/*/src/lib/datos.ts', 'apps/*/src/config/firebase.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [SIN_XLSX] }] }
+    // Únicos archivos de las apps que crean los clientes de la API.
+    files: ['apps/{publico,admin}/src/lib/datos.ts', 'apps/{publico,admin}/src/config/entorno.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [SIN_SERVIDOR, SIN_FIREBASE, SIN_XLSX] }] }
   },
   {
     // Sitio público: todo texto visible sale de los catálogos (next-intl). El panel es solo en español.
@@ -111,12 +117,13 @@ export default defineConfig(
     }
   },
   {
-    // Firebase y el paquete xlsx solo entran por @pia/datos; @pia/datos no depende de React ni de Next.
+    // @pia/datos no depende de React, de Next ni de un motor de base de datos.
     files: ['packages/datos/src/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          SIN_XLSX,
+          SIN_XLSX, SIN_FIREBASE,
+          { group: ['pg', 'express'], message: '@pia/datos no abre conexiones: la base la pone apps/servidor por la interfaz de admin/almacen.ts.' },
           { group: ['react', 'react-dom', 'next', 'next/*', 'next-intl', 'next-intl/*'], message: '@pia/datos no depende de React ni de Next.' }
         ]
       }]
@@ -134,6 +141,16 @@ export default defineConfig(
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': 'allow-with-description' }]
+    }
+  },
+
+  {
+    // node:test espera por su cuenta a cada `describe` e `it`.
+    files: ['apps/servidor/test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-floating-promises': ['error', {
+        allowForKnownSafeCalls: [{ from: 'package', package: 'node:test', name: ['describe', 'it', 'test'] }]
+      }]
     }
   },
 

@@ -1,6 +1,5 @@
-// Conjuntos JSON completos <-> documentos de Firestore: lo que necesitan la carga inicial
-// (scripts/firebase/seed.mjs), la guardia del emulador (verificar-semilla.mjs), el cargador de la flota
-// (cargar-vehiculos.mjs) y «Exportar todo» del panel.
+// Conjuntos JSON completos <-> documentos: lo que necesitan la carga inicial (`cargar-semilla`), el
+// cargador de la flota (`cargar-vehiculos`), `importar-respaldo` y «Exportar todo» del panel.
 //
 // Reemplaza a datasetsToDocs, buildBundlePayload/buildBundles, docsToDatasets, dedupeVehiclesByPlate y
 // countVehiclesByInstitution del modelo heredado (js/firebase/model.js, ya borrado), armados con los
@@ -8,10 +7,10 @@
 // contra los resultados congelados del modelo heredado.
 
 import { normalizePlate } from '../placa';
-import { toSafeDocId, vehicleDocToJson, vehiculoInstitucionDocId } from '../firebase/modelo';
+import { toSafeDocId, vehicleDocToJson, vehiculoInstitucionDocId } from '../modelo-publico';
 import { BUNDLE_KEYS, type BundleKey } from '../tipos';
 import { canalesADocs, configCanalesADocs, docsACanales, docsAConfigCanales } from './canales';
-import { COLECCIONES, COLECCION_PUBLICACION_PENDIENTE, COLECCION_SELLOS_BITACORA, type ClaveModulo } from './constantes';
+import { COLECCIONES, COLECCION_CONTADORES, COLECCION_PUBLICACION_PENDIENTE, type ClaveModulo } from './constantes';
 import { esAdmin, puedeGestionar, type PerfilOperador } from './permisos';
 import { esObjeto, int, num, str, type Obj } from './conversion';
 import { directorioADocs, docsADirectorio } from './directorio';
@@ -27,7 +26,7 @@ import { MODULOS_TEXTOS, docsATextos, esModuloTextos, textosADocs, type TextosJs
 import { COLECCION_TEXTOS_I18N, docASobrescritura } from './traducciones';
 import { docsAUiConfig, uiConfigADocs, type UiConfigJson } from './ui-config';
 
-/** Conjuntos JSON de la carga inicial (scripts/firebase/datos-iniciales/, leídos por datos-semilla.mjs). */
+/** Conjuntos JSON de la carga inicial (scripts/firebase/datos-iniciales/). */
 export interface ConjuntosJson {
   canales?: unknown;
   directorio?: unknown;
@@ -46,7 +45,7 @@ export interface ConjuntosJson {
   vehicleCounts?: Readonly<Record<string, number>>;
 }
 
-/** Colecciones hijas: sus reglas verifican con exists() que el padre exista, así que van en un lote posterior. */
+/** Colecciones hijas: apuntan a su padre con una llave foránea, así que se escriben después. */
 export const COLECCIONES_HIJAS: readonly string[] = Object.freeze([
   COLECCIONES.directorioEnlaces,
   COLECCIONES.riesgoInstituciones,
@@ -179,7 +178,7 @@ function datosDe(docs: readonly DocPia<object>[], coleccion: string): Obj[] {
 
 /**
  * Payload de un paquete público a partir de los conjuntos JSON. Los datos pasan por la ida y vuelta
- * documentos <-> JSON, así el paquete es idéntico al que regenera el panel desde Firestore.
+ * documentos <-> JSON, así el paquete es idéntico al que regenera el panel desde sus tablas.
  */
 export function payloadDeConjuntos(clave: BundleKey, ds: ConjuntosJson): unknown {
   const C = COLECCIONES;
@@ -249,11 +248,10 @@ export type AccesoExportacion = readonly ClaveModulo[] | null | 'admin';
 /**
  * Conjuntos de «Exportar todo»: nombre -> [colecciones, acceso (null = cualquier operador)]. El
  * respaldo debe llevar TODO lo que el panel edita: test/admin/respaldo-completo.test.ts falla si una
- * colección con escritura permitida en firestore.rules no está aquí ni en COLECCIONES_FUERA_DEL_RESPALDO.
+ * tabla del servidor no está aquí ni en COLECCIONES_FUERA_DEL_RESPALDO.
  *
- * `texts` (pia_site_texts) se conserva aunque ninguna pantalla lo edite ya: en el proyecto del CNC
- * guarda las ediciones en español hechas con el panel heredado, que son la entrada de
- * scripts/firebase/migrar-textos-i18n.mjs (ese script no las borra); el respaldo las preserva.
+ * `texts` (pia_site_texts) se conserva aunque ninguna pantalla lo edite ya: guarda las ediciones en
+ * español hechas con el panel heredado; el respaldo las preserva.
  */
 export const CONJUNTOS_EXPORTACION: Readonly<Record<string, readonly [readonly string[], AccesoExportacion]>> = {
   canales: [[COLECCIONES.canales], ['canales']],
@@ -262,7 +260,7 @@ export const CONJUNTOS_EXPORTACION: Readonly<Record<string, readonly [readonly s
   riesgo: [[COLECCIONES.riesgoCiclos, COLECCIONES.riesgoInstituciones, COLECCIONES.riesgoFrecuentes], ['riesgo']],
   // Sin la flota: `vehicles` sale vacío en «Exportar todo». La flota va aparte (CONJUNTO_FLOTA).
   vehiculos: [[COLECCIONES.vehiculosInstituciones, COLECCIONES.vehiculosCriterios, COLECCIONES.vehiculosDocumentos], ['vehiculos']],
-  // La flota completa (~4 700 lecturas): solo administradores, con aviso de costo (exportarFlota).
+  // La flota completa (miles de registros): solo administradores (exportarFlota).
   flota: [[COLECCIONES.vehiculos, COLECCIONES.vehiculosInstituciones], 'admin'],
   portal: [[COLECCIONES.portalMetricas], ['portal']],
   pagesVisibility: [[COLECCIONES.pagesVisibility], ['portal', 'page-visibility']],
@@ -312,7 +310,7 @@ export function conjuntosExportables(p: PerfilOperador): { clave: string; nombre
 export const COLECCIONES_FUERA_DEL_RESPALDO: Readonly<Record<string, string>> = {
   published_data: 'Paquetes públicos derivados: se regeneran con «Republicar todo».',
   [COLECCIONES.auditLogs]: 'Bitácora inmutable: no es contenido editable y crece sin límite.',
-  [COLECCION_SELLOS_BITACORA]: 'Sello técnico de la última entrada de bitácora de cada cuenta: no es contenido.',
+  [COLECCION_CONTADORES]: 'Contadores internos del servidor (números de operador, altas por hora): no son contenido.',
   [COLECCION_PUBLICACION_PENDIENTE]: 'Marcas temporales de paquetes sin publicar: se borran al publicar.'
 };
 

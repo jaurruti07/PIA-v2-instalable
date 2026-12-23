@@ -1,10 +1,10 @@
 // Antes y después en la bitácora (src/admin/auditoria.ts), grupos y pantallas del filtro de la
-// bitácora (src/admin/bitacora.ts) y la hora de renovación de la cuota de Firestore.
+// bitácora (src/admin/bitacora.ts).
 import { describe, expect, it } from 'vitest';
 import {
   CLAVE_CAMPOS_OMITIDOS, GRUPOS_ACCION_BITACORA, MARCA_RECORTE, MAX_CAMPOS_CAMBIOS, MAX_VALOR_CAMBIO,
-  PANTALLAS_FILTRO_BITACORA, calcularCambios, cambiosDeDoc, etiquetaCampo, horaGuatemala, inicioDiaGuatemala,
-  CONTEO_OTRAS_BITACORA, CONTEO_TOTAL_BITACORA, cambiosEnTexto, docABitacora, fechaHoraGuatemala, tarjetasConteoBitacora, filaBitacora, proximaRenovacionCuota, valorCambioVisible
+  PANTALLAS_FILTRO_BITACORA, calcularCambios, cambiosDeDoc, etiquetaCampo, inicioDiaGuatemala,
+  CONTEO_OTRAS_BITACORA, CONTEO_TOTAL_BITACORA, cambiosEnTexto, docABitacora, fechaHoraGuatemala, tarjetasConteoBitacora, filaBitacora, valorCambioVisible
 } from '../../src/admin';
 
 /** Quita las notas de diferencia («⟦posición …⟧») para comparar solo los valores. */
@@ -100,13 +100,12 @@ describe('calcularCambios', () => {
     expect(cambiosEnTexto({ correo: ['', 'a@b.gt'], status: ['active', 'inactive'] })).toBe('Correo: (vacío) → a@b.gt; Estado de la cuenta: Activa → Inactiva');
     const fila = filaBitacora({
       id: 'x', userOid: 'u', user: 'a@b.gt', userRole: 'admin', action: 'ACTUALIZACIÓN', module: 'directorio', target: 'MINFIN',
-      recordId: '1', details: 'd', timestamp: '2026-12-20T19:53:07.000Z', cambios: { siglas: ['A', 'B'] }, cambiosDeclarados: { 'enlace_1 › url': ['a', 'b'] }, valores: null, rutas: []
+      recordId: '1', details: 'd', timestamp: '2026-12-20T19:53:07.000Z', cambios: { siglas: ['A', 'B'] }, otrosCambios: { 'enlace_1 › url': ['a', 'b'] }, valores: null, rutas: []
     });
     expect(fila[1]).toBe('2026-12-20T19:53:07.000Z');
     expect(fila.at(-3)).toBe('Siglas: A → B');
     expect(fila.at(-2)).toBe('enlace_1 › Enlace: a → b');
-    // 6.ª ronda: quién comprobó los campos (el panel → las reglas).
-    expect(fila.at(-1)).toBe('Reglas de la base de datos');
+    expect(fila.at(-1)).toBe('Servidor del panel');
   });
 });
 
@@ -151,18 +150,9 @@ describe('tarjetas del conteo por tipo', () => {
   });
 });
 
-describe('fechas de Guatemala y cuota', () => {
+describe('fechas de Guatemala', () => {
   it('el día empieza a las 06:00 UTC', () => {
     expect(inicioDiaGuatemala('2026-12-20')?.toISOString()).toBe('2026-12-20T06:00:00.000Z');
     expect(inicioDiaGuatemala('20/12/2026')).toBeNull();
-  });
-
-  it('la cuota se renueva a medianoche del Pacífico: 02:00 en invierno y 01:00 en verano (hora de Guatemala)', () => {
-    const invierno = proximaRenovacionCuota(new Date('2026-12-20T18:00:00Z'));
-    expect(invierno.toISOString()).toBe('2026-12-21T08:00:00.000Z');
-    expect(horaGuatemala(invierno)).toBe('02:00');
-    const verano = proximaRenovacionCuota(new Date('2026-07-10T18:00:00Z'));
-    expect(verano.toISOString()).toBe('2026-07-11T07:00:00.000Z');
-    expect(horaGuatemala(verano)).toBe('01:00');
   });
 });

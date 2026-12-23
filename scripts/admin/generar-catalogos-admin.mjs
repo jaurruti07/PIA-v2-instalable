@@ -17,8 +17,7 @@
 //   conservan los del archivo generado anterior (salieron de los catálogos del panel heredado, ya
 //   borrado); una clave sin metadatos recibe valores neutros.
 //
-// test/admin/catalogos-generados.test.ts (en @pia/datos) vuelve a generar en memoria y falla si los
-// archivos del repositorio no coinciden: así un cambio en un catálogo público no pasa sin regenerar.
+// Después de cambiar un catálogo público, regenere; `--revisar` avisa si quedó pendiente.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -55,7 +54,7 @@ const MODULO_DE_ESPACIO_TEXTOS = { inicio: 'portal', comun: 'portal', directorio
 const ESPACIO_DE_MODULO = { portal: 'inicio', directorio: 'directorio', tableros: 'tableros', canales: 'canales', riesgo: 'riesgo' };
 /** Claves de `comun.editables` que solo se editan en el paquete del portal (marca del sitio). */
 const SOLO_PORTAL = new Set(['header.pia_abbr', 'header.pia_name']);
-/** Límite de las reglas de Firestore para text_value (isValidPiaSiteTexts). */
+/** Largo máximo de text_value (pia_site_texts) en la base. */
 const MAX_REGLAS = 4000;
 
 const MODULOS_TEXTOS = {
