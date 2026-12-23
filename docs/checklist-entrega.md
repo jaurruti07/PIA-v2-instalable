@@ -6,14 +6,14 @@ desarrollador no opera la infraestructura ni monta pipelines (ver «Fuera del al
 
 Estados: **Hecho** (existe y se puede entregar), **Parcial** (existe pero le falta algo, que se indica),
 **Pendiente** (no existe todavía). La evidencia es la ruta del archivo en este repositorio salvo que se
-diga otra cosa. Estado revisado el 2026-12-20.
+diga otra cosa. Estado revisado el 2026-12-22.
 
 ## 1. Código fuente
 
 | Entregable                                             | Estado        | Evidencia y lo que falta                                                                                                                                                                                                                      |
 | ------------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rama `firebase` (sitio público + panel + Firestore)    | Parcial       | El código está completo en la rama `firebase` de este repositorio (sitio `apps/publico`, panel `apps/admin`, capa de datos `packages/datos`, reglas `firestore.rules`). Falta publicarla en un repositorio que controle el CNC y etiquetarla. |
-| Rama autoalojada (Express + PostgreSQL)                | **Pendiente** | No existe. La guía objetivo está en [`despliegue-autoalojado.md`](despliegue-autoalojado.md). La rama remota `refactor/distribucion-node-express` es una versión anterior del CNC, no esta entrega.                                           |
+| Versión autoalojada (Express + PostgreSQL) | Aparte | Se entrega en su propio paquete, con su guía de instalación, sus pruebas y su lista de entregables. |
 | Versión etiquetada (por ejemplo `v2.0.0`) en cada rama | **Pendiente** | No hay etiqueta de versión para esta entrega (la única etiqueta del repositorio, `pia`, apunta a un commit del 4 de diciembre de 2026). `package.json` declara `2.0.0`.                                                                       |
 | Repositorio bajo control del CNC                       | **Pendiente** | El remoto `origin` es un repositorio personal de la persona de contacto del CNC. Hay que crear o designar un repositorio institucional y transferir las dos ramas con su historial.                                                           |
 | Licencia del código y titularidad                      | **Pendiente** | El repositorio no tiene archivo de licencia ni declaración de titularidad (`package.json` no tiene campo `license`). Debe acordarse con el CNC según el contrato.                                                                             |
@@ -26,7 +26,7 @@ diga otra cosa. Estado revisado el 2026-12-20.
 | Desarrollo local y compilación                       | Hecho   | [`README.md`](../README.md), «Desarrollo local»; [`migracion-next.md`](migracion-next.md), «Comandos» y «Entornos».                                                   |
 | Despliegue en Firebase y guía de pipeline para TI    | Hecho   | [`pipeline.md`](pipeline.md); flujos de ejemplo en [`ejemplos/github-actions/`](ejemplos/github-actions/LEEME.md) (validados localmente, nunca ejecutados en GitHub). |
 | Ajustes de consola de Firebase                       | Hecho   | [`seguridad/configuracion-firebase.md`](seguridad/configuracion-firebase.md). Ninguno se aplicó en un proyecto del CNC (no hay proyecto de producción).               |
-| Instalación autoalojada                              | Parcial | Arquitectura objetivo y recomendaciones en [`despliegue-autoalojado.md`](despliegue-autoalojado.md); los comandos dependen de la rama autoalojada (pendiente).        |
+| Instalación autoalojada | Aparte | En el paquete de la versión autoalojada. Aquí, [`despliegue-autoalojado.md`](despliegue-autoalojado.md) solo indica dónde está. |
 | Carga de datos (semilla, flota, migración de textos) | Hecho   | [`base-de-datos-firebase.md`](base-de-datos-firebase.md), «Cómo entran los datos»; encabezados de `scripts/firebase/seed.mjs` y `cargar-vehiculos.mjs`.               |
 | Lista de tareas de TI del CNC                        | Hecho   | [`checklist-cnc-ti.md`](checklist-cnc-ti.md).                                                                                                                         |
 
@@ -36,7 +36,7 @@ diga otra cosa. Estado revisado el 2026-12-20.
 | ---------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Arquitectura                             | Hecho         | [`README.md`](../README.md), «Arquitectura»; [`migracion-next.md`](migracion-next.md) (sitio público); [`admin-next.md`](admin-next.md) (panel). |
 | Modelo de datos (Firebase)               | Hecho         | [`base-de-datos-firebase.md`](base-de-datos-firebase.md).                                                                                        |
-| Modelo de datos (PostgreSQL)             | **Pendiente** | Depende de la rama autoalojada.                                                                                                                  |
+| Modelo de datos (PostgreSQL) | Aparte | En el paquete de la versión autoalojada. |
 | Reglas de código y cómo se hacen cumplir | Hecho         | [`convenciones.md`](convenciones.md), [`AGENTS.md`](../AGENTS.md).                                                                               |
 | Opciones de hospedaje y recomendación    | Hecho         | [`opciones-de-hospedaje.md`](opciones-de-hospedaje.md).                                                                                          |
 
@@ -44,7 +44,7 @@ diga otra cosa. Estado revisado el 2026-12-20.
 
 | Entregable                                             | Estado  | Evidencia y lo que falta                                                                                                                                                                                                   |
 | ------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Manual del administrador y de los operadores del panel | Parcial | [`admin-next.md`](admin-next.md) describe el panel para personal técnico (sesión, permisos, módulos). Falta un manual de uso paso a paso, con capturas, para el personal del CNC que edita contenido y administra cuentas. |
+| Manual del administrador y de los operadores del panel | Hecho | [`manual-de-usuario.md`](manual-de-usuario.md): tareas paso a paso y pantalla por pantalla, sin capturas. El panel trae además ayuda y recorridos guiados por módulo. [`admin-next.md`](admin-next.md) lo describe para personal técnico. |
 | Guía de textos y traducciones                          | Hecho   | [`traducciones.md`](traducciones.md) (edición en el panel, Excel, estados, permisos).                                                                                                                                      |
 | Recorrido guiado del sitio público                     | Hecho   | Incluido en el sitio; descrito en [`migracion-next.md`](migracion-next.md), «Recorrido guiado y aplicación instalable».                                                                                                    |
 
@@ -55,12 +55,12 @@ al acta.
 
 | Suite                                         | Comando                        | Último resultado conocido                                                                                                                                                                                                                                                      |
 | --------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unitarias (Node)                              | `npm run test:unit`            | 22 pasaron (corrida completa del 2026-12-20). |
-| Unitarias (Vitest, `@pia/datos`)              | `npm run test:unit`            | 377 pasaron y 22 se omitieron (corrida completa del 2026-12-20). Las 22 omitidas son las de integración, que solo corren con los emuladores (`npm run test:emulador`). |
-| Integración contra emuladores                 | `npm run test:emulador`        | Vitest: 22 pasaron. Pruebas de Node: 4 pasaron y 1 se omitió (corrida completa del 2026-12-20). La omitida es la prueba de ataque de registro anónimo, que el emulador no puede aplicar; se comprobó en el proyecto real de desarrollo (`accounts:signUp` anónimo rechazado con `ADMIN_ONLY_OPERATION`, ver [`seguridad/configuracion-firebase.md`](seguridad/configuracion-firebase.md)). |
-| Reglas de Firestore                           | `npm run test:rules`           | 59 pasaron (corrida completa del 2026-12-20; tres archivos en `tests/rules/`). |
-| Navegador (Playwright, sitio público y panel) | `npm run test:e2e`             | 103 pasaron (corrida completa del 2026-12-20). |
-| Lint, tipos y código sin uso                  | `npm run lint`, `npm run knip` | Lint sin hallazgos; knip, 0 hallazgos (corrida del 2026-12-20). |
+| Unitarias (Node) | `npm run test:unit` | 50 pasaron (corrida completa del 2026-12-21). |
+| Unitarias (Vitest, `@pia/datos`) | `npm run test:unit` | 1,462 pasaron (corrida completa del 2026-12-21). Las de integración se omiten aquí: corren con los emuladores. |
+| Integración contra emuladores | `npm run test:emulador` | 32 pasaron, más 15 de la función de alta de usuarios (corrida del 2026-12-21; estas últimas necesitan el emulador de funciones). |
+| Reglas de Firestore y Realtime Database | `npm run test:rules` | 133 pasaron (corrida completa del 2026-12-21). |
+| Navegador (Playwright, sitio público y panel) | `npm run test:e2e` | 261 pasaron (corrida completa del 2026-12-21). |
+| Lint, tipos y código sin uso | `npm run lint`, `npm run knip` | Lint sin hallazgos; knip, 0 hallazgos (corrida del 2026-12-21). |
 | Verificación de la semilla | `npm run verificar:semilla` | OK (corrida completa del 2026-12-20). |
 
 | Entregable                                                                    | Estado        | Lo que falta                                                                          |
@@ -75,7 +75,7 @@ al acta.
 | ------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Revisión OWASP Top 10:2025                  | Hecho, con hallazgos abiertos | [`seguridad/owasp-top10.md`](seguridad/owasp-top10.md). Hallazgos abiertos que se cierran en la consola: A02-07, A04-01, A07-01, A09-01, A09-02, A10-01 (los hace TI: [`checklist-cnc-ti.md`](checklist-cnc-ti.md), fase 3). Abiertos en código o diseño: A01-04, A02-05, A03-02, A05-01, INF-02. Decisión del CNC: INF-01. |
 | Escaneo con Fluid Attacks (SAST, SCA, DAST) | Parcial                       | [`seguridad/fluid-attacks.md`](seguridad/fluid-attacks.md) con resultados y triaje del 2026-12-18. Falta repetirlo sobre la versión etiquetada. Los escáneres gratuitos no emiten certificación; un informe con sello de tercero requiere el plan de pago de Fluid Attacks.                                                 |
-| Auditoría de la rama autoalojada            | **Pendiente**                 | Depende de la rama.                                                                                                                                                                                                                                                                                                         |
+| Auditoría de la versión autoalojada | Aparte | En el paquete de la versión autoalojada. |
 
 ## 7. Licencias de terceros e inventario de dependencias
 

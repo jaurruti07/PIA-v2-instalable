@@ -6,18 +6,18 @@ Cada tarea indica por qué importa y dónde está el detalle. Marque cada casill
 fecha y responsable.
 
 La sección principal es para la opción **Firebase** (rama `firebase`, construida y probada). Al final
-hay una sección más corta para la opción **autoalojada** (rama pendiente de construir).
+se indica dónde están las tareas de la opción **autoalojada**.
 
 ## Fase 0. Decisiones del CNC (antes de todo)
 
 - [ ] **¿Pueden los datos del portal alojarse en Google?** Firebase guarda los datos en servidores de
       Google, en la región elegida; ninguna está en Guatemala. Si la respuesta es no, siga la sección
-      «Opción autoalojada». → [`opciones-de-hospedaje.md`](opciones-de-hospedaje.md), «Residencia de los datos».
+      «Opción autoalojada». → [`opciones-de-hospedaje.md`](opciones-de-hospedaje.md).
 - [ ] **¿Quién es dueño de la facturación?** Producción debería estar en el plan de pago con presupuesto
       (ver fase 3); la cuenta de facturación debe ser institucional, no de una persona.
-      → [`opciones-de-hospedaje.md`](opciones-de-hospedaje.md), «Costo».
+      → [`opciones-de-hospedaje.md`](opciones-de-hospedaje.md).
 - [ ] **¿Firebase es la solución final o un puente** hasta tener servidor propio? Cambia cuánto invertir
-      en la configuración de Firebase y cuándo construir la rama autoalojada.
+      en la configuración de Firebase y cuándo preparar el servidor.
 - [ ] **Región de la base de datos** (no se puede cambiar después de crearla). El proyecto de pruebas del
       equipo desarrollador usa `us-east1`.
 - [ ] **Auditoría de visitas**: el portal registra el uso del sitio público (páginas, placas consultadas,
@@ -210,20 +210,7 @@ Estos puntos no los resuelve TI, pero bloquean una publicación de calidad.
 
 ## Opción autoalojada (si el CNC decide no usar Firebase)
 
-> La rama autoalojada **no existe todavía**. Estas tareas preparan el terreno; los comandos de
-> instalación se entregarán con la rama. → [`despliegue-autoalojado.md`](despliegue-autoalojado.md).
-
-- [ ] **Decidir** (fase 0) y comunicar al equipo desarrollador que se construya la rama autoalojada.
-- [ ] **Dos servidores** (pruebas y producción), clase pequeña, Linux de soporte largo, con Node.js 22 y
-      PostgreSQL 17. → «Servidor».
-- [ ] **Proxy inverso con TLS** y certificados para el sitio público y el panel. → «Red y TLS».
-- [ ] **Cortafuegos**: sitio público en 443; panel solo desde la red interna; PostgreSQL y Node.js nunca
-      expuestos. → «Red y TLS».
-- [ ] **Supervisión de procesos** (systemd o Docker Compose) con usuario sin privilegios. → «Procesos».
-- [ ] **Respaldos diarios fuera del servidor** y un simulacro de restauración por trimestre. →
-      «Respaldos y simulacros de restauración».
-- [ ] **Parches** del sistema, Node.js y PostgreSQL. → «Actualizaciones y parches».
-- [ ] **Registros y monitoreo** con alertas a un correo institucional. → «Registros y monitoreo».
-- [ ] **Pipeline** con el mismo orden de comprobaciones que en Firebase. → «Pipeline (esquema)».
-- [ ] **Auditoría de seguridad** (OWASP Top 10 y escáneres) sobre la rama autoalojada, que hoy no existe.
-- [ ] Las fases 0, 1 (repositorio), 7 (escaneo, monitoreo) y 8 (contenido) aplican igual.
+Las tareas están en el paquete `PIA-autoalojado`, en `docs/checklist-cnc-ti.md`, y la instalación en
+`docs/despliegue-autoalojado.md` de ese mismo paquete. De esta lista aplican igual las decisiones de la
+fase 0, el repositorio (fase 1) y la revisión del contenido (fase 8).
+→ [`despliegue-autoalojado.md`](despliegue-autoalojado.md).

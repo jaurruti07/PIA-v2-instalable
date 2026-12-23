@@ -222,7 +222,7 @@ export function Tablero() {
   const descargarFlota = async () => {
     const ok = await confirmar({
       titulo: 'Exportar la flota completa',
-      mensaje: 'La flota completa son unas 4 700 placas: descargarla cuesta una lectura por vehículo (~9 % de la cuota diaria gratuita de Firestore, que se renueva a la medianoche hora del Pacífico, 01:00–02:00 en Guatemala). Úsela solo para respaldos. El archivo lleva chasis y motor (datos internos). La descarga queda registrada en la bitácora.',
+      mensaje: 'La flota completa son unas 4 700 placas: descargarla cuesta una lectura por vehículo (~9 % de la cuota diaria gratuita de Firestore, que se renueva a la medianoche hora del Pacífico, 01:00–02:00 en Guatemala). Úsela solo para respaldos. El archivo no lleva chasis, motor ni nombres: el portal no los guarda. La descarga queda registrada en la bitácora.',
       accion: 'Descargar'
     });
     if (!ok) return;

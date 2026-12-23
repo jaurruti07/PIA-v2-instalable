@@ -25,4 +25,4 @@ cumplir en `docs/convenciones.md`. Next 16 cambió APIs: lea `apps/*/AGENTS.md` 
 - No reformatee archivos con Prettier fuera del commit dedicado (ver `docs/convenciones.md`).
 - El repositorio no tiene CI activa: el pipeline lo monta TI del CNC (`docs/pipeline.md`). Los flujos de
   `docs/ejemplos/github-actions/` son ejemplos; no los copie a `.github/` sin que se pida.
-- La rama autoalojada (Express + PostgreSQL) aún no existe: no la describa como existente.
+- La versión autoalojada (Express + PostgreSQL) vive en otra rama y se entrega en su propio paquete.

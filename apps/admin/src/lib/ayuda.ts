@@ -206,7 +206,7 @@ const PANTALLAS: Readonly<Partial<Record<Pantalla, AyudaPantalla>>> = {
       nota('M y MO del mismo número', 'Si registra una placa M y ya existe la MO del mismo número (o al revés), el panel pregunta «¿Es el mismo vehículo?». Pulse «Volver al formulario» para revisar, o regístrela de todos modos si es otra moto.', 'boton:Nuevo vehículo'),
       nota('Cambiar la placa', 'Si al editar cambia la «Placa», el vehículo pasa a la placa nueva: la anterior deja de existir y en el sitio público ya no se encuentra (la bitácora guarda la placa anterior). Si la placa nueva ya está registrada, no se guarda. «Tipo de placa» sigue a la placa: si la placa trae su tipo (o usted elige M o MO), la lista cambia sola.', 'boton:Editar', { opcional: true }),
       nota('Sin exportación de la flota', 'Esta pantalla no exporta la flota: la lista lee los vehículos de 25 en 25, no la flota completa. Si necesita una copia completa, pídala a la administración.'),
-      nota('Copia completa', `${PREFIJO_SOLO_ADMIN}la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Lleva chasis y motor (datos internos) y cuesta una lectura por vehículo.`),
+      nota('Copia completa', `${PREFIJO_SOLO_ADMIN}la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Lleva los mismos datos que guarda el portal (sin chasis, motor ni nombres) y cuesta una lectura por vehículo.`),
       VER_SITIO, FRANJA, SIN_GUARDAR, PUBLICACION_PENDIENTE, ...PESTANAS_RECORRIDO,
       queRechaza()
     ],
@@ -650,7 +650,7 @@ export const GUIAS_TAREAS: readonly GuiaTarea[] = Object.freeze([
     notas: [
       'La copia de respaldo de «Inicio» queda anotada en la bitácora («EXPORTACIÓN»). Las exportaciones CSV o JSON de la lista de un módulo se generan en su navegador y no se anotan.',
       `${PREFIJO_SOLO_ADMIN}también quedan anotadas la flota completa (que el panel ofrece solo a la administración), la bitácora y las visitas.`,
-      `${PREFIJO_SOLO_ADMIN}la copia completa y la de la flota llevan datos internos (chasis y motor de los vehículos, cuentas del panel): guárdelas en un lugar seguro.`
+      `${PREFIJO_SOLO_ADMIN}la copia completa lleva datos internos (las cuentas del panel): guárdela en un lugar seguro.`
     ]
   }
 ] satisfies GuiaTarea[]);

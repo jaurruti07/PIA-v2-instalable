@@ -78,8 +78,10 @@ for (const salida of SALIDAS) {
     const emu = EMULADOR.exec(contenido);
     if (emu) avisar(`${rel}/${r}: menciona el emulador (${emu[0]}).`);
     if (contenido.includes('pia-portal-integridad')) avisar(`${rel}/${r}: menciona el proyecto pia-portal-integridad.`);
-    // Google Analytics: solo el sitio público, nunca el panel; y nunca el ID de prueba de las e2e.
-    if (salida.endsWith('dist-admin') && contenido.includes('googletagmanager.com')) avisar(`${rel}/${r}: el panel no debe cargar Google Analytics.`);
+    // Google Analytics: solo el sitio público, nunca el panel; y nunca el ID de prueba de las e2e. El SDK de
+    // Firebase trae la dirección sin «?id=» en una lista fija: eso no lo carga, y la CSP de la página no lo permite.
+    const cargaAnalitica = f.endsWith('.html') ? 'googletagmanager.com' : 'googletagmanager.com/gtag/js?id=';
+    if (salida.endsWith('dist-admin') && contenido.includes(cargaAnalitica)) avisar(`${rel}/${r}: el panel no debe cargar Google Analytics.`);
     if (contenido.includes(ID_GA_PRUEBA)) avisar(`${rel}/${r}: lleva el ID de medición de prueba de las e2e (${ID_GA_PRUEBA}).`);
     if (projectIdEsperado && contenido.includes(projectIdEsperado)) conProyecto = true;
     if (f.endsWith('.html')) {

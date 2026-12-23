@@ -5,9 +5,9 @@ administración. Esta rama funciona **sin servidor propio**: dos sitios estátic
 exportación estática) publicados en Firebase Hosting, que leen y escriben en Cloud Firestore; el
 panel se usa con Firebase Authentication (correo y contraseña).
 
-Está prevista otra rama, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas
-páginas públicas y el mismo modelo de datos; solo cambiarán la capa de acceso a datos, el inicio de
-sesión y el despliegue. **Esa rama todavía no está construida** (ver
+Hay otra versión, autoalojada (Express + PostgreSQL en un servidor del CNC), con las mismas páginas
+públicas y el mismo modelo de datos; cambian la capa de acceso a datos, el inicio de sesión y el
+despliegue. **Se entrega en su propio paquete**, `PIA-autoalojado` (ver
 [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md)).
 
 Reglas de código y cómo se hacen cumplir: [`docs/convenciones.md`](docs/convenciones.md). Resumen para
@@ -21,7 +21,7 @@ agentes de programación: [`AGENTS.md`](AGENTS.md).
 | [`docs/checklist-cnc-ti.md`](docs/checklist-cnc-ti.md) | TI del CNC | Tareas para poner el portal en producción, por fases |
 | [`docs/pipeline.md`](docs/pipeline.md) | TI del CNC | Despliegue manual en Firebase y guía para montar el pipeline de CI/CD |
 | [`docs/ejemplos/github-actions/`](docs/ejemplos/github-actions/LEEME.md) | TI del CNC | Flujos de GitHub Actions de ejemplo (inactivos) |
-| [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md) | TI del CNC | Arquitectura objetivo y preparación del servidor propio (rama pendiente) |
+| [`docs/despliegue-autoalojado.md`](docs/despliegue-autoalojado.md) | TI del CNC | Dónde está la versión para servidor propio y cuándo elegirla |
 | [`docs/base-de-datos-firebase.md`](docs/base-de-datos-firebase.md) | TI y desarrollo | Colecciones de Firestore, paquetes públicos, roles, cuotas, carga de datos y respaldos |
 | [`docs/auditoria-de-visitas.md`](docs/auditoria-de-visitas.md) | CNC, TI y desarrollo | Auditoría de visitas del sitio público (Realtime Database): qué se registra, placas con intención de denuncia, quién lo lee, costos y configuración |
 | [`docs/google-analytics.md`](docs/google-analytics.md) | CNC, TI y desarrollo | Google Analytics 4 del sitio público (con consentimiento, sin placas): qué mide, CSP, ID por entorno, cómo crear la propiedad de producción, dar acceso, leerlo y por qué no coincide con «Visitas» |

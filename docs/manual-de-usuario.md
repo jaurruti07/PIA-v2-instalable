@@ -195,7 +195,7 @@ Tenga en cuenta:
 
 - La copia de respaldo de «Inicio» queda anotada en la bitácora («EXPORTACIÓN»). Las exportaciones CSV o JSON de la lista de un módulo se generan en su navegador y no se anotan.
 - Solo administración: también quedan anotadas la flota completa (que el panel ofrece solo a la administración), la bitácora y las visitas.
-- Solo administración: la copia completa y la de la flota llevan datos internos (chasis y motor de los vehículos, cuentas del panel): guárdelas en un lugar seguro.
+- Solo administración: la copia completa lleva datos internos (las cuentas del panel): guárdela en un lugar seguro.
 
 ## Pantalla por pantalla
 
@@ -245,7 +245,7 @@ Tenga en cuenta:
 - Si registra una placa M y ya existe la MO del mismo número (o al revés), el panel pregunta «¿Es el mismo vehículo?». Pulse «Volver al formulario» para revisar, o regístrela de todos modos si es otra moto.
 - Si al editar cambia la «Placa», el vehículo pasa a la placa nueva: la anterior deja de existir y en el sitio público ya no se encuentra (la bitácora guarda la placa anterior). Si la placa nueva ya está registrada, no se guarda. «Tipo de placa» sigue a la placa: si la placa trae su tipo (o usted elige M o MO), la lista cambia sola.
 - Esta pantalla no exporta la flota: la lista lee los vehículos de 25 en 25, no la flota completa. Si necesita una copia completa, pídala a la administración.
-- Solo administración: la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Lleva chasis y motor (datos internos) y cuesta una lectura por vehículo.
+- Solo administración: la copia completa está en «Inicio» → «Más acciones» → «Exportar la flota completa (.json)». Lleva los mismos datos que guarda el portal (sin chasis, motor ni nombres) y cuesta una lectura por vehículo.
 - La franja de visibilidad (resaltada) dice si la página está «Visible en el portal» u «Oculta (en preparación)».
 - Si sale de la pantalla, cambia de pestaña, cierra un formulario o pulsa Atrás del navegador con datos escritos sin guardar, el panel pregunta «Hay cambios sin guardar»: «Seguir editando» vuelve al formulario y «Descartar cambios» los pierde. Atrás con un formulario abierto en el que no escribió nada solo lo cierra (no sale de la pantalla).
 - Cada cambio guardado se publica solo. Si la publicación falla, aparece el aviso «Hay cambios guardados que todavía no se ven en el sitio público» con «Reintentar publicación»: púlselo (lo guardado no se pierde).
